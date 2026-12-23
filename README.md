@@ -23,3 +23,10 @@ Bebal e Abalam são minibosses **individuais**. Paimon é a chefe final, montada
 ## Direitos
 
 Repositório público para consulta e desenvolvimento. Nenhuma licença de reutilização geral foi definida ainda.
+
+
+## Galeria do projeto
+
+![Mockup da luta final de Paimon](assets/mockups/paimon-final-boss.png)
+
+Veja a [galeria de artes e animações](assets/README.md). Os conceitos de luta dupla de Bebal e Abalam estão na pasta de estudos históricos; a sequência canônica é a descrita acima.

@@ -27,7 +27,7 @@ Repositório público para consulta e desenvolvimento. Nenhuma licença de reuti
 
 ## Mapa da fase
 
-![Panorama da fase de Paimon](assets/levels/paimon-panorama-v2.png)
+![Panorama da fase de Paimon](assets/levels/paimon-panorama-v3.png)
 
 [Planta de implementação, andares e posicionamento de inimigos (proposta)](docs/levels/paimon-layout.md).
 

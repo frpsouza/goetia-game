@@ -27,5 +27,47 @@ Catálogos criados para Aglafos, Agafali, Dison, Achaniel, Sudoron, Kabersa, Eba
 
 Esses são padrões propostos para as 15 criaturas do catálogo, a refinar em playtest. Usar escala de 45–65% dos heróis. Todo ataque deve ser avisado e permitir uma resposta; impedir que trajetórias diferentes cubram simultaneamente todas as rotas. Os inimigos podem reaparecer em outras alturas, mas não devem formar fileiras. Sperion permanece conceito sem função definida.
 
+## Novas criaturas (proposta)
+Dez criaturas do folclore do Oriente Médio, dos bestiários medievais e do imaginário da alquimia. Têm sprite conceitual próprio; função, tamanho e ataques são **propostas a aprovar e testar**. Não pertencem à corte de Paimon e ainda não estão distribuídas na fase, portanto a regra de 45–65% dos espíritos inferiores não se aplica a elas. Altura relativa ao herói (100%).
+
+![Catálogo das novas criaturas](../assets/demons/novas-criaturas/catalogo-novas-criaturas.png)
+
+![Comparação de escala com Maria e Paimon](../assets/demons/novas-criaturas/escala-novas-criaturas.png)
+
+| Criatura | Altura | Papel | Posição de ameaça | Padrão de ataque e aviso | Contra-ataque / evasão |
+|---|---:|---|---|---|---|
+| [Ghul](../assets/demons/novas-criaturas/ghul.png) | 90% | Inimigo comum | cova / chão da necrópole | A terra treme antes de ele emergir; caminha até o herói e golpeia com as garras. Variante: surge disfarçado de cão. | Afastar-se da terra que treme; atacar enquanto emerge. |
+| [Nasnas](../assets/demons/novas-criaturas/nasnas.png) | 60% | Inimigo comum | chão e degraus | Agacha na única perna e salta em arco, duas vezes curto e uma longo. | Passar por baixo do salto longo; atacar no pouso. |
+| [Homúnculo](../assets/demons/novas-criaturas/homunculo.png) | 30% | Inimigo especial | prateleira / laboratório | Bate no vidro e o líquido brilha; lança um pulso que encolhe o herói por alguns segundos. | Quebrar o frasco antes do pulso, ou sair do alcance. |
+| [Diabo na garrafa](../assets/demons/novas-criaturas/diabo-na-garrafa.png) | 45% | Surpresa de recipiente | dentro de garrafas quebráveis | O selo pisca antes de abrir; o diabo sai, cospe fumaça e persegue por pouco tempo. | Não quebrar garrafas com selo aceso; Abramelin pode prendê-lo de novo. |
+| [Bonnacon](../assets/demons/novas-criaturas/bonnacon.png) | 130% | Perigo móvel | corredor longo | Ergue a cauda, foge do herói e deixa atrás de si um rastro ardente no piso. | Usar a rota alta; atacar de frente, onde os chifres curvos não ferem. |
+| [Mantícora](../assets/demons/novas-criaturas/manticora.png) | 140% | Miniboss | terraços / ruínas | Mostra os dentes e dá um salto longo; a cauda se arma antes de lançar espinhos. | Correr por baixo do salto; atacar quando o ferrão se recolhe. |
+| [Al-Hilhal](../assets/demons/novas-criaturas/al-hilhal.png) | 150% | Miniboss | arena plana | Rosna, investe e deixa poças de sangue que retardam o passo. | Saltar a investida; mantê-lo longe das poças antigas. |
+| [Zawba'a](../assets/demons/novas-criaturas/zawbaa.png) | 180% | Chefe de outra fase | arena aberta, no ar | Cada cabeça acende antes do seu ataque: touro investe, águia mergulha, leão ruge, rei puxa o herói com o vento. | Ler a cabeça acesa; atacar quando o redemoinho perde força. |
+| [Ouroboros](../assets/demons/novas-criaturas/ouroboros.png) | anel 95%; 300% de comprimento | Chefe de outra fase | arena com plataformas | Rola em anel ou se abre e serpenteia; oito segmentos quebráveis. Ao morder a cauda, regenera um deles. | Quebrar segmentos e golpear a cabeça antes da mordida. |
+| [Sapo do nigredo](../assets/demons/novas-criaturas/sapo-do-nigredo.png) | 250% | Chefe imóvel de outra fase | ocupa o fundo da arena | Incha antes de soltar vapores; língua varre o piso; corvos e caveiras do dorso atacam em separado. | Subir no dorso pelas plataformas e destruir os parasitas. |
+
+O Sapo fica abaixo de Paimon, que continua a maior figura do combate da sua fase.
+
+### Origem
+- **Ghul, Al-Hilhal e Zawba'a:** tradição árabe medieval, em al-Qazwini e no *Kitab al-Bulhan* ([Medievalists.net](https://www.medievalists.net/2020/10/demons-djinns-devils/)). A figura do Ghul combina relatos diferentes: olho único, cascos e forma humana deformada. As cabeças de Zawba'a (rei, touro, águia e leão) são escolha nossa; a fonte fala em quatro cabeças com traços animais.
+- **Nasnas:** meio corpo humano, um braço e uma perna, segundo Edward Lane ([Wikipedia](https://en.wikipedia.org/wiki/Nasnas)); alguns relatos lhe dão uma asa de morcego.
+- **Mantícora e Bonnacon:** bestiários medievais ([British Library](https://www.bl.uk/stories/blogs/posts/weird-and-wonderful-creatures-of-the-bestiary)).
+- **Homúnculo:** *De natura rerum*, atribuído a Paracelso, com autoria discutida ([Springer](https://link.springer.com/referenceworkentry/10.1007/978-3-319-20791-9_479-1)).
+- **Diabo na garrafa:** contos árabes e europeus de espíritos engarrafados ([Encyclopedia Mythica](https://pantheon.org/articles/b/bottle_imp.html)).
+- **Ouroboros e Sapo do nigredo:** simbolismo alquímico; o sapo representa a putrefação da matéria ([Alchemy Website](https://alchemywebsite.com/animal.html)).
+
+### Funções sugeridas para demônios já criados
+Referência de função em jogos arcade de ação e plataforma, sem copiar visual, nomes ou ritmo. Hipóteses a discutir:
+
+- **Rukum:** reagir a projéteis levantando voo antes do mergulho.
+- **Tacaros:** asas que bloqueiam ataques frontais; vulnerável por trás.
+- **Kabersa:** patrulha resistente, com investida quando o herói está no mesmo piso.
+- **Dison:** um projétil para cada rosto voltado ao herói.
+- **Ugola:** atiradora fixa de baixa resistência.
+- **Agares:** invulnerável de asas fechadas (chefe de outra fase).
+- **Bael:** cabeça que se separa do manto e ataca sozinha (chefe de outra fase).
+- **Marbas:** saltos de esmagamento e investidas (chefe de outra fase).
+
 ## Chefes
 Bebal: rei bovino com trombeta. Abalam: rei serpentino alado com címbalos. Ambos maiores que os heróis e menores que a chefe final. Não são minions do encontro final. Paimon usa espíritos inferiores, jamais os dois minibosses ao mesmo tempo.

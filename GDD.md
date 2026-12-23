@@ -12,7 +12,7 @@ Jogo original de ação e plataforma lateral, em que alquimistas e magos atraves
 - Bestiário grotesco, fantástico e variado; hierarquia visual de poder.
 
 ## Personagens
-Maria a Judia e Abramelin são os dois heróis da fase de Paimon. Há conceitos adicionais para um alquimista árabe, um mago europeu e figuras inspiradas em John Dee, Paracelso, Agripa, Nicolas Flamel e Ramon Llull. Ver [personagens](docs/characters.md).
+Maria a Judia e Abramelin são os dois heróis da fase de Paimon. Há conceitos adicionais para Al-Razi (alquimista persa), Anselmo de Pádua (mago europeu fictício) e figuras inspiradas em John Dee, Paracelso, Agripa, Nicolas Flamel e Ramon Llull. Ver [personagens](docs/characters.md).
 
 ## Fase de Paimon
 Espíritos inferiores → Bebal → espíritos inferiores → Abalam → espíritos inferiores → Paimon. Bebal e Abalam **nunca** são enfrentados juntos nem reaparecem no combate final. Paimon é uma mulher na adaptação, montada num dromedário, lançando encantamentos astrais e invocando espíritos menores. Ver [mapa narrativo](docs/levels/paimon.md).

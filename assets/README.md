@@ -36,11 +36,7 @@ Galeria de 23 estudos em PNG e uma animação GIF, preservados em seus formatos 
 - [archive/paimon-early-minibosses.png](archive/paimon-early-minibosses.png) — estudo histórico, não usar como especificação do nível atual
 - [archive/bebal-abalam-duo-study.png](archive/bebal-abalam-duo-study.png) — estudo histórico, não usar como especificação do nível atual
 
-<<<<<<< HEAD
-**Revisão:** Bebal e Abalam são enfrentados separadamente durante a fase. Os mockups de luta dupla ou com os dois junto a Paimon estão superados. O nome definitivo do cabalista é Abramelin, mesmo que imagens antigas tenham outro rótulo. O panorama completo da fase mostra a progressão vigente em três faixas de leitura.
+**Revisão:** Bebal e Abalam são enfrentados separadamente durante a fase. Os mockups de luta dupla ou com os dois junto a Paimon estão superados. O nome definitivo do cabalista é Abramelin, mesmo que imagens antigas tenham outro rótulo. O panorama v3 mostra a progressão vigente em três faixas de leitura, com rotas verticais e distribuição estratégica de espíritos.
 
 ## Material derivado
 - [posters/index.html](posters/index.html) ([abrir como página](https://raw.githack.com/frpsouza/goetia-game/poster-personagens/assets/posters/index.html)): pôster em HTML com fichas dos personagens. As imagens em `posters/img/` são recortes dos catálogos originais e `posters/fonts/` traz as fontes (licença SIL OFL). A escala dos senhores da Goécia e a altura individual dos espíritos são propostas.
-=======
-**Revisão:** Bebal e Abalam são enfrentados separadamente durante a fase. Os mockups de luta dupla ou com os dois junto a Paimon estão superados. O nome definitivo do cabalista é Abramelin, mesmo que imagens antigas tenham outro rótulo. O panorama v3 mostra a progressão vigente em três faixas de leitura, com rotas verticais e distribuição estratégica de espíritos.
->>>>>>> origin/main

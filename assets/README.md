@@ -1,9 +1,9 @@
 # Arte conceitual e estudos
 
-Galeria de 21 estudos em PNG e uma animação GIF, preservados em seus formatos originais. Não são assets de produção: é preciso preparar sprites, animações, transparências e escalas antes de implementar.
+Galeria de 22 estudos em PNG e uma animação GIF, preservados em seus formatos originais. Não são assets de produção: é preciso preparar sprites, animações, transparências e escalas antes de implementar.
 
 ## Estudos de referência
-- [Panorama completo da fase de Paimon](levels/paimon-panorama.png)
+- [Panorama vertical revisado da fase de Paimon](levels/paimon-panorama-v2.png)
 - [Mockup atual da luta de Paimon](mockups/paimon-final-boss.png)
 - [Heróis](heroes/hero-catalogue.png)
 - [Catálogo Goécia](demons/goetia-catalogue.png)
@@ -12,7 +12,8 @@ Galeria de 21 estudos em PNG e uma animação GIF, preservados em seus formatos 
 - [Animação inicial de Bael](animations/bael.gif)
 
 ## Inventário
-- [levels/paimon-panorama.png](levels/paimon-panorama.png)
+- [levels/paimon-panorama-v2.png](levels/paimon-panorama-v2.png) — estudo vigente de plataformas e vários pisos
+- [levels/paimon-panorama.png](levels/paimon-panorama.png) — estudo anterior de corredores planos
 - [mockups/paimon-final-boss.png](mockups/paimon-final-boss.png)
 - [demons/paimon-catalogue-b.png](demons/paimon-catalogue-b.png)
 - [demons/goetia-catalogue.png](demons/goetia-catalogue.png)
@@ -34,4 +35,4 @@ Galeria de 21 estudos em PNG e uma animação GIF, preservados em seus formatos 
 - [archive/paimon-early-minibosses.png](archive/paimon-early-minibosses.png) — estudo histórico, não usar como especificação do nível atual
 - [archive/bebal-abalam-duo-study.png](archive/bebal-abalam-duo-study.png) — estudo histórico, não usar como especificação do nível atual
 
-**Revisão:** Bebal e Abalam são enfrentados separadamente durante a fase. Os mockups de luta dupla ou com os dois junto a Paimon estão superados. O nome definitivo do cabalista é Abramelin, mesmo que imagens antigas tenham outro rótulo. O panorama completo da fase mostra a progressão vigente em três faixas de leitura.
+**Revisão:** Bebal e Abalam são enfrentados separadamente durante a fase. Os mockups de luta dupla ou com os dois junto a Paimon estão superados. O nome definitivo do cabalista é Abramelin, mesmo que imagens antigas tenham outro rótulo. O panorama v2 mostra a progressão vigente em três faixas de leitura, com rotas verticais e distribuição estratégica de espíritos.

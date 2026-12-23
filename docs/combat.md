@@ -1,6 +1,9 @@
 # Mecânicas de combate (propostas)
 ## Núcleo
-Ação lateral, movimento, ataque mágico e evasão; cadência, dano, caixas de colisão e controles a definir. Cada arena de miniboss pode travar a saída até a vitória.
+Ação e plataforma lateral com gravidade, saltos precisos, plataformas em múltiplas alturas, ataque mágico e evasão; cadência, dano, caixas de colisão e controles a definir. Cada arena de miniboss pode travar a saída até a vitória.
+
+## Espíritos inferiores
+Cada criatura possui uma estratégia própria ligada ao terreno. Ver [bestiário](bestiary.md) e [planta de posicionamento](levels/paimon-layout.md). Combates devem alternar ataques de cima, de baixo, em voo e em emboscadas. Cada inimigo anuncia o ataque e oferece uma janela de resposta. As plataformas são parte da estratégia; não apenas decoração.
 
 ## Bebal — miniboss 1
 Trombeta com ondas sonoras horizontais; preparações visuais e sonoras; alternância entre rajadas e intervalo vulnerável. Evitar ou saltar as ondas.

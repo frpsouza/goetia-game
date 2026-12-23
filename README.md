@@ -33,7 +33,7 @@ Repositório público para consulta e desenvolvimento. Nenhuma licença de reuti
 
 ## Pôster dos personagens
 
-[Abrir o pôster em HTML](https://raw.githack.com/frpsouza/goetia-game/main/assets/posters/index.html): demônios em cima, heróis embaixo, na mesma escala.
+[Abrir o pôster em HTML](https://frpsouza.github.io/goetia-game/assets/posters/): demônios em cima, heróis embaixo, na mesma escala.
 
 ## Galeria do projeto
 

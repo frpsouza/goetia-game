@@ -34,6 +34,17 @@ img{display:block;flex:none;width:auto}
 .k::before,.k::after{content:"";position:absolute;bottom:min(calc(var(--h)*var(--p)*.45),62%)}
 .k::before{right:100%;width:var(--gap);border-top:1px solid var(--fio)}
 .k::after{right:calc(100% + var(--gap) - 4px);width:7px;height:7px;margin-bottom:-3px;border-radius:50%;background:var(--ouro)}
+/* botões das figuras: abrem a imagem em tamanho real */
+.ver{all:unset;display:block;position:relative;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.f .ver::after{content:"";position:absolute;inset:-10px -8px 0}
+.ver:hover img{filter:brightness(1.15)}.ver:focus-visible{outline:3px solid var(--creme);outline-offset:4px;border-radius:4px}
+dialog{box-sizing:border-box;max-width:min(96vw,1100px);max-height:94vh;max-height:94dvh;padding:18px 22px 22px;border:2px solid #e9b75c;border-radius:6px;background:#3a1d3b;color:#ead6b0;overflow:auto;text-align:center}
+dialog::backdrop{background:rgb(16 8 14/.82)}
+dialog img{margin:14px auto;max-width:100%;max-height:calc(94vh - 170px);max-height:calc(94dvh - 170px);object-fit:contain}
+dialog h2{color:#f3dfb3;font-size:34px;padding-inline:52px}dialog p{color:#e9b75c;font-style:italic;font-weight:500}
+dialog button{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:#f3dfb3;color:#3a1d3b;font:700 28px/1 Alegreya,serif;cursor:pointer}
+dialog button:focus-visible{outline:3px solid #e9b75c;outline-offset:2px}
+html:has(dialog[open]){overflow:hidden}
 /* lupa para as figuras pequenas */
 .z{display:none;width:78px;height:78px;border-radius:50%;border:1px solid var(--fio);background:#3a2d2a;overflow:hidden;align-items:center;justify-content:center}
 .z img{height:62px;max-width:72px;object-fit:contain}
@@ -60,7 +71,7 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <div class="w">
 <header>
 <div><h1>Goétia</h1>
-<p>Demônios em cima, heróis embaixo, todos na mesma escala. A linha tracejada marca a altura de um herói, que vale 100%.</p></div>
+<p>Demônios em cima, heróis embaixo, todos na mesma escala. A linha tracejada marca a altura de um herói, que vale 100%. Toque em um personagem para ver a imagem em tamanho real.</p></div>
 <div class="regua" role="img" aria-label="Comparação de alturas: Homúnculo 30%, Kabersa 65%, herói 100%, Bebal 165%, Sapo do nigredo 250%, Paimon 285%">
 <div class="so"><img style="--p:.3" src="img/homunculo.webp" alt="">Homúnculo<br>30%</div>
 <div><img style="--p:.65" src="img/kabersa.webp" alt="">Kabersa<br>65%</div>
@@ -81,7 +92,7 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 .fig .s{position:absolute;right:0;bottom:0;height:var(--h);filter:brightness(0)}
 .fig::before{content:"";position:absolute;left:-26px;right:-6px;bottom:var(--h);border-top:1px dashed var(--fio)}
 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--creme);color:#3a1d3b;font:700 17px/1 Alegreya,serif;flex:none}
-.p .n{position:absolute;transform:translate(-50%,-50%);border:2px solid #3a1d3b;width:30px;height:30px}
+.p .n{pointer-events:none;position:absolute;transform:translate(-50%,-50%);border:2px solid #3a1d3b;width:30px;height:30px}
 .lista{grid-area:lista;list-style:none;display:flex;flex-direction:column;gap:11px;padding-bottom:30px;align-self:end}
 .lista li{display:flex;gap:12px}
 @media(max-width:1100px){.rainha{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"fig nome" "desc desc" "lista lista";column-gap:28px;border:0}.nome{padding-bottom:20px}.fig{border-bottom:2px solid var(--fio)}.desc{padding:20px 0 16px}}
@@ -90,7 +101,7 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <div class="rainha">
 <div class="nome"><h2>Paimon</h2><p class="papel">Rainha e chefe final. 285%</p></div>
 <p class="desc">Coroa dourada, cabelos escuros, vestes púrpuras e vermelhas. Luta montada em um dromedário e é a maior figura do combate. Comanda os espíritos menores e espera os heróis no santuário real, ao ocaso.</p>
-<div class="fig"><div class="p"><img src="img/paimon.webp" alt="Paimon, rainha coroada com cetro astral, montada em um dromedário">
+<div class="fig"><div class="p"><button class="ver" type="button" aria-label="Ver Paimon em tamanho real"><img src="img/paimon.webp" alt="Paimon, rainha coroada com cetro astral, montada em um dromedário"></button>
 <span class="n" style="left:19%;top:8%">1</span><span class="n" style="left:92%;top:95%">2</span><span class="n" style="left:41%;top:27%">3</span><span class="n" style="left:84%;top:35%">4</span><span class="n" style="left:62%;top:12%">5</span></div>
 <img class="s" src="img/abramelin.webp" alt="Silhueta de um herói, para comparar a altura"></div>
 <ol class="lista">
@@ -103,8 +114,8 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 </ol>
 </div>
 <div class="g" style="--w:1.6;padding-block:44px">
-<article class="c gr" style="--p:1.65"><div class="f"><img src="img/bebal.webp" alt="Bebal, touro coroado de manto vermelho, soprando uma trombeta"></div><div class="k"><h3>Bebal</h3><p class="papel">Rei bovino, primeiro miniboss. 165%</p><p>Touro coroado de três olhos. Guarda sozinho o Salão das Trombetas.</p><p><b>Trombeta:</b> rajadas de ondas sonoras horizontais, anunciadas por gesto e som.</p><p><b>Como vencer:</b> salte ou desvie das ondas e ataque entre as rajadas.</p></div></article>
-<article class="c gr" style="--p:1.65"><div class="f"><img src="img/abalam.webp" alt="Abalam, monarca com cauda de serpente e asas, segurando címbalos"></div><div class="k"><h3>Abalam</h3><p class="papel">Monarca serpentino, segundo miniboss. 165%</p><p>Torso humano, cauda de serpente e asas douradas. Guarda sozinho a Câmara dos Címbalos.</p><p><b>Címbalos:</b> ondas circulares, voo e pousos de impacto, com preparação visível.</p><p><b>Como vencer:</b> espere o pouso. Ele fica vulnerável ao tocar o solo.</p></div></article>
+<article class="c gr" style="--p:1.65"><div class="f"><button class="ver" type="button" aria-label="Ver Bebal em tamanho real"><img src="img/bebal.webp" alt="Bebal, touro coroado de manto vermelho, soprando uma trombeta"></button></div><div class="k"><h3>Bebal</h3><p class="papel">Rei bovino, primeiro miniboss. 165%</p><p>Touro coroado de três olhos. Guarda sozinho o Salão das Trombetas.</p><p><b>Trombeta:</b> rajadas de ondas sonoras horizontais, anunciadas por gesto e som.</p><p><b>Como vencer:</b> salte ou desvie das ondas e ataque entre as rajadas.</p></div></article>
+<article class="c gr" style="--p:1.65"><div class="f"><button class="ver" type="button" aria-label="Ver Abalam em tamanho real"><img src="img/abalam.webp" alt="Abalam, monarca com cauda de serpente e asas, segurando címbalos"></button></div><div class="k"><h3>Abalam</h3><p class="papel">Monarca serpentino, segundo miniboss. 165%</p><p>Torso humano, cauda de serpente e asas douradas. Guarda sozinho a Câmara dos Címbalos.</p><p><b>Címbalos:</b> ondas circulares, voo e pousos de impacto, com preparação visível.</p><p><b>Como vencer:</b> espere o pouso. Ele fica vulnerável ao tocar o solo.</p></div></article>
 </div>
 </div>
 </section>
@@ -123,12 +134,12 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <section class="w faixa">
 <div class="tit"><h2>O caminho até Paimon</h2><p>Seis zonas. Bebal e Abalam são enfrentados um de cada vez e não voltam na luta final.</p></div>
 <ol class="rota">
-<li><span class="z"><img src="img/zalanes.webp" alt=""></span><b>Espíritos</b><span>Necrópole</span></li>
-<li><span class="z q"><img src="img/bebal.webp" alt=""></span><b>Bebal</b><span>Salão das Trombetas</span></li>
-<li><span class="z"><img src="img/ebaron.webp" alt=""></span><b>Espíritos</b><span>Galerias</span></li>
-<li><span class="z q"><img src="img/abalam.webp" alt=""></span><b>Abalam</b><span>Câmara dos Címbalos</span></li>
-<li><span class="z"><img src="img/aglafos.webp" alt=""></span><b>Espíritos</b><span>Corredor dos Selos</span></li>
-<li><span class="z q"><img src="img/paimon.webp" alt=""></span><b>Paimon</b><span>Santuário real</span></li>
+<li><button class="z ver" type="button" aria-label="Ver Zalanes em tamanho real" data-nome="Zalanes" data-papel="Necrópole"><img src="img/zalanes.webp" alt=""></button><b>Espíritos</b><span>Necrópole</span></li>
+<li><button class="z ver q" type="button" aria-label="Ver Bebal em tamanho real" data-nome="Bebal" data-papel="Salão das Trombetas"><img src="img/bebal.webp" alt=""></button><b>Bebal</b><span>Salão das Trombetas</span></li>
+<li><button class="z ver" type="button" aria-label="Ver Ebaron em tamanho real" data-nome="Ebaron" data-papel="Galerias"><img src="img/ebaron.webp" alt=""></button><b>Espíritos</b><span>Galerias</span></li>
+<li><button class="z ver q" type="button" aria-label="Ver Abalam em tamanho real" data-nome="Abalam" data-papel="Câmara dos Címbalos"><img src="img/abalam.webp" alt=""></button><b>Abalam</b><span>Câmara dos Címbalos</span></li>
+<li><button class="z ver" type="button" aria-label="Ver Aglafos em tamanho real" data-nome="Aglafos" data-papel="Corredor dos Selos"><img src="img/aglafos.webp" alt=""></button><b>Espíritos</b><span>Corredor dos Selos</span></li>
+<li><button class="z ver q" type="button" aria-label="Ver Paimon em tamanho real" data-nome="Paimon" data-papel="Santuário real"><img src="img/paimon.webp" alt=""></button><b>Paimon</b><span>Santuário real</span></li>
 </ol>
 </section>
 
@@ -139,14 +150,14 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <section class="w faixa">
 <div class="tit"><h2>Senhores da Goécia</h2><p>Fora do domínio de Paimon. De cima para baixo, em ordem de título na <i>Ars Goetia</i></p></div>
 <div class="g lords">
-<article class="c " style="--p:1.75"><div class="f"><img src="img/bael.webp" alt="Bael"></div><div class="k"><h3>Bael</h3><p class="papel">Rei. 175%</p><p>Cabeça coroada sobre patas de aranha. Na tradição, concede a invisibilidade.</p></div></article>
-<article class="c " style="--p:1.65"><div class="f"><img src="img/vassago.webp" alt="Vassago"></div><div class="k"><h3>Vassago</h3><p class="papel">Príncipe. 165%</p><p>Arauto cadavérico de cauda serpentina, com corvo. Revela passado, futuro e coisas perdidas.</p></div></article>
-<article class="c " style="--p:1.5"><div class="f"><img src="img/agares.webp" alt="Agares"></div><div class="k"><h3>Agares</h3><p class="papel">Duque. 150%</p><p>Leão de chifres, asas e cauda de réptil. Ensina línguas e traz de volta os fugitivos.</p></div></article>
-<article class="c " style="--p:1.5"><div class="f"><img src="img/valefor.webp" alt="Valefor"></div><div class="k"><h3>Valefor</h3><p class="papel">Duque. 150%</p><p>Besta curvada de grandes presas. Tenta os homens ao roubo.</p></div></article>
-<article class="c " style="--p:1.5"><div class="f"><img src="img/barbatos.webp" alt="Barbatos"></div><div class="k"><h3>Barbatos</h3><p class="papel">Duque. 150%</p><p>Fera alada com trombeta e estandarte. Entende a voz dos animais.</p></div></article>
-<article class="c " style="--p:1.45"><div class="f"><img src="img/samigina.webp" alt="Samigina"></div><div class="k"><h3>Samigina</h3><p class="papel">Marquês. 145%</p><p>Cavalo escamoso e figura de manto rubro. Dá notícia das almas dos mortos.</p></div></article>
-<article class="c " style="--p:1.45"><div class="f"><img src="img/amon.webp" alt="Amon"></div><div class="k"><h3>Amon</h3><p class="papel">Marquês. 145%</p><p>Ancião enrolado em serpente. Conhece passado e futuro e reconcilia amigos.</p></div></article>
-<article class="c " style="--p:1.45"><div class="f"><img src="img/marbas.webp" alt="Marbas"></div><div class="k"><h3>Marbas</h3><p class="papel">Presidente. 145%</p><p>Leão de rosto humano. Revela segredos, causa e cura doenças.</p></div></article>
+<article class="c " style="--p:1.75"><div class="f"><button class="ver" type="button" aria-label="Ver Bael em tamanho real"><img src="img/bael.webp" alt="Bael"></button></div><div class="k"><h3>Bael</h3><p class="papel">Rei. 175%</p><p>Cabeça coroada sobre patas de aranha. Na tradição, concede a invisibilidade.</p></div></article>
+<article class="c " style="--p:1.65"><div class="f"><button class="ver" type="button" aria-label="Ver Vassago em tamanho real"><img src="img/vassago.webp" alt="Vassago"></button></div><div class="k"><h3>Vassago</h3><p class="papel">Príncipe. 165%</p><p>Arauto cadavérico de cauda serpentina, com corvo. Revela passado, futuro e coisas perdidas.</p></div></article>
+<article class="c " style="--p:1.5"><div class="f"><button class="ver" type="button" aria-label="Ver Agares em tamanho real"><img src="img/agares.webp" alt="Agares"></button></div><div class="k"><h3>Agares</h3><p class="papel">Duque. 150%</p><p>Leão de chifres, asas e cauda de réptil. Ensina línguas e traz de volta os fugitivos.</p></div></article>
+<article class="c " style="--p:1.5"><div class="f"><button class="ver" type="button" aria-label="Ver Valefor em tamanho real"><img src="img/valefor.webp" alt="Valefor"></button></div><div class="k"><h3>Valefor</h3><p class="papel">Duque. 150%</p><p>Besta curvada de grandes presas. Tenta os homens ao roubo.</p></div></article>
+<article class="c " style="--p:1.5"><div class="f"><button class="ver" type="button" aria-label="Ver Barbatos em tamanho real"><img src="img/barbatos.webp" alt="Barbatos"></button></div><div class="k"><h3>Barbatos</h3><p class="papel">Duque. 150%</p><p>Fera alada com trombeta e estandarte. Entende a voz dos animais.</p></div></article>
+<article class="c " style="--p:1.45"><div class="f"><button class="ver" type="button" aria-label="Ver Samigina em tamanho real"><img src="img/samigina.webp" alt="Samigina"></button></div><div class="k"><h3>Samigina</h3><p class="papel">Marquês. 145%</p><p>Cavalo escamoso e figura de manto rubro. Dá notícia das almas dos mortos.</p></div></article>
+<article class="c " style="--p:1.45"><div class="f"><button class="ver" type="button" aria-label="Ver Amon em tamanho real"><img src="img/amon.webp" alt="Amon"></button></div><div class="k"><h3>Amon</h3><p class="papel">Marquês. 145%</p><p>Ancião enrolado em serpente. Conhece passado e futuro e reconcilia amigos.</p></div></article>
+<article class="c " style="--p:1.45"><div class="f"><button class="ver" type="button" aria-label="Ver Marbas em tamanho real"><img src="img/marbas.webp" alt="Marbas"></button></div><div class="k"><h3>Marbas</h3><p class="papel">Presidente. 145%</p><p>Leão de rosto humano. Revela segredos, causa e cura doenças.</p></div></article>
 </div>
 </section>
 
@@ -156,22 +167,22 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <section class="w faixa">
 <div class="tit"><h2>Espíritos menores</h2><p>A corte de Paimon, de 45% a 65% da altura de um herói</p></div>
 <div class="g menores">
-<article class="c comz" style="--p:0.5"><div class="f"><img src="img/zalanes.webp" alt="Zalanes"></div><span class="z"><img src="img/zalanes.webp" alt=""></span><div class="k"><h3>Zalanes</h3><p class="papel">50%</p><p>Bufão de emboscada: os guizos avisam antes da investida.</p></div></article>
-<article class="c comz" style="--p:0.5"><div class="f"><img src="img/rukum.webp" alt="Rukum"></div><span class="z"><img src="img/rukum.webp" alt=""></span><div class="k"><h3>Rukum</h3><p class="papel">50%</p><p>Ave-réptil que mergulha do poleiro em rasante.</p></div></article>
-<article class="c comz" style="--p:0.55"><div class="f"><img src="img/ugola.webp" alt="Ugola"></div><span class="z"><img src="img/ugola.webp" alt=""></span><div class="k"><h3>Ugola</h3><p class="papel">55%</p><p>Muitas bocas, que inflam antes do grito.</p></div></article>
-<article class="c comz" style="--p:0.6"><div class="f"><img src="img/ebaron.webp" alt="Ebaron"></div><span class="z"><img src="img/ebaron.webp" alt=""></span><div class="k"><h3>Ebaron</h3><p class="papel">60%</p><p>Espectro que sai da parede. Só é ferido quando sólido.</p></div></article>
-<article class="c comz" style="--p:0.6"><div class="f"><img src="img/aglafos.webp" alt="Aglafos"></div><span class="z"><img src="img/aglafos.webp" alt=""></span><div class="k"><h3>Aglafos</h3><p class="papel">60%</p><p>Anjo de capuz vazio, que mergulha do alto após um halo.</p></div></article>
-<article class="c comz" style="--p:0.6"><div class="f"><img src="img/agafali.webp" alt="Agafali"></div><span class="z"><img src="img/agafali.webp" alt=""></span><div class="k"><h3>Agafali</h3><p class="papel">60%</p><p>Monge de quatro braços. Lança projéteis altos e baixos.</p></div></article>
-<article class="c comz" style="--p:0.6"><div class="f"><img src="img/dison.webp" alt="Dison"></div><span class="z"><img src="img/dison.webp" alt=""></span><div class="k"><h3>Dison</h3><p class="papel">60%</p><p>Dois torsos em um corpo. Ataca para os dois lados.</p></div></article>
-<article class="c comz" style="--p:0.6"><div class="f"><img src="img/achaniel.webp" alt="Achaniel"></div><span class="z"><img src="img/achaniel.webp" alt=""></span><div class="k"><h3>Achaniel</h3><p class="papel">60%</p><p>Asas cobertas de olhos, que disparam feixes diagonais.</p></div></article>
-<article class="c comz" style="--p:0.55"><div class="f"><img src="img/sudoron.webp" alt="Sudoron"></div><span class="z"><img src="img/sudoron.webp" alt=""></span><div class="k"><h3>Sudoron</h3><p class="papel">55%</p><p>Bode viajante que lança gotas alquímicas da taça.</p></div></article>
-<article class="c comz" style="--p:0.65"><div class="f"><img src="img/kabersa.webp" alt="Kabersa"></div><span class="z"><img src="img/kabersa.webp" alt=""></span><div class="k"><h3>Kabersa</h3><p class="papel">65%</p><p>Bruto da balança. Seu golpe faz o piso tremer.</p></div></article>
-<article class="c comz" style="--p:0.55"><div class="f"><img src="img/came.webp" alt="Came"></div><span class="z"><img src="img/came.webp" alt=""></span><div class="k"><h3>Came</h3><p class="papel">55%</p><p>Penitente de chifres, que agarra pela borda das pontes.</p></div></article>
-<article class="c comz" style="--p:0.45"><div class="f"><img src="img/roffles.webp" alt="Roffles"></div><span class="z"><img src="img/roffles.webp" alt=""></span><div class="k"><h3>Roffles</h3><p class="papel">45%</p><p>Leão de rosto aflito, que salta entre plataformas.</p></div></article>
-<article class="c comz" style="--p:0.55"><div class="f"><img src="img/menolik.webp" alt="Menolik"></div><span class="z"><img src="img/menolik.webp" alt=""></span><div class="k"><h3>Menolik</h3><p class="papel">55%</p><p>Harpia que derrama partículas mágicas do alto.</p></div></article>
-<article class="c comz" style="--p:0.5"><div class="f"><img src="img/tacaros.webp" alt="Tacaros"></div><span class="z"><img src="img/tacaros.webp" alt=""></span><div class="k"><h3>Tacaros</h3><p class="papel">50%</p><p>Santo com asas de mariposa, em voo de zigue-zague.</p></div></article>
-<article class="c comz" style="--p:0.55"><div class="f"><img src="img/astolit.webp" alt="Astolit"></div><span class="z"><img src="img/astolit.webp" alt=""></span><div class="k"><h3>Astolit</h3><p class="papel">55%</p><p>Esqueleto de manto verde. Ataca com garras e recua.</p></div></article>
-<article class="c comz" style="--p:0.65"><div class="f"><img src="img/sperion.webp" alt="Sperion"></div><span class="z"><img src="img/sperion.webp" alt=""></span><div class="k"><h3>Sperion</h3><p class="papel">65%</p><p>Corvo bispo. Papel em aberto.</p></div></article>
+<article class="c comz" style="--p:0.5"><div class="f"><button class="ver" type="button" aria-label="Ver Zalanes em tamanho real"><img src="img/zalanes.webp" alt="Zalanes"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/zalanes.webp" alt=""></button><div class="k"><h3>Zalanes</h3><p class="papel">50%</p><p>Bufão de emboscada: os guizos avisam antes da investida.</p></div></article>
+<article class="c comz" style="--p:0.5"><div class="f"><button class="ver" type="button" aria-label="Ver Rukum em tamanho real"><img src="img/rukum.webp" alt="Rukum"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/rukum.webp" alt=""></button><div class="k"><h3>Rukum</h3><p class="papel">50%</p><p>Ave-réptil que mergulha do poleiro em rasante.</p></div></article>
+<article class="c comz" style="--p:0.55"><div class="f"><button class="ver" type="button" aria-label="Ver Ugola em tamanho real"><img src="img/ugola.webp" alt="Ugola"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/ugola.webp" alt=""></button><div class="k"><h3>Ugola</h3><p class="papel">55%</p><p>Muitas bocas, que inflam antes do grito.</p></div></article>
+<article class="c comz" style="--p:0.6"><div class="f"><button class="ver" type="button" aria-label="Ver Ebaron em tamanho real"><img src="img/ebaron.webp" alt="Ebaron"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/ebaron.webp" alt=""></button><div class="k"><h3>Ebaron</h3><p class="papel">60%</p><p>Espectro que sai da parede. Só é ferido quando sólido.</p></div></article>
+<article class="c comz" style="--p:0.6"><div class="f"><button class="ver" type="button" aria-label="Ver Aglafos em tamanho real"><img src="img/aglafos.webp" alt="Aglafos"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/aglafos.webp" alt=""></button><div class="k"><h3>Aglafos</h3><p class="papel">60%</p><p>Anjo de capuz vazio, que mergulha do alto após um halo.</p></div></article>
+<article class="c comz" style="--p:0.6"><div class="f"><button class="ver" type="button" aria-label="Ver Agafali em tamanho real"><img src="img/agafali.webp" alt="Agafali"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/agafali.webp" alt=""></button><div class="k"><h3>Agafali</h3><p class="papel">60%</p><p>Monge de quatro braços. Lança projéteis altos e baixos.</p></div></article>
+<article class="c comz" style="--p:0.6"><div class="f"><button class="ver" type="button" aria-label="Ver Dison em tamanho real"><img src="img/dison.webp" alt="Dison"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/dison.webp" alt=""></button><div class="k"><h3>Dison</h3><p class="papel">60%</p><p>Dois torsos em um corpo. Ataca para os dois lados.</p></div></article>
+<article class="c comz" style="--p:0.6"><div class="f"><button class="ver" type="button" aria-label="Ver Achaniel em tamanho real"><img src="img/achaniel.webp" alt="Achaniel"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/achaniel.webp" alt=""></button><div class="k"><h3>Achaniel</h3><p class="papel">60%</p><p>Asas cobertas de olhos, que disparam feixes diagonais.</p></div></article>
+<article class="c comz" style="--p:0.55"><div class="f"><button class="ver" type="button" aria-label="Ver Sudoron em tamanho real"><img src="img/sudoron.webp" alt="Sudoron"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/sudoron.webp" alt=""></button><div class="k"><h3>Sudoron</h3><p class="papel">55%</p><p>Bode viajante que lança gotas alquímicas da taça.</p></div></article>
+<article class="c comz" style="--p:0.65"><div class="f"><button class="ver" type="button" aria-label="Ver Kabersa em tamanho real"><img src="img/kabersa.webp" alt="Kabersa"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/kabersa.webp" alt=""></button><div class="k"><h3>Kabersa</h3><p class="papel">65%</p><p>Bruto da balança. Seu golpe faz o piso tremer.</p></div></article>
+<article class="c comz" style="--p:0.55"><div class="f"><button class="ver" type="button" aria-label="Ver Came em tamanho real"><img src="img/came.webp" alt="Came"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/came.webp" alt=""></button><div class="k"><h3>Came</h3><p class="papel">55%</p><p>Penitente de chifres, que agarra pela borda das pontes.</p></div></article>
+<article class="c comz" style="--p:0.45"><div class="f"><button class="ver" type="button" aria-label="Ver Roffles em tamanho real"><img src="img/roffles.webp" alt="Roffles"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/roffles.webp" alt=""></button><div class="k"><h3>Roffles</h3><p class="papel">45%</p><p>Leão de rosto aflito, que salta entre plataformas.</p></div></article>
+<article class="c comz" style="--p:0.55"><div class="f"><button class="ver" type="button" aria-label="Ver Menolik em tamanho real"><img src="img/menolik.webp" alt="Menolik"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/menolik.webp" alt=""></button><div class="k"><h3>Menolik</h3><p class="papel">55%</p><p>Harpia que derrama partículas mágicas do alto.</p></div></article>
+<article class="c comz" style="--p:0.5"><div class="f"><button class="ver" type="button" aria-label="Ver Tacaros em tamanho real"><img src="img/tacaros.webp" alt="Tacaros"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/tacaros.webp" alt=""></button><div class="k"><h3>Tacaros</h3><p class="papel">50%</p><p>Santo com asas de mariposa, em voo de zigue-zague.</p></div></article>
+<article class="c comz" style="--p:0.55"><div class="f"><button class="ver" type="button" aria-label="Ver Astolit em tamanho real"><img src="img/astolit.webp" alt="Astolit"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/astolit.webp" alt=""></button><div class="k"><h3>Astolit</h3><p class="papel">55%</p><p>Esqueleto de manto verde. Ataca com garras e recua.</p></div></article>
+<article class="c comz" style="--p:0.65"><div class="f"><button class="ver" type="button" aria-label="Ver Sperion em tamanho real"><img src="img/sperion.webp" alt="Sperion"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/sperion.webp" alt=""></button><div class="k"><h3>Sperion</h3><p class="papel">65%</p><p>Corvo bispo. Papel em aberto.</p></div></article>
 </div>
 </section>
 
@@ -188,24 +199,24 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <div class="tit" style="margin:0"><h2>Novas criaturas</h2><p>Propostas para outras fases, fora da corte de Paimon</p></div>
 <p class="papel sub">Folclore do Oriente Médio</p>
 <div class="g oriente">
-<article class="c " style="--p:1.8"><div class="f"><img src="img/zawbaa.webp" alt="Zawba’a, redemoinho com cabeças de touro, águia, leão e rei"></div><div class="k"><h3>Zawba’a</h3><p class="papel">Chefe. 180%</p><p>Rei djinn dos redemoinhos. Cada uma das quatro cabeças acende antes do seu ataque.</p></div></article>
-<article class="c " style="--p:1.5"><div class="f"><img src="img/hilhal.webp" alt="Al-Hilhal"></div><div class="k"><h3>Al-Hilhal</h3><p class="papel">Miniboss. 150%</p><p>Cão djinn de pelo que goteja sangue. Investe e deixa poças que retardam o passo.</p></div></article>
-<article class="c " style="--p:0.9"><div class="f"><img src="img/ghul.webp" alt="Ghul"></div><div class="k"><h3>Ghul</h3><p class="papel">Inimigo comum. 90%</p><p>Devorador da necrópole. A terra treme antes de ele emergir.</p></div></article>
-<article class="c " style="--p:0.6"><div class="f"><img src="img/nasnas.webp" alt="Nasnas"></div><div class="k"><h3>Nasnas</h3><p class="papel">Inimigo comum. 60%</p><p>Meio homem de uma perna só, que ataca aos saltos.</p></div></article>
+<article class="c " style="--p:1.8"><div class="f"><button class="ver" type="button" aria-label="Ver Zawba’a em tamanho real"><img src="img/zawbaa.webp" alt="Zawba’a, redemoinho com cabeças de touro, águia, leão e rei"></button></div><div class="k"><h3>Zawba’a</h3><p class="papel">Chefe. 180%</p><p>Rei djinn dos redemoinhos. Cada uma das quatro cabeças acende antes do seu ataque.</p></div></article>
+<article class="c " style="--p:1.5"><div class="f"><button class="ver" type="button" aria-label="Ver Al-Hilhal em tamanho real"><img src="img/hilhal.webp" alt="Al-Hilhal"></button></div><div class="k"><h3>Al-Hilhal</h3><p class="papel">Miniboss. 150%</p><p>Cão djinn de pelo que goteja sangue. Investe e deixa poças que retardam o passo.</p></div></article>
+<article class="c " style="--p:0.9"><div class="f"><button class="ver" type="button" aria-label="Ver Ghul em tamanho real"><img src="img/ghul.webp" alt="Ghul"></button></div><div class="k"><h3>Ghul</h3><p class="papel">Inimigo comum. 90%</p><p>Devorador da necrópole. A terra treme antes de ele emergir.</p></div></article>
+<article class="c " style="--p:0.6"><div class="f"><button class="ver" type="button" aria-label="Ver Nasnas em tamanho real"><img src="img/nasnas.webp" alt="Nasnas"></button></div><div class="k"><h3>Nasnas</h3><p class="papel">Inimigo comum. 60%</p><p>Meio homem de uma perna só, que ataca aos saltos.</p></div></article>
 </div>
 <p class="papel sub">Alquimia</p>
 <div class="alq">
-<article class="c " style="--p:2.5"><div class="f"><img src="img/sapo.webp" alt="Sapo do nigredo"></div><div class="k"><h3>Sapo do nigredo</h3><p class="papel">Chefe imóvel. 250%</p><p>A putrefação da matéria. Solta vapores e varre o piso com a língua. Suba no dorso e destrua os parasitas.</p></div></article>
+<article class="c " style="--p:2.5"><div class="f"><button class="ver" type="button" aria-label="Ver Sapo do nigredo em tamanho real"><img src="img/sapo.webp" alt="Sapo do nigredo"></button></div><div class="k"><h3>Sapo do nigredo</h3><p class="papel">Chefe imóvel. 250%</p><p>A putrefação da matéria. Solta vapores e varre o piso com a língua. Suba no dorso e destrua os parasitas.</p></div></article>
 <div>
-<article class="c " style="--p:0.95"><div class="f"><img src="img/ouroboros.webp" alt="Ouroboros"></div><div class="k"><h3>Ouroboros</h3><p class="papel">Chefe. Anel de 95%, corpo de 300%</p><p>Dragão de oito segmentos quebráveis. Regenera um deles ao morder a cauda.</p></div></article>
-<article class="c sempre" style="--p:0.45"><div class="f"><img src="img/diabo.webp" alt="Diabo na garrafa"></div><span class="z"><img src="img/diabo.webp" alt=""></span><div class="k"><h3>Diabo na garrafa</h3><p class="papel">Surpresa. 45%</p><p>O selo pisca antes de ele escapar.</p></div></article>
-<article class="c sempre" style="--p:0.3"><div class="f"><img src="img/homunculo.webp" alt="Homúnculo"></div><span class="z"><img src="img/homunculo.webp" alt=""></span><div class="k"><h3>Homúnculo</h3><p class="papel">Especial. 30%</p><p>Um pulso do frasco encolhe o herói.</p></div></article>
+<article class="c " style="--p:0.95"><div class="f"><button class="ver" type="button" aria-label="Ver Ouroboros em tamanho real"><img src="img/ouroboros.webp" alt="Ouroboros"></button></div><div class="k"><h3>Ouroboros</h3><p class="papel">Chefe. Anel de 95%, corpo de 300%</p><p>Dragão de oito segmentos quebráveis. Regenera um deles ao morder a cauda.</p></div></article>
+<article class="c sempre" style="--p:0.45"><div class="f"><button class="ver" type="button" aria-label="Ver Diabo na garrafa em tamanho real"><img src="img/diabo.webp" alt="Diabo na garrafa"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/diabo.webp" alt=""></button><div class="k"><h3>Diabo na garrafa</h3><p class="papel">Surpresa. 45%</p><p>O selo pisca antes de ele escapar.</p></div></article>
+<article class="c sempre" style="--p:0.3"><div class="f"><button class="ver" type="button" aria-label="Ver Homúnculo em tamanho real"><img src="img/homunculo.webp" alt="Homúnculo"></button></div><button class="z ver" type="button" tabindex="-1" aria-hidden="true"><img src="img/homunculo.webp" alt=""></button><div class="k"><h3>Homúnculo</h3><p class="papel">Especial. 30%</p><p>Um pulso do frasco encolhe o herói.</p></div></article>
 </div>
 </div>
 <p class="papel sub">Bestiário medieval</p>
 <div class="g medieval">
-<article class="c " style="--p:1.4"><div class="f"><img src="img/manticora.webp" alt="Mantícora"></div><div class="k"><h3>Mantícora</h3><p class="papel">Miniboss. 140%</p><p>Dá saltos longos e arma a cauda antes de lançar espinhos.</p></div></article>
-<article class="c " style="--p:1.3"><div class="f"><img src="img/bonnacon.webp" alt="Bonnacon"></div><div class="k"><h3>Bonnacon</h3><p class="papel">Perigo móvel. 130%</p><p>Foge do herói e deixa um rastro ardente no piso. Ataque pela frente, onde os chifres curvos não ferem.</p></div></article>
+<article class="c " style="--p:1.4"><div class="f"><button class="ver" type="button" aria-label="Ver Mantícora em tamanho real"><img src="img/manticora.webp" alt="Mantícora"></button></div><div class="k"><h3>Mantícora</h3><p class="papel">Miniboss. 140%</p><p>Dá saltos longos e arma a cauda antes de lançar espinhos.</p></div></article>
+<article class="c " style="--p:1.3"><div class="f"><button class="ver" type="button" aria-label="Ver Bonnacon em tamanho real"><img src="img/bonnacon.webp" alt="Bonnacon"></button></div><div class="k"><h3>Bonnacon</h3><p class="papel">Perigo móvel. 130%</p><p>Foge do herói e deixa um rastro ardente no piso. Ataque pela frente, onde os chifres curvos não ferem.</p></div></article>
 </div>
 </section>
 
@@ -221,20 +232,42 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <div class="w faixa">
 <div class="tit"><h2>Heróis</h2><p>Alquimistas, cabalistas e magos eruditos. Todos a 100%</p></div>
 <div class="g" style="--w:.78">
-<article class="c gr" style="--p:1"><div class="f"><img src="img/maria.webp" alt="Maria a Judia"></div><div class="k"><h3>Maria a Judia</h3><p class="papel">Alquimista da tradição antiga, heroína da fase de Paimon</p><p>Atlética, de túnica clara drapeada, manto índigo, véu, bolsas e frascos.</p><p><b>Combate:</b> arremesso de elixires, reações alquímicas e movimentos ágeis.</p></div></article>
-<article class="c gr" style="--p:1"><div class="f"><img src="img/abramelin.webp" alt="Abramelin"></div><div class="k"><h3>Abramelin</h3><p class="papel">Cabalista, herói da fase de Paimon</p><p>Erudito de manto azul e púrpura, cabeça coberta, com livro e diagramas mágicos.</p><p><b>Combate:</b> selos, projéteis místicos, proteção e efeitos de área.</p></div></article>
+<article class="c gr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Maria a Judia em tamanho real"><img src="img/maria.webp" alt="Maria a Judia"></button></div><div class="k"><h3>Maria a Judia</h3><p class="papel">Alquimista da tradição antiga, heroína da fase de Paimon</p><p>Atlética, de túnica clara drapeada, manto índigo, véu, bolsas e frascos.</p><p><b>Combate:</b> arremesso de elixires, reações alquímicas e movimentos ágeis.</p></div></article>
+<article class="c gr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Abramelin em tamanho real"><img src="img/abramelin.webp" alt="Abramelin"></button></div><div class="k"><h3>Abramelin</h3><p class="papel">Cabalista, herói da fase de Paimon</p><p>Erudito de manto azul e púrpura, cabeça coberta, com livro e diagramas mágicos.</p><p><b>Combate:</b> selos, projéteis místicos, proteção e efeitos de área.</p></div></article>
 </div>
 <div class="g sete">
-<article class="c " style="--p:1"><div class="f"><img src="img/arabe.webp" alt="Al-Razi"></div><div class="k"><h3>Al-Razi</h3><p class="papel">Médico e alquimista persa</p><p>Do mundo islâmico medieval, com frascos e astrolábio.</p></div></article>
-<article class="c " style="--p:1"><div class="f"><img src="img/europeu.webp" alt="Anselmo de Pádua"></div><div class="k"><h3>Anselmo de Pádua</h3><p class="papel">Mago erudito</p><p>Entre a Idade Média e o Renascimento, de capa e medalhão.</p></div></article>
-<article class="c " style="--p:1"><div class="f"><img src="img/dee.webp" alt="John Dee"></div><div class="k"><h3>John Dee</h3><p class="papel">Erudito elisabetano</p><p>Traz um livro e um espelho negro.</p></div></article>
-<article class="c " style="--p:1"><div class="f"><img src="img/paracelso.webp" alt="Paracelso"></div><div class="k"><h3>Paracelso</h3><p class="papel">Médico e alquimista</p><p>Leva bolsa e frascos no cinto.</p></div></article>
-<article class="c " style="--p:1"><div class="f"><img src="img/agripa.webp" alt="Agripa"></div><div class="k"><h3>Agripa</h3><p class="papel">Filósofo do oculto</p><p>De manto rubro e livro aberto.</p></div></article>
-<article class="c " style="--p:1"><div class="f"><img src="img/flamel.webp" alt="Nicolas Flamel"></div><div class="k"><h3>Nicolas Flamel</h3><p class="papel">Escriba parisiense</p><p>Na lenda, tem a pedra filosofal na mão.</p></div></article>
-<article class="c " style="--p:1"><div class="f"><img src="img/lulio.webp" alt="Ramon Llull"></div><div class="k"><h3>Ramon Llull</h3><p class="papel">Filósofo maiorquino</p><p>Com livro e disco de círculos concêntricos.</p></div></article>
+<article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Al-Razi em tamanho real"><img src="img/arabe.webp" alt="Al-Razi"></button></div><div class="k"><h3>Al-Razi</h3><p class="papel">Médico e alquimista persa</p><p>Do mundo islâmico medieval, com frascos e astrolábio.</p></div></article>
+<article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Anselmo de Pádua em tamanho real"><img src="img/europeu.webp" alt="Anselmo de Pádua"></button></div><div class="k"><h3>Anselmo de Pádua</h3><p class="papel">Mago erudito</p><p>Entre a Idade Média e o Renascimento, de capa e medalhão.</p></div></article>
+<article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver John Dee em tamanho real"><img src="img/dee.webp" alt="John Dee"></button></div><div class="k"><h3>John Dee</h3><p class="papel">Erudito elisabetano</p><p>Traz um livro e um espelho negro.</p></div></article>
+<article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Paracelso em tamanho real"><img src="img/paracelso.webp" alt="Paracelso"></button></div><div class="k"><h3>Paracelso</h3><p class="papel">Médico e alquimista</p><p>Leva bolsa e frascos no cinto.</p></div></article>
+<article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Agripa em tamanho real"><img src="img/agripa.webp" alt="Agripa"></button></div><div class="k"><h3>Agripa</h3><p class="papel">Filósofo do oculto</p><p>De manto rubro e livro aberto.</p></div></article>
+<article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Nicolas Flamel em tamanho real"><img src="img/flamel.webp" alt="Nicolas Flamel"></button></div><div class="k"><h3>Nicolas Flamel</h3><p class="papel">Escriba parisiense</p><p>Na lenda, tem a pedra filosofal na mão.</p></div></article>
+<article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Ramon Llull em tamanho real"><img src="img/lulio.webp" alt="Ramon Llull"></button></div><div class="k"><h3>Ramon Llull</h3><p class="papel">Filósofo maiorquino</p><p>Com livro e disco de círculos concêntricos.</p></div></article>
 </div>
 <p class="nota">Pré-produção. Ataques são propostas e as habilidades dos sete heróis acima ainda não foram definidas. As novas criaturas ainda dependem de aprovação e teste. A escala dos senhores da Goécia e a altura individual de cada espírito são sugestões deste pôster. As lupas mostram figuras ampliadas, fora da escala.</p>
 </div>
 </section>
+
+<dialog id="popup" aria-labelledby="pnome">
+<button type="button" id="fechar" aria-label="Fechar">×</button>
+<h2 id="pnome"></h2><p id="ppapel"></p>
+<img id="pimg" src="img/paimon.webp" alt="">
+</dialog>
+<script>
+{
+const d=document.getElementById('popup'),nome=document.getElementById('pnome'),papel=document.getElementById('ppapel'),img=document.getElementById('pimg');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.ver');if(!b)return;
+  const card=b.closest('.c,.rainha'),i=b.querySelector('img');
+  nome.textContent=b.dataset.nome||card.querySelector('h2,h3').textContent;
+  papel.textContent=b.dataset.papel||card.querySelector('.papel').textContent;
+  img.src=i.getAttribute('src');img.alt=i.alt||nome.textContent;
+  d.showModal();d.scrollTop=0;
+});
+document.getElementById('fechar').addEventListener('click',()=>d.close());
+d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+}
+</script>
 </body>
 </html>

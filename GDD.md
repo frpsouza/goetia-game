@@ -1,0 +1,24 @@
+# Goétia — Game Design Document
+**Versão:** 0.1 (pré-produção). Título de trabalho.
+
+## Conceito
+Jogo original de ação lateral e beat 'em up, em que alquimistas e magos atravessam domínios demoníacos inspirados na literatura solomônica. O imaginário visual aproxima manuscritos medievais, gravuras antigas, culturas do Mediterrâneo e do Levante e retratos de eruditos medievais e renascentistas. A obra é uma ficção; as criaturas e mecânicas são adaptações criativas, não descrições históricas exatas.
+
+## Pilares
+- Combate mágico de leitura clara, com silhuetas distintas, ataques telegrafados e janelas de vulnerabilidade.
+- Progressão lateral por corredores, plataformas e arenas; chefes marcam a conquista de cada área.
+- Pixel art original de inspiração arcade 16 bits sem copiar jogos existentes.
+- Heróis visualmente associados a tradições históricas de alquimia e erudição, não a arquétipos de RPG moderno.
+- Bestiário grotesco, fantástico e variado; hierarquia visual de poder.
+
+## Personagens
+Maria a Judia e Abramelin são os dois heróis da fase de Paimon. Há conceitos adicionais para um alquimista árabe, um mago europeu e figuras inspiradas em John Dee, Paracelso, Agripa, Nicolas Flamel e Ramon Llull. Ver [personagens](docs/characters.md).
+
+## Fase de Paimon
+Espíritos inferiores → Bebal → espíritos inferiores → Abalam → espíritos inferiores → Paimon. Bebal e Abalam **nunca** são enfrentados juntos nem reaparecem no combate final. Paimon é uma mulher na adaptação, montada num dromedário, lançando encantamentos astrais e invocando espíritos menores. Ver [mapa narrativo](docs/levels/paimon.md).
+
+## Direção artística e combate
+Ver [arte](docs/art-direction.md), [bestiário](docs/bestiary.md) e [combate](docs/combat.md).
+
+## Escopo técnico inicial (proposta, não implementação)
+Primeiro marco: protótipo jogável de uma fase, com movimento lateral, salto/desvio, ataque básico e magia, colisão, vida, inimigos, transições de arenas e chefe. A escolha de motor, resolução interna, taxa de quadros, controles e modo solo/cooperativo permanece aberta. As imagens atuais são conceitos, não spritesheets finais recortados e alinhados. Antes de implementar, separar assets de produção e confirmar decisões com o responsável pelo projeto.

@@ -1,0 +1,11 @@
+# Instruções para agentes
+- Leia GDD.md e docs/ antes de fazer alterações estruturais.
+- O projeto é um jogo original de ação lateral inspirado na Goécia. Não copie interfaces, sprites, níveis ou personagens de jogos comerciais.
+- Preserve as decisões explícitas: o cabalista chama-se Abramelin; Paimon é mulher, é a maior figura do combate e invoca espíritos menores; Bebal e Abalam são minibosses individuais em trechos separados.
+- Fase: espíritos menores, Bebal, espíritos menores, Abalam, espíritos menores, Paimon.
+- Não use os mockups antigos de encontro duplo como especificação de gameplay.
+- Mantenha uma estética historicamente informada: alquimistas, manuscritos, vestuário medieval/renascentista; evite clichês modernos de fantasia.
+- Documente hipóteses como propostas; confirme decisões relevantes de motor, controles e escala.
+- Não altere nem apague artes originais; produza versões derivadas em pasta separada, com nomes e descrição.
+- Não apresente conceitos como assets prontos para execução. Teste e descreva limitações de qualquer implementação.
+- Não conceda licença de terceiros ou publique credenciais. Preserve a licença indefinida até orientação do proprietário.

@@ -35,3 +35,6 @@ Galeria de 21 estudos em PNG e uma animação GIF, preservados em seus formatos 
 - [archive/bebal-abalam-duo-study.png](archive/bebal-abalam-duo-study.png) — estudo histórico, não usar como especificação do nível atual
 
 **Revisão:** Bebal e Abalam são enfrentados separadamente durante a fase. Os mockups de luta dupla ou com os dois junto a Paimon estão superados. O nome definitivo do cabalista é Abramelin, mesmo que imagens antigas tenham outro rótulo. O panorama completo da fase mostra a progressão vigente em três faixas de leitura.
+
+## Material derivado
+- [posters/poster-personagens.png](posters/poster-personagens.png): pôster com fichas dos personagens (3000 × 4243 px), montado com recortes dos catálogos originais. A escala dos senhores da Goécia e a altura individual dos espíritos são propostas.

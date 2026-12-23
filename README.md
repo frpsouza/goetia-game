@@ -31,6 +31,10 @@ Repositório público para consulta e desenvolvimento. Nenhuma licença de reuti
 
 [Planta de implementação e ondas de inimigos (proposta)](docs/levels/paimon-layout.md).
 
+## Pôster dos personagens
+
+[Abrir o pôster em tamanho original](assets/posters/poster-personagens.png): demônios em cima, heróis embaixo, na mesma escala.
+
 ## Galeria do projeto
 
 ![Mockup da luta final de Paimon](assets/mockups/paimon-final-boss.png)

@@ -1,0 +1,598 @@
+{
+  "version": 1,
+  "description": "Atlas preliminar de cinco poses por criatura; células uniformes individuais, referência de 64 px por herói. Escalas propostas, animações de demonstração; não são hitboxes ou padrões completos.",
+  "creatures": [
+    {
+      "id": "ghul",
+      "name": "Ghul",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 58,
+      "frameWidth": 84,
+      "frameHeight": 76,
+      "origin": {
+        "x": 42,
+        "y": 71
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            150
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "Ghul mantém a areia junto aos pés em todas as poses; separar o efeito de emergência antes da versão final.",
+      "atlas": "atlas/ghul.png",
+      "preview": "preview/ghul.gif",
+      "sourceSheet": "source/ghul-nasnas.png"
+    },
+    {
+      "id": "nasnas",
+      "name": "Nasnas",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 38,
+      "frameWidth": 42,
+      "frameHeight": 50,
+      "origin": {
+        "x": 21,
+        "y": 46
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            150
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "Pivô e colisão a validar; poses conceituais.",
+      "atlas": "atlas/nasnas.png",
+      "preview": "preview/nasnas.gif",
+      "sourceSheet": "source/ghul-nasnas.png"
+    },
+    {
+      "id": "homunculo",
+      "name": "Homúnculo",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 19,
+      "frameWidth": 24,
+      "frameHeight": 28,
+      "origin": {
+        "x": 12,
+        "y": 23
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        },
+        "ambient": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            150
+          ],
+          "loop": true
+        }
+      },
+      "note": "Objeto imóvel; motion-a/b são gestos no frasco.",
+      "atlas": "atlas/homunculo.png",
+      "preview": "preview/homunculo.gif",
+      "sourceSheet": "source/frascos.png"
+    },
+    {
+      "id": "diabo-na-garrafa",
+      "name": "Diabo na garrafa",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 29,
+      "frameWidth": 30,
+      "frameHeight": 38,
+      "origin": {
+        "x": 15,
+        "y": 33
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "release"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            200,
+            250
+          ],
+          "loop": true
+        },
+        "release": {
+          "frames": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "durationsMs": [
+            200,
+            250,
+            300,
+            450
+          ],
+          "loop": false
+        }
+      },
+      "note": "Ataque é a libertação do recipiente; não há ciclo de caminhada pós-libertação.",
+      "atlas": "atlas/diabo-na-garrafa.png",
+      "preview": "preview/diabo-na-garrafa.gif",
+      "sourceSheet": "source/frascos.png"
+    },
+    {
+      "id": "manticora",
+      "name": "Mantícora",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 90,
+      "frameWidth": 140,
+      "frameHeight": 98,
+      "origin": {
+        "x": 70,
+        "y": 94
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            150
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "Pivô e colisão a validar; poses conceituais.",
+      "atlas": "atlas/manticora.png",
+      "preview": "preview/manticora.gif",
+      "sourceSheet": "source/feras-medievais.png"
+    },
+    {
+      "id": "bonnacon",
+      "name": "Bonnacon",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 83,
+      "frameWidth": 146,
+      "frameHeight": 102,
+      "origin": {
+        "x": 73,
+        "y": 97
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            150
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "Rastro ardente deve ser entidade separada na implementação.",
+      "atlas": "atlas/bonnacon.png",
+      "preview": "preview/bonnacon.gif",
+      "sourceSheet": "source/feras-medievais.png"
+    },
+    {
+      "id": "al-hilhal",
+      "name": "Al-Hilhal",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 96,
+      "frameWidth": 134,
+      "frameHeight": 108,
+      "origin": {
+        "x": 67,
+        "y": 103
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            150
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "Pivô e colisão a validar; poses conceituais.",
+      "atlas": "atlas/al-hilhal.png",
+      "preview": "preview/al-hilhal.gif",
+      "sourceSheet": "source/djinns.png"
+    },
+    {
+      "id": "zawbaa",
+      "name": "Zawba'a",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 115,
+      "frameWidth": 120,
+      "frameHeight": 124,
+      "origin": {
+        "x": 60,
+        "y": 120
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            150
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "Apenas rajada genérica, animações distintas de cada cabeça a produzir.",
+      "atlas": "atlas/zawbaa.png",
+      "preview": "preview/zawbaa.gif",
+      "sourceSheet": "source/djinns.png"
+    },
+    {
+      "id": "ouroboros",
+      "name": "Ouroboros",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 61,
+      "frameWidth": 74,
+      "frameHeight": 72,
+      "origin": {
+        "x": 37,
+        "y": 67
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            150
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "95% do herói no anel fechado; 300% de comprimento é requisito futuro do corpo articulado, não medido pelo atlas.",
+      "atlas": "atlas/ouroboros.png",
+      "preview": "preview/ouroboros.gif",
+      "sourceSheet": "source/chefes-alquimia.png"
+    },
+    {
+      "id": "sapo-do-nigredo",
+      "name": "Sapo do nigredo",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 160,
+      "frameWidth": 198,
+      "frameHeight": 172,
+      "origin": {
+        "x": 99,
+        "y": 166
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        },
+        "ambient": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            150
+          ],
+          "loop": true
+        }
+      },
+      "note": "Chefe imóvel; motion-a/b são respiração; parasitas têm de ser animados separadamente.",
+      "atlas": "atlas/sapo-do-nigredo.png",
+      "preview": "preview/sapo-do-nigredo.gif",
+      "sourceSheet": "source/chefes-alquimia.png"
+    }
+  ]
+}

@@ -35,7 +35,7 @@ Dez criaturas do folclore do Oriente Médio, dos bestiários medievais e do imag
 - [Bestiário medieval: Mantícora e Bonnacon](../assets/demons/bestiario-medieval.png)
 - [Alquimia: Homúnculo, Diabo na garrafa, Ouroboros e Sapo do nigredo](../assets/demons/criaturas-alquimicas.png)
 
-As imagens são estudos de pose única, com fundo marrom e legendas. Não constituem sprites finais transparentes ou animados; as escalas são metas de jogo. Zawba'a tem quatro cabeças distintas (touro, águia, leão e rei) para comunicar seus quatro ataques. A primeira variante de quatro rostos humanos permanece como estudo anterior.
+As pranchas anteriores são estudos de pose única, com fundo marrom e legendas. Existe agora um [pacote preliminar de atlas e animações](../assets/animations/novas-criaturas/README.md), com cinco poses por criatura, PNGs transparentes e GIFs de demonstração. As escalas são metas de jogo, não medidas definitivas. Zawba'a tem quatro cabeças distintas (touro, águia, leão e rei) para comunicar seus quatro ataques. A primeira variante de quatro rostos humanos permanece como estudo anterior.
 
 | Criatura | Altura | Papel | Posição de ameaça | Padrão de ataque e aviso | Contra-ataque / evasão |
 |---|---:|---|---|---|---|

@@ -46,3 +46,5 @@ Galeria de 27 estudos em PNG e uma animação GIF, preservados em seus formatos 
 
 ## Material derivado
 - [posters/index.html](posters/index.html) ([abrir como página](https://frpsouza.github.io/goetia-game/assets/posters/)): infográfico em HTML, com a legenda ao lado de cada personagem e todos na mesma escala. As imagens em `posters/img/` são recortes dos catálogos originais e `posters/fonts/` traz as fontes (licença SIL OFL). A escala dos senhores da Goécia e a altura individual dos espíritos são propostas.
+
+- [Animações das dez novas criaturas](animations/novas-criaturas/README.md) ([galeria animada](https://frpsouza.github.io/goetia-game/assets/animations/novas-criaturas/)): 50 quadros em dez atlas RGBA, cinco poses por criatura, dez GIFs de demonstração, pranchas-fonte, dimensões e pivôs aproximados em JSON. Material preliminar derivado dos conceitos, sem colisões definidas.

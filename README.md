@@ -1,6 +1,6 @@
 # Goétia — projeto de jogo
 
-Projeto independente de ação lateral e beat 'em up inspirado na tradição literária da Goécia, em Salomão e em alquimistas históricos. Arte original em pixel art de inspiração arcade 16 bits, com imaginário medieval e renascentista.
+Projeto independente de ação e plataforma lateral inspirado na tradição literária da Goécia, em Salomão e em alquimistas históricos. Arte original em pixel art de inspiração arcade 16 bits, com imaginário medieval e renascentista.
 
 **Estado:** pré-produção. Não há jogo executável ainda; sprites e mockups são estudos conceituais.
 
@@ -27,13 +27,13 @@ Repositório público para consulta e desenvolvimento. Nenhuma licença de reuti
 
 ## Mapa da fase
 
-![Panorama da fase de Paimon](assets/levels/paimon-panorama.png)
+![Panorama da fase de Paimon](assets/levels/paimon-panorama-v3.png)
 
-[Planta de implementação e ondas de inimigos (proposta)](docs/levels/paimon-layout.md).
+[Planta de implementação, andares e posicionamento de inimigos (proposta)](docs/levels/paimon-layout.md).
 
 ## Pôster dos personagens
 
-[Abrir o pôster em tamanho original](assets/posters/poster-personagens.png): demônios em cima, heróis embaixo, na mesma escala.
+[Abrir o pôster em HTML](https://raw.githack.com/frpsouza/goetia-game/poster-personagens/assets/posters/index.html): demônios em cima, heróis embaixo, na mesma escala.
 
 ## Galeria do projeto
 

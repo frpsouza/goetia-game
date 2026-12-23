@@ -1,9 +1,9 @@
 # Arte conceitual e estudos
 
-Galeria de 21 estudos em PNG e uma animação GIF, preservados em seus formatos originais. Não são assets de produção: é preciso preparar sprites, animações, transparências e escalas antes de implementar.
+Galeria de 23 estudos em PNG e uma animação GIF, preservados em seus formatos originais. Não são assets de produção: é preciso preparar sprites, animações, transparências e escalas antes de implementar.
 
 ## Estudos de referência
-- [Panorama completo da fase de Paimon](levels/paimon-panorama.png)
+- [Panorama vertical revisado da fase de Paimon](levels/paimon-panorama-v3.png)
 - [Mockup atual da luta de Paimon](mockups/paimon-final-boss.png)
 - [Heróis](heroes/hero-catalogue.png)
 - [Catálogo Goécia](demons/goetia-catalogue.png)
@@ -12,7 +12,9 @@ Galeria de 21 estudos em PNG e uma animação GIF, preservados em seus formatos 
 - [Animação inicial de Bael](animations/bael.gif)
 
 ## Inventário
-- [levels/paimon-panorama.png](levels/paimon-panorama.png)
+- [levels/paimon-panorama-v3.png](levels/paimon-panorama-v3.png) — estudo vigente, redução de escala dos espíritos
+- [levels/paimon-panorama-v2.png](levels/paimon-panorama-v2.png) — estudo de topologia vertical com espíritos superdimensionados
+- [levels/paimon-panorama.png](levels/paimon-panorama.png) — estudo anterior de corredores planos
 - [mockups/paimon-final-boss.png](mockups/paimon-final-boss.png)
 - [demons/paimon-catalogue-b.png](demons/paimon-catalogue-b.png)
 - [demons/goetia-catalogue.png](demons/goetia-catalogue.png)
@@ -34,7 +36,11 @@ Galeria de 21 estudos em PNG e uma animação GIF, preservados em seus formatos 
 - [archive/paimon-early-minibosses.png](archive/paimon-early-minibosses.png) — estudo histórico, não usar como especificação do nível atual
 - [archive/bebal-abalam-duo-study.png](archive/bebal-abalam-duo-study.png) — estudo histórico, não usar como especificação do nível atual
 
+<<<<<<< HEAD
 **Revisão:** Bebal e Abalam são enfrentados separadamente durante a fase. Os mockups de luta dupla ou com os dois junto a Paimon estão superados. O nome definitivo do cabalista é Abramelin, mesmo que imagens antigas tenham outro rótulo. O panorama completo da fase mostra a progressão vigente em três faixas de leitura.
 
 ## Material derivado
-- [posters/poster-personagens.png](posters/poster-personagens.png): pôster com fichas dos personagens (3000 × 4243 px), montado com recortes dos catálogos originais. A escala dos senhores da Goécia e a altura individual dos espíritos são propostas.
+- [posters/index.html](posters/index.html) ([abrir como página](https://raw.githack.com/frpsouza/goetia-game/poster-personagens/assets/posters/index.html)): pôster em HTML com fichas dos personagens. As imagens em `posters/img/` são recortes dos catálogos originais e `posters/fonts/` traz as fontes (licença SIL OFL). A escala dos senhores da Goécia e a altura individual dos espíritos são propostas.
+=======
+**Revisão:** Bebal e Abalam são enfrentados separadamente durante a fase. Os mockups de luta dupla ou com os dois junto a Paimon estão superados. O nome definitivo do cabalista é Abramelin, mesmo que imagens antigas tenham outro rótulo. O panorama v3 mostra a progressão vigente em três faixas de leitura, com rotas verticais e distribuição estratégica de espíritos.
+>>>>>>> origin/main

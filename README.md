@@ -25,6 +25,12 @@ Bebal e Abalam são minibosses **individuais**. Paimon é a chefe final, montada
 Repositório público para consulta e desenvolvimento. Nenhuma licença de reutilização geral foi definida ainda.
 
 
+## Mapa da fase
+
+![Panorama da fase de Paimon](assets/levels/paimon-panorama.png)
+
+[Planta de implementação e ondas de inimigos (proposta)](docs/levels/paimon-layout.md).
+
 ## Galeria do projeto
 
 ![Mockup da luta final de Paimon](assets/mockups/paimon-final-boss.png)

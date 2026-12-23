@@ -44,8 +44,9 @@ header p{max-width:30em;font-size:19px}
 @media(max-width:1240px){
 .corte{grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-column:1/-1;grid-row:1}
 .ficha{padding-top:4px}}
+@media(max-width:385px){:root{--h:78px}}
 @media(max-width:700px){
-.trio{flex-wrap:wrap;gap:14px 10px}.p2{order:0;margin-inline:20px}.sol{bottom:auto;top:calc(var(--h)*.3);width:min(92%,calc(var(--h)*3.6));height:auto;aspect-ratio:1;transform:translateX(-50%);outline:0;clip-path:none}
+.trio{flex-wrap:wrap;gap:14px 10px}.p2{order:0;margin-inline:max(0px,calc(50% - var(--h)*1.65))}.sol{bottom:auto;top:calc(var(--h)*.3);width:min(92%,calc(var(--h)*3.6));height:auto;aspect-ratio:1;transform:translateX(-50%);outline:0;clip-path:none}
 .regua{display:none}.corte{grid-template-columns:minmax(0,1fr);gap:10px}}
 </style>
 <section class="palco">

@@ -1,9 +1,10 @@
 # Arte conceitual e estudos
 
-Galeria de 26 estudos em PNG e uma animação GIF, preservados em seus formatos originais. Não são assets de produção: é preciso preparar sprites, animações, transparências e escalas antes de implementar.
+Galeria de 27 estudos em PNG e uma animação GIF, preservados em seus formatos originais. Não são assets de produção: é preciso preparar sprites, animações, transparências e escalas antes de implementar.
 
 ## Novas criaturas — pranchas conceituais
-- [Folclore do Oriente Médio](demons/folclore-oriente-medio.png)
+- [Folclore do Oriente Médio — versão vigente](demons/folclore-oriente-medio-v2.png)
+- [Folclore do Oriente Médio — estudo anterior](demons/folclore-oriente-medio.png) (quatro rostos humanos de Zawba'a)
 - [Bestiário medieval](demons/bestiario-medieval.png)
 - [Alquimia](demons/criaturas-alquimicas.png)
 

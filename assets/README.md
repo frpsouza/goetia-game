@@ -1,6 +1,11 @@
 # Arte conceitual e estudos
 
-Galeria de 23 estudos em PNG e uma animação GIF, preservados em seus formatos originais. Não são assets de produção: é preciso preparar sprites, animações, transparências e escalas antes de implementar.
+Galeria de 26 estudos em PNG e uma animação GIF, preservados em seus formatos originais. Não são assets de produção: é preciso preparar sprites, animações, transparências e escalas antes de implementar.
+
+## Novas criaturas — pranchas conceituais
+- [Folclore do Oriente Médio](demons/folclore-oriente-medio.png)
+- [Bestiário medieval](demons/bestiario-medieval.png)
+- [Alquimia](demons/criaturas-alquimicas.png)
 
 ## Estudos de referência
 - [Panorama vertical revisado da fase de Paimon](levels/paimon-panorama-v3.png)

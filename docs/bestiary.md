@@ -28,7 +28,14 @@ Catálogos criados para Aglafos, Agafali, Dison, Achaniel, Sudoron, Kabersa, Eba
 Esses são padrões propostos para as 15 criaturas do catálogo, a refinar em playtest. Usar escala de 45–65% dos heróis. Todo ataque deve ser avisado e permitir uma resposta; impedir que trajetórias diferentes cubram simultaneamente todas as rotas. Os inimigos podem reaparecer em outras alturas, mas não devem formar fileiras. Sperion permanece conceito sem função definida.
 
 ## Novas criaturas (proposta)
-Dez criaturas do folclore do Oriente Médio, dos bestiários medievais e do imaginário da alquimia. Ainda não têm arte; função, tamanho e ataques são **propostas a aprovar e testar**. Não pertencem à corte de Paimon e ainda não estão distribuídas na fase, portanto a regra de 45–65% dos espíritos inferiores não se aplica a elas. Altura relativa ao herói (100%).
+Dez criaturas do folclore do Oriente Médio, dos bestiários medievais e do imaginário da alquimia. Têm três pranchas conceituais de sprites em pixel art; função, tamanho e ataques são **propostas a aprovar e testar**. Não pertencem à corte de Paimon e ainda não estão distribuídas na fase, portanto a regra de 45–65% dos espíritos inferiores não se aplica a elas. Altura relativa ao herói (100%).
+
+### Pranchas de sprites
+- [Folclore do Oriente Médio: Ghul, Nasnas, Al-Hilhal e Zawba'a](../assets/demons/folclore-oriente-medio.png)
+- [Bestiário medieval: Mantícora e Bonnacon](../assets/demons/bestiario-medieval.png)
+- [Alquimia: Homúnculo, Diabo na garrafa, Ouroboros e Sapo do nigredo](../assets/demons/criaturas-alquimicas.png)
+
+As imagens são estudos de pose única, com fundo marrom e legendas. Não constituem sprites finais transparentes ou animados; as escalas são metas de jogo. Nesta primeira arte, Zawba'a tem quatro rostos humanos, e a distinção animal das cabeças permanece pendente.
 
 | Criatura | Altura | Papel | Posição de ameaça | Padrão de ataque e aviso | Contra-ataque / evasão |
 |---|---:|---|---|---|---|

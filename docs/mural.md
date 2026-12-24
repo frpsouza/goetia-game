@@ -90,7 +90,7 @@ O autor marca `aprovado` ou `refazer` (com o motivo). Só o autor muda esta tabe
 
 ## Montagem (Claude)
 
-- Escala: herói = **64 px** de altura (100%). A porcentagem de cada pedido é sobre essa altura.
+- Escala: herói = **32 px** de altura (100%), numa tela de **320 × 240** com paleta de 256 cores (decisão do autor em 24/12/2026). A porcentagem de cada pedido é sobre essa altura. Até a ARTE-010 a referência era 64 px numa tela de 640 × 360; esses atlas serão reduzidos à metade, sem novo desenho.
 - Células do mesmo tamanho, mesmo ponto de apoio, sem poses cortadas, em `assets/animations/laboratorio/atlas/`, com medidas no `manifest.json`. Scripts em [tools/atlas-laboratorio](../tools/atlas-laboratorio/README.md).
 - Ordem padrão das cinco poses, como em [novas-criaturas](../assets/animations/novas-criaturas/README.md): `idle`, `motion-a`, `motion-b`, `anticipation`, `attack`.
 

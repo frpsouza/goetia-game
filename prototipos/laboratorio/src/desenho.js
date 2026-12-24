@@ -888,7 +888,7 @@ export function criarDesenho(cx, rec) {
       caixa("rgba(0,0,0,.7)", 0, 0, TELA_W, TELA_H);
       cx.textAlign = "center"; cx.fillStyle = "#ffe7a0"; cx.font = "bold 12px Georgia,serif";
       cx.fillText("Fim do protótipo do Laboratório", TELA_W / 2, TELA_H / 2 - 4);
-      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; cx.fillText("Aperte R para recomeçar.", TELA_W / 2, TELA_H / 2 + 12);
+      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; if (!est.toque) cx.fillText("Aperte R para recomeçar.", TELA_W / 2, TELA_H / 2 + 12);
     }
   }
 

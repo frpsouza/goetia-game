@@ -10,7 +10,9 @@ Depois de mudar código, dados ou artes, gerar de novo o `jogar.html` com `node 
 
 ## Controles
 
-← → andar · ↓ abaixar · Z saltar · X **ação** · ↑ ↓ escadas e estantes · ↓ + salto desce da plataforma fina · F ou Alt+Enter tela cheia · P pausa · Q liga e desliga a paleta · R recomeça. Ctrl, Shift e Alt não fazem nada no jogo (com eles apertados, as teclas ficam para o navegador).
+**Teclado:** ← → andar · ↓ abaixar · Z saltar · X **ação** · ↑ ↓ escadas e estantes · ↓ + salto desce da plataforma fina · F ou Alt+Enter tela cheia · P pausa · Q liga e desliga a paleta · R recomeça. Ctrl, Shift e Alt não fazem nada no jogo (com eles apertados, as teclas ficam para o navegador).
+
+**Celular:** joystick à esquerda e botões **Ação** e **Salto** à direita, na parte de baixo da tela, em pé ou deitado (deitado o jogo fica maior). O joystick nasce onde o polegar pousa, na metade esquerda, e acompanha o dedo; na metade direita, vale o botão mais perto do toque. Para baixo agacha, para cima e para baixo sobe e desce escadas, baixo + Salto desce da plataforma fina. O botão de pausa abre o menu: continuar, recomeçar, tela cheia (o iPhone não oferece a páginas; lá, use “Adicionar à Tela de Início”) e modo debug. O jogo pausa sozinho ao sair da página. Em notebook com tela de toque, os controles aparecem ao tocar e somem ao usar o teclado. `?toque` mostra os controles no computador.
 
 O **salto** tem arco fixo. Não há salto duplo. Logo depois de sair da ponta de uma plataforma ainda dá para saltar do chão (coyote time, 0,1 s), e o salto apertado pouco antes de pousar sai no pouso. Valores em `dados/ajustes.json` (`heroi`).
 
@@ -56,6 +58,7 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 | `src/depurar.js` | Modo debug: opções, seta do caminho, saídas da sala e cliques do painel (sem DOM) | Claude |
 | `src/particulas.js` | Sistema de partículas: emissores em tabela (rastro e impacto da bola, ricochete, poeira, baba, parasitas, fúria), sorteio com semente | Claude |
 | `src/desenho.js` | Desenho com as artes existentes (atlas reduzidos à metade); blocos e retângulos onde falta arte | Claude |
+| `src/toque.js` | Controles do celular: direções do joystick, botões, leiaute em pé e deitado | Claude |
 | `src/principal.js` | Carrega tudo, teclado e toque, paleta, escala inteira, tela cheia, laço | Claude |
 | `empacotar.mjs` | Gera `jogar.html`: junta os módulos num script comum e embute mapas, ajustes e artes | Claude |
 | `jogar.html` | Gerado; não editar à mão | — |

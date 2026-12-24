@@ -1,5 +1,6 @@
 // Desenho provisório, feito em código, das máquinas grandes, do golem, dos homúnculos soltos e da decoração de manuscritos.
-// As pranchas ARTE-022 a ARTE-028 entram no lugar destas funções. Tudo o que não se mexe é pintado uma vez e guardado.
+// As pranchas ARTE-022 a ARTE-029 (montar_grandes.py) são desenhadas por cima destas funções quando os atlas carregam;
+// o desenho em código fica de reserva. Tudo o que não se mexe é pintado uma vez e guardado.
 
 import { origem } from "./mundo.js";
 import { RODA, PELICANO, PILAO, PARAFUSO, VENTOS, GOLEM, anguloDaRoda } from "./grandes.js";
@@ -9,6 +10,10 @@ const tela = (w, h) => { const q = document.createElement("canvas"); q.width = w
 const LAT = ["#2a1608", "#6a3c14", "#a8692a", "#e0a24a", "#ffe0a0"], FER = ["#14121a", "#33303c", "#5a5866", "#8c8a98", "#c8c8d4"];
 const MAD = ["#1c100a", "#4a2c16", "#7a5028", "#a87440", "#d0a060"], VID = ["#16323a", "#2f6a74", "#6ab0b4", "#c0ecec"], TIJ = ["#1c1420", "#6e3a30", "#8a4a38", "#b0644a"];
 const BAR = ["#24160e", "#5a3a26", "#7e563a", "#a87a54", "#cca078"];
+
+// efeito() do desenho.js: false quando o atlas da peça não carregou
+let arte = () => false, tem = () => false;
+export function usarArte(f, t) { arte = f; tem = t; }
 
 // ---------- pincéis de pixel ----------
 let c;
@@ -85,23 +90,47 @@ function bloco(x, y, w, h, s) {
 }
 function golem(e, t) {
   const x = rnd(e.x), y = e.y, j = rnd(e.joelho * 46), ativo = !["apagado", "desfeito", "dorme"].includes(e.fase), resp = ativo ? rnd(sin(t * 2.2)) : 0, o = e.olhar;
-  const pc = (id, w, h, s, X, Y) => vista("gol-" + id, w + 2, h + 2, 1, 1, () => bloco(0, 0, w, h, s), X, Y);
+  const ART = tem("golem-tronco");
+  // peça pelo canto de cima à esquerda; esp espelha (a peça continua ocupando X..X+w)
+  const pc = (id, w, h, s, X, Y, esp = false) => {
+    const n = ART && { punho: "golem-punho", braco: "golem-braco", mao: "golem-mao", quadril: "golem-quadril", tronco: "golem-tronco", ombro: "golem-ombro", ombro2: "golem-ombro" }[id];
+    if (n) arte(n, 0, esp ? X + w : X, Y, { espelho: esp }); else vista("gol-" + id, w + 2, h + 2, 1, 1, () => bloco(0, 0, w, h, s), X, Y);
+  };
   const braco = (lado, sobe) => {   // sobe: 1 erguido, 0 caído ao lado, −1 punho no chão
     const ox = x + lado * 27, oy = y - 80 + j + resp;
-    if (sobe < 0) { const px = x + lado * GOLEM.braco * -sobe + lado * 27 * (1 + sobe); L(BAR[0], ox, oy + 6, px, y - 22, 17); L(BAR[2], ox, oy + 6, px, y - 22, 15); L(BAR[3], ox - 5, oy + 6, px - 5, y - 24, 2); pc("punho", 30, 26, 6, px - 15, y - 26); }
-    else { const py = oy + 16 - sobe * 52; pc("braco", 15, 34, 5, ox - 7, min(oy, py)); pc("mao", 24, 22, 7, ox - 12, min(y - 22, sobe > 0.5 ? py - 14 : max(oy + 28, py) + 4)); }
+    if (sobe < 0) { const px = x + lado * GOLEM.braco * -sobe + lado * 27 * (1 + sobe); if (ART) { const ax = ox, ay = oy + 6, rot = Math.atan2(y - 22 - ay, px - ax) - PI / 2; arte("golem-braco", 0, ax - 7.5 * cos(rot), ay - 7.5 * sin(rot), { rot, escalaY: Math.hypot(px - ax, y - 22 - ay) / 34 }); }
+      else { L(BAR[0], ox, oy + 6, px, y - 22, 17); L(BAR[2], ox, oy + 6, px, y - 22, 15); L(BAR[3], ox - 5, oy + 6, px - 5, y - 24, 2); }
+      pc("punho", 30, 26, 6, px - 15, y - 26, lado > 0); }
+    else { const py = oy + 16 - sobe * 52; pc("braco", 15, 34, 5, ox - 7, min(oy, py), lado > 0); pc("mao", 24, 22, 7, ox - 12, min(y - 22, sobe > 0.5 ? py - 14 : max(oy + 28, py) + 4), lado > 0); }
   };
   braco(-o, 0);
-  for (const s of [-1, 1]) { const alt = 40 - min(j, 28); pc("perna" + alt, 18, alt, 4 + s, x + s * 13 - 9, y - alt); }
+  for (const s of [-1, 1]) {
+    const alt = 40 - min(j, 28), X = x + s * 13 - 9;
+    if (!ART) { pc("perna" + alt, 18, alt, 4 + s, X, y - alt); continue; }
+    if (alt <= 20) { arte("golem-perna-dobrada", 0, s > 0 ? X + 18 : X, y - 14, { espelho: s > 0 }); continue; }
+    c.save(); c.beginPath(); c.rect(X - 2, y - alt, 22, alt); c.clip(); arte("golem-perna", 0, s > 0 ? X + 18 : X, y - 40, { espelho: s > 0 }); c.restore();   // a perna entra no quadril
+  }
   pc("quadril", 38, 14, 8, x - 19, y - 52 + min(j, 28) + resp); pc("tronco", 52, 44, 1, x - 26, y - 90 + j + resp);
-  const fy = y - 68 + j + resp; D(BAR[0], x, fy, 12); D(ativo ? "#4a1408" : "#1a0a06", x, fy, 10); if (ativo) chama(x, fy + 8, t, 14, 5); A(BAR[4], x, fy, 11, PI, PI * 1.8);
+  const fy = y - 68 + j + resp;
+  if (ART) {
+    if (ativo) arte("golem-fogo", floor(t * 8) % 3, x, y - 90 + j + resp + 35);
+    const hy = y - GOLEM.h + j + resp + (j > 40 ? 6 : 0); arte("golem-cabeca", ativo ? 0 : 1, x - 15, hy);
+    letras(e, x, hy, ativo, t);
+    pc("ombro", 24, 18, 9, x - o * 28 - 12, y - 94 + j + resp, o < 0); braco(o, e.braco); pc("ombro2", 24, 18, 10, x + o * 28 - 12, y - 94 + j + resp, o > 0);
+    return;
+  }
+  D(BAR[0], x, fy, 12); D(ativo ? "#4a1408" : "#1a0a06", x, fy, 10); if (ativo) chama(x, fy + 8, t, 14, 5); A(BAR[4], x, fy, 11, PI, PI * 1.8);
   if (ativo) { L("#ff9a40", x - 20, fy - 16, x - 13, fy - 6); L("#ff9a40", x + 14, fy + 8, x + 20, fy + 16); }
   const hy = y - GOLEM.h + j + resp + (j > 40 ? 6 : 0); pc("cabeca", 30, 28, 2, x - 15, hy);
   const ol = ativo ? "#ffd070" : "#3a2416"; for (const q of [-7, 4]) { R("#1a0a06", x + q + o, hy + 15, 5, 4); R(ol, x + q + o + 1, hy + 16, 3, 2); } R(BAR[0], x - 6 + o, hy + 23, 12, 1);
+  letras(e, x, hy, ativo, t);
+  pc("ombro", 24, 18, 9, x - o * 28 - 12, y - 94 + j + resp); braco(o, e.braco); pc("ombro2", 24, 18, 10, x + o * 28 - 12, y - 94 + j + resp);
+}
+// emet na testa; sem o álef (a última letra da lista), met
+function letras(e, x, hy, ativo, t) {
   const pisca = e.fase === "acorda" && floor(t * 8) % 2;
   LETRAS.forEach((g, i) => { if (i === 2 && !ativo && !pisca) return; g.forEach((l, m) => [...l].forEach((q, k) => { if (q === "#") R(e.piscar > 0 ? "#ffffff" : ativo || pisca ? "#fff0a0" : "#a8692a", x - 8 + i * 6 + k, hy + 6 + m); })); });
   if (ativo) alfa(0.16 + 0.08 * sin(t * 4), () => D("#ffe08a", x, hy + 8, 11));
-  pc("ombro", 24, 18, 9, x - o * 28 - 12, y - 94 + j + resp); braco(o, e.braco); pc("ombro2", 24, 18, 10, x + o * 28 - 12, y - 94 + j + resp);
 }
 
 // ---------- máquinas ----------
@@ -109,21 +138,28 @@ function golem(e, t) {
 const PINTAR = {
   roda(e, est) {
     const x = e.x, y = e.eixo, r = RODA.raio, a = anguloDaRoda(est), t = est.t, pe = e.y - y;
+    if (tem("roda-aro")) {
+      arte("roda-cavalete", 0, x, y - 4, { escalaY: (pe + 4) / 90 });
+      for (let i = 0; i < 8; i++) arte("roda-raio", 0, x, y, { rot: a + i * PI / 4 });
+      arte("roda-aro", 0, x, y, { rot: a }); arte("roda-cubo", 0, x, y, { rot: -a * 2 }); return;
+    }
     vista("roda-pe" + pe, 60, pe + 4, 30, 0, () => { for (const s of [-1, 1]) { L(MAD[0], 0, 0, s * 24, pe, 7); L(MAD[2], 0, 0, s * 24, pe, 5); L(MAD[3], -1, 0, s * 24 - 1, pe, 1); } }, x, y);
     for (let i = 0; i < 8; i++) { const q = a + i * PI / 4; L(MAD[0], x, y, x + cos(q) * r, y + sin(q) * r, 4); L(MAD[2], x, y, x + cos(q) * r, y + sin(q) * r, 2); }
     vista("roda-aro", 130, 130, 65, 65, () => { for (const q of [r, r - 9]) { A(MAD[0], 0, 0, q, 0, 2 * PI, 5); A(MAD[2], 0, 0, q, 0, 2 * PI, 3); A(MAD[4], 0, 0, q - 1, PI, PI * 1.8); } }, x, y);
     engr(x, y, 12, 10, -a * 2); void t;
   },
   "roda-prateleira"(e) {
+    if (arte("roda-prateleira", 0, e.x, e.y)) { if (e.i % 2 === 0) arte("roda-livros", e.i / 2, e.x + 8, e.y); return; }
     vista("prat" + e.i, 40, 24, 3, 17, () => {
       tab(0, 0, RODA.w); D(LAT[3], RODA.w / 2, -1, 2);
       if (e.i % 2 === 0) for (let j = 0; j < 3; j++) { const h = 7 + az(e.i, j) * 6; R(["#7e2a24", "#2e4a6c", "#8a5e24", "#54305e"][(e.i / 2 + j) % 4], 2 + j * 4, -h, 3, h); R("#e2b85a", 2 + j * 4, -h + 2, 3, 1); }
     }, e.x, e.y);
   },
   pelicano(e, est) {
-    const x = e.x, y = e.y, t = est.t, cy = y - 58, r = 40, nv = y - PELICANO.baixo - (PELICANO.alto - PELICANO.baixo) * e.nivel + 6, topo = y - 156, fogo = e.fase === "sobe" || e.fase === "alto";
-    const meia = yy => { const d = yy - cy, b = Math.abs(d) < r ? sqrt(r * r - d * d) : 0; return yy < cy - 20 ? max(b, 24) : b; };
-    vista("pel-fundo", 190, 176, 95, 168, () => {
+    const ART = tem("pelicano-fundo"), x = e.x, y = e.y, t = est.t, cy = ART ? y - 61 : y - 58, r = ART ? 38 : 40, gw = ART ? 22 : 24, nv = y - PELICANO.baixo - (PELICANO.alto - PELICANO.baixo) * e.nivel + 6, topo = y - 156, fogo = e.fase === "sobe" || e.fase === "alto";
+    const meia = yy => { const d = yy - cy, b = Math.abs(d) < r ? sqrt(r * r - d * d) : 0; return yy < cy - 20 ? max(b, gw) : b; };
+    if (ART) { arte("pelicano-fundo", 0, x - 4, y - 19); arte("pelicano-base", 0, x, y); }   // o vão da frente fica 4 px à direita do centro da prancha
+    else vista("pel-fundo", 190, 176, 95, 168, () => {
       const Y = -58; for (const s of [-1, 1]) tubo(curva([[s * 20, -146], [s * 74, -146], [s * 74, -36], [s * 36, -44]], 22), 6);
       D("#0c1c22", 0, Y, r + 2); R("#0c1c22", -26, -158, 52, 80); R(VID[0], -24, -156, 48, 80); D(VID[0], 0, Y, r); R(LAT[1], -28, -160, 56, 5); R(LAT[3], -28, -160, 56, 1);
       R(LAT[0], -42, -20, 84, 21); R(LAT[1], -40, -19, 80, 19); R(LAT[3], -40, -19, 80, 1); R(FER[0], -15, -15, 30, 15); for (const q of [-36, 34]) R(LAT[4], q, -14, 2, 2);
@@ -137,6 +173,7 @@ const PINTAR = {
     alfa(0.8, () => vapor(x, topo, t, 16, fogo ? 7 : 3));
   },
   rolha(e, est) {
+    if (tem("pelicano-rolha")) { arte("pelicano-rolha", 0, e.x, e.y); arte("pelicano-frente", 0, e.pai.x - 4, e.pai.y - 19); return; }
     vista("rolha", 50, 14, 3, 2, () => { R(MAD[0], -1, -1, 46, 13); R("#c08a4a", 0, 0, 44, 11); R("#e6b878", 0, 0, 44, 2); for (let i = 0; i < 8; i++) R("#7e4e20", 3 + i * 5, 4 + (i % 3) * 2, 2, 1); }, e.x, e.y);
     const x = e.pai.x, y = e.pai.y;   // reflexos do vidro por cima da rolha
     vista("pel-vidro", 90, 160, 45, 158, () => { A(VID[2], 0, -58, 40, PI * 0.55, PI * 1.35, 2); A(VID[3], 0, -58, 36, PI * 0.95, PI * 1.25, 2); R(VID[2], -25, -154, 1, 64); R(VID[3], -21, -148, 2, 34); R(VID[2], 24, -154, 1, 64); }, x, y); void est;
@@ -145,6 +182,12 @@ const PINTAR = {
     const x = e.x, y = e.y, t = est.t, liga = !(e.desligada > 0), rx = x - 52, ry = y - 84;
     const pil = est.entidades.filter(o => o.tipo === "pilao" && o.sala === e.sala), fim = pil.length ? min(...pil.map(p => p.x)) - 6 : rx - 60;
     R(FER[0], fim, ry - 3, rx - fim, 7); R(FER[2], fim, ry - 2, rx - fim, 3); R(FER[4], fim, ry - 2, rx - fim, 1);
+    if (tem("turbina-caldeira")) {
+      arte("turbina-caldeira", 0, x, y); arte("turbina-cabeca", liga ? (floor(t * 1.2) % 4 === 0 ? 1 : 2) : 0, x, y - 64); arte("turbina-registro", 0, x + 18, y - 40);
+      if (liga) for (let i = 0; i < 10; i++) { const u = (i / 10 + t * 1.4) % 1; alfa(0.7 * (1 - u * 0.6), () => D("#d8e4e8", x - 24 - u * 18, y - 78 + sin(i * 3 + t * 9) * u * 5, 2 + u * 3)); }
+      chama(x, y - 10, t, liga ? 12 : 4, 6);
+      arte("turbina-roda", 0, rx, ry, { rot: -e.giro }); return;
+    }
     vista("busto", 64, 116, 36, 114, () => {
       R(LAT[0], -21, -54, 44, 54); R(LAT[1], -19, -52, 40, 52); R(LAT[3], -19, -52, 40, 1); for (const q of [-46, -8]) for (let i = 0; i < 5; i++) R(LAT[4], -16 + i * 8, q, 2, 2); R(FER[0], -11, -26, 24, 18);
       D(LAT[0], 0, -76, 24); D(LAT[2], 0, -76, 22); D(LAT[3], 5, -82, 12); D(LAT[1], -21, -70, 7); D(FER[0], -24, -70, 4); for (let i = 0; i < 6; i++) A(LAT[1], -16 + i * 8, -96, 6, PI, 2 * PI, 3);
@@ -157,6 +200,13 @@ const PINTAR = {
   },
   pilao(e, est) {
     const x = e.x + e.w / 2, y = e.y, treme = e.fase === "aviso" ? rnd(sin(est.t * 60)) : 0, teto = e.chao - 176, ry = e.chao - 84, g = e.pai?.giro || 0;
+    if (tem("pilao-cabeca")) {
+      c.save(); c.beginPath(); c.rect(x - 8, teto + 5, 16, y - teto - 3); c.clip();   // a haste corre pela viga: emenda de 32 em 32 px a partir da cabeça
+      for (let yy = y - 30; yy > teto - 32; yy -= 30) arte("pilao-haste", 0, x + treme, yy);
+      c.restore();
+      arte("pilao-viga", 0, x, teto); arte("turbina-luva", 0, x - 9, ry); arte("pilao-came", 0, x - 9, ry, { rot: g + x });
+      arte("pilao-cabeca", 0, x + treme, y); arte("pilao-bigorna", 0, x, e.chao); return;
+    }
     R(MAD[1], x - 20, teto, 40, 6); R(MAD[3], x - 20, teto, 40, 1);
     R(MAD[0], x - 5 + treme, teto + 4, 11, y - teto - 4); R(MAD[2], x - 4 + treme, teto + 4, 9, y - teto - 4); R(MAD[4], x - 4 + treme, teto + 4, 2, y - teto - 4);
     L(LAT[0], x - 9, ry, x - 9 + cos(g + x) * 9, ry + sin(g + x) * 9, 6); L(LAT[2], x - 9, ry, x - 9 + cos(g + x) * 9, ry + sin(g + x) * 9, 4); D(LAT[3], x - 9, ry, 3);
@@ -165,6 +215,13 @@ const PINTAR = {
   },
   parafuso(e, est) {
     const { x0, y0 } = e, { dx, dy, passo } = PARAFUSO, l = Math.hypot(dx, dy), ux = dx / l, uy = -dy / l, nx = -uy, ny = ux, gira = est.t * est.aj.grandes.parafuso_vel / passo;
+    if (tem("parafuso-eixo")) {
+      const ang = Math.atan2(uy, ux);
+      for (const q of [l * 0.36, l * 0.74]) { const X = x0 + ux * q, Y = y0 + uy * q; arte("parafuso-escora", 0, X, Y, { escalaY: (y0 + 2 - Y) / 48 }); }
+      for (let s = -6; s < l + 10; s += 32) arte("parafuso-eixo", 0, x0 + ux * (s + 16), y0 + uy * (s + 16), { rot: ang });
+      for (let s = passo / 2; s < l; s += passo) { const f = (((s / passo - gira) * 4) % 4 + 4) % 4; arte("parafuso-pa", [0, 2, 1, 2][floor(f)], x0 + ux * s, y0 + uy * s, { rot: ang + PI / 2 }); }
+      arte("parafuso-tina", floor(est.t * 3) % 2, x0, y0 + 2); arte("parafuso-engrenagem", 0, x0 + dx + 10, y0 - dy - 8, { rot: est.t * 1.4 }); return;
+    }
     vista("par-eixo", dx + 60, dy + 90, 30, dy + 50, () => {
       for (const [q, r] of [[l * 0.36, 1], [l * 0.74, 1]]) { const X = ux * q, Y = uy * q; L(MAD[0], X, Y, X, 2, 7); L(MAD[2], X, Y, X, 2, 5); void r; }
       for (let s = -6; s < l + 10; s += 2) D(FER[0], ux * s, uy * s, 4); for (let s = -6; s < l + 10; s += 2) D(LAT[2], ux * s, uy * s, 2.5);
@@ -173,9 +230,18 @@ const PINTAR = {
     for (const [k, r] of [[MAD[0], 3.5], [null, 2.25]]) for (let s = 0; s < l; s += 2) { const f = (s / passo - gira) * 2 * PI, z = cos(f); if (z < 0) continue; const q = sin(f) * 15; D(k || (z > 0.6 ? MAD[4] : MAD[3]), x0 + ux * s + nx * q, y0 + uy * s + ny * q, r); }
     engr(x0 + dx + 10, y0 - dy - 8, 13, 10, est.t * 1.4); for (let i = 0; i < 3; i++) R("#c0dcf0", x0 - 18 + i * 14 + sin(est.t * 3 + i) * 3, y0 - 8, 6, 1);
   },
-  "parafuso-degrau"(e) { if (!e.fora) vista("degrau", 34, 10, 2, 2, () => tab(0, 0, PARAFUSO.w), e.x, e.y); },
+  "parafuso-degrau"(e) { if (!e.fora && !arte("parafuso-degrau", 0, e.x, e.y)) vista("degrau", 34, 10, 2, 2, () => tab(0, 0, PARAFUSO.w), e.x, e.y); },
   ventos(e, est) {
     const x = e.x, y = e.y, t = est.t, liga = !(e.desligada > 0);
+    if (tem("forno-corpo")) {
+      arte("forno-cupula", 0, x, y - 116); arte("forno-corpo", 0, x, y); arte("forno-aba", 0, x, y - 118);
+      chama(x, y - 24, t, liga ? 16 : 5, 6); vapor(x, y - 160, t, 16, 4, "#8a8290");
+      VENTOS.forEach((v, i) => {
+        const on = liga && i === e.cabeca, tr = on && e.fase === "aviso" ? rnd(sin(t * 50)) : 0;
+        arte("cara-" + v.sopro, on ? (e.fase === "aviso" ? 1 : e.fase === "sopro" ? 2 : 0) : 0, x + v.lado * 37 + tr, y - v.alto, { espelho: v.lado > 0 });
+      });
+      return;
+    }
     vista("forno", 90, 176, 45, 174, () => {
       D(TIJ[0], 0, -128, 24); D(TIJ[2], 0, -128, 22); D(TIJ[3], -6, -134, 9); R(TIJ[0], -7, -172, 14, 26); R(TIJ[2], -6, -171, 12, 24); R(LAT[2], -8, -172, 16, 3);
       R(TIJ[0], -34, -118, 68, 118); for (let l = 0; l < 10; l++) for (let i = -1; i < 5; i++) { const a = max(-33, -33 + i * 17 + (l % 2) * 8), b = min(33, -33 + i * 17 + (l % 2) * 8 + 15); if (b > a) { R(az(l, i) < 0.4 ? TIJ[1] : TIJ[2], a, -117 + l * 12, b - a, 10); R(TIJ[3], a, -117 + l * 12, b - a, 1); } }
@@ -191,6 +257,17 @@ const PINTAR = {
   },
   retorta(e, est) {
     const x = e.x, y = e.y, t = est.t, r = 36, cy = y - 16 - r;
+    if (tem("retorta-vidro")) {
+      const cy = y - 44; arte("retorta-base", 0, x, y);
+      if (e.fase === "quebrada") { R("#8a3a5a", x - 26, y - 12, 52, 3); arte("retorta-cacos", 0, x, y - 8); return; }
+      arte("retorta-vidro", 0, x, y - 8);
+      for (let i = 0; i < 8; i++) { const u = (t * 0.3 + az(i)) % 1; D("#e8b0c8", x + (az(i, 2) * 2 - 1) * 22, cy + 28 - u * 30, 1 + az(i, 3)); }
+      const k = min(2, floor(e.cresce * 3)); arte(["feto-p", "feto-m", "feto-g"][k], floor(t * 2) % 2, x + (e.cresce > 0.85 ? rnd(sin(t * 30)) : 0), cy + r - 6, { espelho: est.heroi.x > x });
+      arte("retorta-frente", 0, x, y - 8);
+      const rachas = max(est.aj.retorta.vida - e.vida, floor(e.cresce * 5) - 2); if (rachas > 0) arte("retorta-racha", min(2, rachas - 1), x, cy);
+      if (e.piscar > 0) alfa(0.35, () => D("#ffffff", x, cy, r));
+      return;
+    }
     vista("ret-base", 100, 20, 50, 18, () => { R(MAD[0], -44, -17, 88, 17); R(MAD[2], -43, -16, 86, 16); R(MAD[4], -43, -16, 86, 2); for (let i = 0; i < 5; i++) R(MAD[1], -32 + i * 16, -13, 1, 12); }, x, y);
     if (e.fase === "quebrada") { for (let i = 0; i < 9; i++) { const a = PI * (0.05 + 0.9 * i / 8); L(VID[2], x + cos(a) * r, cy + sin(a) * r, x + cos(a) * r * 0.94 + 2, cy + sin(a) * r * 0.86 - (i % 2 ? 6 : 1), 2); } R("#8a3a5a", x - 26, y - 19, 52, 3); return; }
     vista("ret-vidro", 80, 100, 40, 62, () => { D("#0c1c22", 0, 0, r + 1); D(VID[0], 0, 0, r - 0.5); for (let yy = r - 2; yy > -24; yy--) { const w = sqrt(max(0, (r - 1.5) ** 2 - yy * yy)); R(yy < -22 ? "#d89ab0" : yy < 6 ? "#5a2a44" : "#3e1c34", -w, yy, 2 * w, 1); } R("#0c1c22", -10, -52, 20, 18); R(VID[0], -8, -52, 16, 19); R(LAT[1], -12, -57, 24, 6); R(LAT[3], -12, -57, 24, 1); R("#8a1e1e", -4, -60, 8, 4); }, x, cy);
@@ -202,6 +279,11 @@ const PINTAR = {
   },
   "homunculo-solto"(e, est) {
     const s = [1, 1.55, 2.3][e.porte - 1], t = est.t;
+    const pose = e.fase === "surgindo" ? 0 : e.fase === "agarrado" ? (e.t < 0.3 ? 6 : 5) : e.fase === "ar" ? 4 : e.tonto > 0 ? 7 : 1 + floor(t * 10 + e.x * 0.05) % 3;
+    if (arte(["homunculo-p", "homunculo-m", "homunculo-g"][e.porte - 1], pose, e.x, e.y, { espelho: e.olhar > 0 })) {   // a prancha olha para a esquerda
+      if (e.piscar > 0) alfa(0.5, () => D("#ffffff", e.x, e.y - 6 * s, 5 * s));
+      return;
+    }
     if (e.fase === "surgindo") { figura(e.x, e.y, s * 0.8, t, { olhar: e.olhar }); alfa(0.5, () => D("#e8b0c8", e.x, e.y - 5 * s, 6 * s)); return; }
     figura(e.x, e.y, s, t + e.x * 0.01, { olhar: e.olhar, corre: e.fase === "corre" && !(e.tonto > 0) || e.fase === "agarrado" });
     if (e.tonto > 0) for (let i = 0; i < 3; i++) R("#ffe08a", e.x + cos(t * 6 + i * 2.1) * 5 * s, e.y - 14 * s + sin(t * 6 + i * 2.1) * 2, 2, 2);
@@ -217,9 +299,10 @@ export function pintarGrande(ctx, e, est) { const f = PINTAR[e.tipo]; if (!f) re
 const SOPRO = { calor: ["#ff9a40", "#ffd070", "#c8401c"], frio: ["#a8dcff", "#e8f8ff", "#6ab0d8"], vapor: ["#d8e4e8", "#ffffff", "#a8b8c0"], vento: ["#c0a0ff", "#e8dcff", "#8a70c8"] };
 export function pintarSopro(ctx, p, t) {
   c = ctx; const k = SOPRO[p.sub], x0 = p.x - p.olhar * p.w / 2, abre = min(1, p.t / 0.18), some = min(1, (p.dur - p.t) / 0.25);
+  if (arte("sopro-" + p.sub, floor(t * 10), x0, p.y - p.h / 2, { espelho: p.olhar > 0, larguraAlvo: p.w, alpha: max(0, min(abre, some)) })) return;   // a ponta direita da prancha fica na boca
   for (let i = 0; i < 18; i++) { const w = (i / 18 + t * 1.7) % 1; if (w > abre) continue; alfa(0.8 * (1 - w * 0.75) * some, () => D(k[i % 3], x0 + p.olhar * w * p.w, p.y - p.h / 2 + sin(i * 2.3 + t * 8) * w * 9 - (p.sub === "vapor" ? w * 8 : 0), 2 + w * 5)); }
 }
-export function pintarBarro(ctx, p, t) { c = ctx; D(BAR[0], p.x, p.y, 6); D(BAR[2], p.x, p.y, 5); R(BAR[4], p.x - 2 + sin(t * 20), p.y - 3, 2, 2); }
+export function pintarBarro(ctx, p, t) { c = ctx; if (arte("golem-torrao", floor(t * 8) % 2, p.x, p.y)) return; D(BAR[0], p.x, p.y, 6); D(BAR[2], p.x, p.y, 5); R(BAR[4], p.x - 2 + sin(t * 20), p.y - 3, 2, 2); }
 
 // ---------- decoração de manuscritos: atrás do mapa, sem colisão ----------
 // x em pixels dentro da tela da planta; y = topo.
@@ -250,11 +333,16 @@ const ORN = {
     D("#2e4a6c", 0, 24, 6); D("#7a9cc8", -2, 22, 2); R(LAT[1], -2, 46, 5, 28); R(LAT[2], -10, 72, 21, 4); R(MAD[1], -23, 76, 46, 14); R(MAD[3], -23, 76, 46, 2);
   }],
 };
+const DECO_ALFA = 0.5;   // mais apagada que as plataformas (o ChatGPT propôs 45%)
 export function pintarDecoracao(ctx, est, vista_, w, h) {
   c = ctx;
   for (const [id, ls] of Object.entries(DECOR)) {
     const o = origem(id); if (o.x > vista_.x + w + 70 || o.x + 640 < vista_.x - 70 || o.y > vista_.y + h || o.y + 240 < vista_.y) continue;
-    for (const [n, x, y] of ls) if (ORN[n] && o.x + x > vista_.x - 70 && o.x + x < vista_.x + w + 70) { const [W, H, ox, oy, f] = ORN[n]; alfa(0.72, () => vista("orn-" + n, W, H, ox, oy, f, o.x + x, o.y + y)); }
+    for (const [n, x, y] of ls) if (ORN[n] && o.x + x > vista_.x - 70 && o.x + x < vista_.x + w + 70) {
+      const i = n === "vitral" ? { n: 0, a: 1, r: 2 }[est.mundo.salas[id]?.stage] ?? 0 : n === "esfera" ? floor(est.t * 1.5) : 0;   // vitral na cor da etapa da sala
+      if (arte("deco-" + n, i, o.x + x, o.y + y, { alpha: DECO_ALFA })) continue;
+      const [W, H, ox, oy, f] = ORN[n]; alfa(0.72, () => vista("orn-" + n, W, H, ox, oy, f, o.x + x, o.y + y));
+    }
   }
 }
 // Selo do ouroboros no piso: por cima da pedra, rente ao chão.
@@ -262,6 +350,7 @@ export function pintarSelos(ctx, est, v, w) {
   c = ctx;
   for (const [id, ls] of Object.entries(DECOR)) for (const [n, x, y] of ls) {
     if (n !== "selo") continue; const o = origem(id); if (o.y !== v.y && Math.abs(o.y - v.y) > 240 || Math.abs(o.x + x - v.x - w / 2) > w / 2 + 50) continue;
+    if (arte("deco-selo", 0, o.x + x, o.y + y, { alpha: 0.8 })) continue;
     vista("selo", 104, 28, 52, 0, () => { for (const [k, e] of [["#1c1420", 5], ["#c08a2a", 3], ["#ffe0a0", 1]]) for (let i = 4; i < 118; i++) { const q = i * 2 * PI / 120 - PI / 2 + 0.2; R(k, cos(q) * 44 - e / 2, 13 + sin(q) * 9 - e / 2, e, e); } D("#c08a2a", 6, 4, 3.5); R("#1c1420", 6, 3, 1, 1); sol(0, 13, 4); }, o.x + x, o.y + y);
   }
 }

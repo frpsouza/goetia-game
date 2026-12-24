@@ -9,7 +9,7 @@ import { BOLHA_SOLTA, SOBRA, pintarPoca, quadroDaPoca } from "./acido.js";
 import { MARGEM, arrumarCaixotes, pintarCaixote } from "./caixotes.js";
 import { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } from "./estantes.js";
 import { chefeAtivo } from "./jogo.js";
-import { ATRAS, pintarGrande, pintarSopro, pintarBarro, pintarDecoracao, pintarSelos } from "./pintura.js";
+import { ATRAS, usarArte, pintarGrande, pintarSopro, pintarBarro, pintarDecoracao, pintarSelos } from "./pintura.js";
 import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, mapaDe, retSalaMapa, rotulos } from "./depurar.js";
 
 // Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
@@ -34,6 +34,9 @@ const REDUZIR = {
 export const HEROI_PADRAO = "anselmo";   // escolha do autor (24/12/2026)
 export const HEROIS = { abramelin: "Abramelin", maria: "Maria a Judia", "al-razi": "Al-Razi", anselmo: "Anselmo de Pádua", dee: "John Dee",
   paracelso: "Paracelso", agripa: "Agripa", flamel: "Nicolas Flamel", llull: "Ramon Llull" };
+// ARTE-022 a 029 (tools/atlas-laboratorio/montar_grandes.py): um item de efeitos por prancha
+const GRANDES = ["homunculo-solto", "garrafa-homunculo", "golem", "retorta-mae", "roda-livros", "parafuso-agua", "pelicano", "turbina-piloes",
+  "forno-ventos", "sopros", "decoracao-manuscritos"];
 const ATLAS = {
   garrafa: [ATLAS_LAB, "garrafa"], bael: [ATLAS_LAB, "bael"], "bael-rastro": [ATLAS_LAB, "bael-rastro"],
   astarot: [ATLAS_LAB, "astarot-montado"], maquina: [ATLAS_LAB, "maquina"], corvo: [ATLAS_LAB, "corvo"], larva: [ATLAS_LAB, "larva"],
@@ -106,7 +109,8 @@ export async function carregarRecursos(heroi = HEROI_PADRAO) {
   }
   const cen = info[ATLAS_LAB].cenario, fundo = info[ATLAS_LAB]["fundo-laboratorio"];
   r.efeitos = {};
-  for (const ef of [info[ATLAS_LAB].efeitos, info[ATLAS_LAB]["efeitos-maquinas"], info[ATLAS_LAB]["bola-energia"], info[ATLAS_LAB].acido, info[ATLAS_LAB]["bolha-acido"]]) if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
+  for (const ef of [info[ATLAS_LAB].efeitos, info[ATLAS_LAB]["efeitos-maquinas"], info[ATLAS_LAB]["bola-energia"], info[ATLAS_LAB].acido, info[ATLAS_LAB]["bolha-acido"],
+                   ...GRANDES.map(n => info[ATLAS_LAB][n])]) if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
     if (!i) return;
     for (const [n, d] of Object.entries(ef.effects)) {
       const w = Math.round(d.frameWidth * ESC), h = Math.round(d.frameHeight * ESC);
@@ -231,13 +235,20 @@ export function criarDesenho(cx, rec) {
     cx.drawImage(im, -Math.round(im.width / 2), -im.height);
     cx.restore(); return true;
   }
-  function efeito(nome, i, x, y, { espelho = false, larguraAlvo = 0, alpha = 1, escala = 1 } = {}) {
+  function efeito(nome, i, x, y, { espelho = false, larguraAlvo = 0, alpha = 1, escala = 1, rot = 0, escalaY = 1 } = {}) {
     const d = rec.efeitos?.[nome]; if (!d) return false;
     const q = d.quadros[((i % d.quadros.length) + d.quadros.length) % d.quadros.length];
     const esc = (larguraAlvo ? larguraAlvo / d.w : 1) * escala;
-    cx.save(); cx.globalAlpha *= alpha; cx.translate(Math.round(x), Math.round(y)); cx.scale(espelho ? -esc : esc, escala);
+    cx.save(); cx.globalAlpha *= alpha; cx.translate(Math.round(x), Math.round(y)); if (rot) cx.rotate(rot); cx.scale(espelho ? -esc : esc, escala * escalaY);
     cx.drawImage(q, -d.ox, -d.oy);
     cx.restore(); return true;
+  }
+  usarArte(efeito, n => !!rec.efeitos?.[n]);   // pranchas ARTE-022 a 029, desenhadas por pintura.js
+  // ARTE-022: garrafa com o homúnculo encolhido; as inclinações são feitas aqui, girando o quadro parado
+  function garrafaHomunculo(f, x, y) {
+    if (f === "tombada") return efeito("garrafa-homunculo", 0, x - 7, y - 4, { rot: Math.PI / 2 });
+    if (f === "oscila-esq" || f === "oscila-dir") return efeito("garrafa-homunculo", 0, x, y, { rot: f === "oscila-esq" ? -0.2 : 0.2 });
+    return efeito("garrafa-homunculo", { idle: 0, "selo-aceso": 1, "ruptura-a": 2, "ruptura-b": 3 }[f] ?? 0, x, y);
   }
   // máquina com atlas: quadro pela fase (avisos alternam dois quadros)
   function maquina(nome, e, est, x = e.x, y = e.y) {
@@ -614,7 +625,7 @@ export function criarDesenho(cx, rec) {
         }
         const osc = e.fase === "aviso" ? (Math.floor(est.t * 10) % 2 ? "oscila-esq" : "oscila-dir") : null;
         const f = e.fase === "quebrada" ? (e.t > 0.1 ? "ruptura-a" : "ruptura-b") : e.fase === "caindo" ? "tombada" : osc || (Math.floor(est.t * 2) % 2 ? "selo-aceso" : "idle");
-        if (!quadro("garrafa", f, e.x, e.y)) caixa("#3a8a4a", e.x - 4, e.y - 14, 8, 14);
+        if (!(e.conteudo === "homunculo" && garrafaHomunculo(f, e.x, e.y)) && !quadro("garrafa", f, e.x, e.y)) caixa("#3a8a4a", e.x - 4, e.y - 14, 8, 14);
         if (e.conteudo && e.conteudo !== "homunculo" && e.fase !== "quebrada") { cx.globalAlpha = 0.5 + 0.3 * Math.sin(est.t * 5); caixa("#ffd860", e.x - 2, e.y - 9, 4, 6); cx.globalAlpha = 1; }
         break;
       }
@@ -1039,7 +1050,7 @@ export function criarDesenho(cx, rec) {
           cx.globalAlpha = 1; break;
         }
         case "frasco": frascoVeneno(p.sub, p.x, p.y + 11, est.t * 14 * Math.sign(p.vx)); break;
-        case "garrafa": quadro("garrafa", "tombada", p.x, p.y + 6) || caixa("#3a8a4a", p.x - 3, p.y - 5, 6, 10); break;
+        case "garrafa": (p.conteudo === "homunculo" && garrafaHomunculo("tombada", p.x, p.y + 6)) || quadro("garrafa", "tombada", p.x, p.y + 6) || caixa("#3a8a4a", p.x - 3, p.y - 5, 6, 10); break;
         case "barro": pintarBarro(cx, p, est.t); break;
         case "brasa": if (!efeito("brasa", Math.floor(est.t * 10), p.x, p.y, { espelho: p.vx > 0 })) caixa("#ff8a30", p.x - 3, p.y - 3, 6, 6); break;
         case "metal": if (efeito("metal-gota", Math.floor(est.t * 6), p.x, p.y)) break; caixa("#ff9a30", p.x - 2, p.y - 3, 4, 5); caixa("#ffe080", p.x - 1, p.y - 2, 2, 2); break;
@@ -1077,7 +1088,7 @@ export function criarDesenho(cx, rec) {
     if (acao) quadro("heroi-acoes", acao, x, y, h.escada ? -1 : h.olhar, alpha, h.encolhido > 0 ? 0.56 : 1);
     else if (!quadro("heroi", pose, x, y, h.olhar, alpha, escY)) caixa("#f3e6c8", h.x, h.y, h.w, h.h);
     if (h.carrega) {   // garrafa erguida acima da cabeça
-      quadro("garrafa", "idle", x, h.y + 2) || caixa("#3a8a4a", x - 3, h.y - 12, 6, 12);
+      (h.carrega.conteudo === "homunculo" && garrafaHomunculo("idle", x, h.y + 2)) || quadro("garrafa", "idle", x, h.y + 2) || caixa("#3a8a4a", x - 3, h.y - 12, 6, 12);
       if (h.carrega.conteudo !== "homunculo") { cx.globalAlpha = 0.6; caixa("#ffd860", x - 2, h.y - 8, 4, 6); cx.globalAlpha = 1; }
     }
     if (h.frio > 0) { cx.globalAlpha = 0.28; caixa("#a8dcff", h.x - 3, h.y, h.w + 6, h.h); cx.globalAlpha = alpha; }

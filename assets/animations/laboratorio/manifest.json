@@ -4380,6 +4380,1037 @@
       "note": "ARTE-020. Altura de y = 576 a 927 vai a 96 px (48 no jogo); largura apertada a 20 px (10 no jogo).",
       "atlas": "atlas/porta.png",
       "sourceSheet": "source/chave-porta.png"
+    },
+    {
+      "id": "homunculo-solto",
+      "name": "Homúnculo solto, três portes",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "homunculo-p": {
+          "frames": 8,
+          "frameWidth": 38,
+          "frameHeight": 36,
+          "origin": {
+            "x": 19,
+            "y": 34
+          },
+          "game": [
+            17,
+            16
+          ],
+          "y": 0
+        },
+        "homunculo-m": {
+          "frames": 8,
+          "frameWidth": 54,
+          "frameHeight": 52,
+          "origin": {
+            "x": 27,
+            "y": 50
+          },
+          "game": [
+            25,
+            24
+          ],
+          "y": 36
+        },
+        "homunculo-g": {
+          "frames": 8,
+          "frameWidth": 84,
+          "frameHeight": 76,
+          "origin": {
+            "x": 42,
+            "y": 74
+          },
+          "game": [
+            40,
+            36
+          ],
+          "y": 88
+        }
+      },
+      "note": "ARTE-022. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/homunculo-solto.png",
+      "sourceSheet": "source/homunculo-solto.png"
+    },
+    {
+      "id": "garrafa-homunculo",
+      "name": "Garrafa com homúnculo",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "garrafa-homunculo": {
+          "frames": 4,
+          "frameWidth": 30,
+          "frameHeight": 34,
+          "origin": {
+            "x": 15,
+            "y": 31
+          },
+          "game": [
+            13,
+            14
+          ],
+          "y": 0
+        }
+      },
+      "note": "ARTE-022. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/garrafa-homunculo.png",
+      "sourceSheet": "source/garrafa-homunculo.png"
+    },
+    {
+      "id": "golem",
+      "name": "Golem de barro, por partes",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "golem-cabeca": {
+          "frames": 2,
+          "frameWidth": 64,
+          "frameHeight": 60,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            30,
+            28
+          ],
+          "y": 0
+        },
+        "golem-tronco": {
+          "frames": 1,
+          "frameWidth": 108,
+          "frameHeight": 92,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            52,
+            44
+          ],
+          "y": 60
+        },
+        "golem-ombro": {
+          "frames": 1,
+          "frameWidth": 52,
+          "frameHeight": 40,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            24,
+            18
+          ],
+          "y": 152
+        },
+        "golem-braco": {
+          "frames": 1,
+          "frameWidth": 34,
+          "frameHeight": 72,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            15,
+            34
+          ],
+          "y": 192
+        },
+        "golem-mao": {
+          "frames": 1,
+          "frameWidth": 52,
+          "frameHeight": 48,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            24,
+            22
+          ],
+          "y": 264
+        },
+        "golem-punho": {
+          "frames": 1,
+          "frameWidth": 64,
+          "frameHeight": 56,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            30,
+            26
+          ],
+          "y": 312
+        },
+        "golem-quadril": {
+          "frames": 1,
+          "frameWidth": 80,
+          "frameHeight": 32,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            38,
+            14
+          ],
+          "y": 368
+        },
+        "golem-perna": {
+          "frames": 1,
+          "frameWidth": 40,
+          "frameHeight": 84,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            18,
+            40
+          ],
+          "y": 400
+        },
+        "golem-perna-dobrada": {
+          "frames": 1,
+          "frameWidth": 40,
+          "frameHeight": 32,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            18,
+            14
+          ],
+          "y": 484
+        },
+        "golem-fogo": {
+          "frames": 3,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "origin": {
+            "x": 16,
+            "y": 30
+          },
+          "game": [
+            14,
+            14
+          ],
+          "y": 516
+        },
+        "golem-torrao": {
+          "frames": 2,
+          "frameWidth": 28,
+          "frameHeight": 28,
+          "origin": {
+            "x": 14,
+            "y": 14
+          },
+          "game": [
+            12,
+            12
+          ],
+          "y": 548
+        }
+      },
+      "note": "ARTE-023. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/golem.png",
+      "sourceSheet": "source/golem.png"
+    },
+    {
+      "id": "retorta-mae",
+      "name": "Retorta-mãe",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "retorta-base": {
+          "frames": 1,
+          "frameWidth": 180,
+          "frameHeight": 24,
+          "origin": {
+            "x": 90,
+            "y": 22
+          },
+          "game": [
+            88,
+            10
+          ],
+          "y": 0
+        },
+        "retorta-vidro": {
+          "frames": 1,
+          "frameWidth": 148,
+          "frameHeight": 172,
+          "origin": {
+            "x": 74,
+            "y": 170
+          },
+          "game": [
+            72,
+            84
+          ],
+          "y": 24
+        },
+        "retorta-frente": {
+          "frames": 1,
+          "frameWidth": 148,
+          "frameHeight": 172,
+          "origin": {
+            "x": 74,
+            "y": 170
+          },
+          "game": [
+            72,
+            84
+          ],
+          "y": 196
+        },
+        "retorta-cacos": {
+          "frames": 1,
+          "frameWidth": 154,
+          "frameHeight": 54,
+          "origin": {
+            "x": 77,
+            "y": 52
+          },
+          "game": [
+            75,
+            25
+          ],
+          "y": 368
+        },
+        "retorta-racha": {
+          "frames": 3,
+          "frameWidth": 130,
+          "frameHeight": 108,
+          "origin": {
+            "x": 65,
+            "y": 54
+          },
+          "game": [
+            63,
+            52
+          ],
+          "y": 422
+        },
+        "feto-p": {
+          "frames": 2,
+          "frameWidth": 28,
+          "frameHeight": 36,
+          "origin": {
+            "x": 14,
+            "y": 34
+          },
+          "game": [
+            12,
+            16
+          ],
+          "y": 530
+        },
+        "feto-m": {
+          "frames": 2,
+          "frameWidth": 48,
+          "frameHeight": 56,
+          "origin": {
+            "x": 24,
+            "y": 54
+          },
+          "game": [
+            22,
+            26
+          ],
+          "y": 566
+        },
+        "feto-g": {
+          "frames": 2,
+          "frameWidth": 80,
+          "frameHeight": 84,
+          "origin": {
+            "x": 40,
+            "y": 82
+          },
+          "game": [
+            38,
+            40
+          ],
+          "y": 622
+        }
+      },
+      "note": "ARTE-024. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/retorta-mae.png",
+      "sourceSheet": "source/retorta-mae.png"
+    },
+    {
+      "id": "roda-livros",
+      "name": "Roda de livros",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "roda-aro": {
+          "frames": 1,
+          "frameWidth": 248,
+          "frameHeight": 248,
+          "origin": {
+            "x": 124,
+            "y": 124
+          },
+          "game": [
+            122,
+            122
+          ],
+          "y": 0
+        },
+        "roda-cavalete": {
+          "frames": 1,
+          "frameWidth": 124,
+          "frameHeight": 184,
+          "origin": {
+            "x": 62,
+            "y": 2
+          },
+          "game": [
+            60,
+            90
+          ],
+          "y": 248
+        },
+        "roda-cubo": {
+          "frames": 1,
+          "frameWidth": 60,
+          "frameHeight": 60,
+          "origin": {
+            "x": 30,
+            "y": 30
+          },
+          "game": [
+            28,
+            28
+          ],
+          "y": 432
+        },
+        "roda-raio": {
+          "frames": 1,
+          "frameWidth": 116,
+          "frameHeight": 14,
+          "origin": {
+            "x": 2,
+            "y": 7
+          },
+          "game": [
+            56,
+            5
+          ],
+          "y": 492
+        },
+        "roda-prateleira": {
+          "frames": 1,
+          "frameWidth": 72,
+          "frameHeight": 16,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            34,
+            6
+          ],
+          "y": 506
+        },
+        "roda-livros": {
+          "frames": 4,
+          "frameWidth": 28,
+          "frameHeight": 32,
+          "origin": {
+            "x": 14,
+            "y": 30
+          },
+          "game": [
+            12,
+            14
+          ],
+          "y": 522
+        }
+      },
+      "note": "ARTE-025. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/roda-livros.png",
+      "sourceSheet": "source/roda-livros.png"
+    },
+    {
+      "id": "parafuso-agua",
+      "name": "Parafuso d'água",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "parafuso-eixo": {
+          "frames": 1,
+          "frameWidth": 72,
+          "frameHeight": 20,
+          "origin": {
+            "x": 36,
+            "y": 10
+          },
+          "game": [
+            34,
+            8
+          ],
+          "y": 0
+        },
+        "parafuso-degrau": {
+          "frames": 1,
+          "frameWidth": 60,
+          "frameHeight": 16,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            28,
+            6
+          ],
+          "y": 20
+        },
+        "parafuso-engrenagem": {
+          "frames": 1,
+          "frameWidth": 60,
+          "frameHeight": 60,
+          "origin": {
+            "x": 30,
+            "y": 30
+          },
+          "game": [
+            28,
+            28
+          ],
+          "y": 36
+        },
+        "parafuso-pa": {
+          "frames": 3,
+          "frameWidth": 64,
+          "frameHeight": 34,
+          "origin": {
+            "x": 32,
+            "y": 17
+          },
+          "game": [
+            30,
+            15
+          ],
+          "y": 96
+        },
+        "parafuso-tina": {
+          "frames": 2,
+          "frameWidth": 108,
+          "frameHeight": 32,
+          "origin": {
+            "x": 54,
+            "y": 30
+          },
+          "game": [
+            52,
+            14
+          ],
+          "y": 130
+        },
+        "parafuso-escora": {
+          "frames": 1,
+          "frameWidth": 20,
+          "frameHeight": 100,
+          "origin": {
+            "x": 10,
+            "y": 2
+          },
+          "game": [
+            8,
+            48
+          ],
+          "y": 162
+        }
+      },
+      "note": "ARTE-025. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/parafuso-agua.png",
+      "sourceSheet": "source/parafuso-agua.png"
+    },
+    {
+      "id": "pelicano",
+      "name": "Pelicano e rolha",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "pelicano-fundo": {
+          "frames": 1,
+          "frameWidth": 356,
+          "frameHeight": 284,
+          "origin": {
+            "x": 178,
+            "y": 282
+          },
+          "game": [
+            176,
+            140
+          ],
+          "y": 0
+        },
+        "pelicano-frente": {
+          "frames": 1,
+          "frameWidth": 356,
+          "frameHeight": 284,
+          "origin": {
+            "x": 178,
+            "y": 282
+          },
+          "game": [
+            176,
+            140
+          ],
+          "y": 284
+        },
+        "pelicano-base": {
+          "frames": 1,
+          "frameWidth": 172,
+          "frameHeight": 46,
+          "origin": {
+            "x": 86,
+            "y": 44
+          },
+          "game": [
+            84,
+            21
+          ],
+          "y": 568
+        },
+        "pelicano-rolha": {
+          "frames": 1,
+          "frameWidth": 92,
+          "frameHeight": 26,
+          "origin": {
+            "x": 2,
+            "y": 2
+          },
+          "game": [
+            44,
+            11
+          ],
+          "y": 614
+        }
+      },
+      "note": "ARTE-026. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/pelicano.png",
+      "sourceSheet": "source/pelicano.png"
+    },
+    {
+      "id": "turbina-piloes",
+      "name": "Cabeça de vapor e pilões",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "turbina-cabeca": {
+          "frames": 3,
+          "frameWidth": 100,
+          "frameHeight": 84,
+          "origin": {
+            "x": 50,
+            "y": 82
+          },
+          "game": [
+            48,
+            40
+          ],
+          "y": 0
+        },
+        "turbina-caldeira": {
+          "frames": 1,
+          "frameWidth": 100,
+          "frameHeight": 132,
+          "origin": {
+            "x": 50,
+            "y": 130
+          },
+          "game": [
+            48,
+            64
+          ],
+          "y": 84
+        },
+        "turbina-roda": {
+          "frames": 1,
+          "frameWidth": 124,
+          "frameHeight": 124,
+          "origin": {
+            "x": 62,
+            "y": 62
+          },
+          "game": [
+            60,
+            60
+          ],
+          "y": 216
+        },
+        "pilao-cabeca": {
+          "frames": 1,
+          "frameWidth": 48,
+          "frameHeight": 76,
+          "origin": {
+            "x": 24,
+            "y": 2
+          },
+          "game": [
+            22,
+            36
+          ],
+          "y": 340
+        },
+        "turbina-registro": {
+          "frames": 1,
+          "frameWidth": 22,
+          "frameHeight": 22,
+          "origin": {
+            "x": 11,
+            "y": 11
+          },
+          "game": [
+            9,
+            9
+          ],
+          "y": 416
+        },
+        "pilao-haste": {
+          "frames": 1,
+          "frameWidth": 22,
+          "frameHeight": 68,
+          "origin": {
+            "x": 11,
+            "y": 2
+          },
+          "game": [
+            9,
+            32
+          ],
+          "y": 438
+        },
+        "pilao-came": {
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 16,
+          "origin": {
+            "x": 10,
+            "y": 8
+          },
+          "game": [
+            14,
+            6
+          ],
+          "y": 506
+        },
+        "pilao-bigorna": {
+          "frames": 1,
+          "frameWidth": 64,
+          "frameHeight": 12,
+          "origin": {
+            "x": 32,
+            "y": 10
+          },
+          "game": [
+            30,
+            4
+          ],
+          "y": 522
+        },
+        "pilao-viga": {
+          "frames": 1,
+          "frameWidth": 84,
+          "frameHeight": 16,
+          "origin": {
+            "x": 42,
+            "y": 2
+          },
+          "game": [
+            40,
+            6
+          ],
+          "y": 534
+        },
+        "turbina-luva": {
+          "frames": 1,
+          "frameWidth": 28,
+          "frameHeight": 22,
+          "origin": {
+            "x": 14,
+            "y": 11
+          },
+          "game": [
+            12,
+            9
+          ],
+          "y": 550
+        }
+      },
+      "note": "ARTE-027. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/turbina-piloes.png",
+      "sourceSheet": "source/turbina-piloes.png"
+    },
+    {
+      "id": "forno-ventos",
+      "name": "Forno dos quatro ventos",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "forno-corpo": {
+          "frames": 1,
+          "frameWidth": 140,
+          "frameHeight": 240,
+          "origin": {
+            "x": 70,
+            "y": 238
+          },
+          "game": [
+            68,
+            118
+          ],
+          "y": 0
+        },
+        "forno-cupula": {
+          "frames": 1,
+          "frameWidth": 128,
+          "frameHeight": 98,
+          "origin": {
+            "x": 64,
+            "y": 96
+          },
+          "game": [
+            62,
+            47
+          ],
+          "y": 240
+        },
+        "forno-aba": {
+          "frames": 1,
+          "frameWidth": 156,
+          "frameHeight": 18,
+          "origin": {
+            "x": 78,
+            "y": 2
+          },
+          "game": [
+            76,
+            7
+          ],
+          "y": 338
+        },
+        "cara-calor": {
+          "frames": 3,
+          "frameWidth": 60,
+          "frameHeight": 60,
+          "origin": {
+            "x": 30,
+            "y": 30
+          },
+          "game": [
+            28,
+            28
+          ],
+          "y": 356
+        },
+        "cara-frio": {
+          "frames": 3,
+          "frameWidth": 60,
+          "frameHeight": 60,
+          "origin": {
+            "x": 30,
+            "y": 30
+          },
+          "game": [
+            28,
+            28
+          ],
+          "y": 416
+        },
+        "cara-vapor": {
+          "frames": 3,
+          "frameWidth": 60,
+          "frameHeight": 60,
+          "origin": {
+            "x": 30,
+            "y": 30
+          },
+          "game": [
+            28,
+            28
+          ],
+          "y": 476
+        },
+        "cara-vento": {
+          "frames": 3,
+          "frameWidth": 60,
+          "frameHeight": 60,
+          "origin": {
+            "x": 30,
+            "y": 30
+          },
+          "game": [
+            28,
+            28
+          ],
+          "y": 536
+        }
+      },
+      "note": "ARTE-028. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/forno-ventos.png",
+      "sourceSheet": "source/forno-ventos.png"
+    },
+    {
+      "id": "sopros",
+      "name": "Sopros do forno dos quatro ventos",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "sopro-calor": {
+          "frames": 4,
+          "frameWidth": 212,
+          "frameHeight": 56,
+          "origin": {
+            "x": 210,
+            "y": 28
+          },
+          "game": [
+            104,
+            26
+          ],
+          "y": 0
+        },
+        "sopro-frio": {
+          "frames": 4,
+          "frameWidth": 212,
+          "frameHeight": 56,
+          "origin": {
+            "x": 210,
+            "y": 28
+          },
+          "game": [
+            104,
+            26
+          ],
+          "y": 56
+        },
+        "sopro-vapor": {
+          "frames": 4,
+          "frameWidth": 212,
+          "frameHeight": 56,
+          "origin": {
+            "x": 210,
+            "y": 28
+          },
+          "game": [
+            104,
+            26
+          ],
+          "y": 112
+        },
+        "sopro-vento": {
+          "frames": 4,
+          "frameWidth": 212,
+          "frameHeight": 56,
+          "origin": {
+            "x": 210,
+            "y": 28
+          },
+          "game": [
+            104,
+            26
+          ],
+          "y": 168
+        }
+      },
+      "note": "ARTE-028. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/sopros.png",
+      "sourceSheet": "source/sopros.png"
+    },
+    {
+      "id": "decoracao-manuscritos",
+      "name": "Decoração dos manuscritos",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "deco-rolo": {
+          "frames": 1,
+          "frameWidth": 92,
+          "frameHeight": 340,
+          "origin": {
+            "x": 46,
+            "y": 2
+          },
+          "game": [
+            44,
+            168
+          ],
+          "y": 0
+        },
+        "deco-vitral": {
+          "frames": 3,
+          "frameWidth": 188,
+          "frameHeight": 212,
+          "origin": {
+            "x": 94,
+            "y": 2
+          },
+          "game": [
+            92,
+            104
+          ],
+          "y": 340
+        },
+        "deco-crocodilo": {
+          "frames": 1,
+          "frameWidth": 248,
+          "frameHeight": 104,
+          "origin": {
+            "x": 124,
+            "y": 2
+          },
+          "game": [
+            122,
+            50
+          ],
+          "y": 552
+        },
+        "deco-selo": {
+          "frames": 1,
+          "frameWidth": 196,
+          "frameHeight": 52,
+          "origin": {
+            "x": 98,
+            "y": 2
+          },
+          "game": [
+            96,
+            24
+          ],
+          "y": 656
+        },
+        "deco-esfera": {
+          "frames": 4,
+          "frameWidth": 96,
+          "frameHeight": 188,
+          "origin": {
+            "x": 48,
+            "y": 2
+          },
+          "game": [
+            46,
+            92
+          ],
+          "y": 708
+        }
+      },
+      "note": "ARTE-029. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
+      "atlas": "atlas/decoracao-manuscritos.png",
+      "sourceSheet": "source/decoracao-manuscritos.png"
     }
   ]
 }

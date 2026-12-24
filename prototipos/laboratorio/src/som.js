@@ -1,10 +1,22 @@
-// Cada camada descreve fonte, frequência inicial e final, duração e atraso.
+// Cada camada descreve fonte, frequ?ncia inicial e final, dura??o e atraso.
 const efeitos = {
-  pulo: [['triangle', 190, 730, .19]],
-  aterrissa: [['ruido', 850, 110, .12], ['sine', 115, 50, .1]],
-  ataque: [['sawtooth', 890, 175, .15], ['ruido', 4200, 700, .22]],
-  acerto: [['ruido', 3200, 200, .11], ['square', 230, 55, .09]],
-  dano: [['square', 166, 42, .3], ['ruido', 900, 80, .25]],
+  pulo: [['triangle', 200, 540, .15]],
+  aterrissa: [['ruido', 670, 145, .075], ['sine', 104, 58, .065]],
+  tiro: [['triangle', 1080, 320, .115], ['ruido', 3400, 950, .048]],
+  'tiro-inimigo': [['sine', 470, 110, .17], ['ruido', 1650, 450, .12]],
+  'ataque-inimigo': [['ruido', 620, 2800, .095], ['triangle', 182, 52, .17, .065]],
+  acerto: [['ruido', 2900, 300, .075], ['triangle', 285, 80, .064]],
+  dano: [['sawtooth', 158, 48, .24], ['ruido', 920, 100, .19]],
+};
+
+export const principais = Object.keys(efeitos);
+const niveis = {
+  pulo: .62, aterrissa: .28, tiro: .55, 'tiro-inimigo': .74,
+  'ataque-inimigo': .85, acerto: .68, dano: .82
+};
+
+// Efeitos anteriores dispon?veis para compara??o na p?gina de teste.
+const anteriores = {
   morte: [['sawtooth', 335, 34, .98], ['ruido', 1500, 60, .65, .25]],
   item: [['triangle', 830, 2270, .18]],
   cura: [['sine', 315, 1120, .54], ['ruido', 2200, 4900, .38]],
@@ -26,33 +38,15 @@ const efeitos = {
   retorno: [['triangle', 1200, 340, .5], ['ruido', 1700, 480, .38]]
 };
 
-export const nomes = Object.keys(efeitos);
-const fundos = { nigredo: 53, albedo: 113, rubedo: 79 };
+export const nomes = [...principais, ...Object.keys(anteriores)];
 
-export function criarSom() {
-  let ctx, saida, ruido, motor, fase;
+export function criarSom({ teste = false } = {}) {
+  const catalogo = teste ? { ...efeitos, ...anteriores } : efeitos;
+  let ctx, saida, ruido;
   let nivel = .45;
 
-  function ambiente(estagio) {
-    const hz = Object.hasOwn(fundos, estagio) ? fundos[estagio] : 0;
-    fase = estagio;
-    if (motor && motor.hz === hz) return;
-    if (motor) {
-      motor.ganho.gain.setTargetAtTime(0, ctx.currentTime, .025);
-      motor.fonte.stop(ctx.currentTime + .16);
-      motor = null;
-    }
-    if (!ctx || !hz) return;
-    const fonte = ctx.createOscillator();
-    const ganho = ctx.createGain();
-    fonte.type = 'triangle';
-    fonte.frequency.value = hz;
-    ganho.gain.value = 0;
-    ganho.gain.setTargetAtTime(.034, ctx.currentTime, .06);
-    fonte.connect(ganho).connect(saida);
-    fonte.start();
-    motor = { fonte, ganho, hz };
-  }
+  // Mant?m a interface das tr?s fases sem criar fontes de ?udio cont?nuas.
+  function ambiente() {}
 
   function ligar() {
     const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -65,15 +59,17 @@ export function criarSom() {
       ruido = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 1.2), ctx.sampleRate);
       const dados = ruido.getChannelData(0);
       for (let i = 0; i < dados.length; i++) dados[i] = Math.random() * 2 - 1;
-      ambiente(fase);
     }
     if (ctx.state === 'suspended') return ctx.resume();
   }
 
   function tocar(nome) {
-    if (!ctx || !Object.hasOwn(efeitos, nome)) return;
+    // Compatibilidade enquanto o prot?tipo usa um evento comum para os ataques.
+    if (nome === 'ataque') nome = 'tiro';
+    if (!ctx || !Object.hasOwn(catalogo, nome)) return;
+    const intensidade = niveis[nome] ?? 1;
     const agora = ctx.currentTime;
-    for (const [tipo, inicio, fim, duracao, atraso = 0] of efeitos[nome]) {
+    for (const [tipo, inicio, fim, duracao, atraso = 0] of catalogo[nome]) {
       const t = agora + atraso;
       const ganho = ctx.createGain();
       let fonte, frequencia;
@@ -93,7 +89,7 @@ export function criarSom() {
       frequencia.setValueAtTime(inicio, t);
       frequencia.exponentialRampToValueAtTime(fim, t + duracao);
       ganho.gain.setValueAtTime(0, t);
-      ganho.gain.linearRampToValueAtTime(tipo === 'ruido' ? .38 : .14, t + .006);
+      ganho.gain.linearRampToValueAtTime(intensidade * (tipo === 'ruido' ? .38 : .14), t + .006);
       ganho.gain.exponentialRampToValueAtTime(.0001, t + duracao);
       ganho.connect(saida);
       fonte.start(t);

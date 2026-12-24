@@ -8,20 +8,22 @@ body{max-width:52rem;margin:auto;padding:2rem;background:#181421;color:#f7ead0;f
 h1,h2{font-family:Georgia,serif;color:#fac477}
 section{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.6rem}
 button{background:#312739;color:inherit;border:1px solid #a07751;border-radius:.35rem;padding:.8rem;cursor:pointer;font:inherit}
-button:hover,button:focus-visible,button[aria-pressed=true]{background:#71472e}
+button:hover,button:focus-visible{background:#71472e}
 input{accent-color:#fac477}
 </style>
 <h1>Sons do Laboratório</h1>
 <label>Volume <input type="range" min="0" max="1" step=".01" value=".45"></label>
 <h2>Ambiente da máquina</h2><section id="fundo"></section>
-<h2>Efeitos</h2><section id="efeitos"></section>
+<h2>Movimento e combate</h2><section id="efeitos"></section>
 <p role="status"></p>
+<details><summary>Efeitos anteriores ? apenas para compara??o</summary>
+<section id="arquivo"></section></details>
 <script type="module">
-import { criarSom, nomes } from './src/som.js';
-const som = criarSom();
+import { criarSom, nomes, principais } from './src/som.js';
+const som = criarSom({ teste: true });
 const status = document.querySelector('[role=status]');
 document.querySelector('input').oninput = e => som.volume(e.target.valueAsNumber);
-function montar(id, lista, acao) {
+function montar(id, lista) {
   const grupo = document.getElementById(id);
   for (const nome of lista) {
     const botao = document.createElement('button');
@@ -32,16 +34,13 @@ function montar(id, lista, acao) {
         return;
       }
       await som.ligar();
-      acao(nome);
+      som.tocar(nome);
       status.textContent = botao.textContent;
-      if (id === 'fundo') {
-        for (const b of grupo.children) b.setAttribute('aria-pressed', b === botao);
-      }
     };
     grupo.append(botao);
   }
 }
-montar('fundo', ['nigredo','albedo','rubedo','desligar'], n => som.ambiente(n === 'desligar' ? null : n));
-montar('efeitos', nomes, som.tocar);
+montar('efeitos', principais);
+montar('arquivo', nomes.slice(principais.length));
 </script>
 </html>

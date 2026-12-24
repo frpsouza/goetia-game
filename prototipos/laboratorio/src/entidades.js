@@ -5,6 +5,7 @@
 
 import { T, SALA_W, SALA_H, ARENAS, origem, superficie, solidoB } from "./mundo.js";
 import { emitir } from "./particulas.js";
+import { invulneravel } from "./depurar.js";
 
 const G_OBJ = 600;   // gravidade dos objetos que caem (px/s²)
 
@@ -22,7 +23,7 @@ const areaArena = chefe => { const [a, b] = ARENAS[chefe].telas, A = areaDe(a), 
 
 export function ferir(est, dano, deX) {
   const h = est.heroi;
-  if (h.morto || h.inv > 0 || h.lunar > 0 || est.fimDeJogo) return false;
+  if (h.morto || h.inv > 0 || h.lunar > 0 || est.fimDeJogo || invulneravel(est)) return false;
   h.vida = Math.max(0, h.vida - dano);
   h.inv = est.aj.heroi.invencivel_s;
   const lado = deX === undefined ? -h.olhar : Math.sign(h.x + h.w / 2 - deX) || 1;
@@ -38,7 +39,7 @@ export function ferir(est, dano, deX) {
 
 export function envenenar(est) {
   const h = est.heroi;
-  if (h.morto || h.lunar > 0) return;
+  if (h.morto || h.lunar > 0 || invulneravel(est)) return;
   if (h.envenenado <= 0) { texto(est, "envenenado"); som(est, "veneno"); }
   h.envenenado = est.aj.veneno.envenenado_s;
 }

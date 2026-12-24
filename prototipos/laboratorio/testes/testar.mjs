@@ -3,6 +3,8 @@
 import { readFileSync } from "node:fs";
 import { criarJogo, passo, prepararAte } from "../src/jogo.js";
 import { COLS, LINHAS, origem } from "../src/mundo.js";
+import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao } from "../src/depurar.js";
+import { ferir, envenenar } from "../src/entidades.js";
 import { COMPORTAMENTOS, retEnt, atingir, mudarSapo, retGarganta, retCorpo, retPonta, retDorso, SAPO_PADROES } from "../src/entidades.js";
 
 const ler = p => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
@@ -221,6 +223,27 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     let i = 0; while (!(h.vy > 0 && h.y + h.h > est.heroi.seguro.y - 6) && i++ < 400) passo(est, {});
     apertar(est, "pulo"); rodar(est, {}, 0.15);
     ok(h.vy < 0 || h.y + h.h < est.heroi.seguro.y - 4, "buffer: o salto apertado pouco antes do pouso sai no pouso"); }
+}
+
+// 13. modo debug (tecla 0): invulnerável, caminho e troca de sala
+{ const est = novo("A3"); est.debug = { ...novoDebug(), ativo: true, invulneravel: true };
+  const v = est.heroi.vida; ferir(est, 2); envenenar(est);
+  ok(est.heroi.vida === v && !(est.heroi.envenenado > 0), "debug: invulnerável não perde vida nem envenena");
+  est.debug.ativo = false; ferir(est, 1);
+  ok(est.heroi.vida === v - 1, "debug: desligado, o dano volta");
+  const e2 = novo("A3"); e2.debug = { ...novoDebug(), ativo: true, caminho: true, telas: true };
+  const a = alvoDoCaminho(e2), esc = e2.mundo.escadas["A3|A4"];
+  ok(a && Math.abs(a.x - (esc.col * 16 + 8)) < 1 && a.y > esc.topo, "debug: em A3 a seta aponta para a escada que desce a A4");
+  const lados = saidas(e2).map(s => s.lado + s.destino).join(" ");
+  ok(lados.includes("DA4"), "debug: A3 tem saída para baixo (A4): " + lados);
+  const r = retSeta("D");
+  ok(cliqueDebug(e2, r.x + 5, r.y + 5, prepararAte) && e2.sala === "A4", "debug: clicar na seta pula para A4");
+  ok(alvoDoCaminho(e2) && e2.heroi.vida === e2.aj.heroi.vida, "debug: depois do pulo a seta acha o próximo destino");
+  const l = linhaOpcao(1); cliqueDebug(e2, l.x + 4, l.y + 4, prepararAte);
+  ok(e2.debug.invulneravel, "debug: clicar na opção 2 liga a invulnerabilidade");
+  const e3 = novo("F5"); e3.debug = { ...novoDebug(), ativo: true, caminho: true };
+  const s3 = e3.entidades.find(e => e.chefe === "sapo"), a3 = alvoDoCaminho(e3);
+  ok(s3 && a3 && Math.abs(a3.x - s3.x) < 1, "debug: na arena a seta aponta para o chefe");
 }
 
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");

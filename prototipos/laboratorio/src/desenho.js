@@ -5,6 +5,7 @@ import { T, TELA_W, TELA_H, B, origem, solidoB } from "./mundo.js";
 import { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo } from "./entidades.js";
 import { aparencia } from "./particulas.js";
 import { chefeAtivo } from "./jogo.js";
+import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho } from "./depurar.js";
 
 // Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
 const EMB = globalThis.LAB_ARQUIVOS;
@@ -747,6 +748,59 @@ export function criarDesenho(cx, rec) {
     }
   }
 
+  // modo debug (tecla 0): painel de opções, seta do caminho e setas de troca de sala
+  function triangulo(x, y, ang, tam, cor) {
+    cx.save(); cx.translate(x, y); cx.rotate(ang); cx.fillStyle = cor;
+    cx.beginPath(); cx.moveTo(tam, 0); cx.lineTo(-tam * 0.7, -tam * 0.75); cx.lineTo(-tam * 0.3, 0); cx.lineTo(-tam * 0.7, tam * 0.75); cx.closePath();
+    cx.fill(); cx.strokeStyle = "#000"; cx.lineWidth = 1; cx.stroke(); cx.restore();
+  }
+  function depuracao(est) {
+    const d = est.debug; if (!d?.ativo) return;
+    const c = est.cam, h = est.heroi;
+    cx.font = "8px ui-monospace,Consolas,monospace"; cx.textBaseline = "alphabetic";
+    if (d.caminho) {
+      const a = alvoDoCaminho(est);
+      if (a) {
+        const ax = a.x - c.x, ay = a.y - c.y, hx = h.x + h.w / 2 - c.x, hy = h.y + h.h / 2 - c.y;
+        const ang = Math.atan2(ay - hy, ax - hx), dist = Math.hypot(ax - hx, ay - hy);
+        const pulso = 0.6 + 0.4 * Math.sin(est.t * 8);
+        cx.globalAlpha = pulso;
+        if (dist > 30) triangulo(hx + Math.cos(ang) * 26, hy + Math.sin(ang) * 26, ang, 8, "#7dffb0");
+        if (ax > -4 && ax < TELA_W + 4 && ay > -4 && ay < TELA_H + 4) {   // o destino na tela: um anel
+          cx.strokeStyle = "#7dffb0"; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(ax, ay, 6 + 2 * Math.sin(est.t * 6), 0, Math.PI * 2); cx.stroke();
+        }
+        cx.globalAlpha = 1;
+      }
+    }
+    if (d.telas) {
+      const ang = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };
+      for (const s of saidas(est)) {
+        const r = retSeta(s.lado), mx = r.x + r.w / 2, my = r.y + r.h / 2;
+        caixa("rgba(0,0,0,.55)", r.x, r.y, r.w, r.h);
+        triangulo(mx, my, ang[s.lado], 8, "#ffd75a");
+        cx.fillStyle = "#fff"; cx.textAlign = "center";
+        if (s.lado === "U") { cx.textAlign = "left"; cx.fillText(s.destino, r.x + r.w + 3, my + 3); }   // à direita, longe do nome da sala
+        else cx.fillText(s.destino, mx, s.lado === "D" ? r.y - 3 : r.y + r.h + 9);
+      }
+      // em qual sala o herói está
+      const titulo = est.mundo.salas[est.sala]?.title || "";
+      const w = Math.max(64, cx.measureText(titulo).width + 12);
+      cx.font = "bold 12px ui-monospace,Consolas,monospace"; cx.textAlign = "center";
+      caixa("rgba(0,0,0,.6)", TELA_W / 2 - w / 2, 40, w, 26);
+      cx.fillStyle = "#ffd75a"; cx.fillText("sala " + est.sala, TELA_W / 2, 52);
+      cx.font = "8px ui-monospace,Consolas,monospace"; cx.fillStyle = "#efe6d6"; cx.fillText(titulo, TELA_W / 2, 62);
+    }
+    const p = PAINEL;
+    caixa("rgba(10,10,20,.78)", p.x, p.y, p.w, 12 + OPCOES.length * p.linha + 2);
+    cx.textAlign = "left"; cx.fillStyle = "#ff8a5a"; cx.fillText("DEBUG (0)", p.x + 3, p.y + 9);
+    OPCOES.forEach((o, i) => {
+      const r = linhaOpcao(i), on = !!d[o.k];
+      caixa(on ? "#3a6a3a" : "#333", r.x + 3, r.y + 2, 6, 6);
+      if (on) caixa("#9cff9c", r.x + 4, r.y + 3, 4, 4);
+      cx.fillStyle = on ? "#fff" : "#aaa"; cx.fillText(o.rotulo, r.x + 12, r.y + 8);
+    });
+  }
+
   // partículas: quadrados de 1 a 3 px; as de brilho somam luz
   function particulas(est) {
     if (!est.particulas?.length) return;
@@ -779,5 +833,6 @@ export function criarDesenho(cx, rec) {
     }
     cx.restore();
     hud(est);
+    depuracao(est);
   };
 }

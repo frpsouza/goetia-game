@@ -43,7 +43,8 @@ function colocar(est, x, yPes) {
 }
 
 // Pula direto para uma tela, com o progresso de quem chegou ali pela rota (para testar e revisar).
-export function prepararAte(est, id) {
+// de: sala de onde se veio (troca de sala do modo debug), para entrar pelo lado certo
+export function prepararAte(est, id, de) {
   const rota = est.mundo.rota, i = rota.indexOf(id) >= 0 ? rota.indexOf(id) : 0;
   const passou = t => i > rota.indexOf(t);
   const f = est.flags;
@@ -51,7 +52,7 @@ export function prepararAte(est, id) {
   if (passou("D4")) f.albedo = true;
   if (passou("G3")) { f.bael = true; f.prata = true; }
   if (passou("D2")) { f.rubedo = true; f.anel = true; est.heroi.anelCarga = 3; }
-  const p = inicioDaSala(est.mundo, est, id);
+  const p = inicioDaSala(est.mundo, est, id, de);
   est.retorno = { sala: id, x: p.x, y: p.y, id: "salto" };
   Object.assign(est.heroi, novoHeroi(est.aj), { anelCarga: f.anel ? 3 : 0 });
   colocar(est, p.x, p.y);

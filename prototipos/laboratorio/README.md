@@ -16,6 +16,13 @@ O **salto** tem arco fixo. Não há salto duplo. Logo depois de sair da ponta de
 
 A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máquina da torre, a mão a aciona. Quando uma garrafa cai sobre o herói, a ação a apanha. Com uma garrafa na mão, a ação lança a de diabo ou bebe a de elixir. Fora desses casos, dispara a bola de energia.
 
+**Modo debug** (pedido do autor): a tecla **0** liga e desliga o modo e mostra um painel de opções. Cada opção liga e desliga com um clique ou com a tecla do número.
+- **1 caminho:** uma seta verde perto do herói aponta para a próxima sala da rota. Se a passagem estiver fechada, aponta para o que a abre: o chefe, o item ou a válvula. Um anel marca o destino quando ele está na tela.
+- **2 invulnerável:** nada fere nem envenena. O ácido só devolve o herói ao chão firme.
+- **3 trocar de sala:** mostra a sala atual e uma seta em cada lado que tem saída. Clicar numa seta pula para aquela sala, entrando pelo lado certo, com o progresso das salas anteriores da rota.
+
+Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 ligadas.
+
 ## Decisões do autor (24/12/2026)
 
 - Rolagem contínua; a divisão em telas serve só para desenhar o mapa. Inspiração de ritmo: os plataformas de ação dos fliperamas dos anos 80 (só inspiração, sem copiar personagens, arte ou fases).
@@ -43,6 +50,7 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 | `src/mundo.js` | Junta a planta e os mapas num mundo contínuo; paredes, vãos, escadas entre andares, portões | Claude |
 | `src/jogo.js` | Estado, herói, física, ação de mão, câmera, progresso, morte e retorno | Claude |
 | `src/entidades.js` | Garrafas, diabos, djinns, máquinas, portas, alavancas, plataformas móveis, inimigos, chefes (o Sapo é uma máquina de estados) | Claude |
+| `src/depurar.js` | Modo debug: opções, seta do caminho, saídas da sala e cliques do painel (sem DOM) | Claude |
 | `src/particulas.js` | Sistema de partículas: emissores em tabela (rastro e impacto da bola, ricochete, poeira, baba, parasitas, fúria), sorteio com semente | Claude |
 | `src/desenho.js` | Desenho com as artes existentes (atlas reduzidos à metade); blocos e retângulos onde falta arte | Claude |
 | `src/principal.js` | Carrega tudo, teclado e toque, paleta, escala inteira, tela cheia, laço | Claude |

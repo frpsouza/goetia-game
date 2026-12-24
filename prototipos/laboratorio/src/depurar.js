@@ -1,0 +1,107 @@
+// Modo debug (pedido do autor, 24/12/2026): tecla 0 liga e desliga; um painel com três opções.
+// 1 caminho: seta indicando para onde seguir; 2 invulnerável; 3 trocar de sala: setas nas saídas, clique pula de sala.
+// Lógica sem DOM: principal.js lê teclado e mouse, desenho.js desenha com o mesmo leiaute daqui.
+
+import { T, TELA_W, TELA_H, VAO, ARENAS, chave, origem, vizinha, motivoFechado } from "./mundo.js";
+
+export const OPCOES = [
+  { k: "caminho", rotulo: "1 caminho" },
+  { k: "invulneravel", rotulo: "2 invulnerável" },
+  { k: "telas", rotulo: "3 trocar de sala" },
+];
+
+export function novoDebug() { return { ativo: false, caminho: false, invulneravel: false, telas: false }; }
+
+export const invulneravel = est => !!(est.debug?.ativo && est.debug.invulneravel);
+
+// ---------- leiaute (coordenadas da tela 320×240) ----------
+export const PAINEL = { x: 4, y: 16, w: 92, linha: 11 };
+export const linhaOpcao = i => ({ x: PAINEL.x, y: PAINEL.y + 12 + i * PAINEL.linha, w: PAINEL.w, h: PAINEL.linha - 1 });
+const SETA = 22;
+export function retSeta(lado) {
+  if (lado === "L") return { x: 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
+  if (lado === "R") return { x: TELA_W - SETA - 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
+  if (lado === "U") return { x: TELA_W / 2 - SETA / 2, y: 14, w: SETA, h: SETA };
+  return { x: TELA_W / 2 - SETA / 2, y: TELA_H - SETA - 14, w: SETA, h: SETA };
+}
+const dentro = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+
+// saídas da sala atual que a planta liga (portões fechados contam: o debug passa por eles)
+export function saidas(est) {
+  const m = est.mundo, lista = [];
+  for (const lado of ["L", "R", "U", "D"]) {
+    const v = vizinha(est.sala, lado);
+    if (v && m.ligada(est.sala, v)) lista.push({ lado, destino: v });
+  }
+  return lista;
+}
+
+// ---------- caminho ----------
+// Próxima sala da rota; se a passagem estiver fechada, o objetivo da sala (chefe, item, válvula ou máquina).
+export function alvoDoCaminho(est) {
+  const m = est.mundo, rota = m.rota, h = est.heroi;
+  let i = rota.indexOf(est.sala);
+  if (i < 0) {   // fora da rota: volta à última sala da rota por onde passou
+    const ult = est.debug?.ultimaRota;
+    const volta = ult && saidas(est).find(s => s.destino === ult);
+    return volta ? passagem(est, est.sala, volta.destino) : null;
+  }
+  if (est.debug) est.debug.ultimaRota = est.sala;
+  const prox = rota[i + 1];
+  if (!prox) {   // última sala: a saída do mundo
+    const g = m.portoes.find(p => p.k === "saida");
+    return motivoFechado("saida", est) ? objetivo(est) || ponto(g) : ponto(g);
+  }
+  const k = chave(est.sala, prox);
+  // na arena o portão de entrada fecha; o que conta é vencer o chefe
+  const arena = Object.entries(ARENAS).find(([c, a]) => a.telas.includes(est.sala) && !est.flags[c]);
+  if (motivoFechado(k, est) || arena) { const o = objetivo(est); if (o) return o; }
+  return passagem(est, est.sala, prox);
+}
+
+const ponto = r => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+
+function passagem(est, a, b) {
+  const m = est.mundo, k = chave(a, b);
+  if (a[0] === b[0]) {   // escada entre andares
+    const e = m.escadas[k];
+    return { x: e.col * T + T / 2, y: e.topo + (+b.slice(1) > +a.slice(1) ? T : -T) };
+  }
+  const xa = Math.max(origem(a).x, origem(b).x);
+  return { x: xa, y: origem(a).y + (VAO[0] + VAO[1] + 1) / 2 * T };
+}
+
+function objetivo(est) {
+  const vivo = e => !e.morta && e.sala === est.sala;
+  const arena = est.mundo.salas[est.sala]?.arena;   // o chefe da arena pode estar na outra tela dela
+  const chefe = est.entidades.find(e => e.chefe && !e.morta && (e.sala === est.sala || (arena && e.chefe === arena && !est.flags[arena])));
+  if (chefe) return { x: chefe.x, y: chefe.y - (chefe.h || 20) / 2 };
+  const IMPORTANTES = ["materia-negra", "prata", "anel", "pedra"];
+  const item = est.entidades.find(e => e.tipo === "item" && !e.escondido && IMPORTANTES.includes(e.item) && vivo(e));
+  if (item) return { x: item.x, y: item.y - 5 };
+  const f = est.flags;
+  const maq = est.entidades.find(e => vivo(e) && ((e.id === "TV1" && !f.albedo) || (e.id === "M2" && !f.rubedo)));
+  if (maq) return { x: maq.x, y: maq.y - 8 };
+  return null;
+}
+
+// ---------- troca de sala ----------
+export function irParaSala(est, destino, prepararAte) {
+  const de = est.sala;
+  prepararAte(est, destino, de);
+}
+
+// clique na tela (coordenadas 320×240): devolve true se o painel ou uma seta usou o clique
+export function cliqueDebug(est, x, y, prepararAte) {
+  const d = est.debug;
+  if (!d?.ativo) return false;
+  for (let i = 0; i < OPCOES.length; i++) if (dentro(linhaOpcao(i), x, y)) { alternar(est, i); return true; }
+  if (d.telas) for (const s of saidas(est)) if (dentro(retSeta(s.lado), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
+  return false;
+}
+
+export function alternar(est, i) {
+  const o = OPCOES[i]; if (!o || !est.debug) return;
+  est.debug[o.k] = !est.debug[o.k];
+  if (o.k === "invulneravel" && est.debug.invulneravel) est.heroi.envenenado = 0;
+}

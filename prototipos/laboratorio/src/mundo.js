@@ -154,13 +154,13 @@ export function superficie(m, x, y, est) {
 }
 
 // Onde o herói começa numa tela: retorno ou entrada da planta; senão, o lado por onde a rota chega.
-export function inicioDaSala(m, est, id) {
+export function inicioDaSala(m, est, id, de) {
   const s = m.salas[id], o = origem(id);
   const marca = s.markers.find(k => k.kind === "entrada" || k.kind === "checkpoint");
   let x, y0 = o.y + T;
-  if (marca) x = o.x + marca.x / 100 * SALA_W;
+  if (marca && !de) x = o.x + marca.x / 100 * SALA_W;
   else {
-    const i = m.rota.indexOf(id), ant = i > 0 ? m.rota[i - 1] : null;
+    const i = m.rota.indexOf(id), ant = de || (i > 0 ? m.rota[i - 1] : null);
     const e = ant && m.escadas[chave(ant, id)];
     if (e) x = e.col * T + T / 2 + (ant === vizinha(id, "U") ? 0 : 24);
     else { x = ant === vizinha(id, "R") ? o.x + SALA_W - 40 : o.x + 40; y0 = o.y + VAO[0] * T; }   // pela porta lateral

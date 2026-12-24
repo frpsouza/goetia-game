@@ -50,6 +50,6 @@ const html = ler("index.html").replace(
   '<script type="module" src="src/principal.js"></script>',
   `<script>globalThis.LAB_ARQUIVOS = ${seguro(JSON.stringify(arquivos))};</script>\n<script>\n${seguro(codigo)}</script>`);
 if (html === ler("index.html")) throw new Error("index.html sem a linha do script principal");
-const saida = html.replace("<!doctype html>\n", "<!doctype html>\n<!-- Gerado por empacotar.mjs a partir de index.html e src/. Não editar à mão. -->\n");
+const saida = html.replace(/<!doctype html>\r?\n/i, "<!doctype html>\n<!-- Gerado por empacotar.mjs a partir de index.html e src/. Não editar à mão. -->\n");
 writeFileSync(join(AQUI, "jogar.html"), saida);
 console.log(`jogar.html: ${(saida.length / 1e6).toFixed(1)} MB, ${Object.keys(arquivos).length} arquivos embutidos`);

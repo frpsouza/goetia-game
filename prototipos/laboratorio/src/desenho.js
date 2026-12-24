@@ -106,7 +106,12 @@ export function criarDesenho(cx, rec) {
       cx.fillStyle = "#4f4436"; for (let x = r.x; x < r.x + r.w; x += 32) for (let y = r.y + 10; y < H; y += 16) cx.fillRect(x + ((y / 16) % 2) * 16, y, 1, 15);
       caixa("#c9a56a", r.x, r.y, r.w, 3);
     }
-    for (const r of est.geo.plat) { caixa("#7a5a36", r.x, r.y, r.w, r.h); caixa("#d8b47a", r.x, r.y, r.w, 2); caixa("#4a3420", r.x, r.y + r.h - 2, r.w, 2); }
+    for (const r of est.geo.plat) if (r.vapor) {
+      cx.globalAlpha = 0.85; caixa("#dfe6ea", r.x, r.y, r.w, r.h); caixa("#ffffff", r.x, r.y, r.w, 2);
+      cx.globalAlpha = 0.35; for (let i = 0; i < 4; i++) caixa("#ffffff", r.x + 6 + i * (r.w - 12) / 3, r.y + r.h + ((est.t * 30 + i * 11) % 40), 3, 6);
+      cx.globalAlpha = 1;
+    }
+    for (const r of est.geo.plat) if (!r.vapor) { caixa("#7a5a36", r.x, r.y, r.w, r.h); caixa("#d8b47a", r.x, r.y, r.w, 2); caixa("#4a3420", r.x, r.y + r.h - 2, r.w, 2); }
     for (const gr of est.geo.grades) {
       cx.fillStyle = "#6d6a66"; for (let i = 0; i < 3; i++) cx.fillRect(gr.x + i * 4, gr.y, 2, gr.h);
       cx.fillRect(gr.x, gr.y, 10, 2); cx.fillRect(gr.x, gr.y + gr.h / 2, 10, 2);

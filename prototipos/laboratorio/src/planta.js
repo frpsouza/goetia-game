@@ -15,6 +15,10 @@ export const ARENAS = {
   astarot: { telas: ["F1", "G1"], portao: "E1|F1", saida: null },
 };
 
+// Plataformas de vapor que a máquina liga no albedo (a planta as cita, mas não traz a posição):
+// D4 "TV1 liga as plataformas de vapor" e B4 "L02 elevador de vapor, sobe a B3 depois de Albedo". [x0, x1, y] em %.
+export const VAPOR = { D4: [[42, 58, 62]], B4: [[44, 60, 66]] };
+
 export const chave = (a, b) => [a, b].sort().join("|");
 
 export function criarPlanta(dados) {
@@ -74,6 +78,8 @@ export function geometria(planta, estado, id) {
     if (y >= 88 || (x0 <= 0 && x1 >= 100)) sol.push({ x: r.x, y: r.y, w: r.w, h: H - r.y + 40, piso: true });
     else plat.push({ x: r.x, y: r.y, w: r.w, h: ESPESSURA });
   }
+  if (estado.flags.albedo)
+    for (const [x0, x1, y] of VAPOR[id] || []) plat.push({ x: x0 / 100 * W, y: y / 100 * H, w: (x1 - x0) / 100 * W, h: ESPESSURA, vapor: true });
   for (const lado of ["L", "R"]) {
     const v = vizinha(planta, id, lado);
     const x = lado === "L" ? -PAREDE : W;

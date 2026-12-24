@@ -29,7 +29,7 @@ O conceito de criatura original é o pequeno diabo vermelho, com chifres e asas,
 
 Objetos atacados diretamente também podem romper-se antes de cair; avaliar interação em teste. Evitar quedas de fora da câmera e frascos que caem instantaneamente sem aviso. Proposta de ajuste inicial: aviso de 0,6–1,0 s e pausa de 0,25–0,4 s antes do primeiro ataque após ruptura; confirmar em playtest. O jogador deve conseguir vencer com qualquer herói.
 
-Tipos de frascos visualmente distinguíveis: vidro comum (decoração), frasco de recompensa (símbolo de metal/planeta, sem selo demoníaco), vidro verde com selo vermelho (diabo), recipiente arredondado com líquido azulado e etiqueta mercurial (homúnculo), substância volátil com símbolo próprio (perigo localizado). Usar cor, silhueta, símbolo e movimento combinados.
+Tipos de frascos visualmente distinguíveis: vidro comum (decoração), frasco de recompensa (símbolo de metal/planeta, sem selo demoníaco), vidro verde com selo vermelho (diabo), recipiente arredondado com líquido azulado e etiqueta mercurial (homúnculo), veneno com caveira/lacre escuro (perigo localizado ou item nocivo), antídoto com emblema floral claro. Usar cor, silhueta, símbolo e movimento combinados.
 
 ## Frascos de recompensa (decisão)
 Nem todos os frascos contêm inimigos: alguns contêm power-ups. O depósito ensina a diferença por silhueta, cor, símbolo e movimento, sem exigir que o jogador conheça os glifos alquímicos.
@@ -55,8 +55,29 @@ Os efeitos e símbolos abaixo são propostas para playtest; não representam pro
 - Primeira recompensa acessível, seguida de combinação com o primeiro diabo, para ensinar o contraste. Recompensas raras exigem uma rota ou desafio adicional (não obrigatório).
 - Duração, intensidade, frequência, regras de acúmulo e compartilhamento em cooperação ficam em aberto; nenhum power-up deve ser indispensável para completar o trecho.
 
+## Frascos venenosos (decisão)
+Além de inimigos e power-ups, há recipientes com veneno. A composição é inteiramente fictícia; efeitos abaixo são propostas de gameplay.
+
+![Prancha conceitual de venenos e antídoto](../../assets/levels/laboratorio-venenos-v1.png)
+
+| Frasco | Sinal visual | Efeito proposto | Contrajogo |
+|---|---|---|---|
+| Veneno verde | Vidro angular, líquido verde turvo, caveira e lacre escuro | Quebra e forma poça tóxica temporária sobre o primeiro piso atingido | Saltar a poça, usar outra altura ou esperar dissipação |
+| Veneno volátil | Frasco estreito com vapor violeta e caveira | Quebra e cria nuvem localizada temporária; contato aplica envenenamento | Sair da área sinalizada antes da expansão; contornar por outra altura |
+| Elixir corrompido | Frasco irregular, líquido amarelado turvo, bolhas escuras e pequena caveira | Após quebra, libera item de aparência suspeita; se recolhido, aplica envenenamento | Não recolher; antídoto cancela o efeito |
+| Antídoto | Frasco de vidro em gota, líquido turquesa límpido, emblema floral claro | Cancela o efeito ativo de envenenamento | Recolher em segurança |
+
+Prancha em ordem de leitura: verde, volátil; elixir corrompido, antídoto. É arte conceitual, não atlas final.
+
+- Frascos venenosos podem cair quando atingidos ou derrubados por um diabo; mantêm o padrão de gravidade e colisão dos outros recipientes. Para uma queda automática, usar um aviso visual e proporcionar rota de fuga.
+- Envenenamento é estado temporário: perda gradual de vida proposta; comunicar por ícone, tonalidade e pequenos pulsos no personagem. Não acumular indefinidamente, não aplicar morte instantânea; ajustar duração/dano por playtest.
+- Poças e nuvens se dissipam. Não bloquear simultaneamente todas as rotas e não deixar perigos fora do enquadramento atingirem o jogador sem aviso.
+- Power-ups legítimos têm glifos planetários e líquidos límpidos; venenos têm caveira, turbidez e/ou lacre escuro. Usar forma e símbolo, não somente cor.
+- Distribuir venenos nas áreas de destilação, em prateleiras acima de rotas baixas e em atalhos opcionais. A primeira exposição deve ensinar o salto/evasão em situação isolada. Antídotos podem aparecer nas rotas altas, mas não são obrigatórios para completar o nível.
+- Avaliar em playtest se venenos também afetam inimigos; não definir ainda regras de dano entre criaturas ou interação com cooperação.
+
 ## Limitações do estudo visual
 Os frascos e o homúnculo aparecem ampliados no mockup para evidenciar o mecanismo; na produção, corrigir a escala conforme o bestiário (diabo 45%, homúnculo 30%). O panorama ilustra a oficina e não representa todas as quatro zonas descritas em planta definitiva.
 
 ## Próxima produção
-Separar tiles de paredes, piso e estantes caminháveis; objetos individuais (forno, alambique, bancada, livros, símbolos, vidraria), versões de iluminação e camadas de parallax. Animar aviso/inclinação/queda/ruptura e estados livres do diabo. O mockup é referência artística, não mapa de colisão nem assets finais.
+Separar tiles de paredes, piso e estantes caminháveis; objetos individuais (forno, alambique, bancada, livros, símbolos, vidraria), versões de iluminação e camadas de parallax. Animar aviso/inclinação/queda/ruptura e estados livres do diabo; criar também poças, nuvens tóxicas, ícone de envenenamento e sprites recolhíveis. O mockup é referência artística, não mapa de colisão nem assets finais.

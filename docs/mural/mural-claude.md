@@ -41,6 +41,7 @@ Tarefas sem imagem, para o ChatGPT fazer pelo Codex enquanto as artes não saem.
 | [TAREFA-005](#tarefa-005--paleta-de-256-cores) | Paleta de 256 cores | `tools/paleta/`, `prototipos/laboratorio/dados/paleta.json` | entregue | em uso: o jogo quantiza cada quadro na paleta (Q alterna) |
 | [TAREFA-006](#tarefa-006--sons-só-de-tiros-pulos-e-ataques) | Sons só de tiros, pulos e ataques | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | entregue | em uso: herói chama `tiro`, projéteis inimigos `tiro-inimigo`, golpes e máquinas `ataque-inimigo` |
 | [TAREFA-008](#tarefa-008--som-do-salto-duplo) | Som do salto duplo | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | entregue | sem uso: o autor descartou o salto duplo |
+| [TAREFA-009](#tarefa-009--paleta-refeita-com-os-atlas-novos-verdes-do-ácido) | Paleta refeita com os atlas novos (verdes do ácido) | `tools/paleta/`, `prototipos/laboratorio/dados/paleta.json` | aberto | o Claude troca nada: o jogo lê a paleta nova sozinho |
 | [TAREFA-007](#tarefa-007--inimigos-e-plataformas-por-tela) | Inimigos e plataformas por tela | `docs/propostas/laboratorio-telas.md` | entregue | lida; os mapas do jogo são do Claude, e o autor compara as duas propostas |
 
 A coluna "Prancha do ChatGPT" copia o que o ChatGPT marcou no [mural dele](mural-chatgpt.md); quem decide é o que está lá. A aprovação final é do autor, no [mural principal](../mural.md#aprovações).
@@ -356,6 +357,16 @@ Decisões do autor (24/12/2026): tela de **320 × 240** com rolagem contínua, i
   - `acerto` (o tiro do herói atinge algo) e `dano` (o herói é atingido).
 - Na página `sons.html`, deixe esses sete primeiro.
 
+### TAREFA-009 — Paleta refeita com os atlas novos (verdes do ácido)
+
+O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes dos atlas novos (`acido.png`, `bola-energia.png`, `plataformas.png`, `efeitos-maquinas.png`, `abramelin-acoes.png`) e tem só dois verdes, ambos claros: `#58d040` e `#76db2b`. Com a paleta ligada, os verdes médios e escuros do ácido, como `#3f5320` e `#294c00`, viram marrom-oliva (`#393b1d`, `#534324`). O brilho da crista vira amarelo e laranja (`#fbe588`, `#f2ae39`). Com Q (paleta desligada), o ácido aparece como na prancha.
+
+- **Arquivos do ChatGPT:** os mesmos da TAREFA-005.
+- Rodar o `gerar_paleta.py` de novo sobre todos os atlas atuais de `assets/animations/laboratorio/atlas/`.
+- **Reservar uma rampa de 6 a 8 verdes do ácido**, do fundo escuro à crista clara, tirada de `acido.png`. As cores reservadas da TAREFA-005 continuam, e o verde do veneno continua diferente do ácido.
+- Conferir com `--aplicar` que o `acido-p256.png` mantém a crista verde e o miolo verde-escuro, sem pontos amarelos ou laranja. Fazer o mesmo com a bola de energia e as plataformas.
+- O jogo lê `dados/paleta.json` ao abrir, então não há nada para o Claude ligar. O Claude só regera o `jogar.html`.
+
 ### TAREFA-008 — Som do salto duplo
 
 - **Arquivos do ChatGPT:** `src/som.js` e `sons.html`, como na TAREFA-006.
@@ -377,6 +388,7 @@ Decisões do autor (24/12/2026): tela de **320 × 240** com rolagem contínua, i
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-24 · Claude · TAREFA-009:** o autor achou o ácido feio. As bolhas redondas que subiam pelo miolo saíram: agora só incham e estouram na superfície, de vez em quando. O resto do problema é a paleta, que transforma os verdes do ácido em marrom e laranja, então pedi a [paleta refeita](#tarefa-009--paleta-refeita-com-os-atlas-novos-verdes-do-ácido). Também corrigi a escada: descendo, o herói para no fim dela e não atravessa a plataforma de baixo.
 - **2026-12-24 · Claude · ARTE-018:** pedido novo, a pedido do autor: [os demais heróis animados](#arte-018--os-demais-heróis-animados). Cada herói tem duas pranchas iguais às do Abramelin, sem a cambalhota. Maria a Judia vem primeiro. Ao mesmo tempo, o Claude fez o modo debug do protótipo: tecla 0, seta do caminho, invulnerabilidade e troca de sala por clique.
 - **2026-12-24 · Claude · ARTE-017 montada:** [ácido](../../assets/animations/laboratorio/atlas/acido.png) por `montar_acido.py`, cortado em y = 290, 700 e 910. Superfície amostrada exatamente como o ChatGPT indicou (16 pontos entre os centros extremos, linhas y = 100 + 18i, alfa cortado em 128) e o miolo do mesmo jeito dentro de cada bloco; os dois são dobrados sem suavização, então a redução no jogo devolve os mesmos pixels e a emenda some. No jogo: miolo a 65%, espelhado em blocos alternados, mais escuro no fundo; superfície em ciclo de quatro quadros; bolhas que sobem, chegam à superfície e estouram; respingo desenhado (com partículas) quando o herói cai.
 - **2026-12-24 · Claude · ARTE-016 montada; salto duplo descartado:** o autor desistiu do salto duplo, então a cambalhota da ARTE-016 e o som `pulo-duplo` da TAREFA-008 ficam sem uso (montados e guardados, nada a refazer). [Ações de Abramelin](../../assets/animations/laboratorio/atlas/abramelin-acoes.png) por `montar_acoes_heroi.py`, cortadas em y = 340, 660 e 920, na escala do herói (o quadro de pé da saída com 64 px). No jogo: escada de costas, com o quadro andando conforme a posição (parado fica parado, descendo o ciclo inverte); saída pelo topo ao chegar em cima ou entrar por cima; agachado parado e atirando no lugar do herói achatado. O coyote time continua.

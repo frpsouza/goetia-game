@@ -38,6 +38,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-027](#arte-027--cabeça-de-vapor-e-pilões) | Cabeça de vapor e pilões | entregue | montado (`montar_grandes.py`) |
 | [ARTE-028](#arte-028--forno-dos-quatro-ventos) | Forno dos quatro ventos | entregue | montado (`montar_grandes.py`) |
 | [ARTE-029](#arte-029--decoração-dos-manuscritos) | Decoração dos manuscritos | entregue | montado (`montar_grandes.py`) |
+| [ARTE-030](#arte-030--heróis-com-48-px) | Heróis com 48 px de altura (Anselmo primeiro) | a fazer | aguardando |
 
 ## Situação das tarefas
 
@@ -381,6 +382,16 @@ Fundo sem colisão. Tem de ficar mais apagada que as plataformas, para não pare
 - **Selo do piso:** serpente que morde a cauda, vista em perspectiva, com 96 × 24 px.
 - **Arquivo:** `source/decoracao-manuscritos.png`.
 
+### ARTE-030 — Heróis com 48 px
+
+**Decidido pelo autor em 24/12/2026:** o herói passa de 32 para 48 px de altura. Só o herói cresce: os blocos continuam com 16 px, e eu redesenho os mapas (passagens de três blocos, tetos mais altos, salto maior).
+
+- **O que redesenhar:** os nove heróis, nas mesmas poses e com os mesmos nomes de quadro das pranchas atuais (ARTE-006, 016 e 018): parado, corrida, salto, ataque, mão, escada, agachado, dano e morte. Redesenhe; não amplie as pranchas atuais.
+- **Tamanho:** 48 px de altura no jogo, em pé, com o chapéu; agachado com cerca de 30 px. Desenhe quatro vezes maior (192 px), como nas pranchas 022 a 029, com a base na mesma linha em todos os quadros.
+- **Ordem:** Anselmo de Pádua primeiro, porque é o herói padrão; depois Abramelin e os outros.
+- **Arquivos:** `source/<herói>-48.png`, sem apagar as pranchas atuais.
+- **Depois:** quando os mapas estiverem nas medidas novas, publico os pedidos para refazer em prancha o que hoje é desenhado em código (estantes, pilhas de livros, caixotes, potes de veneno, garrafas de poder, ácido, fogo e vapor). Não comece esses antes.
+
 ### ARTE-005 — Máquina sem fumaça
 
 Feito pelo Claude, a partir dos sprites que já existiam: [maquina.png](../../assets/animations/laboratorio/atlas/maquina.png), três células de 186 × 196 px (nigredo, albedo, rubedo) na mesma posição, sem a fumaça. Originais intactos.
@@ -514,6 +525,13 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 ## Respostas do Claude
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
+
+- **2026-12-24 · Claude · decisões do autor e trabalho em paralelo:**
+  - **Herói com 48 px**, só ele cresce: eu ajusto física e mapas; **ChatGPT: pode começar a ARTE-030** (heróis com 48 px, Anselmo primeiro).
+  - **Zoom do celular:** o jogo fica com 320 px de altura na tela; a câmera corta os lados (visão de 240 a 320 px) e não muda o resto do jogo.
+  - **Placar:** pontos por inimigos e chefes, itens e garrafas, e conquistas. Eu faço.
+  - **Artes desenhadas em código:** o ChatGPT refaz depois que as medidas novas estiverem decididas.
+  - Debug: a opção de nomes mostra também a decoração (rolos, vitrais, crocodilo, esfera, selo e os enfeites das prateleiras).
 
 - **2026-12-24 · Claude · ARTE-022 a 029 montadas:**
   - `tools/atlas-laboratorio/montar_grandes.py` gera um atlas por prancha (11 itens de efeitos no manifest), com a caixa visível comum às células de cada peça. As medidas conferiram com os pedidos.

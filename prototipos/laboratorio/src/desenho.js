@@ -143,7 +143,6 @@ const POSE_MAQUINA = {
   alambique: { repouso: 0, aviso: [1, 2], efeito: 3, recarga: 4 },
   atanor: { repouso: 0, aviso: [1, 2], efeito: 3, recarga: 4 },
   prensa: { alto: 0, aviso: 1, desce: 2, embaixo: 2, sobe: 3 },
-  caldeirao: { repouso: 0, aviso: 1, efeito: 2, recarga: 3 },
   fole: { repouso: 0, aviso: [1, 2], efeito: 3 },
   cadinho: { repouso: 0, aviso: 1, efeito: 2 },
   tanque: { repouso: 0, aviso: 1, efeito: 2, quebrado: 3 },
@@ -345,6 +344,53 @@ export function criarDesenho(cx, rec) {
 
   // ---------- entidades ----------
 
+  // A boca fica 29 px acima do chão. Só o líquido sobe, sem esticar o cobre.
+  function caldeirao(e, est, treme) {
+    const a = rec.atlas.caldeirao;
+    if (!a) return false;
+    if (e.desligada > 0) return quadro("caldeirao", 0, e.x, e.y);
+    const aviso = e.fase === "aviso", jorro = e.fase === "efeito";
+    const p = aviso ? 1 - e.t / est.aj.maquinas.aviso_s : 0;
+    const x = Math.round(e.x + (p > 0.65 ? treme : 0)), y = Math.round(e.y);
+    const boca = y - 29, t = est.t;
+    // O último trecho do efeito já é escoamento. Não altera o relógio dos tiros.
+    quadro("caldeirao", jorro ? (e.t > 0.22 ? 2 : 3) : 0, x, y);
+    if (aviso) {
+      const h = 2 + Math.round(9 * p + Math.sin(p * 13));
+      const w = 6 + Math.round(18 * p);
+      cx.drawImage(a.quadros[1], a.ox - 12, 0, 24, 11, x - Math.floor(w / 2), boca - h, w, h);
+      caixa("#e0ffff", x - 3, boca - h + 1, 2, 1);
+    } else if (jorro) {
+      // Filetes presos ao bordo, distintos das três gotas perigosas.
+      for (const lado of [-1, 1]) {
+        const f = (0.4 - e.t) / 0.4, b = x + lado * 10;
+        const fim = boca + 3 + Math.round((lado < 0 ? 17 : 13) * f);
+        const inicio = boca + 2 + Math.round(13 * f * f);
+        caixa("#48a9ae", b, inicio, 1, fim - inicio);
+        caixa("#baffef", b, fim, 1, 2);
+      }
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const f = (t * 1.35 + i * 0.37) % 1, b = x + (i - 1) * 6;
+        if (f < 0.55) continue;
+        const h = 2 + Math.floor((f - 0.55) * 8);
+        if (f < 0.92) {
+          caixa("#50babc", b - 1, boca - h, 3, h);
+          caixa("#e0ffff", b - 1, boca - h, 2, 1);
+        } else {
+          caixa("#a6e9e4", b - 2, boca - 6, 1, 1);
+          caixa("#a6e9e4", b + 2, boca - 5, 1, 1);
+        }
+      }
+    }
+    for (let i = -1; i <= 1; i++) {
+      const h = 1 + Math.floor((1 + Math.sin(t * 16 + i * 4)) * (aviso ? 2 : 1.4));
+      caixa("#ff9727", x + i * 4, y - 4 - h, 2, h);
+      caixa("#ffe68a", x + i * 4, y - 5, 1, 1);
+    }
+    return true;
+  }
+
   function entidade(e, est) {
     const pisca = e.piscar > 0 && Math.floor(est.t * 30) % 2 === 0;
     const dl = e.desligada > 0;
@@ -526,7 +572,7 @@ export function criarDesenho(cx, rec) {
         break;
       }
       case "caldeirao": {
-        if (maquina("caldeirao", e, est, e.x + treme)) break;
+        if (caldeirao(e, est, treme)) break;
         const x = e.x + treme, y = e.y;
         caixa("#3a2a1a", x - 12, y - 4, 24, 4);
         cx.globalAlpha = dl ? 0.3 : 0.9; caixa("#ff8a30", x - 8, y - 6, 16, 3); cx.globalAlpha = 1;

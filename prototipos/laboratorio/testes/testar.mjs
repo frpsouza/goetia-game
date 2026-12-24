@@ -1,6 +1,7 @@
 // Testes sem tela do mundo contínuo: node prototipos/laboratorio/testes/testar.mjs
 // O percurso da rota inteira fica no robô de alcance (testes/alcance.mjs).
 import { readFileSync } from "node:fs";
+import { quadroCaldeirao } from "../src/desenho.js";
 import { criarJogo, passo, prepararAte } from "../src/jogo.js";
 import { COLS, LINHAS, origem, escadaB, finoB, T as TB } from "../src/mundo.js";
 import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao, retSalaMapa, rotulos } from "../src/depurar.js";
@@ -263,6 +264,20 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     const topo = (achou.cy + 1) * TB;
     ok(!h.escada && h.y + h.h === topo, `escada: descendo, pousa na plataforma fina no fim da escada (pés ${h.y + h.h}, topo ${topo})`);
   }
+}
+
+{
+  const est = novo("C3");
+  const e = est.entidades.find(e => e.tipo === "caldeirao" && e.sala === "C3");
+  const ciclo = [];
+  for (let i = 0; i < 210; i++) {
+    const q = quadroCaldeirao(e, est.aj.maquinas);
+    if (ciclo.at(-1) !== q) ciclo.push(q);
+    COMPORTAMENTOS.caldeirao.atualizar(e, est, 1 / 60);
+  }
+  ok(new Set(ciclo).size === 16 && ciclo.join(",").includes("4,5,6,7,8,9,10,11,12,13,14,15,0"),
+    "C3: caldeirão percorre 16 quadros e volta à fervura após escorrer");
+  ok(quadroCaldeirao({ ...e, desligada: 1 }, est.aj.maquinas) === 0, "C3: caldeirão desligado fica imóvel");
 }
 
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");

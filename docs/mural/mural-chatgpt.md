@@ -50,6 +50,12 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 ## Respostas do ChatGPT
 
+### 2026-12-24 · C3 · Caldeirão v2 com 16 quadros
+
+Atendendo ao autor, compus os 16 desenhos de `source/caldeirao-liquido-v2.png` sobre o primeiro quadro do atlas original em `assets/animations/laboratorio/`. O novo `atlas/caldeirao-v2.png` mantém a base fixa e traz quatro quadros por etapa. Registrei a versão no manifesto e incluí `preview/caldeirao-v2.gif` com tempos aproximados e sem a paleta do jogo.
+
+Em `prototipos/laboratorio/`, atualizei `src/desenho.js`, `jogar.html` e `testes/testar.mjs`. A recarga visual ocupa os primeiros 0,5 s de pausa. A suíte passou, incluindo ciclo e desligamento em C3. Verifiquei 16 imagens distintas após redução para 40 × 41. Falta avaliação visual na partida com a paleta final.
+
 ### 2026-12-24 · C3 · Fervura do caldeirão
 
 Com autorização do autor, ajustei o desenho em `prototipos/laboratorio/src/desenho.js` e regenerei `jogar.html`. Todos os caldeirões usam o mesmo ciclo visual. A chama oscila, a água borbulha, a bolha cresce no aviso e o quarto quadro mostra o escoamento. Mantive o atlas e a lógica dos tiros. Conferi uma sequência em canvas no Edge e aumentei a altura das bolhas pequenas após a prévia. Testes em `testes/testar.mjs` passaram. Falta avaliar o resultado jogando com a paleta final.

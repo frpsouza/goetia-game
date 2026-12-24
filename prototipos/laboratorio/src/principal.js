@@ -76,12 +76,14 @@ async function iniciar() {
 
   const teclas = {};
   const mapa = { ArrowLeft: "esq", KeyA: "esq", ArrowRight: "dir", KeyD: "dir", ArrowUp: "cima", KeyW: "cima", ArrowDown: "baixo", KeyS: "baixo",
-                 Space: "pulo", KeyZ: "pulo", KeyK: "pulo", KeyX: "ataque", KeyJ: "ataque", KeyC: "ataque", KeyE: "ataque", ControlLeft: "ataque" };
+                 Space: "pulo", KeyZ: "pulo", KeyK: "pulo", KeyX: "ataque", KeyJ: "ataque", KeyC: "ataque", KeyE: "ataque" };
   let somLigado = false, pausado = false;
   const primeiroGesto = () => { if (!somLigado) { somLigado = true; som.ligar(); som.ambiente(null); } };
   addEventListener("keydown", e => {
     if (e.target.tagName === "SELECT") return;
     if (e.code === "Enter" && e.altKey) { e.preventDefault(); telaCheia(); return; }
+    if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;   // Ctrl, Shift e Alt não jogam: ficam para os atalhos do navegador
+    if (e.code === "KeyF") { telaCheia(); return; }
     if (e.code === "KeyR") { est = novo(null); return; }
     if (e.code === "KeyP") { pausado = !pausado; return; }
     if (e.code === "KeyQ" && paleta) { usarPaleta = !usarPaleta; return; }

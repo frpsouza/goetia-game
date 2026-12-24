@@ -115,7 +115,7 @@ async function iniciar() {
   };
   const alternarDebug = () => { debug.ativo = !debug.ativo; mostrarDebug(); };   // tecla 0 ou o botão do celular
   mostrarDebug();
-  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug, opcao: i => { alternar(est, i); mostrarDebug(); } });
+  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug, opcao: i => { alternar(est, i); mostrarDebug(); }, reiniciar: () => { controles.largar(); recomecar(); } });
   ui("m-continuar").addEventListener("click", () => pausar(false));
   ui("m-recomecar").addEventListener("click", e => {   // pede um segundo toque, para não perder a fase sem querer
     const b = e.currentTarget;

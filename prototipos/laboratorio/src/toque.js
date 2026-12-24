@@ -55,15 +55,16 @@ export function leiaute(w, h, dpr = 1) {
     base: { x: emPe ? Math.min(92, w * 0.24 - 6) : Math.max(74, Math.min(96, x / 2)), y: h - pe - 72 },
     ataque: { x: w - 136, y: h - pe - 50 },
     pulo: { x: w - 54, y: h - pe - 96 },
-    pausa: { x: w - 32, y: yMini }, debug: { x: 32, y: yMini },   // um em cada canto, longe um do outro
+    pausa: { x: w - 32, y: yMini }, debug: { x: 32, y: yMini },
+    reiniciar: emPe ? { x: w - 88, y: yMini } : { x: w - 32, y: yMini + 54 },   // vizinho da pausa; o debug fica no outro canto
   };
 }
 
 // ---------- página ----------
-// opcoes: { entrada, gesto(), clicar(clientX, clientY) → true se o modo debug usou o toque, pausar(), debug(), opcao(i) }
-export function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao }) {
+// opcoes: { entrada, gesto(), clicar(clientX, clientY) → true se o modo debug usou o toque, pausar(), debug(), opcao(i), reiniciar() }
+export function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao, reiniciar }) {
   const ui = id => document.getElementById(id);
-  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug"), fila = ui("opcoes");
+  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug"), bReiniciar = ui("b-reiniciar"), fila = ui("opcoes");
   const botoes = { ataque: ui("b-ataque"), pulo: ui("b-pulo") };
   let lei = null, joy = null, dirs = {};
   const dedos = new Map();   // pointerId → botão que ele segura
@@ -123,6 +124,14 @@ export function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao }) {
   area.addEventListener("touchstart", e => { if (!e.target.closest("button")) e.preventDefault(); }, { passive: false });   // sem lupa, seleção nem zoom
   document.addEventListener("contextmenu", e => { if (document.body.classList.contains("toque")) e.preventDefault(); });
   bPausa.addEventListener("click", () => { gesto(); pausar(); });
+  // reiniciar pede um segundo toque em até 2 s: fica perto do polegar e apaga o progresso da fase
+  let prazo = 0;
+  const desarmar = () => { clearTimeout(prazo); prazo = 0; bReiniciar.classList.remove("armado"); };
+  bReiniciar.addEventListener("click", () => {
+    gesto();
+    if (prazo) { desarmar(); reiniciar(); return; }
+    bReiniciar.classList.add("armado"); prazo = setTimeout(desarmar, 2000);
+  });
   bDebug.addEventListener("click", () => { gesto(); debug(); });
   [...fila.children].forEach((b, i) => b.addEventListener("click", () => { gesto(); opcao(i); }));
 
@@ -132,7 +141,7 @@ export function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao }) {
       const r = area.getBoundingClientRect();
       lei = leiaute(r.width, r.height, devicePixelRatio || 1);
       if (!joy) por(base, lei.base);
-      por(botoes.ataque, lei.ataque); por(botoes.pulo, lei.pulo); por(bPausa, lei.pausa); por(bDebug, lei.debug);
+      por(botoes.ataque, lei.ataque); por(botoes.pulo, lei.pulo); por(bPausa, lei.pausa); por(bReiniciar, lei.reiniciar); por(bDebug, lei.debug);
       const o = lei.opcoes; Object.assign(fila.style, { left: (o.x0 + o.x1) / 2 + "px", top: o.y + "px" }); fila.style.setProperty("--lb", o.w + "px");
       return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k, folga: lei.folga };
     },

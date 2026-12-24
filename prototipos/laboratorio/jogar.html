@@ -40,6 +40,8 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 .bt.ativo{background:#ffe7a0;color:#2a2018;border-color:#fff}
 .mini{width:48px;height:48px;padding:0;border:1px solid rgba(233,183,92,.6);background:rgba(42,32,24,.6);color:#f3dfb3;touch-action:manipulation}
 .mini svg{width:20px;height:20px}
+#b-reiniciar.armado{background:#e9b75c;color:#2a2018;border-color:#fff}
+#b-reiniciar.armado::before{content:"Toque de novo";position:absolute;right:54px;white-space:nowrap;padding:8px 10px;border-radius:8px;background:#2a2018;color:#ffe7a0;font:700 13px/1 Georgia,serif}
 #b-debug svg{width:24px;height:24px}
 #b-debug[aria-pressed=true]{background:#9cff9c;color:#10240f;border-color:#fff}
 .toque.pausado #menu{display:grid;place-items:center;position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.72)}
@@ -70,6 +72,7 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 <div class="bt" id="b-ataque"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.4 7.2L22 12l-7.6 3.8L12 23l-2.4-7.2L2 12l7.6-3.8z"/></svg>Ação</div>
 <div class="bt" id="b-pulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V4M6 10l6-6 6 6M5 21h14"/></svg>Salto</div>
 <button class="mini" id="b-debug" type="button" aria-label="Modo debug" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 7a4 4 0 0 1 8 0M7 10h10v5a5 5 0 0 1-10 0zM12 10v10M7 12H3M21 12h-4M7 16l-3 3M17 16l3 3M7 10L4 7M17 10l3-3"/></svg></button>
+<button class="mini" id="b-reiniciar" type="button" aria-label="Reiniciar a fase; toque duas vezes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 3.5v5h5"/></svg></button>
 <button class="mini" id="pausar" type="button" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
 </div>
 <div id="menu" role="dialog" aria-label="Pausa"><div>
@@ -3933,15 +3936,16 @@ function leiaute(w, h, dpr = 1) {
     base: { x: emPe ? Math.min(92, w * 0.24 - 6) : Math.max(74, Math.min(96, x / 2)), y: h - pe - 72 },
     ataque: { x: w - 136, y: h - pe - 50 },
     pulo: { x: w - 54, y: h - pe - 96 },
-    pausa: { x: w - 32, y: yMini }, debug: { x: 32, y: yMini },   // um em cada canto, longe um do outro
+    pausa: { x: w - 32, y: yMini }, debug: { x: 32, y: yMini },
+    reiniciar: emPe ? { x: w - 88, y: yMini } : { x: w - 32, y: yMini + 54 },   // vizinho da pausa; o debug fica no outro canto
   };
 }
 
 // ---------- página ----------
-// opcoes: { entrada, gesto(), clicar(clientX, clientY) → true se o modo debug usou o toque, pausar(), debug(), opcao(i) }
-function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao }) {
+// opcoes: { entrada, gesto(), clicar(clientX, clientY) → true se o modo debug usou o toque, pausar(), debug(), opcao(i), reiniciar() }
+function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao, reiniciar }) {
   const ui = id => document.getElementById(id);
-  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug"), fila = ui("opcoes");
+  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug"), bReiniciar = ui("b-reiniciar"), fila = ui("opcoes");
   const botoes = { ataque: ui("b-ataque"), pulo: ui("b-pulo") };
   let lei = null, joy = null, dirs = {};
   const dedos = new Map();   // pointerId → botão que ele segura
@@ -4001,6 +4005,14 @@ function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao }) {
   area.addEventListener("touchstart", e => { if (!e.target.closest("button")) e.preventDefault(); }, { passive: false });   // sem lupa, seleção nem zoom
   document.addEventListener("contextmenu", e => { if (document.body.classList.contains("toque")) e.preventDefault(); });
   bPausa.addEventListener("click", () => { gesto(); pausar(); });
+  // reiniciar pede um segundo toque em até 2 s: fica perto do polegar e apaga o progresso da fase
+  let prazo = 0;
+  const desarmar = () => { clearTimeout(prazo); prazo = 0; bReiniciar.classList.remove("armado"); };
+  bReiniciar.addEventListener("click", () => {
+    gesto();
+    if (prazo) { desarmar(); reiniciar(); return; }
+    bReiniciar.classList.add("armado"); prazo = setTimeout(desarmar, 2000);
+  });
   bDebug.addEventListener("click", () => { gesto(); debug(); });
   [...fila.children].forEach((b, i) => b.addEventListener("click", () => { gesto(); opcao(i); }));
 
@@ -4010,7 +4022,7 @@ function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao }) {
       const r = area.getBoundingClientRect();
       lei = leiaute(r.width, r.height, devicePixelRatio || 1);
       if (!joy) por(base, lei.base);
-      por(botoes.ataque, lei.ataque); por(botoes.pulo, lei.pulo); por(bPausa, lei.pausa); por(bDebug, lei.debug);
+      por(botoes.ataque, lei.ataque); por(botoes.pulo, lei.pulo); por(bPausa, lei.pausa); por(bReiniciar, lei.reiniciar); por(bDebug, lei.debug);
       const o = lei.opcoes; Object.assign(fila.style, { left: (o.x0 + o.x1) / 2 + "px", top: o.y + "px" }); fila.style.setProperty("--lb", o.w + "px");
       return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k, folga: lei.folga };
     },
@@ -4137,7 +4149,7 @@ async function iniciar() {
   };
   const alternarDebug = () => { debug.ativo = !debug.ativo; mostrarDebug(); };   // tecla 0 ou o botão do celular
   mostrarDebug();
-  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug, opcao: i => { alternar(est, i); mostrarDebug(); } });
+  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug, opcao: i => { alternar(est, i); mostrarDebug(); }, reiniciar: () => { controles.largar(); recomecar(); } });
   ui("m-continuar").addEventListener("click", () => pausar(false));
   ui("m-recomecar").addEventListener("click", e => {   // pede um segundo toque, para não perder a fase sem querer
     const b = e.currentTarget;

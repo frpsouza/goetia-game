@@ -340,7 +340,7 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   ok(d(30, 26, { dir: true }) === "dir" && d(26, 28, { dir: true, baixo: true }) === "dir+baixo", "joystick: folga na divisa, sem piscar");
   for (const [w, h] of [[320, 568], [360, 640], [390, 844], [768, 1024], [568, 320], [667, 375], [844, 390], [1024, 768]]) {
     const l = leiaute(w, h, 2), dentro = (p, r) => p.x >= r && p.x <= w - r && p.y >= r && p.y <= h - r, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-    ok(l.jogo.x >= 0 && l.jogo.y >= 0 && l.jogo.x + l.jogo.w <= w && l.jogo.y + l.jogo.h <= h && dentro(l.base, 62) && dentro(l.ataque, 40) && dentro(l.pulo, 40) && dentro(l.debug, 24) && dentro(l.pausa, 24)
+    ok(l.jogo.x >= 0 && l.jogo.y >= 0 && l.jogo.x + l.jogo.w <= w && l.jogo.y + l.jogo.h <= h && dentro(l.base, 62) && dentro(l.ataque, 40) && dentro(l.pulo, 40) && dentro(l.debug, 24) && dentro(l.pausa, 24) && dentro(l.reiniciar, 24) && dist(l.reiniciar, l.pausa) >= 50 && dist(l.reiniciar, l.pulo) >= 64
       && l.opcoes.w >= 56 && l.opcoes.y + 23 <= h && l.opcoes.y - 23 >= (l.emPe ? l.pausa.y + 24 : 0) && (l.emPe ? l.opcoes.y + 23 <= l.pulo.y - 40 : l.opcoes.x0 >= l.base.x + 62 && l.opcoes.x1 <= l.ataque.x - 40) && dist(l.debug, l.base) >= 86
       && dist(l.base, l.ataque) >= 102 && dist(l.ataque, l.pulo) >= 80, `celular ${w} × ${h}: jogo e controles cabem sem se encostar`);
   }

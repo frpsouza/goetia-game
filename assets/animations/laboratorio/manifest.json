@@ -2231,6 +2231,332 @@
       "atlas": "atlas/tanque-larvas.png",
       "preview": "preview/tanque-larvas.gif",
       "sourceSheet": "source/tanque-larvas.png"
+    },
+    {
+      "id": "efeitos-maquinas",
+      "name": "Efeitos das máquinas e sensor das garrafas",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "gas": {
+          "frames": 3,
+          "frameWidth": 100,
+          "frameHeight": 78,
+          "origin": {
+            "x": 50,
+            "y": 76
+          },
+          "y": 0
+        },
+        "fogo": {
+          "frames": 3,
+          "frameWidth": 100,
+          "frameHeight": 29,
+          "origin": {
+            "x": 98,
+            "y": 14
+          },
+          "y": 78
+        },
+        "agua-gota": {
+          "frames": 2,
+          "frameWidth": 16,
+          "frameHeight": 22,
+          "origin": {
+            "x": 8,
+            "y": 11
+          },
+          "y": 107
+        },
+        "agua-respingo": {
+          "frames": 1,
+          "frameWidth": 28,
+          "frameHeight": 15,
+          "origin": {
+            "x": 14,
+            "y": 13
+          },
+          "y": 129
+        },
+        "metal-gota": {
+          "frames": 2,
+          "frameWidth": 16,
+          "frameHeight": 23,
+          "origin": {
+            "x": 8,
+            "y": 11
+          },
+          "y": 144
+        },
+        "metal-respingo": {
+          "frames": 1,
+          "frameWidth": 28,
+          "frameHeight": 15,
+          "origin": {
+            "x": 14,
+            "y": 13
+          },
+          "y": 167
+        },
+        "sopro": {
+          "frames": 3,
+          "frameWidth": 164,
+          "frameHeight": 41,
+          "origin": {
+            "x": 162,
+            "y": 20
+          },
+          "y": 182
+        },
+        "poeira": {
+          "frames": 2,
+          "frameWidth": 68,
+          "frameHeight": 23,
+          "origin": {
+            "x": 34,
+            "y": 21
+          },
+          "y": 223
+        },
+        "lente": {
+          "frames": 2,
+          "frameWidth": 20,
+          "frameHeight": 21,
+          "origin": {
+            "x": 10,
+            "y": 10
+          },
+          "y": 246
+        },
+        "feixe": {
+          "frames": 2,
+          "frameWidth": 8,
+          "frameHeight": 64,
+          "origin": {
+            "x": 4,
+            "y": 0
+          },
+          "repeatY": true,
+          "y": 267
+        }
+      },
+      "note": "ARTE-013. Uma faixa por efeito, a partir de y; células iguais dentro da faixa; medidas na referência de 64 px (o jogo reduz à metade). Fogo e sopro apontam para a esquerda, com a origem no ponto de emissão, à direita. Gotas e lente com apoio no centro; gás, respingos e poeira na base. O feixe tem origem no topo e repete na vertical.",
+      "atlas": "atlas/efeitos-maquinas.png",
+      "sourceSheet": "source/efeitos-maquinas.png"
+    },
+    {
+      "id": "plataformas",
+      "name": "Peças de plataforma do Laboratório",
+      "referenceHeroPx": 64,
+      "kind": "pieces",
+      "pieces": {
+        "prateleira-esq": {
+          "x": 0,
+          "y": 0,
+          "w": 50,
+          "h": 37,
+          "topo": 18
+        },
+        "prateleira-meio": {
+          "x": 52,
+          "y": 0,
+          "w": 64,
+          "h": 23,
+          "topo": 11
+        },
+        "prateleira-dir": {
+          "x": 118,
+          "y": 0,
+          "w": 50,
+          "h": 26,
+          "topo": 7
+        },
+        "viga-esq": {
+          "x": 170,
+          "y": 0,
+          "w": 79,
+          "h": 19,
+          "topo": 1
+        },
+        "viga-meio": {
+          "x": 251,
+          "y": 0,
+          "w": 98,
+          "h": 16,
+          "topo": 0
+        },
+        "viga-dir": {
+          "x": 351,
+          "y": 0,
+          "w": 79,
+          "h": 18,
+          "topo": 1
+        },
+        "tampo-suspenso": {
+          "x": 0,
+          "y": 39,
+          "w": 96,
+          "h": 19,
+          "topo": 7
+        },
+        "corrente-a": {
+          "x": 98,
+          "y": 39,
+          "w": 14,
+          "h": 38,
+          "topo": 0
+        },
+        "corrente-b": {
+          "x": 114,
+          "y": 39,
+          "w": 14,
+          "h": 38,
+          "topo": 0
+        },
+        "tampo-engrenagem": {
+          "x": 130,
+          "y": 39,
+          "w": 96,
+          "h": 23,
+          "topo": 0
+        },
+        "engrenagem-0": {
+          "x": 228,
+          "y": 39,
+          "w": 48,
+          "h": 48,
+          "topo": 5
+        },
+        "engrenagem-1": {
+          "x": 278,
+          "y": 39,
+          "w": 48,
+          "h": 48,
+          "topo": 6
+        },
+        "engrenagem-2": {
+          "x": 328,
+          "y": 39,
+          "w": 49,
+          "h": 48,
+          "topo": 3
+        },
+        "balanca-braco": {
+          "x": 0,
+          "y": 89,
+          "w": 192,
+          "h": 39,
+          "topo": 11
+        },
+        "balanca-prato-a": {
+          "x": 194,
+          "y": 89,
+          "w": 64,
+          "h": 16,
+          "topo": 0
+        },
+        "balanca-prato-b": {
+          "x": 260,
+          "y": 89,
+          "w": 65,
+          "h": 16,
+          "topo": 0
+        },
+        "desmorona-inteiro": {
+          "x": 327,
+          "y": 89,
+          "w": 32,
+          "h": 33,
+          "topo": 0
+        },
+        "desmorona-rachando": {
+          "x": 361,
+          "y": 89,
+          "w": 33,
+          "h": 33,
+          "topo": 0
+        },
+        "desmorona-caindo": {
+          "x": 396,
+          "y": 89,
+          "w": 28,
+          "h": 32,
+          "topo": 2
+        },
+        "caixote-16": {
+          "x": 426,
+          "y": 89,
+          "w": 32,
+          "h": 34,
+          "topo": 0
+        },
+        "caixote-32": {
+          "x": 0,
+          "y": 130,
+          "w": 64,
+          "h": 61,
+          "topo": 0
+        },
+        "tubo-reto": {
+          "x": 66,
+          "y": 130,
+          "w": 101,
+          "h": 32,
+          "topo": 0
+        },
+        "tubo-curva-cima": {
+          "x": 169,
+          "y": 130,
+          "w": 77,
+          "h": 57,
+          "topo": 25
+        },
+        "tubo-curva-baixo": {
+          "x": 248,
+          "y": 130,
+          "w": 82,
+          "h": 57,
+          "topo": 0
+        },
+        "tubo-valvula": {
+          "x": 332,
+          "y": 130,
+          "w": 108,
+          "h": 45,
+          "topo": 6
+        },
+        "escada-meio": {
+          "x": 442,
+          "y": 130,
+          "w": 32,
+          "h": 54,
+          "topo": 0
+        },
+        "escada-topo": {
+          "x": 476,
+          "y": 130,
+          "w": 33,
+          "h": 23,
+          "topo": 1
+        },
+        "borda-esq": {
+          "x": 0,
+          "y": 193,
+          "w": 32,
+          "h": 80,
+          "topo": 0
+        },
+        "borda-dir": {
+          "x": 34,
+          "y": 193,
+          "w": 32,
+          "h": 80,
+          "topo": 0
+        }
+      },
+      "note": "ARTE-014. Medidas na referência de 64 px (o jogo reduz à metade): prateleira de 32 px de altura com o meio de 64 de largura; viga de 16 de altura; tampos de 96 de largura; engrenagem de 48; braço da balança de 192 e pratos de 64; piso que desmorona e caixote pequeno de 32; caixote grande de 64; tubo de 32 de altura; escada de 32 de largura; bordas de 32 de largura. 'topo' é a linha onde se pisa, contada do alto da peça; na prateleira vem da tábua (y ≈ 244 na prancha), com livros e frascos acima.",
+      "atlas": "atlas/plataformas.png",
+      "sourceSheet": "source/plataformas.png"
     }
   ]
 }

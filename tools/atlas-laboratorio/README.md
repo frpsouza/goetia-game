@@ -10,6 +10,8 @@ Scripts que transformam as pranchas do ChatGPT (`assets/animations/laboratorio/s
 | `montar_cenario.py` | ARTE-007 | `atlas/cenario.png` (peças, com retângulos no manifesto) e `atlas/fundo-laboratorio.png` |
 | `montar_efeitos.py` | ARTE-009 | `atlas/efeitos.png`, uma faixa por efeito |
 | `montar_maquinas.py` | ARTE-011 e 012 | `atlas/alambique.png`, `atanor.png`, `prensa.png`, `caldeirao.png`, `fole.png`, `cadinho.png`, `tanque-larvas.png` (usa `montar` de `montar_pequenos.py`; `descartar` ignora o eixo solto da prensa, `sem_elevacao` alinha todas as poses pela base) |
+| `montar_efeitos_maquinas.py` | ARTE-013 | `atlas/efeitos-maquinas.png`: gás, fogo, gotas e respingos de água e metal, sopro, poeira, lente e feixe do sensor (repetível na vertical), uma faixa por efeito |
+| `montar_plataformas.py` | ARTE-014 | `atlas/plataformas.png`: 29 peças (prateleira, viga, tampos, correntes, engrenagem, balança, piso que desmorona, caixotes, tubo, escada, bordas), com retângulo e `topo` (onde se pisa) no manifesto |
 
 Uso, na pasta do repositório (precisa de Pillow: `pip install pillow`):
 
@@ -18,6 +20,8 @@ python tools/atlas-laboratorio/montar_astarot.py
 python tools/atlas-laboratorio/montar_bael.py
 python tools/atlas-laboratorio/montar_pequenos.py
 python tools/atlas-laboratorio/montar_maquinas.py
+python tools/atlas-laboratorio/montar_efeitos_maquinas.py
+python tools/atlas-laboratorio/montar_plataformas.py
 ```
 
 Regras seguidas, as da seção Montagem do [mural](../../docs/mural.md): herói de 64 px; uma escala para todas as poses, calculada pelo repouso; células iguais; pés na linha da origem; ordem `idle`, `motion-a`, `motion-b`, `anticipation`, `attack`. Pixels com alfa abaixo de 48 são franja da prancha e saem; acima de 200 ficam opacos.

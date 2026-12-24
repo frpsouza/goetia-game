@@ -403,7 +403,7 @@ function atualizarTiros(est, dt) {
     if (bateu || (yChao !== null && p.y + p.r >= yChao)) {
       p.morto = true;
       if (p.poca && yChao !== null) est.perigos.push({ tipo: "poca", x: p.x, y: yChao, w: 28, h: 4, dur: est.aj.veneno.poca_s, t: 0 });
-      if (p.respingo && yChao !== null) est.perigos.push({ tipo: "respingo", x: p.x, y: yChao, w: 12, h: 6, dur: 0.25, t: 0, inofensivo: true });
+      if (p.respingo && yChao !== null) est.perigos.push({ tipo: "respingo", x: p.x, y: yChao, w: 12, h: 6, dur: 0.25, t: 0, inofensivo: true, sub: p.tipo });
       continue;
     }
     if (toca(caixa, retHeroi(h))) {

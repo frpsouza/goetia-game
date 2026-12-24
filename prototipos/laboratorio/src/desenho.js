@@ -1,7 +1,7 @@
 // Desenho em 320 × 240 com câmera que acompanha o herói. Artes montadas reduzidas à metade (herói de 32 px);
 // blocos e efeitos sem arte ainda são desenhados no código. Máquinas usam o atlas quando existe.
 
-import { T, TELA_W, TELA_H, B, origem } from "./mundo.js";
+import { T, TELA_W, TELA_H, B, origem, solidoB } from "./mundo.js";
 import { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo } from "./entidades.js";
 import { aparencia } from "./particulas.js";
 import { chefeAtivo } from "./jogo.js";
@@ -74,15 +74,22 @@ export async function carregarRecursos() {
       r.atlas[k] = { quadros, ox: Math.round(m.origin.x * ESC), oy: Math.round(m.origin.y * ESC), frames: m.frames, w, h };
     }));
   }
-  const cen = info[ATLAS_LAB].cenario, fundo = info[ATLAS_LAB]["fundo-laboratorio"], ef = info[ATLAS_LAB].efeitos;
-  if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
+  const cen = info[ATLAS_LAB].cenario, fundo = info[ATLAS_LAB]["fundo-laboratorio"];
+  r.efeitos = {};
+  for (const ef of [info[ATLAS_LAB].efeitos, info[ATLAS_LAB]["efeitos-maquinas"]]) if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
     if (!i) return;
-    r.efeitos = {};
     for (const [n, d] of Object.entries(ef.effects)) {
       const w = Math.round(d.frameWidth * ESC), h = Math.round(d.frameHeight * ESC);
       r.efeitos[n] = { quadros: Array.from({ length: d.frames }, (_, k) => reduzir(i, k * d.frameWidth, d.y, d.frameWidth, d.frameHeight, w, h)),
                        ox: Math.round(d.origin.x * ESC), oy: Math.round(d.origin.y * ESC), w, h };
     }
+  }));
+  const plat = info[ATLAS_LAB].plataformas;   // ARTE-014: peças reduzidas à metade, com a linha onde se pisa
+  if (plat) tarefas.push(carregar(ATLAS_LAB + plat.atlas).then(i => {
+    if (!i) return;
+    r.plat = {};
+    for (const [n, p] of Object.entries(plat.pieces))
+      r.plat[n] = { c: reduzir(i, p.x, p.y, p.w, p.h, Math.max(1, Math.round(p.w * ESC)), Math.max(1, Math.round(p.h * ESC))), topo: Math.round(p.topo * ESC) };
   }));
   if (cen) tarefas.push(carregar(ATLAS_LAB + cen.atlas).then(i => {
     if (!i) return;
@@ -199,23 +206,72 @@ export function criarDesenho(cx, rec) {
     const c0 = Math.floor(c.x / T), c1 = Math.floor((c.x + TELA_W) / T), l0 = Math.floor(c.y / T), l1 = Math.floor((c.y + TELA_H) / T);
     const ox = -Math.round(c.x), oy = -Math.round(c.y);
     const peca = (n, x, y) => cx.drawImage(Bk.img, Bk.at(n), 0, T, T, x, y, T, T);
+    const P = rec.plat;
+    // fatia de 16 px de largura de uma peça (com volta), com a linha onde se pisa no alto do bloco
+    const fatiaH = (p, sx, x, y) => {
+      const w = p.c.width, h = p.c.height; sx = ((sx % w) + w) % w; const a = Math.min(T, w - sx);
+      cx.drawImage(p.c, sx, 0, a, h, x, y - p.topo, a, h);
+      if (a < T) cx.drawImage(p.c, 0, 0, T - a, h, x + a, y - p.topo, T - a, h);
+    };
+    // fatia de 16 px de altura (escadas), contínua ao longo da coluna
+    const fatiaV = (p, sy, x, y) => {
+      const w = p.c.width, h = p.c.height; sy = ((sy % h) + h) % h; const a = Math.min(T, h - sy), dx = Math.round((T - w) / 2);
+      cx.drawImage(p.c, 0, sy, w, a, x + dx, y, w, a);
+      if (a < T) cx.drawImage(p.c, 0, 0, w, T - a, x + dx, y + a, w, T - a);
+    };
+    // corrida de blocos finos: ponta esquerda, meio repetido, ponta direita
+    // peça única fatiada: 16 px da ponta esquerda, 16 da direita e o miolo repetido
+    const corridaUnica = (p, b, k, l, x, y) => {
+      const esq = m.bloco(k - 1, l) !== b, dir = m.bloco(k + 1, l) !== b, w = p.c.width;
+      fatiaH(p, esq ? 0 : dir ? w - T : T + (k * T) % Math.max(1, w - 2 * T), x, y);
+      return { esq, dir };
+    };
+    const corrida = (fam, b, k, l, x, y) => {
+      const esq = m.bloco(k - 1, l) !== b, dir = m.bloco(k + 1, l) !== b;
+      if (esq) fatiaH(P[fam + "-esq"], 0, x, y);
+      else if (dir) fatiaH(P[fam + "-dir"], P[fam + "-dir"].c.width - T, x, y);
+      else fatiaH(P[fam + "-meio"], k * T, x, y);
+    };
     for (let l = l0; l <= l1; l++) for (let k = c0; k <= c1; k++) {
       const b = m.bloco(k, l), x = k * T + ox, y = l * T + oy;
       switch (b) {
-        case B.PEDRA: { const cima = m.bloco(k, l - 1); peca(cima === B.PEDRA || cima === B.LIVROS || cima === B.CAIXOTE ? "pedra" : "pedra-topo", x, y); break; }
-        case B.CAIXOTE: peca("caixote", x, y); break;
+        case B.PEDRA: {
+          const cima = m.bloco(k, l - 1), topo = !(cima === B.PEDRA || cima === B.LIVROS || cima === B.CAIXOTE);
+          peca(topo ? "pedra-topo" : "pedra", x, y);
+          // borda de tijolos quebrada onde um piso de pedra termina no vazio (com chão de pedra por baixo)
+          if (P && topo && m.bloco(k, l + 1) === B.PEDRA && m.bloco(k, l + 2) === B.PEDRA) {
+            if (m.bloco(k - 1, l) === B.VAZIO && m.bloco(k - 1, l + 1) === B.VAZIO) cx.drawImage(P["borda-esq"].c, x, y);
+            else if (m.bloco(k + 1, l) === B.VAZIO && m.bloco(k + 1, l + 1) === B.VAZIO) cx.drawImage(P["borda-dir"].c, x + T - P["borda-dir"].c.width, y);
+          }
+          break;
+        }
+        case B.CAIXOTE: if (P) cx.drawImage(P["caixote-16"].c, x, y); else peca("caixote", x, y); break;
         case B.LIVROS: peca("livros", x, y); break;
-        case B.TABUA: peca("tabua", x, y); break;
-        case B.VIGA: peca("viga", x, y); break;
+        case B.TABUA: {
+          if (!P) { peca("tabua", x, y); break; }
+          const { esq, dir } = corridaUnica(P["tampo-suspenso"], b, k, l, x, y);
+          if (esq || dir) {   // tábua suspensa: correntes nas pontas até o teto, se houver um perto
+            let topo = 0; for (let i = 1; i <= 6; i++) if (solidoB(m.bloco(k, l - i))) { topo = i; break; }
+            const ch = P["corrente-a"].c, cxx = x + (esq ? 3 : T - 3) - Math.round(ch.width / 2);
+            if (topo) for (let yy = y - P["tampo-suspenso"].topo - ch.height + 2; yy > y - topo * T + T - ch.height; yy -= ch.height) cx.drawImage(ch, cxx, yy);
+          }
+          break;
+        }
+        case B.VIGA: if (P) corrida("viga", b, k, l, x, y); else peca("viga", x, y); break;
         case B.PRATELEIRA: {
+          if (P) { corrida("prateleira", b, k, l, x, y); break; }
           peca("prateleira", x, y);
           const n = (k * 7 + l * 3) % 5;   // frascos e livros sobre a tábua (enfeite: não se pisa neles)
           if (n < 3) { caixa(["#4a7a6a", "#7a3a5a", "#8a7a3a"][n], x + 3 + n * 3, y - 6, 3, 6); caixa("#d8e8e0", x + 3 + n * 3, y - 6, 1, 2); }
           else { caixa("#5a2a22", x + 5, y - 7, 2, 7); caixa("#2a3a5a", x + 7, y - 6, 2, 6); }
           break;
         }
-        case B.TUBO: peca("tubo", x, y); break;
-        case B.ESCADA: peca("escada", x, y); break;
+        case B.TUBO: if (P) fatiaH(P["tubo-reto"], k * T, x, y); else peca("tubo", x, y); break;
+        case B.ESCADA:
+          if (!P) { peca("escada", x, y); break; }
+          fatiaV(P["escada-meio"], l * T, x, y);
+          if (m.bloco(k, l - 1) !== B.ESCADA) { const t = P["escada-topo"].c; cx.drawImage(t, x + Math.round((T - t.width) / 2), y - t.height + 2); }
+          break;
         case B.ESTANTE: peca(m.bloco(k, l - 1) === B.ESTANTE ? "estante" : "estante-topo", x, y); break;
         case B.ACIDO: {
           const onda = Math.round(Math.sin(est.t * 3 + k) * 1.5);
@@ -251,8 +307,19 @@ export function criarDesenho(cx, rec) {
       case "garrafa": {
         if (e.fase === "reposta") break;
         if (e.fase === "parada" && !e.porChefe && !e.demonstracao && e.alvoY) {   // sensor: lente e feixe tracejado até o piso
-          caixa("#b08a40", e.x - 2, e.y - 17, 4, 3); caixa(Math.floor(est.t * 3) % 2 ? "#ff6050" : "#a03028", e.x - 1, e.y - 16, 2, 1);
-          cx.globalAlpha = 0.35; for (let y = e.y + 2; y < e.alvoY; y += 6) caixa("#ff8070", e.x, y + ((est.t * 12) % 6), 1, 3); cx.globalAlpha = 1;
+          const perto = Math.abs(est.heroi.x + est.heroi.w / 2 - e.x) < 48, fx = rec.efeitos?.feixe;
+          if (fx && rec.efeitos.lente) {   // ARTE-013: lente de latão sob a prateleira e feixe tracejado até o piso; acendem com o herói perto
+            cx.globalAlpha = perto ? 0.9 : 0.55;
+            for (let y = e.y + 10; y < e.alvoY; y += fx.h) {
+              const q = fx.quadros[perto && Math.floor(est.t * 8) % 2 ? 1 : 0], a = Math.min(fx.h, e.alvoY - y);
+              cx.drawImage(q, 0, 0, fx.w, a, Math.round(e.x - fx.ox), Math.round(y), fx.w, a);
+            }
+            cx.globalAlpha = 1;
+            efeito("lente", perto ? 1 : 0, e.x, e.y + 6);
+          } else {
+            caixa("#b08a40", e.x - 2, e.y - 17, 4, 3); caixa(Math.floor(est.t * 3) % 2 ? "#ff6050" : "#a03028", e.x - 1, e.y - 16, 2, 1);
+            cx.globalAlpha = 0.35; for (let y = e.y + 2; y < e.alvoY; y += 6) caixa("#ff8070", e.x, y + ((est.t * 12) % 6), 1, 3); cx.globalAlpha = 1;
+          }
         }
         const osc = e.fase === "aviso" ? (Math.floor(est.t * 10) % 2 ? "oscila-esq" : "oscila-dir") : null;
         const f = e.fase === "quebrada" ? (e.t > 0.1 ? "ruptura-a" : "ruptura-b") : e.fase === "caindo" ? "tombada" : osc || (Math.floor(est.t * 2) % 2 ? "selo-aceso" : "idle");
@@ -343,6 +410,8 @@ export function criarDesenho(cx, rec) {
       }
       case "desmorona": {
         const dx = e.fase === "treme" ? Math.round(Math.sin(est.t * 60)) : 0, y = e.y - e.h;
+        const pd = rec.plat?.[e.fase === "firme" ? "desmorona-inteiro" : e.fase === "treme" ? "desmorona-rachando" : "desmorona-caindo"];
+        if (pd) { cx.drawImage(pd.c, Math.round(e.x - pd.c.width / 2 + dx), Math.round(y - pd.topo)); break; }
         cx.drawImage(rec.blocos.img, rec.blocos.at("pedra-topo"), 0, T, T, Math.round(e.x - 8 + dx), Math.round(y), T, T);
         caixa("#1a1410", e.x - 4 + dx, y + 3, 1, 6); caixa("#1a1410", e.x - 3 + dx, y + 8, 5, 1); caixa("#1a1410", e.x + 3 + dx, y + 9, 1, 5);
         break;
@@ -363,6 +432,17 @@ export function criarDesenho(cx, rec) {
         break;
       }
       case "plataforma": {
+        const P = rec.plat;
+        if (P && e.vertical) {   // tampo suspenso por correntes até o alto do trilho
+          const ch = P["corrente-a"].c;
+          for (const gx of [6, e.w - 6]) for (let yy = e.y - ch.height; yy > e.y0 - 16 - ch.height; yy -= ch.height) cx.drawImage(ch, Math.round(e.x + gx - ch.width / 2), Math.round(yy));
+          const t = P["tampo-suspenso"]; cx.drawImage(t.c, Math.round(e.x + (e.w - t.c.width) / 2), Math.round(e.y - t.topo)); break;
+        }
+        if (P) {   // tampo preso a uma engrenagem que gira conforme o sentido
+          const g = P["engrenagem-" + ((Math.floor(est.t * 10 * (e.dir || 1)) % 3 + 3) % 3)].c;
+          cx.drawImage(g, Math.round(e.x + e.w / 2 - g.width / 2), Math.round(e.y + 2));
+          const t = P["tampo-engrenagem"]; cx.drawImage(t.c, Math.round(e.x + (e.w - t.c.width) / 2), Math.round(e.y - t.topo)); break;
+        }
         caixa("#4a4c52", e.x, e.y, e.w, e.h); caixa("#9a9ea6", e.x, e.y, e.w, 1); caixa("#2a2c30", e.x, e.y + e.h - 1, e.w, 1);
         const g = est.t * 4 * (e.dir || 1);
         for (const gx of [8, e.w - 8]) { caixa("#7a6040", e.x + gx - 3, e.y + 2, 6, 6); caixa("#3a2a1a", e.x + gx - 1 + Math.round(Math.cos(g) * 2), e.y + 4 + Math.round(Math.sin(g) * 2), 2, 2); }
@@ -492,7 +572,9 @@ export function criarDesenho(cx, rec) {
       cx.globalAlpha = f * fim;
       switch (p.tipo) {
         case "poca": efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w }) || caixa("#5fae3a", x, p.y - 3, p.w, 3); break;
-        case "nuvem": case "gas":
+        case "gas": if (efeito("gas", p.t < 0.3 ? 0 : 1 + Math.floor(est.t * 4) % 2, p.x, p.y, { larguraAlvo: p.w })) break;   // eslint-disable-line no-fallthrough
+        // sem arte: cai no desenho da nuvem
+        case "nuvem":
           for (let i = 0; i < 5; i++) {
             cx.fillStyle = p.tipo === "gas" ? "rgba(120,170,60,.55)" : "rgba(150,90,200,.5)";
             cx.beginPath(); cx.ellipse(x + (i + .5) * p.w / 5, y + p.h * (0.55 + 0.15 * Math.sin(est.t * 3 + i)) - (p.tipo === "gas" ? p.t * 6 : 0), p.w / 6, p.h / 2.6, 0, 0, 7); cx.fill();
@@ -510,6 +592,7 @@ export function criarDesenho(cx, rec) {
         case "vapor": { const g = cx.createLinearGradient(0, p.y, 0, y); g.addColorStop(0, "rgba(255,255,255,.7)"); g.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = g; cx.fillRect(x, y, p.w, p.h); break; }
         case "fogo": {
           const d = p.olhar || 1, base = d > 0 ? x : x + p.w;
+          if (efeito("fogo", p.t < 0.12 ? 0 : p.dur - p.t < 0.2 ? 2 : 1, base, p.y - p.h / 2, { espelho: d > 0, larguraAlvo: p.w })) break;
           for (let i = 0; i < 9; i++) {
             const k = i / 8, len = p.w * Math.min(1, p.t / 0.15), px = base + d * k * len;
             const r = 3 + Math.sin(est.t * 30 + i) * 1.5 + k * 3;
@@ -518,12 +601,15 @@ export function criarDesenho(cx, rec) {
           break;
         }
         case "vento": {
+          if (efeito("sopro", Math.floor(est.t * 10), (p.olhar || 1) > 0 ? x : x + p.w, p.y - p.h / 2, { espelho: (p.olhar || 1) > 0, larguraAlvo: p.w })) break;
           cx.strokeStyle = "rgba(220,235,255,.6)"; const d = p.olhar || 1;
           for (let i = 0; i < 6; i++) { const xx = x + ((est.t * 160 * d + i * 23) % p.w + p.w) % p.w; cx.beginPath(); cx.moveTo(xx, y + 6 + i * 7); cx.lineTo(xx + d * 10, y + 6 + i * 7); cx.stroke(); }
           break;
         }
-        case "poeira": for (let i = 0; i < 5; i++) caixa("rgba(200,180,150,.7)", x + i * 7 + p.t * 20 * (i - 2), p.y - 3 - p.t * 10, 3, 3); break;
-        case "respingo": for (let i = 0; i < 4; i++) caixa("#ffb060", p.x - 6 + i * 4, p.y - 2 - Math.sin(p.t * 10 + i) * 3, 2, 2); break;
+        case "poeira": if (efeito("poeira", p.t < 0.17 ? 0 : 1, p.x, p.y, { larguraAlvo: p.w })) break;
+          for (let i = 0; i < 5; i++) caixa("rgba(200,180,150,.7)", x + i * 7 + p.t * 20 * (i - 2), p.y - 3 - p.t * 10, 3, 3); break;
+        case "respingo": if (p.sub && efeito(p.sub === "metal" ? "metal-respingo" : "agua-respingo", 0, p.x, p.y)) break;
+          for (let i = 0; i < 4; i++) caixa("#ffb060", p.x - 6 + i * 4, p.y - 2 - Math.sin(p.t * 10 + i) * 3, 2, 2); break;
         case "garra": case "vibora": caixa("rgba(255,255,255,.55)", x, y, p.w, p.h); break;
       }
       cx.globalAlpha = 1;
@@ -542,8 +628,8 @@ export function criarDesenho(cx, rec) {
         }
         case "garrafa": quadro("garrafa", "tombada", p.x, p.y + 6) || caixa("#3a8a4a", p.x - 3, p.y - 5, 6, 10); break;
         case "brasa": if (!efeito("brasa", Math.floor(est.t * 10), p.x, p.y, { espelho: p.vx > 0 })) caixa("#ff8a30", p.x - 3, p.y - 3, 6, 6); break;
-        case "metal": caixa("#ff9a30", p.x - 2, p.y - 3, 4, 5); caixa("#ffe080", p.x - 1, p.y - 2, 2, 2); break;
-        case "gota": caixa("#e05030", p.x - 2, p.y - 2, 4, 4); caixa("#ffb080", p.x - 1, p.y - 2, 1, 1); break;
+        case "metal": if (efeito("metal-gota", Math.floor(est.t * 6), p.x, p.y)) break; caixa("#ff9a30", p.x - 2, p.y - 3, 4, 5); caixa("#ffe080", p.x - 1, p.y - 2, 2, 2); break;
+        case "gota": if (efeito("agua-gota", Math.floor(est.t * 6), p.x, p.y)) break; caixa("#e05030", p.x - 2, p.y - 2, 4, 4); caixa("#ffb080", p.x - 1, p.y - 2, 1, 1); break;
         default: {
           const cor = { fumaca: "#9a9590", cuspe: "#7ad040", pulso: "#a0e0ff" }[p.tipo] || "#fff";
           cx.fillStyle = cor; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();

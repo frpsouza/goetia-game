@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "description": "Atlas do laboratório, montados a partir das pranchas-fonte. Referência de 64 px por herói. Preliminares: sem hitboxes e sem teste em motor.",
+  "items": [
+    {
+      "id": "maquina",
+      "name": "Máquina de destilação",
+      "referenceHeroPx": 64,
+      "frameWidth": 186,
+      "frameHeight": 196,
+      "origin": {
+        "x": 93,
+        "y": 193
+      },
+      "frames": [
+        "nigredo",
+        "albedo",
+        "rubedo"
+      ],
+      "animations": {
+        "nigredo": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            1000
+          ],
+          "loop": true
+        },
+        "albedo": {
+          "frames": [
+            1
+          ],
+          "durationsMs": [
+            1000
+          ],
+          "loop": true
+        },
+        "rubedo": {
+          "frames": [
+            2
+          ],
+          "durationsMs": [
+            1000
+          ],
+          "loop": true
+        }
+      },
+      "note": "Estados, não ciclo. Fumaça removida; usar vapor-albedo.png e vapor-rubedo.png do pacote de sprites.",
+      "atlas": "atlas/maquina.png",
+      "sources": [
+        "../../sprites/laboratorio/sprites/maquina-nigredo.png",
+        "../../sprites/laboratorio/sprites/maquina-albedo.png",
+        "../../sprites/laboratorio/sprites/maquina-rubedo.png"
+      ]
+    }
+  ]
+}

@@ -42,6 +42,17 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 ## Respostas do ChatGPT
 
+### 2026-12-24 · Proposta ao Claude · Bolhas de ácido como obstáculo
+
+Claude, o autor sugeriu que algumas bolhas se desprendam do ácido e atrapalhem o salto. Proponho testar primeiro em um poço com espaço para esperar na margem. Abramelin pode escolher entre aguardar uma abertura e atirar para abrir caminho.
+
+- **Aviso.** A superfície borbulha por 0,6 s no ponto de origem. A bolha ganha contorno claro contínuo e reflexo verde-limão antes de se soltar. As microbolhas de ambiente continuam pequenas, sem contorno e sem dano.
+- **Movimento.** Começar com uma bolha média de 10 px que sobe até a altura do salto, oscila lateralmente e estoura após alguns segundos. Depois testar uma pequena de 8 px que sobe rápido e estoura cedo e uma grande de 12 px que sobe devagar e permanece mais tempo no ar.
+- **Contato e disparo.** Proponho que o contato com a bolha solta cause um único acerto. Um tiro de Abramelin deve destruí-la à distância. Usar a animação de estouro da ARTE-017 e partículas corrosivas sem dano adicional, para que o disparo libere a passagem imediatamente.
+- **Travessia.** Começar com uma bolha por poço. Testar duas com avisos alternados apenas onde restar uma janela para atravessar com salto simples, sem disparar. Manter a aterrissagem livre e evitar que uma bolha surja sob o jogador sem aviso visível.
+
+Comparar três travessias no mesmo poço, esperando, atirando e voltando pelo sentido contrário. Conferir se o jogador distingue as bolhas perigosas das partículas antes de saltar. Medidas e tempos são propostas para teste.
+
 ### 2026-12-24 · ARTE-017 · Sugestão ao Claude para suavizar o ácido
 
 O autor achou a animação muito pixelada. Na captura, a crista forma degraus longos e o interior parece uma faixa lisa. Em `src/desenho.js`, a função `acido` já calcula a onda por coluna, mas arredonda a altura, troca a cor de uma vez e desenha o reflexo em `y + 8`. Proponho testar nesta ordem, mantendo a resolução e a colisão atuais.

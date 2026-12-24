@@ -4,6 +4,8 @@
 import { T, TELA_W, TELA_H, B, origem, solidoB, motivoFechado } from "./mundo.js";
 import { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo } from "./entidades.js";
 import { aparencia } from "./particulas.js";
+import { pintarVeneno, VENENO_W, VENENO_H } from "./frascos.js";
+import { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } from "./estantes.js";
 import { chefeAtivo } from "./jogo.js";
 import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, MAPA, retSalaMapa, rotulos } from "./depurar.js";
 
@@ -161,7 +163,7 @@ function prepararAlvenaria(img) {
 }
 
 function desenharBlocos(r) {
-  const tipos = ["pedra", "pedra-topo", "caixote", "tabua", "viga", "prateleira", "tubo", "escada", "estante", "estante-topo", "livros"];
+  const tipos = ["pedra", "pedra-topo", "caixote", "tabua", "viga", "prateleira", "tubo", "escada"];
   const c = tela(T * tipos.length, T), x = c.getContext("2d");
   const at = n => tipos.indexOf(n) * T;
   const f = (cor, px, py, w, h) => { x.fillStyle = cor; x.fillRect(px, py, w, h); };
@@ -177,16 +179,6 @@ function desenharBlocos(r) {
   { const o = at("prateleira"); f("#5a3c20", o, 0, T, 4); f("#b88c50", o, 0, T, 1); f("#3a2612", o, 3, T, 1); f("#3a2612", o + 1, 4, 2, 4); f("#3a2612", o + 13, 4, 2, 4); }
   { const o = at("tubo"); f("#7a4424", o, 0, T, 8); f("#d08850", o, 1, T, 2); f("#f0b880", o, 1, T, 1); f("#4a2410", o, 7, T, 1); f("#5a3018", o + 14, 0, 2, 8); }
   { const o = at("escada"); f("#7a5a34", o + 2, 0, 2, T); f("#7a5a34", o + 12, 0, 2, T); f("#a07a48", o + 2, 3, 12, 2); f("#a07a48", o + 2, 11, 12, 2); }
-  for (const [n, topo] of [["estante", false], ["estante-topo", true]]) {
-    const o = at(n); f("#3a2616", o, 0, T, T); f("#2a1a0e", o + 1, 1, 14, 14);
-    const cores = ["#7a2a24", "#2a4a6a", "#5a6a2a", "#8a6a2a", "#4a2a5a"];
-    for (let i = 0; i < 6; i++) f(cores[(i + (topo ? 2 : 0)) % 5], o + 2 + i * 2, 4 + (i % 2), 2, 9 - (i % 2));
-    f("#6a4a2a", o, 13, T, 3); f("#a07848", o, 13, T, 1);
-    if (topo) { f("#6a4a2a", o, 0, T, 3); f("#b88c50", o, 0, T, 1); }
-  }
-  { const o = at("livros"); const cores = ["#6a2a22", "#2a3e5a", "#5a5a24", "#7a5a2a", "#3e2a4e"];
-    for (let i = 0; i < 5; i++) { f(cores[i], o + (i % 2), i * 3 + 1, 15 - (i % 2), 3); f("#e0d0a8", o + 13 - (i % 2), i * 3 + 2, 1, 1); }
-    f("#d8c8a0", o, 0, T, 1); }
   return { img: c, at };
 }
 
@@ -269,6 +261,25 @@ export function criarDesenho(cx, rec) {
 
   // ácido: onda contínua coluna a coluna (sem degraus entre blocos), faixas de profundidade, brilho acima da superfície,
   // reflexo que corre e bolhas que sobem e estouram. Fica no código até a ARTE-017.
+  const venenos = {};
+  for (const n of ["verde", "volatil"]) { venenos[n] = tela(VENENO_W, VENENO_H); pintarVeneno(venenos[n].getContext("2d"), n); }
+  // (x, y) = centro da base; com giro, roda em quartos de volta para o pixel não borrar
+  function frascoVeneno(sub, x, y, giro = 0) {
+    const c = venenos[sub === "volatil" ? "volatil" : "verde"];
+    cx.save(); cx.translate(Math.round(x), Math.round(y) - VENENO_H / 2); cx.rotate(Math.round(giro / (Math.PI / 2)) * Math.PI / 2);
+    cx.drawImage(c, -7, -VENENO_H / 2); cx.restore();
+  }
+  // estantes, pilhas e enfeites: pintados uma vez e guardados
+  const moveis = new Map();
+  const movel = (b, k, l, n) => {
+    const id = b + "," + k + "," + l; let c = moveis.get(id);
+    if (!c) {
+      c = tela(b === B.ESTANTE ? T + 2 * ABA : b === B.LIVROS ? 20 : 2 * T, n * T); const x = c.getContext("2d");
+      if (b === B.ESTANTE) pintarEstante(x, k, l, n); else if (b === B.LIVROS) pintarPilha(x, k, l, n); else pintarSobrePrateleira(x, k, l);
+      moveis.set(id, c);
+    }
+    return c;
+  };
   const hashB = (k, l) => { let v = (k * 374761393 + l * 668265263) >>> 0; v = Math.imul(v ^ (v >>> 13), 1274126177) >>> 0; return v / 4294967296; };
   function acido(est, m, k, l, x, y) {
     const t = est.t, superficie = m.bloco(k, l - 1) !== B.ACIDO, fundo = m.bloco(k, l + 1) !== B.ACIDO;
@@ -393,9 +404,11 @@ export function criarDesenho(cx, rec) {
       } else parte(7, 146, ponta, w - 2 * ponta);
       parte(153, 7, w - ponta, ponta);
       cx.restore();
-      if (b === B.PRATELEIRA && rec.moveis && w >= 4 * T) {
-        const n = 12 + Math.floor(v * 4);
-        cx.drawImage(rec.moveis[n], x + Math.round(w * (.2 + .5 * v)), y - 6, 12, 6);
+      if (b === B.PRATELEIRA) {
+        for (let col = a; col < z; col += 2) {
+          if (sorteio(col, l, 9)() < .3) continue;
+          cx.drawImage(movel(b, col, l, 1), 0, 0, 2 * T, 14, col * T + ox, y - 14, 2 * T, 14);
+        }
       }
       if (b !== B.TABUA) return;
       for (const lado of [0, 1]) {
@@ -413,34 +426,32 @@ export function criarDesenho(cx, rec) {
     };
     const mobiliario = (b, k, l, x, y) => {
       const imagens = rec.moveis;
-      if (b === B.ESTANTE) {
-        const topo = m.bloco(k, l - 1) !== b;
-        cx.drawImage(imagens[8 + ((l + Math.floor(hashB(k, 1) * 4)) & 3)], x, y);
-        caixa("#603222", x, y, 1, T);
-        caixa("#442023", x + T - 1, y, 1, T);
-        if (topo) {
-          caixa("#673525", x - 1, y, T + 2, 3);
-          caixa("#e7b66e", x - 1, y, T + 2, 1);
-        }
-        return;
-      }
-      // Pares de blocos podem representar um único baú ou uma pilha de códices.
       let inicio = k;
       while (m.bloco(inicio - 1, l) === b) inicio--;
       const par = k - (k - inicio) % 2;
-      const longo = m.bloco(par + 1, l) === b && (b === B.LIVROS || hashB(par, l) < .55);
+      const longo = m.bloco(par + 1, l) === b && (hashB(par, l) < .55);
       if (longo && k !== par) return;
       const n = (k * 3 + l * 2 + Math.floor(hashB(inicio, 0) * 8)) & 7;
-      const idx = b === B.LIVROS ? 12 + n % 4 : longo ? [1, 3, 4, 5][n % 4] : n;
+      const idx = longo ? [1, 3, 4, 5][n % 4] : n;
       const w = longo ? T * 2 : T;
       cx.drawImage(imagens[idx], x, y, w, T);
       if (m.bloco(k, l - 1) === b) caixa("rgba(26,10,17,.32)", x, y, w, 3);
     };
+    // estantes e pilhas são peças inteiras, antes dos outros blocos: a estante é mais larga que a coluna que se escala
+    for (let k = c0 - 1; k <= c1 + 1; k++) for (let l = l0; l <= l1; l++) {
+      const b = m.bloco(k, l);
+      if (b !== B.ESTANTE && b !== B.LIVROS) continue;
+      let l2 = l; while (m.bloco(k, l2 - 1) === b) l2--;   // topo da peça, mesmo fora da tela
+      let n = 1; while (m.bloco(k, l2 + n) === b) n++;
+      const aba = b === B.ESTANTE ? ABA : 2;
+      cx.drawImage(movel(b, k, l2, n), k * T + ox - aba, l2 * T + oy);
+      l = l2 + n - 1;
+    }
     for (let l = l0; l <= l1 + 6; l++) for (let k = c0 - 1; k <= c1; k++) {
       const b = m.bloco(k, l), x = k * T + ox, y = l * T + oy;
       // Uma corrente ainda pode estar visível até seis blocos acima da tábua.
       if (l > l1 && !(P && rec.barras && b === B.TABUA)) continue;
-      if (rec.moveis && (b === B.CAIXOTE || b === B.LIVROS || b === B.ESTANTE)) {
+      if (rec.moveis && b === B.CAIXOTE) {
         mobiliario(b, k, l, x, y);
         continue;
       }
@@ -498,7 +509,6 @@ export function criarDesenho(cx, rec) {
           break;
         }
         case B.CAIXOTE: if (P) cx.drawImage(P["caixote-16"].c, x, y); else peca("caixote", x, y); break;
-        case B.LIVROS: peca("livros", x, y); break;
         case B.TABUA: {
           if (!P) { peca("tabua", x, y); break; }
           const { esq, dir } = corridaUnica(P["tampo-suspenso"], b, k, l, x, y);
@@ -511,7 +521,14 @@ export function criarDesenho(cx, rec) {
         }
         case B.VIGA: if (P) corrida("viga", b, k, l, x, y); else peca("viga", x, y); break;
         case B.PRATELEIRA: {
-          if (P) { corrida("prateleira", b, k, l, x, y); break; }
+          if (P) {
+            const meio = m.bloco(k - 1, l) === b && m.bloco(k + 1, l) === b, seg = k >> 1;
+            if (!meio || sorteio(seg, l, 9)() < 0.3) { corrida("prateleira", b, k, l, x, y); break; }   // de vez em quando, a arte da ARTE-014
+            const q = P["prateleira-meio"], w = q.c.width, sx = ((k * T) % w + w) % w;
+            cx.drawImage(q.c, sx, q.topo, T, q.c.height - q.topo, x, y, T, q.c.height - q.topo);   // só a tábua
+            cx.drawImage(movel(B.PRATELEIRA, seg, l, 1), (k & 1) * T, 0, T, 14, x, y - 14, T, 14);
+            break;
+          }
           peca("prateleira", x, y);
           const n = (k * 7 + l * 3) % 5;   // frascos e livros sobre a tábua (enfeite: não se pisa neles)
           if (n < 3) { caixa(["#4a7a6a", "#7a3a5a", "#8a7a3a"][n], x + 3 + n * 3, y - 6, 3, 6); caixa("#d8e8e0", x + 3 + n * 3, y - 6, 1, 2); }
@@ -530,7 +547,6 @@ export function criarDesenho(cx, rec) {
           }
           if (m.bloco(k, l - 1) !== B.ESCADA) { const t = P["escada-topo"].c; cx.drawImage(t, x + Math.round((T - t.width) / 2), y - t.height + 2); }
           break;
-        case B.ESTANTE: peca(m.bloco(k, l - 1) === B.ESTANTE ? "estante" : "estante-topo", x, y); break;
         case B.ACIDO: acido(est, m, k, l, x, y); break;
         case B.VAPOR:
           if (est.flags.albedo) { cx.globalAlpha = 0.8; caixa("#e8eef0", x, y, T, 5); caixa("#ffffff", x, y, T, 1); cx.globalAlpha = 0.3; caixa("#ffffff", x + 4, y + 6 + ((est.t * 20 + k * 5) % 10), 2, 3); cx.globalAlpha = 1; }
@@ -644,7 +660,7 @@ export function criarDesenho(cx, rec) {
       }
       case "frasco-veneno": {
         const dx = e.fase === "aviso" ? Math.round(Math.sin(est.t * 50)) : 0, giro = e.fase === "caindo" ? est.t * 8 : 0;
-        imagem(e.sub === "volatil" ? "volatil" : "verde", e.x + dx, e.y, { giro }) || caixa("#58b040", e.x - 3, e.y - 10, 6, 10);
+        frascoVeneno(e.sub, e.x + dx, e.y, giro);
         break;
       }
       case "poca-fixa":
@@ -848,14 +864,26 @@ export function criarDesenho(cx, rec) {
   function perigos(est) {
     for (const p of est.perigos) {
       const x = p.x - p.w / 2, y = p.y - p.h, f = Math.min(1, p.t / 0.25), fim = Math.min(1, (p.dur - p.t) / 0.35);
-      cx.globalAlpha = f * fim;
+      cx.globalAlpha = p.dissipa ? f * Math.min(1, (p.forca ?? 1) * 1.3) : f * fim;
       switch (p.tipo) {
         case "poca": efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w }) || caixa("#5fae3a", x, p.y - 3, p.w, 3); break;
+        case "veneno": {   // frasco jogado: poça e bolas de fumaça que sobem, se espalham e somem
+          const azul = p.sub === "volatil", forca = p.forca ?? 1, a = cx.globalAlpha;
+          if (p.poca && !azul) efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w * 0.7, alpha: a });
+          for (let i = 0; i < 9; i++) {
+            const u = (i * 4 % 9 + 0.2 + 0.6 * hashB(i, 3)) / 9, v = hashB(i, 7), fase = (est.t * (0.25 + 0.2 * v) + u) % 1;   // cada bola sobe e recomeça
+            const px = p.x + (u - 0.5) * p.w * 0.95 + Math.sin(est.t * 1.6 + i * 2) * 3, py = p.y - 3 - fase * p.h, raio = (6 + 5 * v) * (0.55 + 0.45 * forca) * (0.7 + 0.5 * fase);
+            cx.globalAlpha = a * 0.8 * Math.sin(Math.PI * Math.min(1, fase + 0.12));
+            cx.fillStyle = azul ? "#2a6da0" : "#58d040"; cx.beginPath(); cx.arc(Math.round(px), Math.round(py), raio, 0, 7); cx.fill();
+            cx.fillStyle = azul ? "#c0e0f4" : "#76db2b"; cx.beginPath(); cx.arc(Math.round(px - raio * 0.3), Math.round(py - raio * 0.35), raio * 0.45, 0, 7); cx.fill();
+          }
+          break;
+        }
         case "gas": if (efeito("gas", p.t < 0.3 ? 0 : 1 + Math.floor(est.t * 4) % 2, p.x, p.y, { larguraAlvo: p.w })) break;   // eslint-disable-line no-fallthrough
         // sem arte: cai no desenho da nuvem
         case "nuvem":
           for (let i = 0; i < 5; i++) {
-            cx.fillStyle = p.tipo === "gas" ? "rgba(120,170,60,.55)" : "rgba(150,90,200,.5)";
+            cx.fillStyle = p.tipo === "gas" ? "rgba(120,170,60,.55)" : "rgba(42,109,160,.55)";
             cx.beginPath(); cx.ellipse(x + (i + .5) * p.w / 5, y + p.h * (0.55 + 0.15 * Math.sin(est.t * 3 + i)) - (p.tipo === "gas" ? p.t * 6 : 0), p.w / 6, p.h / 2.6, 0, 0, 7); cx.fill();
           }
           break;
@@ -906,6 +934,7 @@ export function criarDesenho(cx, rec) {
           cx.globalAlpha = 1; caixa("#e0c8ff", p.x - 4, p.y - 3, 8, 6); caixa("#e0c8ff", p.x - 3, p.y - 4, 6, 8); caixa("#ffffff", p.x - 2, p.y - 2, 4, 4);
           break;
         }
+        case "frasco": frascoVeneno(p.sub, p.x, p.y + 7, est.t * 14 * Math.sign(p.vx)); break;
         case "garrafa": quadro("garrafa", "tombada", p.x, p.y + 6) || caixa("#3a8a4a", p.x - 3, p.y - 5, 6, 10); break;
         case "brasa": if (!efeito("brasa", Math.floor(est.t * 10), p.x, p.y, { espelho: p.vx > 0 })) caixa("#ff8a30", p.x - 3, p.y - 3, 6, 6); break;
         case "metal": if (efeito("metal-gota", Math.floor(est.t * 6), p.x, p.y)) break; caixa("#ff9a30", p.x - 2, p.y - 3, 4, 5); caixa("#ffe080", p.x - 1, p.y - 2, 2, 2); break;
@@ -942,7 +971,8 @@ export function criarDesenho(cx, rec) {
     const escY = h.encolhido > 0 ? 0.56 : h.agachado && !acao ? 0.66 : 1;
     if (acao) quadro("heroi-acoes", acao, x, y, h.escada ? -1 : h.olhar, alpha, h.encolhido > 0 ? 0.56 : 1);
     else if (!quadro("heroi", pose, x, y, h.olhar, alpha, escY)) caixa("#f3e6c8", h.x, h.y, h.w, h.h);
-    if (h.carrega) {   // garrafa erguida acima da cabeça
+    if (h.carrega?.conteudo === "veneno") frascoVeneno(h.carrega.sub, x, h.y + 1);
+    else if (h.carrega) {   // garrafa erguida acima da cabeça
       quadro("garrafa", "idle", x, h.y + 2) || caixa("#3a8a4a", x - 3, h.y - 12, 6, 12);
       if (h.carrega.conteudo !== "diabo") { cx.globalAlpha = 0.6; caixa("#ffd860", x - 2, h.y - 8, 4, 6); cx.globalAlpha = 1; }
     }
@@ -982,7 +1012,7 @@ export function criarDesenho(cx, rec) {
       caixa("rgba(0,0,0,.7)", 0, 0, TELA_W, TELA_H);
       cx.textAlign = "center"; cx.fillStyle = "#ffe7a0"; cx.font = "bold 12px Georgia,serif";
       cx.fillText("Fim do protótipo do Laboratório", TELA_W / 2, TELA_H / 2 - 4);
-      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; cx.fillText("Aperte R para recomeçar.", TELA_W / 2, TELA_H / 2 + 12);
+      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; if (!est.toque) cx.fillText("Aperte R para recomeçar.", TELA_W / 2, TELA_H / 2 + 12);
     }
   }
 

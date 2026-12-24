@@ -4,7 +4,7 @@
 
 import { T, TELA_W, TELA_H, SALA_W, SALA_H, B, ARENAS, solidoB, finoB, escadaB, criarMundo, origem, salaEm, motivoFechado, inicioDaSala, superficie } from "./mundo.js";
 import { juntarAjustes } from "./ajustes.js";
-import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber, retSapo } from "./entidades.js";
+import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber, retSapo, derramarVeneno, venenoNosInimigos } from "./entidades.js";
 import { emitir, atualizarParticulas } from "./particulas.js";
 
 export const PASSO = 1 / 120;
@@ -214,6 +214,11 @@ function atacar(est, ent) {
 function lancarGarrafa(est) {
   const h = est.heroi;
   h.recarga = 0.4; h.tAtaque = 0.2;
+  if (h.carrega.conteudo === "veneno") {   // mais leve que a garrafa: vai longe, mais de meia tela
+    est.tiros.push({ tipo: "frasco", sub: h.carrega.sub, doHeroi: true, x: h.x + h.w / 2 + h.olhar * 6, y: h.y + 2, vx: h.olhar * 235, vy: -215, gravidade: 600,
+                     r: 4, dano: 1, percorrido: 0, vida: 3, t: 0, quebra: true, conteudo: "veneno" });
+    h.carrega = null; som(est, "tiro"); return;
+  }
   est.tiros.push({ tipo: "garrafa", doHeroi: true, x: h.x + h.w / 2 + h.olhar * 6, y: h.y + 4, vx: h.olhar * 150, vy: -170, gravidade: 600,
                    r: 5, dano: est.aj.garrafa.dano_lancada, percorrido: 0, vida: 3, t: 0, quebra: true, conteudo: h.carrega.conteudo });
   h.carrega = null;
@@ -225,7 +230,7 @@ function usarMao(est) {
   const h = est.heroi;
   h.tMao = 0.25;   // a garrafa que tocar o herói neste instante é apanhada (entidades.js)
   if (h.carrega) {
-    if (h.carrega.conteudo === "diabo") lancarGarrafa(est);
+    if (h.carrega.conteudo === "diabo" || h.carrega.conteudo === "veneno") lancarGarrafa(est);
     else { const item = h.carrega.conteudo; h.carrega = null; beber(est, item); }
     return true;
   }
@@ -234,6 +239,12 @@ function usarMao(est) {
   if (g) {
     g.morta = true; est.resolvidos.add(g.id); h.carrega = { tipo: "garrafa", id: g.id, conteudo: g.conteudo }; som(est, "mao");
     texto(est, g.conteudo === "diabo" ? "garrafa.apanhada" : "garrafa.elixir"); return true;
+  }
+  // frasco de veneno: da prateleira, enquanto treme ou no ar
+  const v = est.entidades.find(e => e.tipo === "frasco-veneno" && !e.morta && toca(e.fase === "caindo" ? acima : { x: h.x - 12, y: h.y - 6, w: h.w + 24, h: h.h + 10 }, retEnt(e)));
+  if (v) {
+    v.morta = true; est.resolvidos.add(v.id); h.carrega = { tipo: "frasco", id: v.id, conteudo: "veneno", sub: v.sub }; h.poseMao = 0.3; som(est, "mao");
+    texto(est, "veneno.apanhado"); return true;
   }
   const alcance = { x: h.x - 10, y: h.y - 4, w: h.w + 20, h: h.h + 8 };
   const perto = est.entidades.filter(e => COMPORTAMENTOS[e.tipo]?.mao && toca(alcance, e.tipo === "maquina" ? { x: e.x - 30, y: e.y - 70, w: 60, h: 70 } : retEnt(e)))
@@ -395,7 +406,10 @@ function atualizarTiros(est, dt) {
     p.x += p.vx * dt; p.y += p.vy * dt;
     const caixa = { x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 };
     if (p.t > p.vida || p.x < c.x - 40 || p.x > c.x + TELA_W + 40 || p.y > c.y + TELA_H + 40 || p.y < c.y - 80) { p.morto = true; continue; }
-    const bateu = sobrepoeSolido(est, caixa.x, caixa.y, caixa.w, caixa.h);
+    let bateu = sobrepoeSolido(est, caixa.x, caixa.y, caixa.w, caixa.h);
+    if (bateu && p.tipo === "frasco" && p.vy < 0 && !sobrepoeSolido(est, caixa.x, caixa.y - p.vy * dt + 1, caixa.w, caixa.h)) {   // teto baixo: resvala e segue, em vez de quebrar na mão
+      p.y -= p.vy * dt; p.vy = 0; caixa.y = p.y - p.r; bateu = false;
+    }
     if (p.doHeroi) {
       p.percorrido += Math.abs(p.vx * dt);
       if (p.tipo === "bola" && (p.rastro = (p.rastro || 0) + dt) > 1 / 60) { p.rastro = 0; emitir(est, "bola-rastro", p.x - Math.sign(p.vx) * 3, p.y); }
@@ -440,6 +454,7 @@ export const areaDe = id => { const o = origem(id); return { x0: o.x, x1: o.x + 
 
 function quebrarLancada(est, p, y) {
   som(est, "garrafa-quebra");
+  if (p.conteudo === "veneno") { derramarVeneno(est, p.sub, p.x - Math.sign(p.vx) * 6, y); return; }
   if (p.conteudo && p.conteudo !== "diabo") { est.perigos.push({ tipo: "respingo", x: p.x, y, w: 14, h: 6, dur: 0.3, t: 0, inofensivo: true }); return; }
   est.perigos.push({ tipo: "respingo", x: p.x, y, w: 14, h: 6, dur: 0.3, t: 0, inofensivo: true });
   est.novas.push({ id: "lancada-" + Math.round(est.t * 1000), tipo: "diabo", x: p.x, y: y - 2, w: 10, h: 11, t: 1.0, fase: "surgindo",
@@ -465,10 +480,19 @@ function atualizarPerigos(est, dt) {
     if (p.vx) p.x += p.vx * dt;
     if (p.vy) p.y += p.vy * dt;
     if (p.t >= p.dur || (p.area && (p.x < p.area.x0 - 20 || p.x > p.area.x1 + 20))) { p.morto = true; continue; }
+    if (p.dissipa) {   // o veneno perde força e encolhe aos poucos; no fim, já ralo, não envenena mais
+      p.w0 ??= p.w; p.h0 ??= p.h; p.forca = 1 - p.t / p.dur;
+      p.w = p.w0 * (0.4 + 0.6 * p.forca); p.h = p.h0 * (0.5 + 0.5 * p.forca);
+      if (p.tipo === "veneno") {
+        if ((p.tFumo = (p.tFumo || 0) + dt) > 0.05 / Math.max(0.15, p.forca)) { p.tFumo = 0; emitir(est, p.sub === "volatil" ? "veneno-fumo-azul" : "veneno-fumo-verde", p.x + Math.sin(est.t * 37) * p.w * 0.45, p.y - 3 - p.h * 0.4 * Math.abs(Math.sin(est.t * 23))); }
+        if (p.forca > 0.15 && (p.tFere = (p.tFere || 0) - dt) <= 0) { p.tFere = est.aj.veneno.intervalo_inimigo_s; venenoNosInimigos(est, { x: p.x - p.w / 2, y: p.y - p.h, w: p.w, h: p.h }); }
+      }
+      if (p.forca <= 0.15) continue;
+    }
     if (p.inofensivo) continue;
     const caixa = { x: p.x - p.w / 2, y: p.y - p.h, w: p.w, h: p.h };
     if (!toca(caixa, hr)) continue;
-    if (p.tipo === "poca" || p.tipo === "nuvem" || p.tipo === "vapores" || p.tipo === "gas") envenenar(est);
+    if (p.tipo === "poca" || p.tipo === "nuvem" || p.tipo === "vapores" || p.tipo === "gas" || p.tipo === "veneno") envenenar(est);
     else if (p.tipo === "halito") {
       if (h.lunar > 0) continue;
       if (est.flags.anel && h.anelCarga > 0) { h.anelCarga = Math.max(0, h.anelCarga - dt); h.protegidoAnel = 0.1; continue; }

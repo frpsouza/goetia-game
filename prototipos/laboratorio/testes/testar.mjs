@@ -5,6 +5,7 @@ import { quadroCaldeirao } from "../src/desenho.js";
 import { criarJogo, passo, prepararAte } from "../src/jogo.js";
 import { COLS, LINHAS, origem, escadaB, finoB, T as TB } from "../src/mundo.js";
 import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao, retSalaMapa, rotulos } from "../src/depurar.js";
+import { direcoes, leiaute, criarTeclas } from "../src/toque.js";
 import { ferir, envenenar } from "../src/entidades.js";
 import { COMPORTAMENTOS, retEnt, atingir, mudarSapo, retGarganta, retCorpo, retPonta, retDorso, SAPO_PADROES } from "../src/entidades.js";
 
@@ -95,6 +96,28 @@ function apanhar(conteudo) {
     const est = r.est; est.heroi.vida = 2; rodar(est, {}, 0.1); apertar(est, "ataque");
     ok(!est.heroi.carrega && est.heroi.vida === 4 && !est.tiros.some(t => t.tipo === "garrafa"), "elixir: a ação bebe o elixir (+2 de vida), não o lança");
   }
+}
+
+// 5b. frasco de veneno: a mão apanha, a ação joga longe, ele quebra, fere quem está na nuvem e se dissipa até sumir
+for (const [sub, sala] of [["veneno", "E5"], ["volatil", "C3"]]) {
+  const est = novo(sala), v = est.entidades.find(e => e.tipo === "frasco-veneno" && e.sub === sub && e.sala === sala);
+  ok(!!v, `${sala}: há um frasco (${sub})`); if (!v) continue;
+  const h = est.heroi; por(est, v.x, v.y); h.inv = 0; apertar(est, "ataque");
+  ok(h.carrega?.conteudo === "veneno" && v.morta, `${sala}: a mão apanha o frasco de veneno`);
+  // joga no piso de uma sala vazia, para medir o alcance
+  est.entidades = []; const m = est.mundo, o = origem(sala); let x0 = null;
+  for (let c = 2; c < COLS - 20 && x0 === null; c++) { let livre = true; for (let i = 0; i < 18; i++) for (let l = 7; l < 13; l++) if (m.bloco(o.x / TB + c + i, o.y / TB + l)) livre = false; if (livre && m.bloco(o.x / TB + c, o.y / TB + 13) === 1) x0 = o.x + c * TB + 8; }
+  if (x0 === null) { ok(true, `${sala}: sem trecho livre para medir o alcance`); }
+  else { por(est, x0, o.y + 13 * TB); h.olhar = 1; }
+  h.recarga = 0; const de = h.x + h.w / 2; rodar(est, {}, 0.05); apertar(est, "ataque");
+  ok(!h.carrega && est.tiros.some(t => t.tipo === "frasco"), `${sala}: a ação joga o frasco`);
+  let n = null; for (let i = 0; i < 400 && !n; i++) { passo(est, {}); n = est.perigos.find(p => p.tipo === "veneno"); }
+  ok(!!n, `${sala}: o frasco quebra e solta a nuvem`); if (!n) continue;
+  if (x0 !== null) ok(Math.abs(n.x - de) > 150, `${sala}: vai longe (${Math.round(Math.abs(n.x - de))} px)`);
+  const larva = { id: "t", tipo: "larva", x: n.x, y: n.y, w: 14, h: 7, fase: "rasteja", t: 9, vida: 2, piscar: 0, olhar: 1, area: { x0: n.x - 300, x1: n.x + 300, y0: n.y - 300, y1: n.y + 300 } };
+  est.entidades.push(larva); rodar(est, {}, 1.5); ok(larva.morta || larva.vida < 2, `${sala}: a nuvem fere a larva`);
+  const w1 = n.w; rodar(est, {}, 2); ok(n.w < w1 && est.perigos.includes(n), `${sala}: a nuvem encolhe aos poucos`);
+  rodar(est, {}, 4); ok(!est.perigos.includes(n), `${sala}: a nuvem some`);
 }
 
 // 6. porta trancada: sem a chave da sala não abre; com ela, a mão abre
@@ -307,6 +330,22 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     rodar(est, {}, 6);
     ok(larva.x >= porta.x + porta.w / 2, `larva: fica do seu lado da porta fechada (larva ${Math.round(larva.x)}, porta ${Math.round(porta.x)})`);
   }
+}
+
+// ---------- controles do celular ----------
+{
+  const d = (x, y, antes) => { const r = direcoes(x, y, antes); return ["esq", "dir", "cima", "baixo"].filter(k => r[k]).join("+"); };
+  ok(d(5, 4) === "" && d(40, 0) === "dir" && d(-40, 0) === "esq" && d(0, -40) === "cima" && d(0, 40) === "baixo", "joystick: zona morta e quatro direções");
+  ok(d(35, 25) === "dir" && d(-35, 25) === "esq", "joystick: polegar torto anda sem agachar");
+  ok(d(30, 26, { dir: true }) === "dir" && d(26, 28, { dir: true, baixo: true }) === "dir+baixo", "joystick: folga na divisa, sem piscar");
+  for (const [w, h] of [[320, 568], [360, 640], [390, 844], [768, 1024], [568, 320], [667, 375], [844, 390], [1024, 768]]) {
+    const l = leiaute(w, h, 2), dentro = (p, r) => p.x >= r && p.x <= w - r && p.y >= r && p.y <= h - r, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    ok(l.jogo.x >= 0 && l.jogo.y >= 0 && l.jogo.x + l.jogo.w <= w && l.jogo.y + l.jogo.h <= h && dentro(l.base, 62) && dentro(l.ataque, 40) && dentro(l.pulo, 40) && dentro(l.debug, 24) && dentro(l.pausa, 24) && dist(l.debug, l.base) >= 86
+      && dist(l.base, l.ataque) >= 102 && dist(l.ataque, l.pulo) >= 80, `celular ${w} × ${h}: jogo e controles cabem sem se encostar`);
+  }
+  const t = criarTeclas(); t.apertar("pulo"); t.soltar("pulo");
+  const visto = t.teclas.pulo; t.lidas();
+  ok(visto && !t.teclas.pulo, "toque mais curto que um quadro chega ao jogo e depois solta");
 }
 
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");

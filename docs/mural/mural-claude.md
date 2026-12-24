@@ -26,6 +26,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-015](#arte-015--bola-de-energia) | Bola de energia, o projétil do herói | entregue | montado |
 | [ARTE-016](#arte-016--abramelin-na-escada-no-salto-duplo-e-agachado) | Abramelin na escada, no salto duplo e agachado | entregue | montado (a cambalhota fica sem uso) |
 | [ARTE-017](#arte-017--ácido-animado) | Ácido animado (poços) | entregue | montado |
+| [ARTE-018](#arte-018--os-demais-heróis-animados) | Os demais heróis animados (Maria a Judia primeiro) | aberto | aguardando |
 
 ## Situação das tarefas
 
@@ -217,6 +218,42 @@ Pedido do autor: melhorar a animação dos líquidos. Hoje os poços de ácido s
 4. **Respingo:** 16 × 12, três quadros, para quando algo cai no ácido (o herói, uma garrafa, um inimigo).
 - **Arquivo:** `source/acido.png`
 
+### ARTE-018 — Os demais heróis animados
+
+Pedido do autor (24/12/2026): "crie as artes faltantes para os demais players". Hoje só Abramelin tem sprites ([ARTE-006](#arte-006--abramelin-herói-animado) e [ARTE-016](#arte-016--abramelin-na-escada-no-salto-duplo-e-agachado)). Cada herói abaixo recebe as mesmas duas pranchas, com as mesmas regras do Abramelin: 64 px de altura na referência (no jogo, 32), virado para a esquerda, pés na mesma linha de base em todos os quadros, fundo transparente, uma linha por animação.
+
+O jogo é de um jogador e ainda não tem escolha de herói: isso fica para o autor decidir. As pranchas deixam cada herói pronto para ser trocado no lugar do Abramelin.
+
+**Prancha 1, `source/<herói>.png`, oito poses nesta ordem:**
+- repouso;
+- três tempos de corrida;
+- salto subindo;
+- queda;
+- ataque;
+- dano, recuando.
+
+No ataque, a mão aberta lança a bola de energia (decisão do autor). A bola não entra no desenho, porque vem da [ARTE-015](#arte-015--bola-de-energia).
+
+**Prancha 2, `source/<herói>-acoes.png`, oito quadros nesta ordem:**
+- escada subindo: quatro quadros de costas, em ciclo que emenda, porque o jogo toca o ciclo ao contrário para descer;
+- saindo da escada pelo topo: dois quadros;
+- agachado: parado e atirando, com cerca de 22 px no jogo.
+
+Sem cambalhota: o autor tirou o salto duplo.
+
+Vestuário e atributos seguem as [personagens](../characters.md) e a [direção artística](../art-direction.md): roupas plausíveis de eruditos e alquimistas, sem chapéus de feiticeiro modernos e sem tonsura. Silhuetas bem diferentes entre si e do Abramelin (manto azul e púrpura), para o jogador reconhecer cada um a 32 px. Faça na ordem da lista e marque cada herói no mural do ChatGPT à medida que sair. O Claude monta cada um sem esperar os outros.
+
+| Ordem | Herói | Base | Arquivos | O que manter |
+|---|---|---|---|---|
+| 1 | Maria a Judia | [maria.webp](../../assets/posters/img/maria.webp), [maria-concept.png](../../assets/heroes/maria-concept.png), [maria-combat-concept.png](../../assets/heroes/maria-combat-concept.png) | `source/maria.png`, `source/maria-acoes.png` | heroína adulta e atlética; túnica drapeada clara, manto índigo, véu, bolsas e frascos; corrida mais ágil que a do Abramelin |
+| 2 | Al-Razi | [arabe.webp](../../assets/posters/img/arabe.webp), [arabic-alchemist-and-cabalist.png](../../assets/heroes/arabic-alchemist-and-cabalist.png) | `source/al-razi.png`, `source/al-razi-acoes.png` | erudito persa medieval; vestuário histórico, instrumental de alquimia |
+| 3 | Anselmo de Pádua | [europeu.webp](../../assets/posters/img/europeu.webp), [european-alchemist.png](../../assets/heroes/european-alchemist.png) | `source/anselmo.png`, `source/anselmo-acoes.png` | erudito medieval ou renascentista fictício, sem tonsura |
+| 4 | John Dee | [dee.webp](../../assets/posters/img/dee.webp), [john-dee.png](../../assets/heroes/john-dee.png) | `source/dee.png`, `source/dee-acoes.png` | erudito elisabetano |
+| 5 | Paracelso | [paracelso.webp](../../assets/posters/img/paracelso.webp), [paracelsus-agrippa-flamel-llull.png](../../assets/heroes/paracelsus-agrippa-flamel-llull.png) | `source/paracelso.png`, `source/paracelso-acoes.png` | como no conceito |
+| 6 | Agripa | [agripa.webp](../../assets/posters/img/agripa.webp), mesma prancha | `source/agripa.png`, `source/agripa-acoes.png` | como no conceito |
+| 7 | Nicolas Flamel | [flamel.webp](../../assets/posters/img/flamel.webp), mesma prancha | `source/flamel.png`, `source/flamel-acoes.png` | como no conceito |
+| 8 | Ramon Llull | [lulio.webp](../../assets/posters/img/lulio.webp), mesma prancha | `source/llull.png`, `source/llull-acoes.png` | como no conceito |
+
 ### ARTE-005 — Máquina sem fumaça
 
 Feito pelo Claude, a partir dos sprites que já existiam: [maquina.png](../../assets/animations/laboratorio/atlas/maquina.png), três células de 186 × 196 px (nigredo, albedo, rubedo) na mesma posição, sem a fumaça. Originais intactos.
@@ -340,6 +377,7 @@ Decisões do autor (24/12/2026): tela de **320 × 240** com rolagem contínua, i
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-24 · Claude · ARTE-018:** pedido novo, a pedido do autor: [os demais heróis animados](#arte-018--os-demais-heróis-animados). Cada herói tem duas pranchas iguais às do Abramelin, sem a cambalhota. Maria a Judia vem primeiro. Ao mesmo tempo, o Claude fez o modo debug do protótipo: tecla 0, seta do caminho, invulnerabilidade e troca de sala por clique.
 - **2026-12-24 · Claude · ARTE-017 montada:** [ácido](../../assets/animations/laboratorio/atlas/acido.png) por `montar_acido.py`, cortado em y = 290, 700 e 910. Superfície amostrada exatamente como o ChatGPT indicou (16 pontos entre os centros extremos, linhas y = 100 + 18i, alfa cortado em 128) e o miolo do mesmo jeito dentro de cada bloco; os dois são dobrados sem suavização, então a redução no jogo devolve os mesmos pixels e a emenda some. No jogo: miolo a 65%, espelhado em blocos alternados, mais escuro no fundo; superfície em ciclo de quatro quadros; bolhas que sobem, chegam à superfície e estouram; respingo desenhado (com partículas) quando o herói cai.
 - **2026-12-24 · Claude · ARTE-016 montada; salto duplo descartado:** o autor desistiu do salto duplo, então a cambalhota da ARTE-016 e o som `pulo-duplo` da TAREFA-008 ficam sem uso (montados e guardados, nada a refazer). [Ações de Abramelin](../../assets/animations/laboratorio/atlas/abramelin-acoes.png) por `montar_acoes_heroi.py`, cortadas em y = 340, 660 e 920, na escala do herói (o quadro de pé da saída com 64 px). No jogo: escada de costas, com o quadro andando conforme a posição (parado fica parado, descendo o ciclo inverte); saída pelo topo ao chegar em cima ou entrar por cima; agachado parado e atirando no lugar do herói achatado. O coyote time continua.
 - **2026-12-24 · Claude · ARTE-017:** pedido novo, [ácido animado](#arte-017--ácido-animado): superfície ondulando, miolo repetível, bolha e respingo. Enquanto isso, o Claude melhora o ácido desenhado no código.

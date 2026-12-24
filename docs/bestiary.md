@@ -42,7 +42,7 @@ As pranchas anteriores são estudos de pose única, com fundo marrom e legendas.
 | Ghul | 90% | Inimigo comum | cova / chão da necrópole | A terra treme antes de ele emergir; caminha até o herói e golpeia com as garras. Variante: surge disfarçado de cão. | Afastar-se da terra que treme; atacar enquanto emerge. |
 | Nasnas | 60% | Inimigo comum | chão e degraus | Agacha na única perna e salta em arco, duas vezes curto e uma longo. | Passar por baixo do salto longo; atacar no pouso. |
 | Homúnculo | 30% | Inimigo especial | prateleira / laboratório | Bate no vidro e o líquido brilha; lança um pulso que encolhe o herói por alguns segundos. | Quebrar o frasco antes do pulso, ou sair do alcance. |
-| Diabo na garrafa | 45% | Surpresa de recipiente | dentro de garrafas quebráveis | O selo pisca antes de abrir; o diabo sai, cospe fumaça e persegue por pouco tempo. | Não quebrar garrafas com selo aceso; Abramelin pode prendê-lo de novo. |
+| Diabo na garrafa | 45% | Armadilha ambiental + perseguidor | frascos lacrados nas prateleiras do laboratório | O demônio bate no vidro, o selo pisca e o frasco oscila até tombar; cai, quebra no piso e libera o diabo, que cospe fumaça e persegue brevemente. | Desviar da queda, mudar de altura ou atacar após a ruptura; Abramelin pode tentar selá-lo novamente. |
 | Bonnacon | 130% | Perigo móvel | corredor longo | Ergue a cauda, foge do herói e deixa atrás de si um rastro ardente no piso. | Usar a rota alta; atacar de frente, onde os chifres curvos não ferem. |
 | Mantícora | 140% | Miniboss | terraços / ruínas | Mostra os dentes e dá um salto longo; a cauda se arma antes de lançar espinhos. | Correr por baixo do salto; atacar quando o ferrão se recolhe. |
 | Al-Hilhal | 150% | Miniboss | arena plana | Rosna, investe e deixa poças de sangue que retardam o passo. | Saltar a investida; mantê-lo longe das poças antigas. |
@@ -51,6 +51,8 @@ As pranchas anteriores são estudos de pose única, com fundo marrom e legendas.
 | Sapo do nigredo | 250% | Chefe imóvel de outra fase | ocupa o fundo da arena | Incha antes de soltar vapores; língua varre o piso; corvos e caveiras do dorso atacam em separado. | Subir no dorso pelas plataformas e destruir os parasitas. |
 
 O Sapo fica abaixo de Paimon, que continua a maior figura do combate da sua fase.
+
+O [Laboratório dos Espíritos Aprisionados](levels/laboratorio-alquimico.md) propõe uma seção com prateleiras, instrumentos alquímicos, três alturas de circulação e frascos demoníacos que caem quando o jogador se aproxima. A localização na campanha ainda não está definida.
 
 ### Origem
 - **Ghul, Al-Hilhal e Zawba'a:** tradição árabe medieval, em al-Qazwini e no *Kitab al-Bulhan* ([Medievalists.net](https://www.medievalists.net/2020/10/demons-djinns-devils/)). A figura do Ghul combina relatos diferentes: olho único, cascos e forma humana deformada. As cabeças de Zawba'a (rei, touro, águia e leão) são escolha nossa; a fonte fala em quatro cabeças com traços animais.

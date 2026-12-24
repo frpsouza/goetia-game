@@ -74,5 +74,8 @@ Referência de função em jogos arcade de ação e plataforma, sem copiar visua
 - **Bael:** cabeça que se separa do manto e ataca sozinha (chefe de outra fase).
 - **Marbas:** saltos de esmagamento e investidas (chefe de outra fase).
 
+## Djinns e espíritos de receptáculos (proposta)
+Família de criaturas que emergem de lâmpadas, recipientes lacrados, incensários e tigelas de encantamento. Ver [prancha e mecânicas](levels/djinns-receptaculos.md). O espírito da tigela pertence a uma tradição protetora distinta, não é identificado automaticamente como djinn. Os quatro são adições ao bestiário, não súditos de Paimon.
+
 ## Chefes
 Bebal: rei bovino com trombeta. Abalam: rei serpentino alado com címbalos. Ambos maiores que os heróis e menores que a chefe final. Não são minions do encontro final. Paimon usa espíritos inferiores, jamais os dois minibosses ao mesmo tempo.

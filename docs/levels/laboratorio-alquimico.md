@@ -76,6 +76,9 @@ Prancha em ordem de leitura: verde, volátil; elixir corrompido, antídoto. É a
 - Distribuir venenos nas áreas de destilação, em prateleiras acima de rotas baixas e em atalhos opcionais. A primeira exposição deve ensinar o salto/evasão em situação isolada. Antídotos podem aparecer nas rotas altas, mas não são obrigatórios para completar o nível.
 - Avaliar em playtest se venenos também afetam inimigos; não definir ainda regras de dano entre criaturas ou interação com cooperação.
 
+## Djinns e receptáculos de encantamento (decisão)
+Além de frascos de vidro, certas lâmpadas de bronze, jarros metálicos lacrados e incensários liberam djinns; tigelas de encantamento protetoras podem liberar espíritos se perturbadas. Distribuir as lâmpadas em nichos, jarros em prateleiras e incensários em passarelas, e as tigelas nas soleiras da câmara dos selos. O lacre dos recipientes metálicos cede, em vez de o metal estilhaçar. Ver [prancha, referências e padrões individuais](djinns-receptaculos.md).
+
 ## Limitações do estudo visual
 Os frascos e o homúnculo aparecem ampliados no mockup para evidenciar o mecanismo; na produção, corrigir a escala conforme o bestiário (diabo 45%, homúnculo 30%). O panorama ilustra a oficina e não representa todas as quatro zonas descritas em planta definitiva.
 

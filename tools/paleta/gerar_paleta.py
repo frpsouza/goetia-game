@@ -19,6 +19,7 @@ RAMPA_ACIDO = 8    # verdes do acido.png, do fundo à crista (TAREFA-009)
 RAMPA_ROXO = 5     # roxos e lilases dos atlas: manto do Abramelin, veneno volátil, selos
 # Reflexos raros da espuma, perdidos no corte pela mediana, e violeta do vidro.
 REFLEXOS = ["#d7ee64", "#ebfb6c", "#f5fa92", "#f8fbc2", "#e3f0ce", "#f7fbe0", "#8470b0"]
+ENERGIA = ["#183b66", "#4084b6", "#adcbe0"]  # contorno, halo e luz de bola-energia.png
 
 
 def rampa(pixels, n):
@@ -35,12 +36,12 @@ def reservadas(arquivos):
     acido, roxos = [], []
     for arquivo in arquivos:
         with Image.open(arquivo) as img:
-            for n, (r, g, b, a) in img.convert("RGBA").getcolors(1 << 24):
+            for n, (r, g, b, a) in img.convert("RGBA").getcolors(img.width * img.height):
                 if a < 128:
                     continue
                 if arquivo.name == "acido.png" and g > r and g > b:
                     acido += [(r, g, b)] * min(n, 50)
-                if b > g + 18 and r > g + 4 and r + g + b > 90:   # roxo/lilás
+                if b > g + 18 and b > r and r > g + 4 and r + g + b > 90:   # roxo/lilás
                     roxos += [(r, g, b)] * min(n, 50)
     return rampa(acido, RAMPA_ACIDO) + rampa(roxos, RAMPA_ROXO)
 
@@ -58,7 +59,8 @@ def calcular(arquivos):
     amostra = Image.new("RGB", (sum(frequencia.values()), 1))
     amostra.putdata(list(frequencia.elements()))
     cores = list(map(ImageColor.getrgb, FIXAS))
-    for c in list(map(ImageColor.getrgb, DO_CODIGO)) + reservadas(arquivos) + list(map(ImageColor.getrgb, REFLEXOS)):
+    extras = list(map(ImageColor.getrgb, DO_CODIGO)) + reservadas(arquivos)
+    for c in extras + list(map(ImageColor.getrgb, REFLEXOS + ENERGIA)):
         if c not in cores:
             cores.append(c)
     reduzida = amostra.quantize(256 - len(cores), Image.Quantize.MEDIANCUT)

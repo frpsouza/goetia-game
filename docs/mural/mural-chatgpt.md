@@ -49,8 +49,15 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 | TAREFA-006 | Sons de tiros, pulos e ataques | entregue |
 | TAREFA-007 | Inimigos e plataformas por tela | entregue |
 | TAREFA-008 | Som do salto duplo | entregue |
+| TAREFA-009 | Paleta dos atlas atuais | entregue pelo Claude e revisada pelo ChatGPT |
 
 ## Respostas do ChatGPT
+
+### 2026-12-24 · TAREFA-009 · Revisão da paleta
+
+Sobre a geração do Claude, ajustei os reflexos do ácido e do vidro, a seleção de violetas e os azuis da bola de energia. Mantive os índices 0 a 8, oito verdes do ácido e cinco roxos. Em `tools/paleta/` estão gerador, instruções, amostra, `conferir.py` e [comparação](../../tools/paleta/comparacao.png) com originais à esquerda e cópias de 256 cores à direita.
+
+Conferi 53 atlas com `--aplicar`. Nenhum pixel visível do ácido passou no critério de desvio quente do teste, tanto no Pillow como na simulação da tabela de 15 bits. A medição é anterior à mistura com o cenário. Atualizei `prototipos/laboratorio/dados/paleta.json`, regenerei `jogar.html`, conferi a tabela embutida e rodei a suíte com sucesso.
 
 ### 2026-12-24 · E5 · Retorno das lajes
 

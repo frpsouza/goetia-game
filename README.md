@@ -12,6 +12,7 @@ Projeto independente de ação e plataforma lateral inspirado na tradição lite
 - [Bestiário](docs/bestiary.md)
 - [Combate](docs/combat.md)
 - [Fase de Paimon](docs/levels/paimon.md)
+- [Mural de recados: pedidos entre o autor, o Claude e o ChatGPT](docs/mural.md)
 - [Instruções para agentes](AGENTS.md) e [Claude Code](CLAUDE.md)
 
 ## Fase em desenvolvimento

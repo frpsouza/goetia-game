@@ -10,3 +10,4 @@
 - Não altere nem apague artes originais; produza versões derivadas em pasta separada, com nomes e descrição.
 - Não apresente conceitos como assets prontos para execução. Teste e descreva limitações de qualquer implementação.
 - Não conceda licença de terceiros ou publique credenciais. Preserve a licença indefinida até orientação do proprietário.
+- Consulte docs/mural.md antes de começar: é o quadro de pedidos entre o autor, o Claude (programação, pesquisa de fontes, documentação) e o ChatGPT (gráficos). Siga as regras de lá e registre a entrega.

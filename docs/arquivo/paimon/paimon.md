@@ -27,8 +27,8 @@ Espíritos 45–65%, heróis 100%, minibosses 150–180%, Paimon montada 270–3
 
 ## Panorama ilustrado
 
-![Mapa completo com plataformas, múltiplos pisos e três arenas individuais](../../assets/levels/paimon-panorama-v3.png)
+![Mapa completo com plataformas, múltiplos pisos e três arenas individuais](../../../assets/levels/paimon-panorama-v3.png)
 
-Leia cada faixa da esquerda para a direita, da primeira à terceira. No jogo, elas formarão uma única fase contínua. O desenho mostra a proposta de topologia vertical; não é um mapa de colisão ou uma escala técnica rigorosa. O panorama v3 reduz a escala dos espíritos, mas alguns ainda se mostram grandes (especialmente Kabersa); nos sprites finais, todos devem obedecer à altura de 45–65% dos heróis. O [estudo vertical anterior](../../assets/levels/paimon-panorama-v2.png) permanece como referência histórica. O [panorama anterior](../../assets/levels/paimon-panorama.png) está preservado como estudo superado de corredores planos.
+Leia cada faixa da esquerda para a direita, da primeira à terceira. No jogo, elas formarão uma única fase contínua. O desenho mostra a proposta de topologia vertical; não é um mapa de colisão ou uma escala técnica rigorosa. O panorama v3 reduz a escala dos espíritos, mas alguns ainda se mostram grandes (especialmente Kabersa); nos sprites finais, todos devem obedecer à altura de 45–65% dos heróis. O [estudo vertical anterior](../../../assets/levels/paimon-panorama-v2.png) permanece como referência histórica. O [panorama anterior](../../../assets/levels/paimon-panorama.png) está preservado como estudo superado de corredores planos.
 
 Ver [planta de implementação](paimon-layout.md) para extensões relativas, andares, estratégias e posicionamentos de espíritos e checkpoints propostos.

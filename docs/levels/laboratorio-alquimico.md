@@ -1,5 +1,5 @@
 # Laboratório dos Espíritos Aprisionados — conceito de cenário
-**Estado:** proposta de level design, sem motor definido. Não altera a fase aprovada de Paimon nem fixa a localização do laboratório na campanha.
+**Estado:** proposta de level design, sem motor definido. Desde 24/12/2026 é o foco do jogo, por decisão do autor (protótipo em `prototipos/laboratorio/`); a fase de Paimon está arquivada.
 
 ![Estudo de cenário](../../assets/levels/laboratorio-alquimico-v1.png)
 

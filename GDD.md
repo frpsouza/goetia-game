@@ -12,10 +12,13 @@ Jogo original de ação e plataforma lateral, em que alquimistas e magos atraves
 - Bestiário grotesco, fantástico e variado; hierarquia visual de poder.
 
 ## Personagens
-Maria a Judia e Abramelin são os dois heróis da fase de Paimon. Há conceitos adicionais para Al-Razi (alquimista persa), Anselmo de Pádua (mago europeu fictício) e figuras inspiradas em John Dee, Paracelso, Agripa, Nicolas Flamel e Ramon Llull. Ver [personagens](docs/characters.md).
+Maria a Judia e Abramelin eram os dois heróis da fase de Paimon, hoje arquivada; no Laboratório, o jogador é Anselmo de Pádua (escolha do autor) e os outros heróis entram por `?heroi=`. Há conceitos adicionais para Al-Razi (alquimista persa), Anselmo de Pádua (mago europeu fictício) e figuras inspiradas em John Dee, Paracelso, Agripa, Nicolas Flamel e Ramon Llull. Ver [personagens](docs/characters.md).
 
-## Fase de Paimon
-Espíritos inferiores → Bebal → espíritos inferiores → Abalam → espíritos inferiores → Paimon. Bebal e Abalam **nunca** são enfrentados juntos nem reaparecem no combate final. Paimon é uma mulher na adaptação, montada num dromedário, lançando encantamentos astrais e invocando espíritos menores. Ver [mapa narrativo](docs/levels/paimon.md).
+## Foco: o Laboratório
+Decisão do autor (24/12/2026): o jogo se concentra na fase do Laboratório. Ver [fase](docs/levels/laboratorio-alquimico.md), [planta](docs/levels/laboratorio-layout.md) e [protótipo jogável](prototipos/laboratorio/README.md).
+
+## Fase de Paimon (arquivada)
+Deixada de lado por enquanto; ver [arquivo](docs/arquivo/README.md). Espíritos inferiores → Bebal → espíritos inferiores → Abalam → espíritos inferiores → Paimon. Bebal e Abalam **nunca** são enfrentados juntos nem reaparecem no combate final. Paimon é uma mulher na adaptação, montada num dromedário, lançando encantamentos astrais e invocando espíritos menores. Ver [mapa narrativo](docs/arquivo/paimon/paimon.md).
 
 ## Direção artística e combate
 Ver [arte](docs/art-direction.md), [bestiário](docs/bestiary.md) e [combate](docs/combat.md).

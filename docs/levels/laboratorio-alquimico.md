@@ -29,7 +29,31 @@ O conceito de criatura original é o pequeno diabo vermelho, com chifres e asas,
 
 Objetos atacados diretamente também podem romper-se antes de cair; avaliar interação em teste. Evitar quedas de fora da câmera e frascos que caem instantaneamente sem aviso. Proposta de ajuste inicial: aviso de 0,6–1,0 s e pausa de 0,25–0,4 s antes do primeiro ataque após ruptura; confirmar em playtest. O jogador deve conseguir vencer com qualquer herói.
 
-Tipos de frascos visualmente distinguíveis: vidro comum (decoração ou item, sem selo demoníaco), vidro verde com selo vermelho (diabo), recipiente arredondado com líquido azulado e etiqueta mercurial (homúnculo), substância volátil com símbolo próprio (perigo localizado). Usar cor, silhueta, símbolo e movimento combinados.
+Tipos de frascos visualmente distinguíveis: vidro comum (decoração), frasco de recompensa (símbolo de metal/planeta, sem selo demoníaco), vidro verde com selo vermelho (diabo), recipiente arredondado com líquido azulado e etiqueta mercurial (homúnculo), substância volátil com símbolo próprio (perigo localizado). Usar cor, silhueta, símbolo e movimento combinados.
+
+## Frascos de recompensa (decisão)
+Nem todos os frascos contêm inimigos: alguns contêm power-ups. O depósito ensina a diferença por silhueta, cor, símbolo e movimento, sem exigir que o jogador conheça os glifos alquímicos.
+
+![Prancha conceitual de frascos de recompensa](../../assets/levels/laboratorio-powerups-v1.png)
+
+Prancha em ordem de leitura: solar, mercúrio, Marte; lunar, Júpiter, pedra filosofal. Estudo visual, não atlas final; reduzir e recortar para escala de jogo.
+
+Os efeitos e símbolos abaixo são propostas para playtest; não representam propriedades históricas reais dos metais.
+ 
+| Power-up | Identidade visual | Efeito proposto |
+|---|---|---|
+| Elixir solar (ouro) | Frasco arredondado dourado, símbolo do Sol | Recuperação de vida |
+| Mercúrio | Ampola estreita azul-prateada, símbolo de Mercúrio | Velocidade temporária |
+| Essência de Marte (ferro) | Frasco robusto avermelhado, símbolo de Marte | Dano de ataque temporariamente ampliado |
+| Essência lunar (prata) | Frasco claro com crescente | Proteção temporária |
+| Essência de Júpiter (estanho) | Frasco azul-violeta, símbolo de Júpiter | Recuperação de energia mágica (se houver medidor) |
+| Pedra filosofal | Cristal rubro dentro de recipiente octogonal | Recompensa rara, potencializa magias temporariamente |
+
+- Frascos de recompensa ficam imóveis até serem atingidos; um ataque pode quebrá-los no lugar ou derrubá-los para que se rompam ao tocar um piso, conforme o posicionamento; em ambos os casos, liberam o item recolhível. Frascos demoníacos têm selo vermelho, criatura visível e oscilam no aviso antes de cair por conta própria.
+- Frascos seguros não causam dano na quebra; não fazer a recompensa desaparecer em um abismo inacessível. Deixar claros quais recipientes são interativos.
+- Espalhar recompensas em prateleiras e rotas elevadas opcionais, entremeadas por armadilhas e inimigos. Não alinhar os recipientes em séries de recompensas idênticas.
+- Primeira recompensa acessível, seguida de combinação com o primeiro diabo, para ensinar o contraste. Recompensas raras exigem uma rota ou desafio adicional (não obrigatório).
+- Duração, intensidade, frequência, regras de acúmulo e compartilhamento em cooperação ficam em aberto; nenhum power-up deve ser indispensável para completar o trecho.
 
 ## Limitações do estudo visual
 Os frascos e o homúnculo aparecem ampliados no mockup para evidenciar o mecanismo; na produção, corrigir a escala conforme o bestiário (diabo 45%, homúnculo 30%). O panorama ilustra a oficina e não representa todas as quatro zonas descritas em planta definitiva.

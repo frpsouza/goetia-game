@@ -499,7 +499,7 @@ export const COMPORTAMENTOS = {
       if (e.fase !== "fechada") return false;
       if (e.trancada && !est.chaves?.has(e.sala)) { texto(est, "porta.trancada"); return true; }
       if (e.trancada) texto(est, "porta.destrancada");
-      Object.assign(e, { fase: "aberta", solido: false }); est.resolvidos.add(e.id); texto(est, "porta.aberta"); return true;
+      Object.assign(e, { fase: "aberta", solido: false, abriuEm: est.t }); est.resolvidos.add(e.id); texto(est, "porta.aberta"); return true;
     },
   },
 

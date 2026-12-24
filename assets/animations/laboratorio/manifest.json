@@ -4272,6 +4272,114 @@
       "note": "ARTE-019. Repouso com 24 px (12 no jogo) em cada linha; os quatro quadros da linha na mesma escala, alinhados pela base comum.",
       "atlas": "atlas/frascos-veneno.png",
       "sourceSheet": "source/frascos-veneno.png"
+    },
+    {
+      "id": "bolha-acido",
+      "name": "Bolha de ácido solta, com caveira",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "bolha-flutua": {
+          "frames": 4,
+          "frameWidth": 44,
+          "frameHeight": 44,
+          "origin": {
+            "x": 22,
+            "y": 22
+          },
+          "y": 0
+        },
+        "bolha-aviso": {
+          "frames": 3,
+          "frameWidth": 34,
+          "frameHeight": 16,
+          "origin": {
+            "x": 17,
+            "y": 15
+          },
+          "y": 44
+        },
+        "bolha-estouro": {
+          "frames": 3,
+          "frameWidth": 58,
+          "frameHeight": 44,
+          "origin": {
+            "x": 29,
+            "y": 22
+          },
+          "y": 60
+        }
+      },
+      "note": "ARTE-021. Flutuação: célula inteira de 384 px reduzida a 42 px (21 no jogo, bolha de cerca de 14), origem no centro. Aviso: base comum em y = 596 e 32 px de largura visível, origem na base. Estouro na escala da flutuação, centrado nos pontos indicados pelo ChatGPT.",
+      "atlas": "atlas/bolha-acido.png",
+      "sourceSheet": "source/bolha-acido.png"
+    },
+    {
+      "id": "chave",
+      "name": "Chave de ferro",
+      "referenceHeroPx": 64,
+      "frameWidth": 26,
+      "frameHeight": 14,
+      "origin": {
+        "x": 13,
+        "y": 13
+      },
+      "facing": "left",
+      "frames": [
+        "repouso",
+        "reflexo"
+      ],
+      "animations": {
+        "brilha": {
+          "frames": [
+            0,
+            1
+          ],
+          "durationsMs": [
+            900,
+            150
+          ],
+          "loop": true
+        }
+      },
+      "note": "ARTE-020. Chave com 24 px de comprimento na referência (12 no jogo), os dois quadros na mesma escala, base comum.",
+      "atlas": "atlas/chave.png",
+      "sourceSheet": "source/chave-porta.png"
+    },
+    {
+      "id": "porta",
+      "name": "Porta de madeira com fechadura",
+      "referenceHeroPx": 64,
+      "frameWidth": 22,
+      "frameHeight": 98,
+      "origin": {
+        "x": 11,
+        "y": 97
+      },
+      "facing": "left",
+      "frames": [
+        "trancada",
+        "girando",
+        "aberta"
+      ],
+      "animations": {
+        "destranca": {
+          "frames": [
+            0,
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            250,
+            400
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-020. Altura de y = 576 a 927 vai a 96 px (48 no jogo); largura apertada a 20 px (10 no jogo).",
+      "atlas": "atlas/porta.png",
+      "sourceSheet": "source/chave-porta.png"
     }
   ]
 }

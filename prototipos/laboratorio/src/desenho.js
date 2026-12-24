@@ -36,6 +36,7 @@ export const HEROIS = { abramelin: "Abramelin", maria: "Maria a Judia", "al-razi
 const ATLAS = {
   garrafa: [ATLAS_LAB, "garrafa"], "diabo-solto": [ATLAS_LAB, "diabo-solto"], bael: [ATLAS_LAB, "bael"], "bael-rastro": [ATLAS_LAB, "bael-rastro"],
   astarot: [ATLAS_LAB, "astarot-montado"], maquina: [ATLAS_LAB, "maquina"], corvo: [ATLAS_LAB, "corvo"], larva: [ATLAS_LAB, "larva"],
+  chave: [ATLAS_LAB, "chave"], porta: [ATLAS_LAB, "porta"],   // ARTE-020
   heroi: [ATLAS_LAB, "abramelin"], "heroi-acoes": [ATLAS_LAB, "abramelin-acoes"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], jarro: [ATLAS_LAB, "jarro"],
   "djinn-vento": [ATLAS_LAB, "djinn-vento"], incensario: [ATLAS_LAB, "incensario"], "djinn-fumaca": [ATLAS_LAB, "djinn-fumaca"],
   tigela: [ATLAS_LAB, "tigela"], "espirito-tigela": [ATLAS_LAB, "espirito-tigela"], sapo: [ATLAS_NOVAS, "sapo-do-nigredo"], homunculo: [ATLAS_NOVAS, "homunculo"],
@@ -104,7 +105,7 @@ export async function carregarRecursos(heroi = HEROI_PADRAO) {
   }
   const cen = info[ATLAS_LAB].cenario, fundo = info[ATLAS_LAB]["fundo-laboratorio"];
   r.efeitos = {};
-  for (const ef of [info[ATLAS_LAB].efeitos, info[ATLAS_LAB]["efeitos-maquinas"], info[ATLAS_LAB]["bola-energia"], info[ATLAS_LAB].acido]) if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
+  for (const ef of [info[ATLAS_LAB].efeitos, info[ATLAS_LAB]["efeitos-maquinas"], info[ATLAS_LAB]["bola-energia"], info[ATLAS_LAB].acido, info[ATLAS_LAB]["bolha-acido"]]) if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
     if (!i) return;
     for (const [n, d] of Object.entries(ef.effects)) {
       const w = Math.round(d.frameWidth * ESC), h = Math.round(d.frameHeight * ESC);
@@ -550,8 +551,9 @@ export function criarDesenho(cx, rec) {
     return true;
   }
 
-  // chave de ferro com argola, desenhada no código até chegar a arte (ARTE-020)
-  function chave(x, y) {
+  // chave de ferro (ARTE-020), com um reflexo de tempos em tempos; sem o atlas, a do código
+  function chave(x, y, t = 0) {
+    if (quadro("chave", (t % 1.05) > 0.9 ? 1 : 0, x, y)) return;
     x = Math.round(x); y = Math.round(y);
     caixa("#2a1a0a", x - 4, y - 11, 6, 6); caixa("#e8c060", x - 3, y - 10, 4, 4); caixa("#2a1a0a", x - 2, y - 9, 2, 2);   // argola
     caixa("#2a1a0a", x, y - 9, 6, 3); caixa("#e8c060", x + 1, y - 8, 5, 1);                                           // haste
@@ -669,7 +671,7 @@ export function criarDesenho(cx, rec) {
         const poder = { enxofre: "231,102,36", quintessencia: "111,72,180" }[e.item], meio = y - (poder ? 9 : 6), raio = (poder ? 17 : 11) + Math.sin(est.t * 5 + e.x);
         const luz = cx.createRadialGradient(e.x, meio, 1, e.x, meio, raio); luz.addColorStop(0, `rgba(${poder || "255,233,160"},${poder ? 0.6 : 0.4})`); luz.addColorStop(1, `rgba(${poder || "255,233,160"},0)`);
         cx.fillStyle = luz; cx.fillRect(e.x - raio, meio - raio, raio * 2, raio * 2); cx.globalAlpha = pisca ? .4 : 1;
-        if (e.item === "chave") { chave(e.x, y); break; }
+        if (e.item === "chave") { chave(e.x, y, est.t + e.x * 0.01); break; }
         imagem(e.item, e.x, y) || caixa("#e2b53a", e.x - 4, y - 9, 8, 9);
         break;
       }
@@ -710,6 +712,10 @@ export function criarDesenho(cx, rec) {
       }
       case "porta": {
         const x = e.x - e.w / 2, y = e.y - e.h;
+        if (rec.atlas.porta) {   // ARTE-020: trancada, a chave girando logo depois de abrir, e o batente vazio
+          quadro("porta", e.fase !== "aberta" ? "trancada" : est.t - (e.abriuEm ?? -9) < 0.35 ? "girando" : "aberta", e.x, e.y);
+          break;
+        }
         if (e.fase === "aberta") { caixa("#3a2414", x - 2, y, 3, e.h); caixa("#3a2414", x + e.w - 1, y, 3, e.h); caixa("#3a2414", x - 2, y, e.w + 4, 3); break; }
         caixa("#5a3a1e", x, y, e.w, e.h); caixa("#7a5230", x + 1, y + 1, e.w - 2, e.h - 2);
         for (const yy of [8, 24, 40]) caixa("#3a3a40", x, y + yy, e.w, 2);
@@ -840,6 +846,7 @@ export function criarDesenho(cx, rec) {
           }
           break;
         }
+        if (efeito("bolha-aviso", Math.min(2, Math.floor(f * 3)), e.bx, e.y + 5)) break;   // ARTE-021
         const lw = 4 + Math.round(f * 12), alt = Math.round(f * 7);
         for (let i = 0; i < lw; i++) {
           const u = (i + 0.5) / lw * 2 - 1, hcol = Math.round(alt * Math.sqrt(1 - u * u)), x = Math.round(e.bx - lw / 2 + i), yt = e.y + 4 - hcol;
@@ -849,7 +856,7 @@ export function criarDesenho(cx, rec) {
         break;
       }
       case "bolha-acido": {   // 14 px com caveira; a prancha da ARTE-021 entra no lugar quando chegar
-        if (rec.atlas.bolha && quadro("bolha", "flutua-" + (Math.floor(e.t * 6) % 4), e.x, e.y)) break;
+        if (efeito("bolha-flutua", Math.floor(e.t * 6), e.x, e.y - e.h / 2)) break;   // ARTE-021
         const x0 = Math.round(e.x - 7), y0 = Math.round(e.y - 14), mole = Math.floor(e.t * 5) % 2;
         BOLHA_SOLTA.forEach((linha, l) => [...linha].forEach((ch, k) => {
           if (ch === ".") return;
@@ -1240,6 +1247,7 @@ export function criarDesenho(cx, rec) {
         cx.globalAlpha = 1 - u; for (let i = 0; i < 28; i++) { const a = i * Math.PI / 14; caixa("#ffb040", Math.round(f.x + Math.cos(a) * R * (0.4 + 0.6 * u)), Math.round(f.y + Math.sin(a) * R * (0.4 + 0.6 * u)), 1, 1); }
         cx.globalAlpha = 1; continue;
       }
+      if (f.bolha && efeito("bolha-estouro", Math.min(2, Math.floor(f.t / 0.08)), f.x, f.y)) continue;   // ARTE-021
       if (f.bolha) {   // estouro da bolha: anel de gotas que se abre e some
         const r = 3 + f.t * 40; cx.globalAlpha = Math.max(0, 1 - f.t / 0.24);
         for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; caixa(i % 2 ? "#8ae040" : "#e8ffb0", Math.round(f.x + Math.cos(a) * r), Math.round(f.y + Math.sin(a) * r), 1, 1); }

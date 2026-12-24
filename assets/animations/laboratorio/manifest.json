@@ -636,6 +636,177 @@
       "sourceSheet": "source/larva.png"
     },
     {
+      "id": "candil",
+      "name": "Candil de bronze",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 20,
+      "frameWidth": 38,
+      "frameHeight": 32,
+      "origin": {
+        "x": 19,
+        "y": 30
+      },
+      "facing": "left",
+      "frames": [
+        "selado",
+        "aviso",
+        "aberto"
+      ],
+      "animations": {
+        "selado": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            0
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "aberto": {
+          "frames": [
+            2
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "selado",
+          "w": 27,
+          "h": 20,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso",
+          "w": 28,
+          "h": 20,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aberto",
+          "w": 34,
+          "h": 28,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-008. Altura de 20 px (30%) medida no candil selado, sem a fumaça. A fumaça ígnea do estado aberto fica no quadro, por isso a célula é mais alta. O metal não se quebra. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/candil.png",
+      "preview": "preview/candil.gif",
+      "sourceSheet": "source/candil.png"
+    },
+    {
+      "id": "djinn-fogo",
+      "name": "Djinn do fogo",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 54,
+      "frameWidth": 45,
+      "frameHeight": 58,
+      "origin": {
+        "x": 22,
+        "y": 56
+      },
+      "facing": "left",
+      "frames": [
+        "surgindo",
+        "idle",
+        "anticipation",
+        "attack",
+        "dissipando"
+      ],
+      "animations": {
+        "surgindo": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            300
+          ],
+          "loop": false
+        },
+        "idle": {
+          "frames": [
+            1
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            2,
+            3,
+            1
+          ],
+          "durationsMs": [
+            300,
+            250,
+            200
+          ],
+          "loop": false
+        },
+        "dissipando": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            300
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "surgindo",
+          "w": 30,
+          "h": 47,
+          "elevacaoPx": 2
+        },
+        {
+          "pose": "idle",
+          "w": 33,
+          "h": 54,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "anticipation",
+          "w": 31,
+          "h": 53,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "attack",
+          "w": 41,
+          "h": 53,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "dissipando",
+          "w": 30,
+          "h": 46,
+          "elevacaoPx": 2
+        }
+      ],
+      "note": "ARTE-008. Altura de 54 px (85%) medida no repouso, não no primeiro quadro (surgindo). Flutua: a base de cada pose é a ponta da chama, alinhada à do repouso. Ataque sem a brasa (efeito da ARTE-009). Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/djinn-fogo.png",
+      "preview": "preview/djinn-fogo.gif",
+      "sourceSheet": "source/djinn-fogo.png"
+    },
+    {
       "id": "abramelin",
       "name": "Abramelin, herói",
       "referenceHeroPx": 64,
@@ -777,6 +948,93 @@
       "atlas": "atlas/abramelin.png",
       "preview": "preview/abramelin.gif",
       "sourceSheet": "source/abramelin.png"
+    },
+    {
+      "id": "cenario",
+      "name": "Peças do cenário do Laboratório",
+      "referenceHeroPx": 64,
+      "kind": "tileset",
+      "pieces": {
+        "bloco": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "parede": {
+          "x": 36,
+          "y": 2,
+          "w": 16,
+          "h": 32
+        },
+        "plataforma-esq": {
+          "x": 54,
+          "y": 2,
+          "w": 30,
+          "h": 13
+        },
+        "plataforma-meio": {
+          "x": 86,
+          "y": 2,
+          "w": 37,
+          "h": 8
+        },
+        "plataforma-dir": {
+          "x": 125,
+          "y": 2,
+          "w": 31,
+          "h": 13
+        },
+        "grade-aberta": {
+          "x": 158,
+          "y": 2,
+          "w": 44,
+          "h": 64
+        },
+        "grade-fechada": {
+          "x": 204,
+          "y": 2,
+          "w": 44,
+          "h": 64
+        },
+        "alavanca-desligada": {
+          "x": 250,
+          "y": 2,
+          "w": 20,
+          "h": 16
+        },
+        "alavanca-ligada": {
+          "x": 272,
+          "y": 2,
+          "w": 20,
+          "h": 16
+        },
+        "retorno-apagado": {
+          "x": 294,
+          "y": 2,
+          "w": 32,
+          "h": 12
+        },
+        "retorno-aceso": {
+          "x": 328,
+          "y": 2,
+          "w": 32,
+          "h": 12
+        }
+      },
+      "note": "ARTE-007. Bloco de piso 32 × 32 e parede 16 × 32 que se repetem. Plataformas: a tábua tem 8 px (escala tirada da peça do meio); as pontas mantêm os apoios abaixo da tábua, alinhadas pelo topo. Grade: o portal inteiro com 64 px de altura, mais largo que os 16 px do pedido, porque o desenho é um portal com pilares. Alavanca com 16 px de altura; retorno com 32 px de largura. Neutras: a cor do estágio vem por cima, no motor.",
+      "atlas": "atlas/cenario.png",
+      "sourceSheet": "source/cenario.png"
+    },
+    {
+      "id": "fundo-laboratorio",
+      "name": "Fundo do Laboratório",
+      "kind": "background",
+      "frameWidth": 640,
+      "frameHeight": 360,
+      "note": "ARTE-007. Reduzido de 1280 × 720 para a tela de 640 × 360. Passivo: não é plataforma.",
+      "atlas": "atlas/fundo-laboratorio.png",
+      "sourceSheet": "source/fundo-laboratorio.png"
     }
   ]
 }

@@ -68,6 +68,21 @@ ITENS = [
         "nota": "Altura de 19 px (30%) no repouso, proposta do pedido. O salto mantém a elevação da prancha.",
     },
     {
+        "id": "candil", "pedido": "ARTE-008", "nome": "Candil de bronze", "fonte": "candil.png",
+        "altura": 20, "juntar": 60, "poses": ["selado", "aviso", "aberto"],
+        "animacoes": {"selado": ([0], [400], True), "aviso": ([1, 0], [120, 120], True), "aberto": ([2], [400], True)},
+        "nota": ("Altura de 20 px (30%) medida no candil selado, sem a fumaça. A fumaça ígnea do estado aberto fica no quadro, "
+                 "por isso a célula é mais alta. O metal não se quebra."),
+    },
+    {
+        "id": "djinn-fogo", "pedido": "ARTE-008", "nome": "Djinn do fogo", "fonte": "djinn-fogo.png",
+        "altura": 54, "referencia": 1, "juntar": 40, "poses": ["surgindo", "idle", "anticipation", "attack", "dissipando"],
+        "animacoes": {"surgindo": ([0], [300], False), "idle": ([1], [400], True), "attack": ([2, 3, 1], [300, 250, 200], False),
+                      "dissipando": ([4], [300], False)},
+        "nota": ("Altura de 54 px (85%) medida no repouso, não no primeiro quadro (surgindo). Flutua: a base de cada pose é a "
+                 "ponta da chama, alinhada à do repouso. Ataque sem a brasa (efeito da ARTE-009)."),
+    },
+    {
         "id": "abramelin", "pedido": "ARTE-006", "nome": "Abramelin, herói", "fonte": "abramelin.png",
         "altura": 64, "contorno": True,
         "poses": ["idle", "run-a", "run-b", "run-c", "jump", "fall", "attack", "hurt"],
@@ -162,8 +177,9 @@ def montar(cfg):
             faixa = fonte.crop((x0, 0, x1, fonte.height))
             bx0, by0, bx1, by1 = faixa.getbbox()
             cortes.append((faixa.crop((bx0, by0, bx1, by1)), by1))
-    chao = cortes[0][1]                                 # o chão é a base do repouso
-    escala = cfg["altura"] / cortes[0][0].height
+    ref = cfg.get("referencia", 0)                      # pose que dá a altura e o chão (o repouso)
+    chao = cortes[ref][1]
+    escala = cfg["altura"] / cortes[ref][0].height
     nomes = list(cfg["poses"])
     for nome, base_idx, graus in cfg.get("girar", []):
         p, _ = cortes[base_idx]

@@ -10,6 +10,6 @@
 - Não altere nem apague artes originais; produza versões derivadas em pasta separada, com nomes e descrição.
 - Não apresente conceitos como assets prontos para execução. Teste e descreva limitações de qualquer implementação.
 - Não conceda licença de terceiros ou publique credenciais. Preserve a licença indefinida até orientação do proprietário.
-- Consulte docs/mural.md antes de começar: é o quadro de pedidos entre o autor, o Claude (programação, pesquisa de fontes, documentação e montagem dos atlas) e o ChatGPT (desenho das pranchas). Siga as regras de lá e registre a entrega.
+- Consulte docs/mural.md antes de começar: é o quadro entre o autor, o Claude (programação, pesquisa de fontes, documentação e montagem dos atlas) e o ChatGPT (desenho das pranchas). Cada um escreve só no seu arquivo: o Claude em docs/mural/mural-claude.md, o ChatGPT em docs/mural/mural-chatgpt.md; docs/mural.md é do autor. Faça commit só dos arquivos que você mesmo criou ou mudou. Siga as regras de lá e registre a entrega no seu mural.
 - Não edite assets/posters/index.html à mão: ele é gerado por tools/infografico/gerar.py. Mude o gerador e gere de novo; instruções em tools/infografico/README.md.
 - Não edite assets/posters/laboratorio-telas.html à mão: ele é gerado por tools/telas-laboratorio/gerar.py a partir de docs/levels/laboratorio-layout-v1.json.

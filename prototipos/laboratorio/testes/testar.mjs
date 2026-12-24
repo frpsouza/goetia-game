@@ -280,5 +280,16 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   ok(quadroCaldeirao({ ...e, desligada: 1 }, est.aj.maquinas) === 0, "C3: caldeirão desligado fica imóvel");
 }
 
+// 15. salto rente a uma caixa: encostado nela, o arco segue e o herói passa para o outro lado
+{ const est = novo("A3"), m = est.mundo, h = est.heroi; est.entidades = [];
+  const cols = m.w / TB, pes = h.y + h.h, cx = Math.floor((h.x + h.w) / TB) + 1, cy = pes / TB;
+  for (const l of [cy - 1, cy - 2]) m.grade[l * cols + cx] = 2;   // duas caixas empilhadas logo à frente
+  for (const l of [cy - 1, cy - 2, cy - 3, cy - 4, cy - 5]) for (const c of [cx + 1, cx + 2, cx + 3]) m.grade[l * cols + c] = 0;
+  rodar(est, { dir: true }, 0.3);   // anda até encostar
+  const encostado = h.x + h.w === cx * TB;
+  rodar(est, i => ({ dir: true, pulo: i < 3 }), 1.2);
+  ok(encostado && h.x > cx * TB + TB, `caixa: salto rente à pilha de 32 px passa para o outro lado (x ${Math.round(h.x)}, caixa ${cx * TB})`);
+}
+
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

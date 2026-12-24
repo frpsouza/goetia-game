@@ -1641,7 +1641,8 @@ function moverX(est, dx) {
   h.rx += dx; let n = Math.round(h.rx); h.rx -= n;
   const s = Math.sign(n);
   while (n) {
-    if (sobrepoeSolido(est, h.x + s, h.y, h.w, h.h)) { h.vx = 0; h.rx = 0; return false; }
+    // a parede só barra o passo: a velocidade do arco continua, e o herói passa por cima da caixa quando a altura deixa
+    if (sobrepoeSolido(est, h.x + s, h.y, h.w, h.h)) { h.rx = 0; return false; }
     h.x += s; n -= s;
   }
   return true;

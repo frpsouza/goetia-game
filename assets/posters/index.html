@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Goétia: infográfico dos personagens</title>
-<meta name="claude:search" content="Infográfico em pixel art com os personagens do jogo Goétia: demônios em cima, heróis embaixo, todos na mesma escala de altura, cada um com a legenda ao lado. Mostra os ataques numerados de Paimon, o caminho da fase, os senhores da Goécia, espíritos menores, dez novas criaturas com sprites animados e nove heróis. Página para ler e rolar, como um pôster ou bestiário.">
+<meta name="claude:search" content="Infográfico em pixel art com os personagens do jogo Goétia: demônios em cima, heróis embaixo, todos na mesma escala de altura, cada um com a legenda ao lado. Mostra os ataques numerados de Paimon, o caminho da fase, os senhores da Goécia, espíritos menores, dez novas criaturas com sprites animados, o laboratório alquímico com seus frascos e nove heróis. Página para ler e rolar, como um pôster ou bestiário.">
 <style>
 @font-face{font-family:Alegreya;font-weight:400;src:url(fonts/alegreya-latin-400-normal.woff2)}
 @font-face{font-family:Alegreya;font-weight:700;src:url(fonts/alegreya-latin-700-normal.woff2)}
@@ -44,7 +44,7 @@ dialog img{margin:14px auto;max-width:100%;max-height:calc(94vh - 170px);max-hei
 dialog h2{color:#f3dfb3;font-size:34px;padding-inline:52px}dialog p{color:#e9b75c;font-style:italic;font-weight:500}
 #fechar{z-index:1;position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:#f3dfb3;color:#3a1d3b;font:700 28px/1 Alegreya,serif;cursor:pointer}
 dialog button:focus-visible{outline:3px solid #e9b75c;outline-offset:2px}
-#anim{display:none}.modo-anima #anim{display:block}.modo-anima #pimg{display:none}#parte{display:none;margin:0}.arte #parte{display:block;max-height:var(--ph)}.arte #psp{display:none}
+#rolo{overflow-x:auto}.larga #pimg{max-width:none;height:min(724px,calc(94dvh - 170px));max-height:none}#anim{display:none}.modo-anima #anim{display:block}.modo-anima #pimg{display:none}#parte{display:none;margin:0}.arte #parte{display:block;max-height:var(--ph)}.arte #psp{display:none}
 #palco{display:grid;place-items:center;margin:12px auto;background:#281f1e;border-radius:4px;overflow:hidden}
 #palco .sp{--u:var(--zoom);margin:0}
 .abas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
@@ -224,7 +224,7 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <article class="c " style="--p:2.5"><div class="f"><button class="ver" type="button" data-anima="sapo-do-nigredo" data-arte="sapo" aria-label="Ver animação de Sapo do nigredo"><span class="sp" data-a="sapo-do-nigredo" role="img" aria-label="Sapo do nigredo, animação" style="--fw:198;--fh:172;--oy:166;background-image:url(../animations/novas-criaturas/atlas/sapo-do-nigredo.png)"></span></button></div><div class="k"><h3>Sapo do nigredo</h3><p class="papel">Chefe imóvel. 250%</p><p>A putrefação da matéria. Solta vapores e varre o piso com a língua. Suba no dorso e destrua os parasitas.</p></div></article>
 <div>
 <article class="c " style="--p:0.95"><div class="f"><button class="ver" type="button" data-anima="ouroboros" data-arte="ouroboros" aria-label="Ver animação de Ouroboros"><span class="sp" data-a="ouroboros" role="img" aria-label="Ouroboros, animação" style="--fw:74;--fh:72;--oy:67;background-image:url(../animations/novas-criaturas/atlas/ouroboros.png)"></span></button></div><div class="k"><h3>Ouroboros</h3><p class="papel">Chefe. Anel de 95%, corpo de 300%</p><p>Dragão de oito segmentos quebráveis. Regenera um deles ao morder a cauda.</p></div></article>
-<article class="c sempre" style="--p:0.45"><div class="f"><button class="ver" type="button" data-anima="diabo-na-garrafa" data-arte="diabo" aria-label="Ver animação de Diabo na garrafa"><span class="sp" data-a="diabo-na-garrafa" role="img" aria-label="Diabo na garrafa, animação" style="--fw:30;--fh:38;--oy:33;background-image:url(../animations/novas-criaturas/atlas/diabo-na-garrafa.png)"></span></button></div><button class="z ver" type="button" data-anima="diabo-na-garrafa" data-arte="diabo" tabindex="-1" aria-hidden="true"><span class="sp" data-a="diabo-na-garrafa" aria-hidden="true" style="--fw:30;--fh:38;--oy:33;background-image:url(../animations/novas-criaturas/atlas/diabo-na-garrafa.png)"></span></button><div class="k"><h3>Diabo na garrafa</h3><p class="papel">Surpresa. 45%</p><p>O selo pisca antes de ele escapar.</p></div></article>
+<article class="c sempre" style="--p:0.45"><div class="f"><button class="ver" type="button" data-anima="diabo-na-garrafa" data-arte="diabo" aria-label="Ver animação de Diabo na garrafa"><span class="sp" data-a="diabo-na-garrafa" role="img" aria-label="Diabo na garrafa, animação" style="--fw:30;--fh:38;--oy:33;background-image:url(../animations/novas-criaturas/atlas/diabo-na-garrafa.png)"></span></button></div><button class="z ver" type="button" data-anima="diabo-na-garrafa" data-arte="diabo" tabindex="-1" aria-hidden="true"><span class="sp" data-a="diabo-na-garrafa" aria-hidden="true" style="--fw:30;--fh:38;--oy:33;background-image:url(../animations/novas-criaturas/atlas/diabo-na-garrafa.png)"></span></button><div class="k"><h3>Diabo na garrafa</h3><p class="papel">Armadilha e perseguidor. 45%</p><p>O frasco oscila e cai da prateleira. Ao quebrar, solta o diabo.</p></div></article>
 <article class="c sempre" style="--p:0.3"><div class="f"><button class="ver" type="button" data-anima="homunculo" data-arte="homunculo" aria-label="Ver animação de Homúnculo"><span class="sp" data-a="homunculo" role="img" aria-label="Homúnculo, animação" style="--fw:24;--fh:28;--oy:23;background-image:url(../animations/novas-criaturas/atlas/homunculo.png)"></span></button></div><button class="z ver" type="button" data-anima="homunculo" data-arte="homunculo" tabindex="-1" aria-hidden="true"><span class="sp" data-a="homunculo" aria-hidden="true" style="--fw:24;--fh:28;--oy:23;background-image:url(../animations/novas-criaturas/atlas/homunculo.png)"></span></button><div class="k"><h3>Homúnculo</h3><p class="papel">Especial. 30%</p><p>Um pulso do frasco encolhe o herói.</p></div></article>
 </div>
 </div>
@@ -232,6 +232,58 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <div class="g medieval">
 <article class="c " style="--p:1.4"><div class="f"><button class="ver" type="button" data-anima="manticora" data-arte="manticora" aria-label="Ver animação de Mantícora"><span class="sp" data-a="manticora" role="img" aria-label="Mantícora, animação" style="--fw:140;--fh:98;--oy:94;background-image:url(../animations/novas-criaturas/atlas/manticora.png)"></span></button></div><div class="k"><h3>Mantícora</h3><p class="papel">Miniboss. 140%</p><p>Dá saltos longos e arma a cauda antes de lançar espinhos.</p></div></article>
 <article class="c " style="--p:1.3"><div class="f"><button class="ver" type="button" data-anima="bonnacon" data-arte="bonnacon" aria-label="Ver animação de Bonnacon"><span class="sp" data-a="bonnacon" role="img" aria-label="Bonnacon, animação" style="--fw:146;--fh:102;--oy:97;background-image:url(../animations/novas-criaturas/atlas/bonnacon.png)"></span></button></div><div class="k"><h3>Bonnacon</h3><p class="papel">Perigo móvel. 130%</p><p>Foge do herói e deixa um rastro ardente no piso. Ataque pela frente, onde os chifres curvos não ferem.</p></div></article>
+</div>
+</section>
+
+<style>
+.lab{background:#22142e}
+.cena{position:relative;overflow-x:auto;border-block:3px solid #c9612b;scrollbar-color:#e9b75c #22142e}
+.cena>div{position:relative;width:100%;min-width:930px;max-width:1700px;margin:auto}
+.cena img{width:100%;height:auto}
+.cena .n{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:32px;height:32px;border:2px solid #22142e}
+.arraste{display:none;font-size:16px;margin-top:10px}
+.passos{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;margin-top:30px}
+.passos li{display:flex;gap:12px}
+.lab .sub{margin-top:44px}
+.frascos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 36px}.frascos.quatro{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fr{grid-template-columns:78px minmax(0,1fr);--gap:20px;align-items:center;line-height:1.28}
+.fr .f{min-height:0;border:0}.fr .f::before{display:none}.fr .f img{height:auto;width:auto;max-height:104px;max-width:84px}
+.fr .k::before,.fr .k::after{bottom:50%}.fr h3{font-size:24px}
+@media(max-width:1100px){.passos,.frascos,.frascos.quatro{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:930px){.arraste{display:block}}
+@media(max-width:720px){.passos,.frascos,.frascos.quatro{grid-template-columns:minmax(0,1fr)}.frascos{gap:24px}.passos{gap:14px}}
+</style>
+<section class="lab">
+<div class="w" style="padding-block:46px 24px"><div class="tit" style="margin:0"><h2>Laboratório dos Espíritos Aprisionados</h2><p>Proposta de cenário, ainda sem lugar definido na campanha. Prateleiras em três alturas, onde cada frasco pode ser recompensa, veneno ou armadilha.</p></div><p class="arraste papel">Arraste a cena para o lado.</p></div>
+<div class="cena" tabindex="0" role="region" aria-label="Cena do laboratório, com pontos numerados"><div>
+<button class="ver" type="button" data-larga="1" data-nome="Laboratório alquímico" data-papel="Estudo de cenário" aria-label="Ver a cena do laboratório em tamanho real"><img src="img/laboratorio.webp" width="2172" height="724" alt="Laboratório em pixel art com estantes, alambique, escadas, Abramelin e Maria, frascos com diabos e um homúnculo"></button>
+<span class="n" style="left:43.6%;top:28%">1</span><span class="n" style="left:49.6%;top:51%">2</span><span class="n" style="left:50.6%;top:86%">3</span><span class="n" style="left:63.6%;top:80%">4</span><span class="n" style="left:85.2%;top:17%">5</span><span class="n" style="left:57%;top:43%">6</span>
+</div></div>
+<div class="w" style="padding-bottom:50px">
+<ol class="passos">
+<li><span class="n">1</span><p><b>Aviso:</b> o diabo bate no vidro, a garrafa oscila e o selo pisca. Recue ou atravesse antes da queda.</p></li>
+<li><span class="n">2</span><p><b>Queda:</b> o frasco tomba da prateleira e fere quem estiver embaixo.</p></li>
+<li><span class="n">3</span><p><b>Ruptura:</b> o vidro se parte no primeiro piso. É a hora de reagir.</p></li>
+<li><span class="n">4</span><p><b>Liberto:</b> o diabo persegue por pouco tempo e sopra fumaça. Ataque, salte ou mude de nível.</p></li>
+<li><span class="n">5</span><p><b>Homúnculo:</b> na bancada elevada, dispara pulsos que encolhem o herói.</p></li>
+<li><span class="n">6</span><p><b>Destilação:</b> uma válvula solta jatos de vapor, depois de borbulhar e fazer uma pausa.</p></li>
+</ol>
+<p class="papel sub">Frascos de recompensa: líquido límpido e símbolo de metal ou planeta</p>
+<div class="frascos">
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Elixir solar em tamanho real"><img src="img/frasco-solar.webp" alt="Elixir solar"></button></div><div class="k"><h3>Elixir solar</h3><p class="papel">Ouro</p><p>Recupera a vida.</p></div></article>
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Mercúrio em tamanho real"><img src="img/frasco-mercurio.webp" alt="Mercúrio"></button></div><div class="k"><h3>Mercúrio</h3><p class="papel">Metal líquido</p><p>Aumenta a velocidade por algum tempo.</p></div></article>
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Essência de Marte em tamanho real"><img src="img/frasco-marte.webp" alt="Essência de Marte"></button></div><div class="k"><h3>Essência de Marte</h3><p class="papel">Ferro</p><p>Aumenta o dano dos ataques por algum tempo.</p></div></article>
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Essência lunar em tamanho real"><img src="img/frasco-lunar.webp" alt="Essência lunar"></button></div><div class="k"><h3>Essência lunar</h3><p class="papel">Prata</p><p>Protege por algum tempo.</p></div></article>
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Essência de Júpiter em tamanho real"><img src="img/frasco-jupiter.webp" alt="Essência de Júpiter"></button></div><div class="k"><h3>Essência de Júpiter</h3><p class="papel">Estanho</p><p>Recupera energia mágica, se o jogo tiver esse medidor.</p></div></article>
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Pedra filosofal em tamanho real"><img src="img/frasco-filosofal.webp" alt="Pedra filosofal"></button></div><div class="k"><h3>Pedra filosofal</h3><p class="papel">Recompensa rara</p><p>Fortalece as magias por algum tempo.</p></div></article>
+</div>
+<p class="papel sub">Venenos: caveira, líquido turvo ou lacre escuro</p>
+<div class="frascos quatro">
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Veneno verde em tamanho real"><img src="img/frasco-verde.webp" alt="Veneno verde"></button></div><div class="k"><h3>Veneno verde</h3><p class="papel">Poça tóxica</p><p>Quebra e cobre o piso. Salte, mude de altura ou espere sumir.</p></div></article>
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Veneno volátil em tamanho real"><img src="img/frasco-volatil.webp" alt="Veneno volátil"></button></div><div class="k"><h3>Veneno volátil</h3><p class="papel">Nuvem tóxica</p><p>Quebra e solta vapor que envenena. Saia da área antes que ela cresça.</p></div></article>
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Elixir corrompido em tamanho real"><img src="img/frasco-corrompido.webp" alt="Elixir corrompido"></button></div><div class="k"><h3>Elixir corrompido</h3><p class="papel">Falsa recompensa</p><p>Solta um item suspeito, que envenena quem o recolhe.</p></div></article>
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Antídoto em tamanho real"><img src="img/frasco-antidoto.webp" alt="Antídoto"></button></div><div class="k"><h3>Antídoto</h3><p class="papel">Cura</p><p>Cancela o envenenamento. Tem uma flor clara no rótulo.</p></div></article>
+</div>
 </div>
 </section>
 
@@ -259,7 +311,7 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Nicolas Flamel em tamanho real"><img src="img/flamel.webp" alt="Nicolas Flamel"></button></div><div class="k"><h3>Nicolas Flamel</h3><p class="papel">Escriba parisiense</p><p>Na lenda, tem a pedra filosofal na mão.</p></div></article>
 <article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Ramon Llull em tamanho real"><img src="img/lulio.webp" alt="Ramon Llull"></button></div><div class="k"><h3>Ramon Llull</h3><p class="papel">Filósofo maiorquino</p><p>Com livro e disco de círculos concêntricos.</p></div></article>
 </div>
-<p class="nota">Pré-produção. Ataques são propostas e as habilidades dos sete heróis acima ainda não foram definidas. As novas criaturas ainda dependem de aprovação e teste. A escala dos senhores da Goécia e a altura individual de cada espírito são sugestões deste pôster. As lupas mostram figuras ampliadas, fora da escala. As animações das novas criaturas são preliminares, com cinco poses cada: <a href="https://frpsouza.github.io/goetia-game/assets/animations/novas-criaturas/">ver spritesheets, GIFs e metadados</a>.</p>
+<p class="nota">Pré-produção. Ataques são propostas e as habilidades dos sete heróis acima ainda não foram definidas. As novas criaturas ainda dependem de aprovação e teste. A escala dos senhores da Goécia e a altura individual de cada espírito são sugestões deste pôster. As lupas mostram figuras ampliadas, fora da escala. Na cena do laboratório e nos frascos, os tamanhos também são ampliados, e os efeitos são propostas para teste. As animações das novas criaturas são preliminares, com cinco poses cada: <a href="https://frpsouza.github.io/goetia-game/assets/animations/novas-criaturas/">ver spritesheets, GIFs e metadados</a>.</p>
 </div>
 </section>
 
@@ -267,7 +319,7 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <button type="button" id="fechar" aria-label="Fechar">×</button>
 <h2 id="pnome"></h2><p id="ppapel"></p>
 <div id="anim"><div id="palco"><span class="sp" id="psp" role="img"></span><img id="parte" src="img/ghul.webp" alt=""></div><div class="abas" id="abas"></div><div id="poses"></div></div>
-<img id="pimg" src="img/paimon.webp" alt="">
+<div id="rolo"><img id="pimg" src="img/paimon.webp" alt=""></div>
 </dialog>
 <script>
 {
@@ -278,12 +330,13 @@ document.addEventListener('click',e=>{
   nome.textContent=b.dataset.nome||card.querySelector('h2,h3').textContent;
   papel.textContent=b.dataset.papel||card.querySelector('.papel').textContent;
   const anima=b.dataset.anima;
-  d.classList.toggle('modo-anima',!!anima);d.classList.remove('arte');
+  d.classList.toggle('modo-anima',!!anima);d.classList.toggle('larga',!!b.dataset.larga);d.classList.remove('arte');
   if(anima){const c=document.getElementById('parte');c.src='img/'+b.dataset.arte+'.webp';c.alt=nome.textContent+', arte conceitual'}
   else{img.src=i.getAttribute('src');img.alt=i.alt||nome.textContent}
-  d.showModal();d.scrollTop=0;
+  d.showModal();d.scrollTop=0;const rolo=document.getElementById('rolo');rolo.scrollLeft=(rolo.scrollWidth-rolo.clientWidth)*.55;
   if(anima)abrir(anima);
 });
+const cena=document.querySelector('.cena');cena.scrollLeft=cena.scrollWidth*.54-cena.clientWidth/2;
 // animações das novas criaturas: quadros e tempos do manifest.json
 const DADOS={"ghul":{"id":"ghul","nome":"Ghul","w":84,"h":76,"mov":[[1,150],[2,150]],"atq":[[3,350],[4,250],[0,200]],"lento":false,"nmov":"Movimento","natq":"Ataque","poses":["Repouso","Passo 1","Passo 2","Preparo","Ataque"]},"nasnas":{"id":"nasnas","nome":"Nasnas","w":42,"h":50,"mov":[[1,150],[2,150]],"atq":[[3,350],[4,250],[0,200]],"lento":false,"nmov":"Salto","natq":"Ataque","poses":["Repouso","Salto 1","Salto 2","Preparo","Ataque"]},"homunculo":{"id":"homunculo","nome":"Homúnculo","w":24,"h":28,"mov":[[1,150],[2,150]],"atq":[[3,350],[4,250],[0,200]],"lento":true,"nmov":"No frasco","natq":"Ataque","poses":["Repouso","Gesto 1","Gesto 2","Preparo","Ataque"]},"diabo-na-garrafa":{"id":"diabo-na-garrafa","nome":"Diabo na garrafa","w":30,"h":38,"mov":[[1,200],[2,250]],"atq":[[1,200],[2,250],[3,300],[4,450]],"lento":false,"nmov":"Agitação","natq":"Libertação","poses":["Repouso","Agita 1","Agita 2","Preparo","Solta"]},"manticora":{"id":"manticora","nome":"Mantícora","w":140,"h":98,"mov":[[1,150],[2,150]],"atq":[[3,350],[4,250],[0,200]],"lento":false,"nmov":"Movimento","natq":"Ataque","poses":["Repouso","Passo 1","Passo 2","Preparo","Ataque"]},"bonnacon":{"id":"bonnacon","nome":"Bonnacon","w":146,"h":102,"mov":[[1,150],[2,150]],"atq":[[3,350],[4,250],[0,200]],"lento":false,"nmov":"Movimento","natq":"Ataque","poses":["Repouso","Passo 1","Passo 2","Preparo","Ataque"]},"al-hilhal":{"id":"al-hilhal","nome":"Al-Hilhal","w":134,"h":108,"mov":[[1,150],[2,150]],"atq":[[3,350],[4,250],[0,200]],"lento":false,"nmov":"Movimento","natq":"Ataque","poses":["Repouso","Passo 1","Passo 2","Preparo","Ataque"]},"zawbaa":{"id":"zawbaa","nome":"Zawba'a","w":120,"h":124,"mov":[[1,150],[2,150]],"atq":[[3,350],[4,250],[0,200]],"lento":false,"nmov":"Giro","natq":"Ataque","poses":["Repouso","Giro 1","Giro 2","Preparo","Ataque"]},"ouroboros":{"id":"ouroboros","nome":"Ouroboros","w":74,"h":72,"mov":[[1,150],[2,150]],"atq":[[3,350],[4,250],[0,200]],"lento":false,"nmov":"Movimento","natq":"Ataque","poses":["Repouso","Passo 1","Passo 2","Preparo","Ataque"]},"sapo-do-nigredo":{"id":"sapo-do-nigredo","nome":"Sapo do nigredo","w":198,"h":172,"mov":[[1,150],[2,150]],"atq":[[3,350],[4,250],[0,200]],"lento":true,"nmov":"Respiração","natq":"Ataque","poses":["Repouso","Respira 1","Respira 2","Preparo","Ataque"]}};
 const calmo=matchMedia('(prefers-reduced-motion:reduce)');

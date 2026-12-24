@@ -77,12 +77,15 @@ Grande duque: anjo decaído e coroado, montado em um dragão, com uma víbora na
 - Bael com cabeças de sapo, homem e gato, e o poder da invisibilidade: [Bael](https://en.wikipedia.org/wiki/Bael_(demon)).
 - Astarot sobre o dragão, a víbora, o hálito e o anel mágico: [Goetia de Mathers](https://www.fromoldbooks.org/Mathers-Goetia/pages/029-Seal-of-Astaroth) e [Astaroth](https://en.wikipedia.org/wiki/Astaroth). A origem do anel na máquina e o uso das garrafas são criação do jogo.
 
-### Arte que falta
-- **Astarot:** tudo (montado, a pé, dragão, víbora, hálito).
-- **Bael:** a arte atual tem só a cabeça humana coroada; criar versão nova com as três cabeças, sem alterar a original.
-- **Máquina:** torre, válvulas, jatos e os três estágios de cor.
-- **Sapo:** parasitas separados e pose de atordoado.
-- **Itens:** matéria negra, prata e anel.
+### Sprites criados — lista de arte da fase
+[Pacote do laboratório](../../assets/sprites/laboratorio/README.md) · [Galeria](../../assets/sprites/laboratorio/index.html) · [Manifesto](../../assets/sprites/laboratorio/manifest.json)
+- **Astarot:** [montado, a pé e ataques](../../assets/sprites/laboratorio/source/astarot.png); [dragão íntegro e derrotado, víbora e hálito](../../assets/sprites/laboratorio/source/astarot-acessorios.png).
+- **Bael:** [nova versão de três cabeças, repouso e três ataques](../../assets/sprites/laboratorio/source/bael.png), sem alterar a original.
+- **Máquina:** [torre nos três estágios de cor](../../assets/sprites/laboratorio/source/maquina.png), válvula e dois jatos independentes.
+- **Sapo:** [atordoado, vulnerável sem parasitas, larva e corvo separados](../../assets/sprites/laboratorio/source/sapo.png).
+- **Itens:** [matéria negra, prata e anel; válvula e vapor](../../assets/sprites/laboratorio/source/itens.png).
+
+As seis pranchas estão acompanhadas de 25 PNGs RGBA recortados individualmente e escalados provisoriamente, com pivôs aproximados. Ainda faltam ciclos completos de animação, colisões, efeitos limpos/separados de ataques, rastro de patas de Bael, camadas do cenário e testes no motor. A arte original permanece preservada.
 
 ## Diabo na garrafa: armadilha ambiental + inimigo
 O conceito de criatura original é o pequeno diabo vermelho, com chifres e asas, preso numa garrafa de vidro verde com selo vermelho. Meta anterior: 45% da altura do herói; validar também a escala do recipiente. Usar o [atlas já criado](../../assets/animations/novas-criaturas/README.md) como ponto de partida; é preciso desenhar poses adicionais de inclinação/queda e locomoção.

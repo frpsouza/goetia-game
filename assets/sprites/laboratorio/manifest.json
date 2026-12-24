@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "referenceHeroHeightPx": 64,
+  "description": "Sprites individuais recortados das pranchas conceituais com escala provisória; não são atlas de animação nem imagens testadas em motor.",
+  "sprites": [
+    {
+      "id": "astarot-montado-idle",
+      "source": "source/astarot.png",
+      "file": "sprites/astarot-montado-idle.png",
+      "crop": {
+        "x": 9,
+        "y": 6,
+        "width": 642,
+        "height": 543
+      },
+      "size": {
+        "width": 186,
+        "height": 158
+      },
+      "origin": {
+        "x": 93,
+        "y": 156
+      },
+      "provisionalVisibleHeight": 154,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "astarot-montado-halito",
+      "source": "source/astarot.png",
+      "file": "sprites/astarot-montado-halito.png",
+      "crop": {
+        "x": 665,
+        "y": 9,
+        "width": 643,
+        "height": 540
+      },
+      "size": {
+        "width": 186,
+        "height": 157
+      },
+      "origin": {
+        "x": 93,
+        "y": 155
+      },
+      "provisionalVisibleHeight": 153,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "astarot-a-pe-idle",
+      "source": "source/astarot.png",
+      "file": "sprites/astarot-a-pe-idle.png",
+      "crop": {
+        "x": 110,
+        "y": 581,
+        "width": 344,
+        "height": 542
+      },
+      "size": {
+        "width": 65,
+        "height": 100
+      },
+      "origin": {
+        "x": 33,
+        "y": 98
+      },
+      "provisionalVisibleHeight": 96,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "astarot-a-pe-bote",
+      "source": "source/astarot.png",
+      "file": "sprites/astarot-a-pe-bote.png",
+      "crop": {
+        "x": 480,
+        "y": 598,
+        "width": 796,
+        "height": 525
+      },
+      "size": {
+        "width": 145,
+        "height": 97
+      },
+      "origin": {
+        "x": 73,
+        "y": 95
+      },
+      "provisionalVisibleHeight": 93,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "dragao-astarot-idle",
+      "source": "source/astarot-acessorios.png",
+      "file": "sprites/dragao-astarot-idle.png",
+      "crop": {
+        "x": 29,
+        "y": 218,
+        "width": 618,
+        "height": 331
+      },
+      "size": {
+        "width": 172,
+        "height": 94
+      },
+      "origin": {
+        "x": 86,
+        "y": 92
+      },
+      "provisionalVisibleHeight": 90,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "dragao-astarot-derrotado",
+      "source": "source/astarot-acessorios.png",
+      "file": "sprites/dragao-astarot-derrotado.png",
+      "crop": {
+        "x": 659,
+        "y": 251,
+        "width": 630,
+        "height": 297
+      },
+      "size": {
+        "width": 175,
+        "height": 85
+      },
+      "origin": {
+        "x": 88,
+        "y": 83
+      },
+      "provisionalVisibleHeight": 81,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "vibora-astarot",
+      "source": "source/astarot-acessorios.png",
+      "file": "sprites/vibora-astarot.png",
+      "crop": {
+        "x": 52,
+        "y": 832,
+        "width": 587,
+        "height": 133
+      },
+      "size": {
+        "width": 101,
+        "height": 26
+      },
+      "origin": {
+        "x": 51,
+        "y": 24
+      },
+      "provisionalVisibleHeight": 22,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "halito-astarot",
+      "source": "source/astarot-acessorios.png",
+      "file": "sprites/halito-astarot.png",
+      "crop": {
+        "x": 744,
+        "y": 796,
+        "width": 493,
+        "height": 191
+      },
+      "size": {
+        "width": 107,
+        "height": 44
+      },
+      "origin": {
+        "x": 54,
+        "y": 42
+      },
+      "provisionalVisibleHeight": 40,
+      "note": "Efeito independente; tamanho e origem a calibrar."
+    },
+    {
+      "id": "maquina-nigredo",
+      "source": "source/maquina.png",
+      "file": "sprites/maquina-nigredo.png",
+      "crop": {
+        "x": 112,
+        "y": 67,
+        "width": 573,
+        "height": 616
+      },
+      "size": {
+        "width": 183,
+        "height": 196
+      },
+      "origin": {
+        "x": 92,
+        "y": 194
+      },
+      "provisionalVisibleHeight": 192,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "maquina-albedo",
+      "source": "source/maquina.png",
+      "file": "sprites/maquina-albedo.png",
+      "crop": {
+        "x": 793,
+        "y": 10,
+        "width": 584,
+        "height": 673
+      },
+      "size": {
+        "width": 186,
+        "height": 214
+      },
+      "origin": {
+        "x": 93,
+        "y": 212
+      },
+      "provisionalVisibleHeight": 210,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "maquina-rubedo",
+      "source": "source/maquina.png",
+      "file": "sprites/maquina-rubedo.png",
+      "crop": {
+        "x": 1477,
+        "y": 10,
+        "width": 583,
+        "height": 673
+      },
+      "size": {
+        "width": 186,
+        "height": 214
+      },
+      "origin": {
+        "x": 93,
+        "y": 212
+      },
+      "provisionalVisibleHeight": 210,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "materia-negra",
+      "source": "source/itens.png",
+      "file": "sprites/materia-negra.png",
+      "crop": {
+        "x": 73,
+        "y": 126,
+        "width": 402,
+        "height": 288
+      },
+      "size": {
+        "width": 29,
+        "height": 22
+      },
+      "origin": {
+        "x": 15,
+        "y": 20
+      },
+      "provisionalVisibleHeight": 18,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "prata",
+      "source": "source/itens.png",
+      "file": "sprites/prata.png",
+      "crop": {
+        "x": 555,
+        "y": 121,
+        "width": 424,
+        "height": 289
+      },
+      "size": {
+        "width": 30,
+        "height": 22
+      },
+      "origin": {
+        "x": 15,
+        "y": 20
+      },
+      "provisionalVisibleHeight": 18,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "anel-prata",
+      "source": "source/itens.png",
+      "file": "sprites/anel-prata.png",
+      "crop": {
+        "x": 1077,
+        "y": 126,
+        "width": 386,
+        "height": 265
+      },
+      "size": {
+        "width": 30,
+        "height": 22
+      },
+      "origin": {
+        "x": 15,
+        "y": 20
+      },
+      "provisionalVisibleHeight": 18,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "valvula-bronze",
+      "source": "source/itens.png",
+      "file": "sprites/valvula-bronze.png",
+      "crop": {
+        "x": 39,
+        "y": 545,
+        "width": 461,
+        "height": 415
+      },
+      "size": {
+        "width": 40,
+        "height": 36
+      },
+      "origin": {
+        "x": 20,
+        "y": 34
+      },
+      "provisionalVisibleHeight": 32,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "vapor-albedo",
+      "source": "source/itens.png",
+      "file": "sprites/vapor-albedo.png",
+      "crop": {
+        "x": 618,
+        "y": 494,
+        "width": 279,
+        "height": 506
+      },
+      "size": {
+        "width": 57,
+        "height": 100
+      },
+      "origin": {
+        "x": 29,
+        "y": 98
+      },
+      "provisionalVisibleHeight": 96,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "vapor-rubedo",
+      "source": "source/itens.png",
+      "file": "sprites/vapor-rubedo.png",
+      "crop": {
+        "x": 1109,
+        "y": 494,
+        "width": 307,
+        "height": 506
+      },
+      "size": {
+        "width": 62,
+        "height": 100
+      },
+      "origin": {
+        "x": 31,
+        "y": 98
+      },
+      "provisionalVisibleHeight": 96,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "bael-tres-cabecas-idle",
+      "source": "source/bael.png",
+      "file": "sprites/bael-tres-cabecas-idle.png",
+      "crop": {
+        "x": 55,
+        "y": 38,
+        "width": 520,
+        "height": 491
+      },
+      "size": {
+        "width": 123,
+        "height": 116
+      },
+      "origin": {
+        "x": 62,
+        "y": 114
+      },
+      "provisionalVisibleHeight": 112,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "bael-tres-cabecas-sapo",
+      "source": "source/bael.png",
+      "file": "sprites/bael-tres-cabecas-sapo.png",
+      "crop": {
+        "x": 631,
+        "y": 38,
+        "width": 601,
+        "height": 491
+      },
+      "size": {
+        "width": 141,
+        "height": 116
+      },
+      "origin": {
+        "x": 71,
+        "y": 114
+      },
+      "provisionalVisibleHeight": 112,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "bael-tres-cabecas-homem",
+      "source": "source/bael.png",
+      "file": "sprites/bael-tres-cabecas-homem.png",
+      "crop": {
+        "x": 54,
+        "y": 626,
+        "width": 526,
+        "height": 505
+      },
+      "size": {
+        "width": 124,
+        "height": 119
+      },
+      "origin": {
+        "x": 62,
+        "y": 117
+      },
+      "provisionalVisibleHeight": 115,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "bael-tres-cabecas-gato",
+      "source": "source/bael.png",
+      "file": "sprites/bael-tres-cabecas-gato.png",
+      "crop": {
+        "x": 627,
+        "y": 626,
+        "width": 650,
+        "height": 525
+      },
+      "size": {
+        "width": 152,
+        "height": 124
+      },
+      "origin": {
+        "x": 76,
+        "y": 122
+      },
+      "provisionalVisibleHeight": 120,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "sapo-atordoado",
+      "source": "source/sapo.png",
+      "file": "sprites/sapo-atordoado.png",
+      "crop": {
+        "x": 24,
+        "y": 163,
+        "width": 640,
+        "height": 399
+      },
+      "size": {
+        "width": 209,
+        "height": 132
+      },
+      "origin": {
+        "x": 105,
+        "y": 130
+      },
+      "provisionalVisibleHeight": 128,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "sapo-vulneravel",
+      "source": "source/sapo.png",
+      "file": "sprites/sapo-vulneravel.png",
+      "crop": {
+        "x": 718,
+        "y": 72,
+        "width": 573,
+        "height": 493
+      },
+      "size": {
+        "width": 188,
+        "height": 162
+      },
+      "origin": {
+        "x": 94,
+        "y": 160
+      },
+      "provisionalVisibleHeight": 158,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "parasita-larva",
+      "source": "source/sapo.png",
+      "file": "sprites/parasita-larva.png",
+      "crop": {
+        "x": 159,
+        "y": 833,
+        "width": 298,
+        "height": 200
+      },
+      "size": {
+        "width": 32,
+        "height": 23
+      },
+      "origin": {
+        "x": 16,
+        "y": 21
+      },
+      "provisionalVisibleHeight": 19,
+      "note": "Pivô aproximado. Sem colisão."
+    },
+    {
+      "id": "parasita-corvo",
+      "source": "source/sapo.png",
+      "file": "sprites/parasita-corvo.png",
+      "crop": {
+        "x": 675,
+        "y": 660,
+        "width": 597,
+        "height": 454
+      },
+      "size": {
+        "width": 46,
+        "height": 36
+      },
+      "origin": {
+        "x": 23,
+        "y": 34
+      },
+      "provisionalVisibleHeight": 32,
+      "note": "Pivô aproximado. Sem colisão."
+    }
+  ]
+}

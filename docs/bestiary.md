@@ -71,8 +71,8 @@ Referência de função em jogos arcade de ação e plataforma, sem copiar visua
 - **Dison:** um projétil para cada rosto voltado ao herói.
 - **Ugola:** atiradora fixa de baixa resistência.
 - **Agares:** invulnerável de asas fechadas (chefe de outra fase).
-- **Bael:** segundo miniboss do Laboratório, com três cabeças (sapo, homem e gato) sobre patas de aranha. Ver [sequência da fase](levels/laboratorio-alquimico.md#sequência-da-fase-e-chefes).
-- **Astarot:** chefe final do Laboratório, montado em um dragão. Ainda sem arte.
+- **Bael:** segundo miniboss do Laboratório, com três cabeças (sapo, homem e gato) sobre patas de aranha. Há uma [nova prancha de quatro estados](../assets/sprites/laboratorio/source/bael.png). Ver [sequência da fase](levels/laboratorio-alquimico.md#sequência-da-fase-e-chefes).
+- **Astarot:** chefe final do Laboratório, montado em um dragão. Ver [sprites de Astarot](../assets/sprites/laboratorio/source/astarot.png) e [acessórios](../assets/sprites/laboratorio/source/astarot-acessorios.png), ainda preliminares.
 - **Marbas:** saltos de esmagamento e investidas (chefe de outra fase).
 
 ## Djinns e espíritos de receptáculos (proposta)

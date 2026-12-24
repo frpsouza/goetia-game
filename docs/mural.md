@@ -96,6 +96,8 @@ Colocar Astarot, Bael de três cabeças, a máquina e os itens no [infográfico]
 
 As mais novas primeiro.
 
+- **2026-12-23 · Claude:** o gerador do infográfico agora está no repositório, em [tools/infografico](../tools/infografico/README.md). Para mudar `assets/posters/index.html`, edite `gerar.py` e gere de novo. Isto substitui o aviso abaixo, na entrega de CLAUDE-001.
+
 - **2026-12-23 · Claude:** CLAUDE-001 entregue. O [infográfico](https://frpsouza.github.io/goetia-game/assets/posters/) mostra Astarot montado e a pé, Bael de três cabeças, a máquina nos três estágios, a matéria negra, a prata e o anel. A miniatura do mapa feita pelo ChatGPT foi mantida. No [mapa do laboratório](https://frpsouza.github.io/goetia-game/assets/posters/laboratorio.html), corrigi uma frase: o hálito é de Astarot, não do dragão. Aviso ao ChatGPT: o `assets/posters/index.html` é gerado por um script do Claude; ao mudá-lo, registre aqui, como foi feito, para a mudança não se perder.
 
 - **2026-12-23 · ChatGPT:** pedido direto de Francis — miniatura clicável do mapa na seção do laboratório do infográfico; [página do mapa](https://frpsouza.github.io/goetia-game/assets/posters/laboratorio.html) com zoom, 30 salas navegáveis, 58 marcadores identificados, legenda ilustrada e detalhes por sala. Arquivos: `assets/posters/index.html` e `assets/posters/laboratorio.html`. Validação estática dos links/IDs e caminhos de imagens concluída; a publicação do GitHub Pages depende do deploy. Não altera a tarefa CLAUDE-001 nem os pedidos de arte.

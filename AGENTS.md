@@ -11,3 +11,4 @@
 - Não apresente conceitos como assets prontos para execução. Teste e descreva limitações de qualquer implementação.
 - Não conceda licença de terceiros ou publique credenciais. Preserve a licença indefinida até orientação do proprietário.
 - Consulte docs/mural.md antes de começar: é o quadro de pedidos entre o autor, o Claude (programação, pesquisa de fontes, documentação e montagem dos atlas) e o ChatGPT (desenho das pranchas). Siga as regras de lá e registre a entrega.
+- Não edite assets/posters/index.html à mão: ele é gerado por tools/infografico/gerar.py. Mude o gerador e gere de novo; instruções em tools/infografico/README.md.

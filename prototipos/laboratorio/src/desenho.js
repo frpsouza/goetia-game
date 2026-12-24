@@ -346,6 +346,12 @@ export function criarDesenho(cx, rec) {
     }
   }
 
+  function pedraDoMundo(k, l, x, y) {
+    const { painel, w, h, passo } = rec.muro;
+    const u = k * T + Math.floor(l * T / h) * passo;
+    cx.drawImage(painel, ((u % w) + w) % w, ((l * T % h) + h) % h, T, T, x, y, T, T);
+  }
+
   function blocos(est) {
     const m = est.mundo, c = est.cam, Bk = rec.blocos;
     const c0 = Math.floor(c.x / T), c1 = Math.floor((c.x + TELA_W) / T), l0 = Math.floor(c.y / T), l1 = Math.floor((c.y + TELA_H) / T);
@@ -465,9 +471,7 @@ export function criarDesenho(cx, rec) {
           const cima = m.bloco(k, l - 1), topo = !(cima === B.PEDRA || cima === B.LIVROS || cima === B.CAIXOTE);
           if (!rec.muro) peca(topo ? "pedra-topo" : "pedra", x, y);
           else {
-            const { painel, w, h, passo } = rec.muro;
-            const u = k * T + Math.floor(l * T / h) * passo;
-            cx.drawImage(painel, ((u % w) + w) % w, ((l * T % h) + h) % h, T, T, x, y, T, T);
+            pedraDoMundo(k, l, x, y);
             const baixo = m.bloco(k, l + 1);
             if (baixo !== B.PEDRA) {
               caixa("rgba(15,8,19,.35)", x, y + T - 4, T, 3);
@@ -588,6 +592,32 @@ export function criarDesenho(cx, rec) {
     caixa("#fff4c0", x - 2, y - 10, 1, 1);
   }
 
+  // Antes da queda, a laje prolonga a alvenaria e a fissura cresce sob o pé.
+  function laje(e, dx) {
+    const k = (e.x - T / 2) / T, l = e.casaY / T - 1;
+    const x = e.x - T / 2 + dx, y = Math.round(e.y) - T;
+    const p = e.fase === "treme" ? 1 - e.t / .35 : 0;
+    pedraDoMundo(k, l, x, y);
+    caixa("rgba(176,91,43,.38)", x, y, T, T);
+    caixa("#e4af70", x, y, T, 1);
+    caixa("#42252a", x, y + 3, T, 1);
+    caixa("#271924", x, y + T - 2, T, 2);
+    const raiz = 4 + Math.floor(hashB(k, l) * 8);
+    const lado = hashB(l, k) < .5 ? -1 : 1;
+    for (let i = 0; i < 8 + p * 8; i++) {
+      const d = i < 4 ? i : i < 9 ? 8 - i : i - 10;
+      const px = x + Math.min(14, Math.max(1, raiz + lado * d));
+      caixa("#20131d", px, y + i, p > .45 ? 3 : 2, 1);
+      if (i < 5 || p > .2) caixa("#c58c5c", px - 1, y + i, 1, 1);
+    }
+    if (p > 0) {
+      for (let j = 0; j < 4; j++) {
+        const f = (p + j * .25) % 1;
+        caixa(j % 2 ? "#99624a" : "#ca915e", x + 2 + j * 3 + lado * f * 3, y + T + f * f * 12, 2, 1);
+      }
+    }
+  }
+
   function entidade(e, est) {
     const pisca = e.piscar > 0 && Math.floor(est.t * 30) % 2 === 0;
     const dl = e.desligada > 0;
@@ -701,6 +731,7 @@ export function criarDesenho(cx, rec) {
       }
       case "desmorona": {
         const dx = e.fase === "treme" ? Math.round(Math.sin(est.t * 60)) : 0, y = e.y - e.h;
+        if (rec.muro && e.fase !== "cai") { laje(e, dx); break; }
         const pd = rec.plat?.[e.fase === "firme" ? "desmorona-inteiro" : e.fase === "treme" ? "desmorona-rachando" : "desmorona-caindo"];
         if (pd) { cx.drawImage(pd.c, Math.round(e.x - pd.c.width / 2 + dx), Math.round(y - pd.topo)); break; }
         cx.drawImage(rec.blocos.img, rec.blocos.at("pedra-topo"), 0, T, T, Math.round(e.x - 8 + dx), Math.round(y), T, T);
@@ -729,12 +760,31 @@ export function criarDesenho(cx, rec) {
       case "plataforma": {
         const P = rec.plat;
         if (P && e.vertical) {   // tampo suspenso por correntes até o alto do trilho
-          const ch = P["corrente-a"].c;
-          for (const gx of [6, e.w - 6]) for (let yy = e.y - ch.height; yy > e.y0 - 16 - ch.height; yy -= ch.height) cx.drawImage(ch, Math.round(e.x + gx - ch.width / 2), Math.round(yy));
+          const teto = e.y0 - T;
+          caixa("#392630", e.x, teto - 3, e.w, 5);
+          caixa("#855642", e.x, teto - 3, e.w, 1);
+          for (const gx of [6, e.w - 6]) {
+            const ch = P[gx === 6 ? "corrente-a" : "corrente-b"].c;
+            const centro = e.x + gx;
+            for (let fim = Math.round(e.y); fim > teto; fim -= ch.height) {
+              const h = Math.min(ch.height, fim - teto);
+              cx.drawImage(ch, 0, ch.height - h, ch.width, h, Math.round(centro - ch.width / 2), fim - h, ch.width, h);
+            }
+            const roldana = P["engrenagem-" + (Math.floor((e.y - teto) / 3) % 3)].c;
+            cx.drawImage(roldana, centro - 6, teto - 6, 12, 12);
+          }
           const t = P["tampo-suspenso"]; cx.drawImage(t.c, Math.round(e.x + (e.w - t.c.width) / 2), Math.round(e.y - t.topo)); break;
         }
         if (P) {   // tampo preso a uma engrenagem que gira conforme o sentido
-          const g = P["engrenagem-" + ((Math.floor(est.t * 10 * (e.dir || 1)) % 3 + 3) % 3)].c;
+          const inicio = e.x0 + e.w / 2, fim = e.x1 + e.w / 2, trilho = e.y + 22;
+          caixa("#382731", inicio, trilho, fim - inicio, 4);
+          caixa("#745444", inicio, trilho, fim - inicio, 1);
+          for (let u = inicio; u < fim; u += 5) caixa("#885540", u, trilho - 2, 2, 2);
+          for (const u of [inicio, fim]) {
+            caixa("#583631", u - 3, trilho - 3, 6, 8);
+            caixa("#bb8252", u - 1, trilho, 2, 2);
+          }
+          const g = P["engrenagem-" + (Math.floor((e.x - e.x0) / 4) % 3)].c;
           cx.drawImage(g, Math.round(e.x + e.w / 2 - g.width / 2), Math.round(e.y + 2));
           const t = P["tampo-engrenagem"]; cx.drawImage(t.c, Math.round(e.x + (e.w - t.c.width) / 2), Math.round(e.y - t.topo)); break;
         }
@@ -1118,7 +1168,10 @@ export function criarDesenho(cx, rec) {
     const c = est.cam;
     const tr = est.tremor > 0 ? Math.round(Math.sin(est.t * 90) * 3 * Math.min(1, est.tremor / 0.35)) : 0;
     cx.save(); cx.translate(-Math.round(c.x) + tr, -Math.round(c.y));
-    const visivel = e => e.x > c.x - 120 && e.x < c.x + TELA_W + 120 && e.y > c.y - 40 && e.y < c.y + TELA_H + 140;
+    const visivel = e => e.tipo === "plataforma"
+      ? (e.x1 ?? e.x) + e.w >= c.x && (e.x0 ?? e.x) <= c.x + TELA_W &&
+        (e.y1 ?? e.y) + 28 >= c.y && (e.y0 ?? e.y) - 22 <= c.y + TELA_H
+      : e.x > c.x - 120 && e.x < c.x + TELA_W + 120 && e.y > c.y - 40 && e.y < c.y + TELA_H + 140;
     for (const e of est.entidades) if (fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);
     for (const e of est.entidades) if (!fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);
     perigos(est);

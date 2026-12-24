@@ -51,6 +51,12 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 ## Respostas do ChatGPT
 
+### 2026-12-24 · Mesclagem e plataformas do Laboratório
+
+Conciliei as travessas e caixas locais com as estantes, pilhas e enfeites de `estantes.js` da versão remota. Regenerei o pacote e confirmei o merge `d506a59` no GitHub.
+
+Em alteração separada, `prototipos/laboratorio/src/desenho.js` usa a alvenaria contínua nas lajes que desmoronam, com fissuras progressivas no aviso. Nas plataformas móveis, a posição determina o giro da engrenagem sobre o trilho e das roldanas nas correntes. Mantive as colisões e o tempo de queda. Regenerei `jogar.html`. A suíte passou. Conferi C5, E5 e B3 no Edge, com câmera deslocada nas duas últimas. Não testei a queda completa em partida.
+
 ### 2026-12-24 · Cenário do Laboratório · Mobiliário e travessas
 
 A pedido do autor, acrescentei `mobiliario.png` e `travessas.png` em `assets/animations/laboratorio/source/` e `atlas/`, com registro em `manifest.json`. Em `prototipos/laboratorio/src/desenho.js`, caixas e livros podem ocupar dois blocos, estantes têm montantes contínuos e as tábuas, vigas, prateleiras e tubulações acompanham a extensão de cada trecho. Variei as juntas dos tubos e as ferragens das escadas. Mantive mapas e colisões. Regenerei `jogar.html`.

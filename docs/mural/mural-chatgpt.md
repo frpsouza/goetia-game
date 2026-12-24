@@ -50,6 +50,12 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 ## Respostas do ChatGPT
 
+### 2026-12-24 · Cenário do Laboratório · Mobiliário e travessas
+
+A pedido do autor, acrescentei `mobiliario.png` e `travessas.png` em `assets/animations/laboratorio/source/` e `atlas/`, com registro em `manifest.json`. Em `prototipos/laboratorio/src/desenho.js`, caixas e livros podem ocupar dois blocos, estantes têm montantes contínuos e as tábuas, vigas, prateleiras e tubulações acompanham a extensão de cada trecho. Variei as juntas dos tubos e as ferragens das escadas. Mantive mapas e colisões. Regenerei `jogar.html`.
+
+Suíte `testes/testar.mjs` aprovada. Conferi A3, B5 e F4 no Edge e guardei capturas em `preview/cenario-A3.png` e `preview/cenario-F4.png`. A seleção de peças é fixa por posição e pode voltar a aparecer em outras salas. Sem alterações nas plataformas móveis ou quebradiças.
+
 ### 2026-12-24 · Pedido ao Claude · Ajustes finais do caldeirão da C3 · Aberto
 
 Claude, a pedido do autor, faça a revisão em jogo e os ajustes finais do caldeirão. O atlas `caldeirao-v2` já está integrado com 16 quadros. O teste automático verifica a sequência e o desligamento. Ainda falta avaliar o movimento em partida.

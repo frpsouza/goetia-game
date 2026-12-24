@@ -122,6 +122,13 @@ export async function carregarRecursos(heroi = "abramelin") {
                 "alavanca-ligada": pc("alavanca-ligada"), "retorno-apagado": pc("retorno-apagado"), "retorno-aceso": pc("retorno-aceso") };
   }));
   if (fundo) tarefas.push(carregar(ATLAS_LAB + fundo.atlas).then(i => { if (i) r.fundo = reduzir(i, 0, 0, i.width, i.height, Math.round(i.width * TELA_H / i.height), TELA_H); }));
+  const moveis = info[ATLAS_LAB].mobiliario, barras = info[ATLAS_LAB].travessas;
+  if (moveis) tarefas.push(carregar(ATLAS_LAB + moveis.atlas).then(i => {
+    if (i) r.moveis = Array.from({ length: 16 }, (_, n) => reduzir(i, n * 32, 0, 32, 32, T, T));
+  }));
+  if (barras) tarefas.push(carregar(ATLAS_LAB + barras.atlas).then(i => {
+    if (i) r.barras = i;
+  }));
   const muro = info[ATLAS_LAB].alvenaria;
   if (muro) tarefas.push(carregar(ATLAS_LAB + muro.atlas).then(i => {
     if (i) r.muro = prepararAlvenaria(i);
@@ -359,8 +366,89 @@ export function criarDesenho(cx, rec) {
       else if (dir) fatiaH(P[fam + "-dir"], P[fam + "-dir"].c.width - T, x, y);
       else fatiaH(P[fam + "-meio"], k * T, x, y);
     };
-    for (let l = l0; l <= l1; l++) for (let k = c0; k <= c1; k++) {
+    // Uma peça por trecho, inclusive quando a câmera só vê o meio.
+    const travessa = (b, k, l, y) => {
+      if (k !== c0 && m.bloco(k - 1, l) === b) return;
+      let a = k, z = k;
+      while (m.bloco(a - 1, l) === b) a--;
+      while (m.bloco(z + 1, l) === b) z++;
+      const x = a * T + ox, w = (z - a + 1) * T;
+      const v = hashB(a, l), modelo = b === B.TABUA ? 0 : b === B.VIGA ? 2 : b === B.TUBO ? 4 : 5;
+      const linha = modelo + (modelo < 4 && v > .5 ? 1 : 0);
+      const ponta = Math.min(7, Math.floor(w / 4));
+      cx.save();
+      cx.translate(x + (v < .25 || v > .75 ? w : 0), y);
+      if (v < .25 || v > .75) cx.scale(-1, 1);
+      const parte = (sx, sw, dx, dw) => cx.drawImage(rec.barras, sx, linha * T, sw, T, dx, 0, dw, T);
+      parte(0, 7, 0, ponta);
+      if (b === B.TUBO && w >= 4 * T) {
+        // Manter os anéis com largura fixa, variando o vão entre eles.
+        const anelA = Math.round(w * (.17 + .21 * v));
+        const anelB = Math.round(w * (.57 + .2 * hashB(l, a)));
+        parte(7, 30, ponta, anelA - ponta);
+        parte(37, 9, anelA, 6);
+        parte(46, 67, anelA + 6, anelB - anelA - 6);
+        parte(113, 9, anelB, 6);
+        parte(122, 31, anelB + 6, w - ponta - anelB - 6);
+      } else parte(7, 146, ponta, w - 2 * ponta);
+      parte(153, 7, w - ponta, ponta);
+      cx.restore();
+      if (b === B.PRATELEIRA && rec.moveis && w >= 4 * T) {
+        const n = 12 + Math.floor(v * 4);
+        cx.drawImage(rec.moveis[n], x + Math.round(w * (.2 + .5 * v)), y - 6, 12, 6);
+      }
+      if (b !== B.TABUA) return;
+      for (const lado of [0, 1]) {
+        const col = lado ? z : a;
+        let topo = l - 1;
+        while (topo >= l - 6 && !solidoB(m.bloco(col, topo))) topo--;
+        if (topo < l - 6) continue;
+        const ch = P[lado ? "corrente-b" : "corrente-a"].c;
+        const dx = x + (lado ? w - 4 : 4) - Math.round(ch.width / 2);
+        for (let fim = y + 2, teto = (topo + 1) * T + oy; fim > teto; fim -= ch.height) {
+          const h = Math.min(ch.height, fim - teto);
+          cx.drawImage(ch, 0, ch.height - h, ch.width, h, dx, fim - h, ch.width, h);
+        }
+      }
+    };
+    const mobiliario = (b, k, l, x, y) => {
+      const imagens = rec.moveis;
+      if (b === B.ESTANTE) {
+        const topo = m.bloco(k, l - 1) !== b;
+        cx.drawImage(imagens[8 + ((l + Math.floor(hashB(k, 1) * 4)) & 3)], x, y);
+        caixa("#603222", x, y, 1, T);
+        caixa("#442023", x + T - 1, y, 1, T);
+        if (topo) {
+          caixa("#673525", x - 1, y, T + 2, 3);
+          caixa("#e7b66e", x - 1, y, T + 2, 1);
+        }
+        return;
+      }
+      // Pares de blocos podem representar um único baú ou uma pilha de códices.
+      let inicio = k;
+      while (m.bloco(inicio - 1, l) === b) inicio--;
+      const par = k - (k - inicio) % 2;
+      const longo = m.bloco(par + 1, l) === b && (b === B.LIVROS || hashB(par, l) < .55);
+      if (longo && k !== par) return;
+      const n = (k * 3 + l * 2 + Math.floor(hashB(inicio, 0) * 8)) & 7;
+      const idx = b === B.LIVROS ? 12 + n % 4 : longo ? [1, 3, 4, 5][n % 4] : n;
+      const w = longo ? T * 2 : T;
+      cx.drawImage(imagens[idx], x, y, w, T);
+      if (m.bloco(k, l - 1) === b) caixa("rgba(26,10,17,.32)", x, y, w, 3);
+    };
+    for (let l = l0; l <= l1 + 6; l++) for (let k = c0 - 1; k <= c1; k++) {
       const b = m.bloco(k, l), x = k * T + ox, y = l * T + oy;
+      // Uma corrente ainda pode estar visível até seis blocos acima da tábua.
+      if (l > l1 && !(P && rec.barras && b === B.TABUA)) continue;
+      if (rec.moveis && (b === B.CAIXOTE || b === B.LIVROS || b === B.ESTANTE)) {
+        mobiliario(b, k, l, x, y);
+        continue;
+      }
+      if (k < c0) continue;
+      if (P && rec.barras && (b === B.TABUA || b === B.VIGA || b === B.TUBO || b === B.PRATELEIRA)) {
+        travessa(b, k, l, y);
+        continue;
+      }
       switch (b) {
         case B.PEDRA: {
           const cima = m.bloco(k, l - 1), topo = !(cima === B.PEDRA || cima === B.LIVROS || cima === B.CAIXOTE);
@@ -434,6 +522,12 @@ export function criarDesenho(cx, rec) {
         case B.ESCADA:
           if (!P) { peca("escada", x, y); break; }
           fatiaV(P["escada-meio"], l * T, x, y);
+          if (hashB(k, l) < .45) {
+            const dx = x + (hashB(l, k) < .5 ? 1 : T - 4);
+            const dy = y + 3 + Math.floor(hashB(k + 5, l) * 8);
+            caixa("#492729", dx, dy, 3, 4);
+            caixa("#d69c55", dx, dy + 1, 3, 1);
+          }
           if (m.bloco(k, l - 1) !== B.ESCADA) { const t = P["escada-topo"].c; cx.drawImage(t, x + Math.round((T - t.width) / 2), y - t.height + 2); }
           break;
         case B.ESTANTE: peca(m.bloco(k, l - 1) === B.ESTANTE ? "estante" : "estante-topo", x, y); break;

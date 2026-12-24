@@ -326,6 +326,20 @@
       "sourceSheet": "source/cenario.png"
     },
     {
+      "id": "mobiliario",
+      "name": "Caixotes, estantes e pilhas de livros",
+      "atlas": "atlas/mobiliario.png",
+      "sourceSheet": "source/mobiliario.png",
+      "note": "16 células de 32 × 32 em linha. Oito caixotes, quatro estantes e quatro pilhas de livros."
+    },
+    {
+      "id": "travessas",
+      "name": "Tábuas, vigas, tubo e prateleira de comprimento variável",
+      "atlas": "atlas/travessas.png",
+      "sourceSheet": "source/travessas.png",
+      "note": "Seis faixas de 160 × 16 em escala de jogo. Linha de apoio no topo."
+    },
+    {
       "id": "alvenaria",
       "name": "Alvenaria contínua do Laboratório",
       "atlas": "atlas/alvenaria.png",

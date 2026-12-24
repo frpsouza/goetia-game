@@ -2,7 +2,7 @@
 // O percurso da rota inteira fica no robô de alcance (testes/alcance.mjs).
 import { readFileSync } from "node:fs";
 import { criarJogo, passo, prepararAte } from "../src/jogo.js";
-import { COLS, LINHAS, origem } from "../src/mundo.js";
+import { COLS, LINHAS, origem, escadaB, finoB, T as TB } from "../src/mundo.js";
 import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao } from "../src/depurar.js";
 import { ferir, envenenar } from "../src/entidades.js";
 import { COMPORTAMENTOS, retEnt, atingir, mudarSapo, retGarganta, retCorpo, retPonta, retDorso, SAPO_PADROES } from "../src/entidades.js";
@@ -244,6 +244,20 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   const e3 = novo("F5"); e3.debug = { ...novoDebug(), ativo: true, caminho: true };
   const s3 = e3.entidades.find(e => e.chefe === "sapo"), a3 = alvoDoCaminho(e3);
   ok(s3 && a3 && Math.abs(a3.x - s3.x) < 1, "debug: na arena a seta aponta para o chefe");
+}
+
+// 14. escada que termina numa plataforma fina: descendo, o herói pousa nela e não atravessa
+{ const est = novo("A3"), m = est.mundo; let achou = null;
+  for (let cy = 2; cy < m.h / TB - 1 && !achou; cy++) for (let cx = 0; cx < m.w / TB && !achou; cx++)
+    if (escadaB(m.bloco(cx, cy)) && escadaB(m.bloco(cx, cy - 1)) && escadaB(m.bloco(cx, cy - 2)) && finoB(m.bloco(cx, cy + 1))) achou = { cx, cy };
+  if (!achou) ok(true, "escada: nenhuma escada termina em plataforma fina (nada a testar)");
+  else {
+    const h = est.heroi; est.entidades = [];
+    h.x = achou.cx * TB + (TB - h.w) / 2; h.y = (achou.cy - 1) * TB - h.h + 4; h.escada = true; h.vx = h.vy = 0; h.inv = 0;
+    est.sala = null; rodar(est, { baixo: true }, 1.5);
+    const topo = (achou.cy + 1) * TB;
+    ok(!h.escada && h.y + h.h === topo, `escada: descendo, pousa na plataforma fina no fim da escada (pés ${h.y + h.h}, topo ${topo})`);
+  }
 }
 
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");

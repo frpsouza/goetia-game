@@ -272,6 +272,8 @@ function fisica(est, ent, apertou, dt) {
         const s = Math.sign(n);
         if (s < 0 && sobrepoeSolido(est, h.x, h.y - 1, h.w, h.h)) break;
         if (s > 0 && apoio(est, h.x, h.w, h.y + h.h, false)) { h.escada = false; h.chao = true; break; }
+        // fim da escada embaixo: pousa no que houver (plataforma fina também) ou solta e cai; não atravessa o piso
+        if (s > 0 && !escadaEm(h.y + h.h)) { h.escada = false; if (apoio(est, h.x, h.w, h.y + h.h, true)) h.chao = true; break; }
         h.y += s; n -= s;
         if (s < 0 && !escadaEm(h.y + h.h - 1) && (h.y + h.h) % T === 0) { h.escada = false; h.chao = true; h.tSaida = 0.18; break; }   // chegou ao topo
       }

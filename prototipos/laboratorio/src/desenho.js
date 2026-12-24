@@ -215,12 +215,15 @@ export function criarDesenho(cx, rec) {
       cx.drawImage(M.quadros[Math.floor(t * 1.5) % 2], 0, 0); cx.restore();
       if (fundo) { cx.globalAlpha = 0.35; caixa("#0c1a06", x, y + T / 2, T, T / 2); cx.globalAlpha = 1; }
       if (superficie) cx.drawImage(S.quadros[Math.floor(t * 6) % 4], x, y + 1);
-      const r = hashB(k, l), ciclo = 1.6 + r * 1.4, f = ((t + r * 9) % ciclo) / ciclo;
-      if (Bo && r < 0.6) {
-        const bx = x + 4 + Math.floor(hashB(l, k) * 8), alto = superficie ? y + 6 : y, by = Math.round(y + T - f * (y + T - alto));
-        if (f < 0.75) cx.drawImage(Bo.quadros[0], bx - Bo.ox, by - Bo.oy);
-        else if (superficie) cx.drawImage(Bo.quadros[f < 0.87 ? 1 : 2], bx - Bo.ox, alto - Bo.oy + 2);
+      // bolhas só na superfície, de vez em quando: incham e estouram (sem esferas subindo pelo meio do líquido)
+      const r = hashB(k, l), ciclo = 2.4 + r * 2.6, f = ((t + r * 9) % ciclo) / ciclo;
+      if (Bo && superficie && r < 0.4 && f > 0.7) {
+        const bx = x + 4 + Math.floor(hashB(l, k) * 8);
+        cx.drawImage(Bo.quadros[f < 0.88 ? 1 : 2], bx - Bo.ox, y + 6 - Bo.oy);
       }
+      // brilho de 1 px subindo devagar no miolo, raro
+      const r2 = hashB(k + 7, l + 3), f2 = ((t * 0.5 + r2 * 5) % 1);
+      if (!superficie && r2 < 0.25) { cx.globalAlpha = 0.45 * (1 - f2); caixa("#b8f060", x + 3 + Math.floor(r2 * 40) % 10, y + T - f2 * T, 1, 1); cx.globalAlpha = 1; }
       return;
     }
     if (!superficie) {

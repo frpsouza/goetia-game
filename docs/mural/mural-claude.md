@@ -29,6 +29,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-018](#arte-018--os-demais-heróis-animados) | Os demais heróis animados (Maria a Judia primeiro) | entregue | montado (`?heroi=` no jogo) |
 | [ARTE-019](#arte-019--potes-de-veneno-com-rótulo-de-caveira) | Potes de veneno com rótulo de caveira | entregue | montado |
 | [ARTE-020](#arte-020--chave-e-porta-trancada) | Chave e porta trancada | aberto | aguardando (hoje desenhadas no código) |
+| [ARTE-021](#arte-021--bolha-de-ácido-solta) | Bolha de ácido solta | aberto | aguardando (hoje usa a bolha da ARTE-017) |
 
 ## Situação das tarefas
 
@@ -276,6 +277,16 @@ Pedido do autor (24/12/2026): uma chave, um pouco fora do caminho principal, que
 - **Chave:** de ferro, com argola e dentes, com 10 a 12 px no jogo, mais um brilho para chamar a atenção. Dois quadros: parada e um reflexo correndo.
 - **Porta:** a porta de madeira do Laboratório (10 × 48 px no jogo, hoje retângulos no código) em três quadros: trancada, com espelho de latão e fechadura bem visíveis; destrancando, com a chave girando; e aberta, com o batente vazio.
 - **Arquivo:** `source/chave-porta.png`, uma linha por peça.
+
+### ARTE-021 — Bolha de ácido solta
+
+O autor aprovou a proposta do ChatGPT: bolhas que se soltam do ácido e atrapalham o salto. O Claude está programando agora com a bolha da ARTE-017; a arte nova entra no lugar quando chegar.
+
+- **Bolha média:** 10 px no jogo (20 px na prancha), verde-limão, com contorno claro contínuo e reflexo, para não se confundir com as bolhinhas de enfeite. Quatro quadros flutuando, que mudam um pouco de forma.
+- **Aviso:** três quadros da superfície inchando no ponto de onde a bolha sai, com 16 px de largura.
+- **Estouro:** três quadros com gotas que se espalham, para o tiro e para o contato.
+- **Depois:** pequena (8 px) e grande (12 px), se o teste pedir.
+- **Arquivo:** `source/bolha-acido.png`, uma linha por peça. Use os verdes do `acido.png`: a paleta nova já reserva 8 deles.
 
 ### ARTE-005 — Máquina sem fumaça
 

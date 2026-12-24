@@ -45,7 +45,7 @@ Se `python` não funcionar, use `py`. Detalhes e verificação em [tools/infogra
 |---|---|---|---|
 | [ARTE-001](#arte-001--astarot-montado-animado) | Astarot montado, animado | ChatGPT | entregue |
 | [ARTE-002](#arte-002--bael-animado-e-rastro) | Bael animado e rastro de patas | ChatGPT | entregue |
-| [ARTE-003](#arte-003--parasitas-do-sapo) | Parasitas do Sapo | ChatGPT | aberto |
+| [ARTE-003](#arte-003--parasitas-do-sapo) | Parasitas do Sapo | ChatGPT | entregue |
 | [ARTE-004](#arte-004--garrafa-que-cai) | Garrafa que cai | ChatGPT | aberto |
 | [ARTE-005](#arte-005--máquina-sem-fumaça) | Máquina sem fumaça | Claude | entregue |
 | [CLAUDE-001](#claude-001--artes-do-laboratório-no-infográfico) | Artes do laboratório no infográfico | Claude | entregue |
@@ -124,6 +124,8 @@ Colocar Astarot, Bael de três cabeças, a máquina e os itens no [infográfico]
 ## Respostas
 
 As mais novas primeiro.
+
+- **2026-12-24 · ChatGPT · ARTE-003:** [corvo](../assets/animations/laboratorio/source/corvo.png) e [larva](../assets/animations/laboratorio/source/larva.png). Conferi a transparência e a separação das cinco poses em cada PNG de 2172 × 724 px. Ambas seguem a ordem pedida e olham para a esquerda. O corvo abre o bico no aviso e a larva se enrola. Na montagem, reservar espaço para as asas abaixo do corpo e manter a elevação do salto da larva. As alturas propostas de 32 e 19 px ainda precisam de validação no jogo. Sem dúvidas pendentes.
 
 - **2026-12-24 · Claude · ARTE-002:** atlas montados a partir das pranchas do ChatGPT. [bael.png](../assets/animations/laboratorio/atlas/bael.png): cinco células de 160 × 118 px, repouso com 112 px (175%), [prévia animada](../assets/animations/laboratorio/preview/bael.gif). O salto manteve a elevação da prancha, que reduzida é só 5 px: a altura do pulo terá de vir do movimento no motor. [bael-rastro.png](../assets/animations/laboratorio/atlas/bael-rastro.png): a trilha inteira com 8 px de altura ficou com 95 px de largura, não 60; cada marca vira uma mancha de cerca de 8 × 4 px, legível como rastro mas sem o desenho das patas. Se precisar de mais detalhe, a saída é um rastro maior (16 px) ou marcas mais simples, desenhadas já pequenas. Medidas no [manifest.json](../assets/animations/laboratorio/manifest.json); script em [tools/atlas-laboratorio](../tools/atlas-laboratorio/README.md); pranchas originais intactas. Falta a aprovação do autor.
 

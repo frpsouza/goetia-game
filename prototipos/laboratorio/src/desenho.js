@@ -469,6 +469,15 @@ export function criarDesenho(cx, rec) {
     return true;
   }
 
+  // chave de ferro com argola, desenhada no código até chegar a arte (ARTE-020)
+  function chave(x, y) {
+    x = Math.round(x); y = Math.round(y);
+    caixa("#2a1a0a", x - 4, y - 11, 6, 6); caixa("#e8c060", x - 3, y - 10, 4, 4); caixa("#2a1a0a", x - 2, y - 9, 2, 2);   // argola
+    caixa("#2a1a0a", x, y - 9, 6, 3); caixa("#e8c060", x + 1, y - 8, 5, 1);                                           // haste
+    caixa("#e8c060", x + 3, y - 7, 1, 2); caixa("#e8c060", x + 5, y - 7, 1, 3);                                       // dentes
+    caixa("#fff4c0", x - 2, y - 10, 1, 1);
+  }
+
   function entidade(e, est) {
     const pisca = e.piscar > 0 && Math.floor(est.t * 30) % 2 === 0;
     const dl = e.desligada > 0;
@@ -551,6 +560,7 @@ export function criarDesenho(cx, rec) {
         if (e.escondido) break;
         const y = e.y - 1 + Math.round(Math.sin(est.t * 4 + e.x));
         cx.globalAlpha = 0.25 + 0.1 * Math.sin(est.t * 6); caixa("#ffe9a0", e.x - 6, y - 12, 12, 12); cx.globalAlpha = pisca ? .4 : 1;
+        if (e.item === "chave") { chave(e.x, y); break; }
         imagem(e.item, e.x, y) || caixa("#e2b53a", e.x - 4, y - 9, 8, 9);
         break;
       }
@@ -593,6 +603,10 @@ export function criarDesenho(cx, rec) {
         caixa("#5a3a1e", x, y, e.w, e.h); caixa("#7a5230", x + 1, y + 1, e.w - 2, e.h - 2);
         for (const yy of [8, 24, 40]) caixa("#3a3a40", x, y + yy, e.w, 2);
         caixa("#d8b060", x + e.w - 3, y + 26, 2, 3);
+        if (e.trancada && !est.chaves?.has(e.sala)) {   // fechadura: espelho de latão com o buraco da chave
+          caixa("#b08a3a", x + 2, y + 21, 6, 9); caixa("#e0c070", x + 2, y + 21, 6, 1);
+          caixa("#1a1008", x + 4, y + 23, 2, 2); caixa("#1a1008", x + 4.5, y + 25, 1, 3);
+        }
         break;
       }
       case "alavanca": {
@@ -908,11 +922,12 @@ export function criarDesenho(cx, rec) {
       for (const q of rotulos(est)) {
         const sx = Math.round(q.x - c.x), w = Math.ceil(cx.measureText(q.texto).width) + 4;
         let sy = Math.round(q.y - c.y) - 3;
-        if (sx < -w || sx > TELA_W + w || sy < 8 || sy > TELA_H + 20) continue;
+        if (sx < -w || sx > TELA_W + w || sy > TELA_H + 20) continue;
+        sy = Math.max(sy, 22);   // topo acima da tela (escada que vem de cima): o rótulo fica logo abaixo do HUD
         for (let n = 0; n < 4 && usados.some(u => Math.abs(u.x - sx) < (u.w + w) / 2 && Math.abs(u.y - sy) < 9); n++) sy -= 9;
         usados.push({ x: sx, y: sy, w });
         caixa("rgba(0,0,0,.65)", sx - w / 2, sy - 7, w, 9);
-        cx.fillStyle = q.heroi ? "#9cff9c" : q.perigo ? "#ff9a6a" : "#f0e6c8"; cx.fillText(q.texto, sx, sy);
+        cx.fillStyle = q.heroi ? "#9cff9c" : q.perigo ? "#ff9a6a" : q.cenario ? "#9ad4ff" : "#f0e6c8"; cx.fillText(q.texto, sx, sy);
       }
       cx.font = "8px ui-monospace,Consolas,monospace";
     }

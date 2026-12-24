@@ -14,13 +14,13 @@ Depois de mudar código, dados ou artes, gerar de novo o `jogar.html` com `node 
 
 O **salto** tem arco fixo. Não há salto duplo. Logo depois de sair da ponta de uma plataforma ainda dá para saltar do chão (coyote time, 0,1 s), e o salto apertado pouco antes de pousar sai no pouso. Valores em `dados/ajustes.json` (`heroi`).
 
-A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máquina da torre, a mão a aciona. Quando uma garrafa cai sobre o herói, a ação a apanha. Com uma garrafa na mão, a ação lança a de diabo ou bebe a de elixir. Fora desses casos, dispara a bola de energia.
+A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máquina da torre, a mão a aciona. Uma porta com fechadura só abre depois de pegar a chave da mesma tela. Quando uma garrafa cai sobre o herói, a ação a apanha. Com uma garrafa na mão, a ação lança a de diabo ou bebe a de elixir. Fora desses casos, dispara a bola de energia.
 
 **Modo debug** (pedido do autor): a tecla **0** liga e desliga o modo e mostra um painel de opções. Cada opção liga e desliga com um clique ou com a tecla do número.
 - **1 caminho:** uma seta verde perto do herói aponta para a próxima sala da rota. Se a passagem estiver fechada, aponta para o que a abre: o chefe, o item ou a válvula. Um anel marca o destino quando ele está na tela.
 - **2 invulnerável:** nada fere nem envenena. O ácido só devolve o herói ao chão firme.
 - **3 trocar de sala:** mostra a sala atual e uma seta em cada lado que tem saída. Clicar numa seta pula para aquela sala, entrando pelo lado certo, com o progresso das salas anteriores da rota. No canto de baixo à esquerda, um minimapa mostra as 7 × 5 salas e onde o herói está. A sala atual pisca. Em azul ficam as salas da rota já passadas e em vinho as arenas com chefe vivo. As ligações vermelhas são portões fechados. Clicar numa sala do mapa também pula para ela.
-- **4 nomes:** um rótulo acima de cada elemento visível. O herói aparece em verde; os inimigos, máquinas, garrafas, itens e plataformas, em creme, com o nome da planta e o id do marcador (por exemplo `Máquina Albedo · M1`) ou, sem nome, o tipo; os perigos (gás, fogo, ondas), em laranja.
+- **4 nomes:** um rótulo acima de cada elemento visível. O herói aparece em verde; os inimigos, máquinas, garrafas, itens e plataformas, em creme, com o nome da planta e o id do marcador (por exemplo `Máquina Albedo · M1`) ou, sem nome, o tipo; os perigos (gás, fogo, ondas), em laranja; e o cenário que faz parte do jogo (prateleira, tábua, viga, escada, estante, livros, caixote, tubo, ácido, vapor), em azul-claro, um rótulo por trecho.
 
 Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 ligadas. Para escolher outras opções, escreva os números: `?debug=24` liga só a 2 e a 4.
 
@@ -91,7 +91,7 @@ node prototipos/laboratorio/testes/alcance.mjs
 - longe de tudo, a ação dispara a bola;
 - a garrafa que cai é apanhada, lançada e solta o diabo onde quebra;
 - o elixir é bebido;
-- a mão abre a porta, e a alavanca desliga as máquinas;
+- a porta tem fechadura quando a tela guarda uma chave: o herói busca a chave, um pouco fora do caminho, e a mão abre a porta (A5, C4 e G2); a alavanca desliga as máquinas;
 - a arena fecha atrás do herói sem prendê-lo;
 - o ácido tira um de vida e devolve ao chão firme;
 - os três chefes morrem com a bola de energia.

@@ -23,7 +23,7 @@ const por = (est, x, yPes) => { const h = est.heroi; Object.assign(h, { x: Math.
 
 // 1. mapas: 30 telas de 40 × 15, letras conhecidas, plataformas móveis com par
 {
-  const conhecidas = new Set("#.=-%bstHEk~v[]^_AFPKBCTLDcglgeux");
+  const conhecidas = new Set("#.=-%bstHEk~v[]^_AFPKBCTLDcglgeux*");
   let ruins = [];
   for (const [id, m] of Object.entries(telas.telas)) {
     if (m.length !== LINHAS || m.some(r => r.length !== COLS)) ruins.push(id + " tamanho");
@@ -97,14 +97,19 @@ function apanhar(conteudo) {
   }
 }
 
-// 6. porta: a mão abre
+// 6. porta trancada: sem a chave da sala não abre; com ela, a mão abre
 {
   const est = novo("A5");
   const p = est.entidades.find(e => e.tipo === "porta" && e.sala === "A5");
-  ok(!!p && p.solido, "A5: há uma porta fechada");
-  if (p) {
+  const k = est.entidades.find(e => e.item === "chave" && e.sala === "A5");
+  ok(!!p && p.solido && p.trancada && !!k, "A5: há uma porta trancada e uma chave na sala");
+  if (p && k) {
     const r = retEnt(p); por(est, r.x - 8, r.y + r.h); apertar(est, "ataque");
-    ok(!p.solido && p.fase === "aberta", "A5: a mão abre a porta");
+    ok(p.solido && p.fase === "fechada", "A5: sem a chave, a mão não abre a porta");
+    por(est, k.x, k.y); rodar(est, {}, 0.1);
+    ok(est.chaves?.has("A5") && k.morta, "A5: o herói pega a chave");
+    por(est, r.x - 8, r.y + r.h); rodar(est, {}, 0.6); apertar(est, "ataque");
+    ok(!p.solido && p.fase === "aberta", "A5: com a chave, a mão abre a porta");
   }
 }
 
@@ -289,6 +294,19 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   const encostado = h.x + h.w === cx * TB;
   rodar(est, i => ({ dir: true, pulo: i < 3 }), 1.2);
   ok(encostado && h.x > cx * TB + TB, `caixa: salto rente à pilha de 32 px passa para o outro lado (x ${Math.round(h.x)}, caixa ${cx * TB})`);
+}
+
+// 16. a larva não atravessa uma porta fechada (A5)
+{ const est = novo("A5"), h = est.heroi;
+  const porta = est.entidades.find(e => e.tipo === "porta" && e.sala === "A5");
+  const larva = est.entidades.find(e => e.tipo === "larva" && e.sala === "A5" && e.x > porta.x);
+  if (!porta || !larva) ok(false, "larva: faltou a porta ou uma larva depois dela na A5");
+  else {
+    est.entidades = [porta, larva];
+    h.x = porta.x - 60; h.y = larva.y - h.h; h.inv = 999;   // herói do outro lado, atraindo a larva
+    rodar(est, {}, 6);
+    ok(larva.x >= porta.x + porta.w / 2, `larva: fica do seu lado da porta fechada (larva ${Math.round(larva.x)}, porta ${Math.round(porta.x)})`);
+  }
 }
 
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");

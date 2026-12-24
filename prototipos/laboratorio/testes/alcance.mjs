@@ -66,6 +66,7 @@ function explorar(etapa) {
   const vistos = new Map([[chave(), foto(est)]]);
   const fila = [chave()], salas = new Set([est.sala]);
   let saida = false;
+  const apoios = [{ x: h.x, w: h.w, pes: h.y + h.h }];
   const acoes = [
     ...[-1, 1].map(d => ({ n: "anda", teclas: () => d < 0 ? { esq: true } : { dir: true }, max: 360,
       parar: (i, x0) => h.chao && Math.abs(h.x - x0) >= 6 || (i > 6 && h.chao && h.vx === 0) })),
@@ -85,11 +86,17 @@ function explorar(etapa) {
       if (!r) continue;
       // anda: solta a tecla e espera assentar
       const nk = chave();
-      if (!vistos.has(nk)) { vistos.set(nk, foto(est)); fila.push(nk); salas.add(est.sala); }
+      if (!vistos.has(nk)) { vistos.set(nk, foto(est)); fila.push(nk); salas.add(est.sala); apoios.push({ x: h.x, w: h.w, pes: h.y + h.h }); }
     }
   }
   if (saida) salas.add("SAIDA");
-  return { salas, nos: vistos.size };
+  // chaves (*) das salas alcançadas: o herói precisa encostar nelas parado num apoio
+  const T = 16, chaves = est.mundo.letras.filter(l => l.ch === "*" && salas.has(l.sala)).map(l => {
+    const x = l.col * T + T / 2, alvo = { x: x - 4, w: 8 };
+    const pega = apoios.some(a => a.x < alvo.x + alvo.w && a.x + a.w > alvo.x && Math.abs(a.pes - (l.lin + 1) * T) <= T);
+    return { sala: l.sala, pega };
+  });
+  return { salas, nos: vistos.size, chaves };
 }
 
 let falhas = 0;
@@ -102,6 +109,8 @@ for (const etapa of ETAPAS) {
               (faltam.length ? ` — não chega a ${faltam.join(", ")}` : ""));
   if (detalhe || faltam.length) console.log("     alcança: " + [...r.salas].sort().join(" "));
   if (faltam.length) falhas++;
+  for (const c of r.chaves) if (!c.pega) { console.log(`FALHA ${etapa.nome}: não alcança a chave de ${c.sala}`); falhas++; }
+  if (r.chaves.length) console.log(`     chaves alcançadas: ${r.chaves.filter(c => c.pega).map(c => c.sala).join(" ")}`);
 }
 console.log(`${falhas ? falhas + " falha(s)" : "tudo certo"} em ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 process.exit(falhas ? 1 : 0);

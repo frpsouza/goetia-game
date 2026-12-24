@@ -9,7 +9,7 @@
 //   E  estante alta (sobe-se como escada; prateleiras com livros e frascos)   k  pilha de livros (sólida)
 //   [ ]  pontas do trilho de uma plataforma que anda para os lados   ^ _  topo e fundo de uma que sobe e desce
 //   Máquinas: A alambique  F atanor  P prensa (no teto)  K caldeirão  B fole  C cadinho (no teto)  T tanque de larvas
-//   Mão: L alavanca (desliga as máquinas da tela por um tempo)  D porta (abre com a mão)
+//   Mão: L alavanca (desliga as máquinas da tela por um tempo)  D porta (abre com a mão; trancada se a tela tiver uma chave)  * chave (abre a porta da tela)
 //   Inimigos extras: c corvo  l larva  g garrafa com sensor  x frasco volátil
 // O motor refaz a linha 0 (teto), as colunas 0 e 39 (bordas, com vão onde a planta liga as telas) e as escadas entre andares.
 

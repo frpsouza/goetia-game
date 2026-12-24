@@ -130,7 +130,9 @@ export function criarEntidades(est) {
       case "P": { const teto = tetoAcima(m, L.col, L.lin); lista.push({ ...base, tipo: "prensa", w: 28, h: 16, teto, chao, y: teto + 16, fase: "alto", t: 1 + (L.col % 4) * 0.4 }); break; }
       case "C": { const teto = tetoAcima(m, L.col, L.lin); lista.push({ ...base, tipo: "cadinho", w: 12, h: 12, y: teto + 18, teto, fase: "repouso", t: 0.5 + (L.col % 3) * 0.5 }); break; }
       case "L": lista.push({ ...base, tipo: "alavanca", w: 12, h: 14, ligada: false }); break;
-      case "D": lista.push({ ...base, tipo: "porta", w: 10, h: 48, solido: true, fase: "fechada" }); break;
+      // porta: trancada quando a sala tem uma chave (*) no mapa; abre com a mão depois de pegar a chave da sala
+      case "D": lista.push({ ...base, tipo: "porta", w: 10, h: 48, solido: true, fase: "fechada", trancada: m.letras.some(k => k.ch === "*" && k.sala === L.sala) }); break;
+      case "*": lista.push({ ...base, tipo: "item", item: "chave", nome: "chave", w: 8, h: 10, escondido: false }); break;
       case "c": lista.push({ ...base, tipo: "corvo", w: 14, h: 12, fase: "pousado", vida: 1, olhar: -lado, casa: { x: xc, y: chao } }); break;
       case "l": lista.push({ ...base, tipo: "larva", w: 12, h: 8, fase: "rasteja", vida: 1, olhar: -1, vx: 0, vy: 0 }); break;
       case "g": lista.push(novaGarrafa(est, base, "diabo", false, false)); break;
@@ -196,6 +198,12 @@ function soltarDiabo(est, x, y, pausa) {
 
 // Elixir de uma garrafa apanhada: o mesmo efeito do item.
 export function beber(est, item) { aplicarItem(est, item); texto(est, "item." + item); som(est, "item"); }
+
+// Ponto barrado: bloco sólido do mapa ou um sólido do estado (porta fechada, portão, bloco que desmorona).
+function barrado(est, x, y) {
+  if (solidoB(est.mundo.bloco(Math.floor(x / T), Math.floor(y / T)))) return true;
+  return (est.solidos || []).some(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+}
 
 // ---------- comportamentos ----------
 
@@ -424,6 +432,8 @@ export const COMPORTAMENTOS = {
     atualizar() {},
     mao(e, est) {
       if (e.fase !== "fechada") return false;
+      if (e.trancada && !est.chaves?.has(e.sala)) { texto(est, "porta.trancada"); return true; }
+      if (e.trancada) texto(est, "porta.destrancada");
       Object.assign(e, { fase: "aberta", solido: false }); est.resolvidos.add(e.id); texto(est, "porta.aberta"); return true;
     },
   },
@@ -603,7 +613,9 @@ export const COMPORTAMENTOS = {
       const m = est.mundo;
       e.t -= dt;
       if (e.fase === "salto") {
-        e.vy += G_OBJ * dt; e.x += e.vx * dt;
+        e.vy += G_OBJ * dt;
+        if (barrado(est, e.x + Math.sign(e.vx) * 6, e.y - 4)) e.vx = 0;   // porta ou parede no caminho do salto
+        e.x += e.vx * dt;
         const chao = superficie(m, e.x, e.y - 2, est);
         e.y += e.vy * dt;
         if (e.vy > 0 && chao !== null && e.y >= chao) { e.y = chao; Object.assign(e, { fase: "rasteja", t: 0.6, vx: 0 }); }
@@ -613,7 +625,7 @@ export const COMPORTAMENTOS = {
         e.olhar = ladoDoHeroi(est, e);
         const nx = e.x + e.olhar * 22 * dt, frente = nx + e.olhar * 6;
         const mesmoChao = Math.abs((superficie(m, frente, e.y - 2, est) ?? -99) - e.y) < 1;
-        const parede = solidoB(m.bloco(Math.floor(frente / T), Math.floor((e.y - 4) / T)));
+        const parede = barrado(est, frente, e.y - 4);
         if (mesmoChao && !parede) e.x = nx;
         const h = est.heroi;
         if (distX(est, e) < 40 && Math.abs(h.y + h.h - e.y) < 24 && e.t <= 0) Object.assign(e, { fase: "aviso", t: 0.4 });
@@ -862,6 +874,7 @@ function recolher(est, e) {
   e.morta = true;
   if (!e.id.startsWith("solto-")) est.resolvidos.add(e.id);
   som(est, "item");
+  if (e.item === "chave") (est.chaves ||= new Set()).add(e.sala);   // a chave abre a porta da sala onde estava
   aplicarItem(est, e.item);
   texto(est, "item." + e.item);
 }

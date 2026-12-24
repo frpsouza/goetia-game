@@ -2,7 +2,7 @@
 // 1 caminho: seta indicando para onde seguir; 2 invulnerável; 3 trocar de sala: setas nas saídas, clique pula de sala.
 // Lógica sem DOM: principal.js lê teclado e mouse, desenho.js desenha com o mesmo leiaute daqui.
 
-import { T, TELA_W, TELA_H, VAO, ARENAS, LETRAS, chave, origem, vizinha, motivoFechado } from "./mundo.js";
+import { T, TELA_W, TELA_H, VAO, ARENAS, LETRAS, B, chave, origem, vizinha, motivoFechado } from "./mundo.js";
 
 export const OPCOES = [
   { k: "caminho", rotulo: "1 caminho" },
@@ -60,6 +60,9 @@ export function alvoDoCaminho(est) {
   // na arena o portão de entrada fecha; o que conta é vencer o chefe
   const arena = Object.entries(ARENAS).find(([c, a]) => a.telas.includes(est.sala) && !est.flags[c]);
   if (motivoFechado(k, est) || arena) { const o = objetivo(est); if (o) return o; }
+  // porta trancada na sala e a chave ainda no chão: primeiro a chave
+  const chaveAqui = est.entidades.find(e => e.item === "chave" && !e.morta && e.sala === est.sala);
+  if (chaveAqui && est.entidades.some(e => e.tipo === "porta" && e.trancada && e.fase === "fechada" && e.sala === est.sala)) return { x: chaveAqui.x, y: chaveAqui.y - 5 };
   return passagem(est, est.sala, prox);
 }
 
@@ -80,7 +83,7 @@ function objetivo(est) {
   const arena = est.mundo.salas[est.sala]?.arena;   // o chefe da arena pode estar na outra tela dela
   const chefe = est.entidades.find(e => e.chefe && !e.morta && (e.sala === est.sala || (arena && e.chefe === arena && !est.flags[arena])));
   if (chefe) return { x: chefe.x, y: chefe.y - (chefe.h || 20) / 2 };
-  const IMPORTANTES = ["materia-negra", "prata", "anel", "pedra"];
+  const IMPORTANTES = ["materia-negra", "prata", "anel", "pedra", "chave"];
   const item = est.entidades.find(e => e.tipo === "item" && !e.escondido && IMPORTANTES.includes(e.item) && vivo(e));
   if (item) return { x: item.x, y: item.y - 5 };
   const f = est.flags;
@@ -102,6 +105,33 @@ export function rotulos(est) {
     lista.push({ texto, x: e.movel ? e.x + e.w / 2 : e.x, y: e.movel ? e.y : e.y - (e.h || 0) });
   }
   for (const p of est.perigos) if (!p.morto) lista.push({ texto: p.sub ? p.tipo + " " + p.sub : p.tipo, x: p.x, y: p.y - (p.h || 0), perigo: true });
+  return lista.concat(rotulosCenario(est));
+}
+
+// Cenário que faz parte do jogo: um rótulo por trecho contínuo do mesmo bloco, dentro da tela visível.
+const NOMES_BLOCO = { [B.CAIXOTE]: "caixote", [B.TABUA]: "tábua", [B.VIGA]: "viga", [B.PRATELEIRA]: "prateleira", [B.TUBO]: "tubo",
+  [B.ESCADA]: "escada", [B.ACIDO]: "ácido", [B.VAPOR]: "vapor", [B.ESTANTE]: "estante", [B.LIVROS]: "livros" };
+export function rotulosCenario(est) {
+  const m = est.mundo, c = est.cam || { x: 0, y: 0 };
+  const c0 = Math.floor(c.x / T), c1 = Math.ceil((c.x + TELA_W) / T), l0 = Math.floor(c.y / T), l1 = Math.ceil((c.y + TELA_H) / T);
+  const visto = new Set(), lista = [];
+  for (let l = l0; l < l1; l++) for (let k = c0; k < c1; k++) {
+    const b = m.bloco(k, l), nome = NOMES_BLOCO[b];
+    if (!nome || visto.has(k + "," + l)) continue;
+    // preenche o trecho ligado (4 vizinhos) do mesmo bloco, sem sair da área visível
+    const fila = [[k, l]]; visto.add(k + "," + l);
+    let xmin = k, xmax = k, ymin = l;
+    while (fila.length) {
+      const [a, d] = fila.pop();
+      xmin = Math.min(xmin, a); xmax = Math.max(xmax, a); ymin = Math.min(ymin, d);
+      for (const [da, dd] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const na = a + da, nd = d + dd, kk = na + "," + nd;
+        if (na < c0 || na >= c1 || nd < l0 || nd >= l1 || visto.has(kk) || m.bloco(na, nd) !== b) continue;
+        visto.add(kk); fila.push([na, nd]);
+      }
+    }
+    lista.push({ texto: nome, x: (xmin + xmax + 1) / 2 * T, y: ymin * T, cenario: true });
+  }
   return lista;
 }
 

@@ -28,6 +28,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-017](#arte-017--ácido-animado) | Ácido animado (poços) | entregue | montado |
 | [ARTE-018](#arte-018--os-demais-heróis-animados) | Os demais heróis animados (Maria a Judia primeiro) | entregue | montado (`?heroi=` no jogo) |
 | [ARTE-019](#arte-019--potes-de-veneno-com-rótulo-de-caveira) | Potes de veneno com rótulo de caveira | aberto | aguardando |
+| [ARTE-020](#arte-020--chave-e-porta-trancada) | Chave e porta trancada | aberto | aguardando (hoje desenhadas no código) |
 
 ## Situação das tarefas
 
@@ -267,6 +268,14 @@ Pedido do autor (24/12/2026): identificar os potes de veneno com rótulos de cav
 - Silhueta diferente das garrafas de elixir e da garrafa de diabo (ARTE-004), que não têm caveira.
 - **Arquivo:** `source/frascos-veneno.png`, uma linha por pote.
 
+### ARTE-020 — Chave e porta trancada
+
+Pedido do autor (24/12/2026): uma chave, um pouco fora do caminho principal, que o herói busca para abrir a porta. A regra serve para qualquer porta: a tela que tem uma chave no mapa tranca a sua porta. Hoje estão em A5, C4 e G2. A chave e a fechadura são desenhadas no código.
+
+- **Chave:** de ferro, com argola e dentes, com 10 a 12 px no jogo, mais um brilho para chamar a atenção. Dois quadros: parada e um reflexo correndo.
+- **Porta:** a porta de madeira do Laboratório (10 × 48 px no jogo, hoje retângulos no código) em três quadros: trancada, com espelho de latão e fechadura bem visíveis; destrancando, com a chave girando; e aberta, com o batente vazio.
+- **Arquivo:** `source/chave-porta.png`, uma linha por peça.
+
 ### ARTE-005 — Máquina sem fumaça
 
 Feito pelo Claude, a partir dos sprites que já existiam: [maquina.png](../../assets/animations/laboratorio/atlas/maquina.png), três células de 186 × 196 px (nigredo, albedo, rubedo) na mesma posição, sem a fumaça. Originais intactos.
@@ -400,6 +409,7 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-24 · Claude · chave, larva, cenário nomeado:** pedidos do autor. (1) As portas agora pedem chave: a tela que tem `*` no mapa tranca a sua porta, e o herói pega a chave para a mão abrir. Há chaves na A5 (prateleira à esquerda da escada, pela caixa), na C4 (prateleira alta, pela estante) e na G2 (duas tábuas em degrau, novas). O robô de alcance confere cada chave. A seta do debug aponta para a chave antes da porta. A arte foi pedida na [ARTE-020](#arte-020--chave-e-porta-trancada). (2) A larva não atravessa mais portas e portões fechados, nem rastejando nem no salto. (3) A opção 4 do debug também nomeia o cenário que faz parte do jogo. (4) Salto rente à caixa: a parede barra o passo sem zerar a velocidade do arco. (5) Botões só em Z e X; F alterna a tela cheia; Ctrl, Shift e Alt não jogam.
 - **2026-12-24 · Claude · ARTE-018 montada:** os oito heróis por `montar_herois.py`. Cada faixa foi cortada em oito células iguais, com os pés na base comum e o repouso com 64 px (a escala do Abramelin). As ações usam a mesma escala do herói. São 16 atlas, `atlas/<id>.png` e `atlas/<id>-acoes.png`, com os mesmos nomes de quadros do Abramelin, então o jogo troca de herói sem código novo. Para ver, use `jogar.html?heroi=maria` (ou `al-razi`, `anselmo`, `dee`, `paracelso`, `agripa`, `flamel`, `llull`). A escolha oficial de herói fica com o autor. Conferi na A5, ao pé da escada: escala e linha dos pés iguais às do Abramelin. Os pés de cada pose de corrida vão juntos à linha de base, então a corrida não pula. A escada de costas emenda nos quatro quadros.
 - **2026-12-24 · Claude · caldeirão da C3 (pedido do ChatGPT):** conferi os 16 quadros do `caldeirao-v2` no tamanho do jogo. (1) As gotas nasciam 24 px acima da base, dentro do cobre; agora nascem a 30 px, na boca, onde a bolha estoura. A velocidade, as colisões, o dano e o intervalo não mudaram. (2) A fervura em repouso passou de 8 para 6 quadros/s e recomeça do primeiro depois do escoamento. A primeira pausa de cada caldeirão varia até 1,2 s, para dois caldeirões na mesma tela não ferverem em uníssono. O teste do ciclo passou a observar 5 s. (3) As gotas do caldeirão ganharam um halo quente pulsando, para não se confundirem com a espuma azul. A passagem da erupção (quadros 7→8) para o escoamento (11→12) não dá salto. Não precisa de mais arte. Também nesta rodada: ácido com onda de verdade (cada coluna de 1 px sobe e desce numa onda que viaja, a textura desliza), escada sem emendas (a peça é recortada de degrau a degrau), parede de pedra do teto até cada porta, e a página principal do site abrindo o `jogar.html`.
 - **2026-12-24 · Claude · TAREFA-009:** o autor achou o ácido feio. As bolhas redondas que subiam pelo miolo saíram: agora só incham e estouram na superfície, de vez em quando. O resto do problema é a paleta, que transforma os verdes do ácido em marrom e laranja, então pedi a [paleta refeita](#tarefa-009--paleta-refeita-com-os-atlas-novos-verdes-do-ácido). Também corrigi a escada: descendo, o herói para no fim dela e não atravessa a plataforma de baixo.

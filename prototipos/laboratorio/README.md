@@ -103,7 +103,7 @@ node prototipos/laboratorio/testes/alcance.mjs
 - a porta tem fechadura quando a tela guarda uma chave: o herói busca a chave, um pouco fora do caminho, e a mão abre a porta (A5, C4 e G2); a alavanca desliga as máquinas;
 - a arena fecha atrás do herói sem prendê-lo;
 - o ácido tira um de vida e devolve ao chão firme;
-- cada poço de ácido com 4 blocos ou mais solta uma bolha de cada vez: a superfície incha por 0,6 s, a bolha sobe até a altura do salto, oscila e estoura em 3,4 s; o contato tira um de vida e o tiro a estoura (valores em `bolha`, nos ajustes);
+- cada poço de ácido com 4 blocos ou mais solta uma bolha de cada vez: a superfície incha por 0,6 s, a bolha com caveira sobe até a altura do salto, oscila e estoura em 3,4 s; o contato tira dois de vida e o tiro a estoura. A cada três vezes, sai uma coluna de vapor que envenena. As bolhas alternam média, pequena (sobe rápido, estoura cedo) e grande (sobe devagar, fica mais no ar). Nos poços com 7 blocos ou mais, cada metade tem a sua bolha, e a segunda avisa 1,2 s depois da primeira; sobra cerca de 1 s livre por ciclo para atravessar. Valores em `bolha`, nos ajustes;
 - os três chefes morrem com a bola de energia.
 
 **alcance.mjs** explora o mapa pela física real do herói, em seis etapas da rota (entrada → Sapo → válvula → Bael → máquina → Astarot → saída). Em cada etapa, tenta todos os movimentos a partir de cada ponto de apoio: andar, saltar parado ou para os lados, subir e descer escadas, descer de plataforma. Não há inimigos; plataformas móveis ficam paradas no começo do trajeto, e as portas contam como abertas. Mudou o salto, a corrida ou um mapa? Rode o robô. Foi ele que achou:

@@ -120,10 +120,36 @@ export function pocosDeAcido(m, minimo = 4) {
   return lista;
 }
 
+// média, pequena (sobe rápido e estoura cedo) e grande (sobe devagar e fica mais no ar), em rodízio por poço
+const TAMANHOS_BOLHA = [{ nome: "média", esc: 1, subida: 1, vida: 1 }, { nome: "pequena", esc: 0.75, subida: 1.6, vida: 0.6 },
+                        { nome: "média", esc: 1, subida: 1, vida: 1 }, { nome: "grande", esc: 1.25, subida: 0.7, vida: 1.35 }];
+
+function avisoDoPoco(e, a, golpe) {
+  const sorte = (e.n * 0.618034 + e.x0 * 0.0137) % 1, tAviso = golpe === "vapor" ? a.vapor_aviso_s : a.aviso_s;
+  Object.assign(e, { fase: "aviso", golpe, t: tAviso, tAviso, bx: Math.round(e.x0 + 8 + sorte * Math.max(0, e.x1 - e.x0 - 16)) });
+}
+
+// Fim do aviso: de tantas em tantas vezes, em lugar da bolha sai uma coluna de vapor que envenena.
+function soltarDoPoco(e, est, a, dt) {
+  e.t -= dt;
+  if ((e.tBorb = (e.tBorb || 0) - dt) <= 0) { e.tBorb = 0.1; emitir(est, "bolha-borbulha", e.bx, e.y + 2); }
+  if (e.t > 0) return;
+  if (e.golpe === "vapor") {
+    perigo(est, { tipo: "vapor-acido", x: e.bx, y: e.y, w: 18, h: 4, alto: a.vapor_altura, dur: a.vapor_s }); som(est, "jato");
+    Object.assign(e, { fase: "espera", t: a.vapor_s + a.intervalo_s });
+    return;
+  }
+  const tam = a.variar_tamanho ? TAMANHOS_BOLHA[(e.n - 1) % TAMANHOS_BOLHA.length] : TAMANHOS_BOLHA[0], lado = Math.round(14 * tam.esc);
+  e.bolha = { id: e.id + "-b" + e.n, tipo: "bolha-acido", nome: "bolha de ácido " + tam.nome, tamanho: tam.nome, esc: tam.esc, rapidez: tam.subida, duracao: a.vida_s * tam.vida,
+              x: e.bx, x0: e.bx, y0: e.y, cy: e.y + 2, y: e.y + 7, w: lado, h: lado, t: 0, piscar: 0, sala: e.sala, area: e.area };
+  est.novas.push(e.bolha); som(est, "bolha-solta");
+  Object.assign(e, { fase: "espera", t: a.intervalo_s });
+}
+
 function estourarBolha(est, e) {
   e.morta = true; som(est, "bolha-estouro");
-  emitir(est, "bolha-estouro", e.x, e.y - 7);
-  est.faiscas.push({ x: e.x, y: e.y - 7, t: 0, bolha: true });
+  emitir(est, "bolha-estouro", e.x, e.y - e.h / 2);
+  est.faiscas.push({ x: e.x, y: e.y - e.h / 2, t: 0, bolha: true, esc: e.esc ?? 1 });
 }
 
 export function criarEntidades(est) {
@@ -201,10 +227,18 @@ export function criarEntidades(est) {
     }
   }
   // poços de ácido largos: cada um solta uma bolha de tempos em tempos (proposta do ChatGPT, aprovada pelo autor)
-  for (const p of pocosDeAcido(m, est.aj.bolha.largura_min)) {
+  // nos poços bem largos, dois emissores, um em cada metade, com os avisos defasados meio ciclo (bolhas alternadas)
+  const ab = est.aj.bolha;
+  for (const p of pocosDeAcido(m, ab.largura_min)) {
     const sala = salaEm(p.x0 + 1, p.y - 1); if (!sala) continue;
-    lista.push({ id: `poco-${sala}-${p.x0 / T}`, tipo: "poco-acido", oculto: true, x: (p.x0 + p.x1) / 2, y: p.y, x0: p.x0, x1: p.x1, w: p.x1 - p.x0, h: 2,
-                 t: 1 + (p.x0 * 0.013 % 1.5), fase: "espera", n: 0, sala, area: areaDe(sala) });
+    const duas = ab.duas_largura_min > 0 && p.x1 - p.x0 >= ab.duas_largura_min * T, meio = Math.round((p.x0 + p.x1) / 2 / T) * T;
+    let primeiro = null;
+    for (const [x0, x1] of duas ? [[p.x0, meio], [meio, p.x1]] : [[p.x0, p.x1]]) {
+      const e = { id: `poco-${sala}-${x0 / T}`, tipo: "poco-acido", oculto: true, x: (x0 + x1) / 2, y: p.y, x0, x1, w: x1 - x0, h: 2,
+                  t: 1 + (p.x0 * 0.013 % 1.5), fase: "espera", n: 0, sala, area: areaDe(sala) };
+      if (primeiro) e.segue = primeiro;   // o segundo avisa um pouco depois do primeiro, com o mesmo golpe e o mesmo tamanho
+      primeiro ??= e; lista.push(e);
+    }
   }
   // plataformas que andam: [ ... ] na mesma linha, ^ ... _ na mesma coluna
   for (const [sala, ls] of Object.entries(pares)) {
@@ -675,25 +709,23 @@ export const COMPORTAMENTOS = {
   // Poço de ácido: invisível; borbulha no ponto de saída (aviso) e solta uma bolha. Só uma bolha por poço de cada vez.
   "poco-acido": {
     atualizar(e, est, dt) {
-      const a = est.aj.bolha;
-      if (e.bolha && !e.bolha.morta) return;
-      e.bolha = null; e.t -= dt;
-      if (e.fase === "espera" && e.t <= 0) {
-        e.n++; const sorte = (e.n * 0.618034 + e.x0 * 0.0137) % 1;
-        const golpe = a.vapor_cada && e.n % Math.round(a.vapor_cada) === 0 ? "vapor" : "bolha", tAviso = golpe === "vapor" ? a.vapor_aviso_s : a.aviso_s;
-        Object.assign(e, { fase: "aviso", golpe, t: tAviso, tAviso, bx: Math.round(e.x0 + 8 + sorte * Math.max(0, e.x1 - e.x0 - 16)) });
-      } else if (e.fase === "aviso") {
-        if ((e.tBorb = (e.tBorb || 0) - dt) <= 0) { e.tBorb = 0.1; emitir(est, "bolha-borbulha", e.bx, e.y + 2); }
-        if (e.t <= 0 && e.golpe === "vapor") {   // de tantas em tantas vezes, em lugar da bolha sai uma coluna de vapor que envenena
-          perigo(est, { tipo: "vapor-acido", x: e.bx, y: e.y, w: 18, h: 4, alto: a.vapor_altura, dur: a.vapor_s }); som(est, "jato");
-          Object.assign(e, { fase: "espera", t: a.vapor_s + a.intervalo_s });
-        } else if (e.t <= 0) {
-          e.bolha = { id: e.id + "-b" + e.n, tipo: "bolha-acido", nome: "bolha de ácido", x: e.bx, x0: e.bx, y0: e.y, cy: e.y + 2, y: e.y + 7,
-                      w: 14, h: 14, t: 0, piscar: 0, sala: e.sala, area: e.area };
-          est.novas.push(e.bolha); som(est, "bolha-solta");
-          Object.assign(e, { fase: "espera", t: a.intervalo_s });
+      const a = est.aj.bolha, viva = e.bolha && !e.bolha.morta;
+      if (!viva) e.bolha = null;
+      if (e.segue) {   // par: arma quando o primeiro começa a avisar e avisa par_atraso_s depois (pula a vez se a sua bolha ainda voa)
+        const A = e.segue;
+        if (A.fase === "aviso" && e.nVisto !== A.n) { e.nVisto = A.n; e.armado = a.par_atraso_s; }
+        if (e.armado !== undefined && (e.armado -= dt) <= 0) {
+          e.armado = undefined;
+          if (!viva && e.fase !== "aviso") { e.n = A.n; avisoDoPoco(e, a, A.golpe); }
         }
+        if (e.fase === "aviso") soltarDoPoco(e, est, a, dt);
+        return;
       }
+      if (viva) return;
+      if (e.fase === "espera" && (e.t -= dt) <= 0) {
+        e.n++;
+        avisoDoPoco(e, a, a.vapor_cada && e.n % Math.round(a.vapor_cada) === 0 ? "vapor" : "bolha");
+      } else if (e.fase === "aviso") soltarDoPoco(e, est, a, dt);
     },
   },
 
@@ -702,11 +734,12 @@ export const COMPORTAMENTOS = {
     atualizar(e, est, dt) {
       const a = est.aj.bolha;
       e.t += dt;
-      e.cy = Math.max(e.y0 - a.altura, e.cy - a.subida * dt);   // centro da bolha
+      e.cy = Math.max(e.y0 - a.altura, e.cy - a.subida * (e.rapidez ?? 1) * dt);   // centro da bolha
       e.x = e.x0 + Math.sin(e.t * 2.2) * a.oscila * Math.min(1, e.t / 0.8);
       e.y = e.cy + Math.round(Math.sin(e.t * 3.1) * 1.5) + e.h / 2;
-      if (e.t >= a.vida_s) { estourarBolha(est, e); return; }
-      if (tocaHeroi(est, e, { x: e.x - 5, y: e.y - 12, w: 10, h: 10 })) { ferir(est, a.dano, e.x); estourarBolha(est, e); }
+      if (e.t >= (e.duracao ?? a.vida_s)) { estourarBolha(est, e); return; }
+      const r = 5 * (e.esc ?? 1);
+      if (tocaHeroi(est, e, { x: e.x - r, y: e.y - e.h / 2 - r, w: 2 * r, h: 2 * r })) { ferir(est, a.dano, e.x); estourarBolha(est, e); }
     },
     atingido(e, est) { estourarBolha(est, e); },
   },

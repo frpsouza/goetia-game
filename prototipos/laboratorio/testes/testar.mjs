@@ -439,5 +439,27 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     passo(est, { pulo: true }); rodar(est, {}, 0.1); ok(!h.escada && h.vx === 0 && h.y > y0, "escada: Salto sem lado solta e cai"); }
 }
 
+{   // poço largo: duas bolhas alternadas, com janela livre para atravessar; tamanhos em rodízio
+  const est = novo("B4"), a = est.aj.bolha;
+  const par = est.entidades.filter(e => e.tipo === "poco-acido" && e.sala === "B4");
+  ok(par.length === 2 && par[1].segue === par[0], "bolha: o poço largo da B4 tem dois emissores, o segundo segue o primeiro");
+  por(est, par[0].x0 - 30, par[0].y - TB);
+  const tAviso = [[], []], tamanhos = new Map(); let livre = 0, maiorLivre = 0, comecou = false;
+  for (let i = 0; i < 40 * 120; i++) {
+    const antes = par.map(e => e.fase);
+    passo(est, {}); est.heroi.vida = 6;
+    par.forEach((e, k) => { if (e.fase === "aviso" && antes[k] !== "aviso") tAviso[k].push(est.t); });
+    const bolhas = est.entidades.filter(e => e.tipo === "bolha-acido" && !e.morta && e.sala === "B4");
+    for (const b of bolhas) tamanhos.set(b.tamanho, b.duracao);
+    const vapor = est.perigos.some(p => p.tipo === "vapor-acido");
+    if (bolhas.length) comecou = true;
+    if (comecou && !bolhas.length && !vapor /* o aviso não fere: só a bolha e o vapor fecham a passagem */) { livre += 1 / 120; maiorLivre = Math.max(maiorLivre, livre); } else livre = 0;
+  }
+  const atrasos = tAviso[1].map(t => t - Math.max(...tAviso[0].filter(u => u <= t)));
+  ok(tAviso[1].length >= 3 && atrasos.every(d => Math.abs(d - a.par_atraso_s) < 0.05), "bolha: o segundo emissor avisa " + a.par_atraso_s + " s depois do primeiro");
+  ok(maiorLivre >= 0.8, `bolha: sobra janela livre para atravessar (${maiorLivre.toFixed(2)} s)`);
+  ok(tamanhos.has("pequena") && tamanhos.has("grande") && tamanhos.get("pequena") < a.vida_s && tamanhos.get("grande") > a.vida_s, "bolha: pequenas estouram cedo e grandes ficam mais no ar");
+}
+
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

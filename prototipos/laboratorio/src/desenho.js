@@ -229,11 +229,11 @@ export function criarDesenho(cx, rec) {
     cx.drawImage(im, -Math.round(im.width / 2), -im.height);
     cx.restore(); return true;
   }
-  function efeito(nome, i, x, y, { espelho = false, larguraAlvo = 0, alpha = 1 } = {}) {
+  function efeito(nome, i, x, y, { espelho = false, larguraAlvo = 0, alpha = 1, escala = 1 } = {}) {
     const d = rec.efeitos?.[nome]; if (!d) return false;
     const q = d.quadros[((i % d.quadros.length) + d.quadros.length) % d.quadros.length];
-    const esc = larguraAlvo ? larguraAlvo / d.w : 1;
-    cx.save(); cx.globalAlpha *= alpha; cx.translate(Math.round(x), Math.round(y)); cx.scale(espelho ? -esc : esc, 1);
+    const esc = (larguraAlvo ? larguraAlvo / d.w : 1) * escala;
+    cx.save(); cx.globalAlpha *= alpha; cx.translate(Math.round(x), Math.round(y)); cx.scale(espelho ? -esc : esc, escala);
     cx.drawImage(q, -d.ox, -d.oy);
     cx.restore(); return true;
   }
@@ -856,7 +856,7 @@ export function criarDesenho(cx, rec) {
         break;
       }
       case "bolha-acido": {   // 14 px com caveira; a prancha da ARTE-021 entra no lugar quando chegar
-        if (efeito("bolha-flutua", Math.floor(e.t * 6), e.x, e.y - e.h / 2)) break;   // ARTE-021
+        if (efeito("bolha-flutua", Math.floor(e.t * 6), e.x, e.y - e.h / 2, { escala: e.esc ?? 1 })) break;   // ARTE-021
         const x0 = Math.round(e.x - 7), y0 = Math.round(e.y - 14), mole = Math.floor(e.t * 5) % 2;
         BOLHA_SOLTA.forEach((linha, l) => [...linha].forEach((ch, k) => {
           if (ch === ".") return;
@@ -1247,7 +1247,7 @@ export function criarDesenho(cx, rec) {
         cx.globalAlpha = 1 - u; for (let i = 0; i < 28; i++) { const a = i * Math.PI / 14; caixa("#ffb040", Math.round(f.x + Math.cos(a) * R * (0.4 + 0.6 * u)), Math.round(f.y + Math.sin(a) * R * (0.4 + 0.6 * u)), 1, 1); }
         cx.globalAlpha = 1; continue;
       }
-      if (f.bolha && efeito("bolha-estouro", Math.min(2, Math.floor(f.t / 0.08)), f.x, f.y)) continue;   // ARTE-021
+      if (f.bolha && efeito("bolha-estouro", Math.min(2, Math.floor(f.t / 0.08)), f.x, f.y, { escala: f.esc ?? 1 })) continue;   // ARTE-021
       if (f.bolha) {   // estouro da bolha: anel de gotas que se abre e some
         const r = 3 + f.t * 40; cx.globalAlpha = Math.max(0, 1 - f.t / 0.24);
         for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; caixa(i % 2 ? "#8ae040" : "#e8ffb0", Math.round(f.x + Math.cos(a) * r), Math.round(f.y + Math.sin(a) * r), 1, 1); }

@@ -640,7 +640,7 @@ export const COMPORTAMENTOS = {
       if (e.fase === "repouso" && e.t <= 0) Object.assign(e, { fase: "aviso", t: a.aviso_s });
       else if (e.fase === "aviso" && e.t <= 0) {
         Object.assign(e, { fase: "efeito", t: a.sopro_s });
-        perigo(est, { tipo: "vento", x: e.x + e.olhar * (e.w / 2 + 64), y: e.y, w: 128, h: 48, dur: a.sopro_s, empurrao: e.olhar * a.fole_empurrao, olhar: e.olhar });
+        perigo(est, { tipo: "vento", x: e.x + e.olhar * (e.w / 2 + 64), y: e.y, w: 128, h: 48, dur: a.sopro_s, empurrao: e.olhar * a.fole_empurrao, olhar: e.olhar, bico: 6 });   // bico: altura da saída do ar acima do piso, no desenho
         som(est, "vento");
       } else if (e.fase === "efeito" && e.t <= 0) Object.assign(e, { fase: "repouso", t: a.fole_pausa_s });
     },
@@ -1113,12 +1113,13 @@ export const retGarganta = e => ({ x: e.olhar > 0 ? e.x + 10 : e.x - 40, y: e.y 
 export const retDorso = e => ({ x: e.x - 22, y: e.y - (e.altura || 0) - (e.fase === "atordoado" ? 52 : e.h), w: 44, h: 16 });   // atordoado, ele se achata
 // a língua sai da boca, baixa (rente ao piso) ou alta (na altura de quem está numa prateleira)
 export function retLingua(e, a) {
-  const comp = a.alcance_lingua * (e.lingua || 0), boca = e.x + e.olhar * (e.w / 2 - 4);
+  const comp = a.alcance_lingua * (e.lingua || 0), boca = bocaSapo(e).x;   // a língua parte da ponta da língua do sprite
   const x0 = e.olhar > 0 ? boca : Math.max(e.area.x0, boca - comp), x1 = e.olhar > 0 ? Math.min(e.area.x1, boca + comp) : boca;
   const y = e.alta ? e.y - 66 : e.y - 11;
   return { x: x0, y, w: x1 - x0, h: 11 };
 }
-export const bocaSapo = e => ({ x: e.x + e.olhar * (e.w / 2 - 6), y: e.y - (e.altura || 0) - 32 });
+// ponta da língua que o sprite já mostra na pose de ataque (medida na arte: 46 px à frente do centro, 29 px acima do piso)
+export const bocaSapo = e => ({ x: e.x + e.olhar * (e.w / 2 + 8), y: e.y - (e.altura || 0) - 29 });
 export function retPonta(e, a) {
   const l = retLingua(e, a), px = e.olhar > 0 ? l.x + l.w - 12 : l.x;
   return { x: px, y: e.alta ? l.y - 3 : e.y - 15, w: 12, h: e.alta ? 16 : 15 };

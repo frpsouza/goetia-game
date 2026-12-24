@@ -880,12 +880,12 @@ export function criarDesenho(cx, rec) {
                        lingua: "attack", "lingua-estendida": "attack", recolhe: "attack", salto: "motion-b", exausto: "motion-b" }[e.fase]
                      || (Math.floor(est.t * 1.5) % 2 ? "idle" : "motion-a");
         if (e.lingua > 0) {   // língua por baixo do corpo
-          const l = retLingua(e, a), b = bocaSapo(e), ly = l.y + l.h / 2, x2 = b.x + e.olhar * 14;
-          for (let k = 0; k <= 8; k++) { const f = k / 8; caixa("#c0506a", b.x + (x2 - b.x) * f - 3, b.y + (ly - b.y) * f - 3, 6, 6); }   // da boca até a faixa
-          caixa("#7a2a3a", l.x, l.y + 2, l.w, l.h - 3); caixa("#c0506a", l.x, l.y + 3, l.w, l.h - 6); caixa("#f08aa0", l.x, l.y + 4, l.w, 1);
+          const l = retLingua(e, a), b = bocaSapo(e), ly = l.y + l.h / 2, x2 = b.x + e.olhar * 6;
+          for (let k = 0; k <= 10; k++) { const f = k / 10; caixa(k % 3 ? "#e27d69" : "#bf5d4c", b.x + (x2 - b.x) * f - 3, b.y + (ly - b.y) * f - 3, 6, 6); }   // da ponta da língua do sprite até a faixa
+          caixa("#71332b", l.x, l.y + 2, l.w, l.h - 3); caixa("#e27d69", l.x, l.y + 3, l.w, l.h - 6); caixa("#f8a890", l.x, l.y + 4, l.w, 1);   // cores da língua do sprite
           const pt = retPonta(e, a);
           if (e.fase === "lingua-estendida") { cx.globalAlpha = pulso; caixa("#ffd070", pt.x - 1, pt.y - 1, pt.w + 2, pt.h + 2); cx.globalAlpha = 1; }
-          caixa("#e06080", pt.x, pt.y + 2, pt.w, pt.h - 4);
+          caixa("#71332b", pt.x, pt.y + 1, pt.w, pt.h - 2); caixa("#f07c66", pt.x + 1, pt.y + 2, pt.w - 2, pt.h - 4);
         }
         if (e.fase === "atordoado") imagem("sapo-atordoado", e.x, y, { olhar: e.olhar > 0 ? -1 : 0 }) || quadro("sapo", "idle", e.x, y, e.olhar);
         else quadro("sapo", pose, e.x + treme, y, e.olhar) || caixa("#5a7a3a", e.x - e.w / 2, y - e.h, e.w, e.h);
@@ -993,7 +993,7 @@ export function criarDesenho(cx, rec) {
           break;
         }
         case "vento": {
-          if (efeito("sopro", Math.floor(est.t * 10), (p.olhar || 1) > 0 ? x : x + p.w, p.y - p.h / 2, { espelho: (p.olhar || 1) > 0, larguraAlvo: p.w })) break;
+          if (efeito("sopro", Math.floor(est.t * 10), (p.olhar || 1) > 0 ? x : x + p.w, p.y - (p.bico ?? p.h / 2), { espelho: (p.olhar || 1) > 0, larguraAlvo: p.w })) break;
           cx.strokeStyle = "rgba(220,235,255,.6)"; const d = p.olhar || 1;
           for (let i = 0; i < 6; i++) { const xx = x + ((est.t * 160 * d + i * 23) % p.w + p.w) % p.w; cx.beginPath(); cx.moveTo(xx, y + 6 + i * 7); cx.lineTo(xx + d * 10, y + 6 + i * 7); cx.stroke(); }
           break;

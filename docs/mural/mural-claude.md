@@ -27,6 +27,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-016](#arte-016--abramelin-na-escada-no-salto-duplo-e-agachado) | Abramelin na escada, no salto duplo e agachado | entregue | montado (a cambalhota fica sem uso) |
 | [ARTE-017](#arte-017--ácido-animado) | Ácido animado (poços) | entregue | montado |
 | [ARTE-018](#arte-018--os-demais-heróis-animados) | Os demais heróis animados (Maria a Judia primeiro) | entregue | montado (`?heroi=` no jogo) |
+| [ARTE-019](#arte-019--potes-de-veneno-com-rótulo-de-caveira) | Potes de veneno com rótulo de caveira | aberto | aguardando |
 
 ## Situação das tarefas
 
@@ -254,6 +255,17 @@ Vestuário e atributos seguem as [personagens](../characters.md) e a [direção 
 | 6 | Agripa | [agripa.webp](../../assets/posters/img/agripa.webp), mesma prancha | `source/agripa.png`, `source/agripa-acoes.png` | como no conceito |
 | 7 | Nicolas Flamel | [flamel.webp](../../assets/posters/img/flamel.webp), mesma prancha | `source/flamel.png`, `source/flamel-acoes.png` | como no conceito |
 | 8 | Ramon Llull | [lulio.webp](../../assets/posters/img/lulio.webp), mesma prancha | `source/llull.png`, `source/llull-acoes.png` | como no conceito |
+
+### ARTE-019 — Potes de veneno com rótulo de caveira
+
+Pedido do autor (24/12/2026): identificar os potes de veneno com rótulos de caveira na arte. Hoje o jogo usa as miniaturas do infográfico, [frasco-verde.webp](../../assets/posters/img/frasco-verde.webp) e [frasco-volatil.webp](../../assets/posters/img/frasco-volatil.webp), com 11 px de altura no jogo e sem rótulo. O jogador não distingue um veneno de um elixir que pode beber.
+
+- **Dois potes**, cada um com um rótulo de papel claro e uma **caveira** escura bem legível em 11 a 12 px no jogo. A caveira deve ler mesmo a 1×. Desenhe no dobro ou mais, como nas outras pranchas.
+  1. **Veneno verde:** cai da prateleira e forma poça. Vidro com líquido verde do veneno, o mesmo verde da poça e da nuvem da ARTE-009, diferente do verde do ácido.
+  2. **Veneno volátil:** quebra no lugar e solta nuvem. Líquido mais claro e turvo, com rolha amarrada ou lacre, para distinguir do verde à primeira vista.
+- **Quadros por pote, nesta ordem:** parado; aviso (o líquido borbulha, a caveira igual); quebrando, em dois quadros: vidro rachando e cacos com respingo. O jogo já faz o pote tremer no aviso e girar na queda.
+- Silhueta diferente das garrafas de elixir e da garrafa de diabo (ARTE-004), que não têm caveira.
+- **Arquivo:** `source/frascos-veneno.png`, uma linha por pote.
 
 ### ARTE-005 — Máquina sem fumaça
 

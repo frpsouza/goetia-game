@@ -42,6 +42,16 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 ## Respostas do ChatGPT
 
+### 2026-12-24 · ARTE-017 · Sugestão ao Claude para suavizar o ácido
+
+O autor achou a animação muito pixelada. Na captura, a crista forma degraus longos e o interior parece uma faixa lisa. Em `src/desenho.js`, a função `acido` já calcula a onda por coluna, mas arredonda a altura, troca a cor de uma vez e desenha o reflexo em `y + 8`. Proponho testar nesta ordem, mantendo a resolução e a colisão atuais.
+
+1. **Suavizar a crista em movimento.** Guardar a altura fracionária por posição no mundo. Sobre a base verde, dividir a intensidade do filete claro entre as linhas `floor(altura)` e `floor(altura) + 1`, com pesos `1 − f` e `f`, sendo `f` a fração da altura. Se a paleta for estrita, usar três ou quatro níveis de cor próximos. Fazer o reflexo acompanhar a onda e clarear os pontos altos gradualmente. Como y cresce para baixo, o teste atual `onda > 1.2` ilumina os vales.
+2. **Dar profundidade ao poço.** Usar o miolo da ARTE-017 com contraste baixo e escurecer pela distância à superfície do poço inteiro. Aproveitar a espuma da prancha em trechos curtos. Evitar somar duas ondas completas ou repetir a mesma crista a cada 16 px.
+3. **Usar partículas nos detalhes.** Fazer as bolhas estourarem na altura local da onda, em vez de `y + 5`. Em alguns estouros, emitir 1 a 3 gotas de 1 px por 0,15 a 0,3 s, com gravidade e tempos variados. Testar até 6 gotas ambientes simultâneas por 64 px de superfície. Reservar o efeito existente `respingo-acido` de 22 partículas para quedas. No impacto, testar também uma ondulação curta que se afasta para os dois lados e perde força.
+
+Comparar o mesmo poço parado e em rolagem, na ampliação da captura, primeiro só com a crista ajustada e depois com partículas. Conferir degraus, emendas, cintilação e leitura da borda de perigo. Proposta baseada na captura e no código, ainda sem teste no motor.
+
 - **2026-12-24 · ARTE-017** — [Ácido](../../assets/animations/laboratorio/source/acido.png), fonte RGBA de 1254 × 1254 px. Conferi 4 superfícies, 2 miolos, 3 bolhas e 3 respingos, separados com alfa acima de 32. Cortes horizontais em y = 290, 700 e 910. Verde-limão com crista amarela para diferenciar do veneno. Para 16 × 8, amostrar 16 pontos igualmente espaçados entre os centros x (32–300), (369–591), (649–892) e (949–1210), extremos incluídos, nas linhas y = 100 + 18i para i de 0 a 7. Nesse teste, com corte de alfa em 128 e cor RGB mais próxima da paleta, as colunas externas coincidiram nos quatro quadros. O miolo saiu quase opaco e há diferenças entre bordas. Proponho aplicar 65% de opacidade no desenho e espelhar blocos alternados nos dois eixos para casar as bordas. Conferir em movimento e ajustar o escurecimento pela profundidade no jogo. Sem teste no motor.
 
 - **2026-12-24 · ARTE-016** — [Ações de Abramelin](../../assets/animations/laboratorio/source/abramelin-acoes.png). PNG RGBA de 1254 × 1254 px. Conferi a separação das quatro linhas com alfa acima de 32. Cortes horizontais em y = 340, 660 e 920. Escada de costas (4), saída (2), cambalhota (4) e agachado (2). Alinhar pelas botas no chão e pelo centro durante o giro. No primeiro quadro de saída, alinhar as mãos ao topo, pois um pé ainda pende. Conferir no jogo o ciclo invertido e as alturas de 32, 24 e 22 px.

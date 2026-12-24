@@ -34,14 +34,17 @@ export function criarTeclas() {
 
 // ---------- leiaute: onde fica o jogo e onde ficam os controles ----------
 // w, h: área livre em px de CSS; dpr: pixels físicos por px. Devolve o retângulo do jogo e os centros dos controles.
-export const ZOOM_MIN = 240;   // modo zoom: a visão encolhe até 240 × 240 e o jogo cresce para encher a área livre
+export const ZOOM_MIN = 240, ZOOM_ALTURA = 320;   // modo zoom: visão de 240 a 320 px de largura, jogo com 320 px de altura na tela
 export function leiaute(w, h, dpr = 1, zoom = false) {
   const emPe = h > w;
   // deitado, o jogo usa a altura toda e deixa margem para os polegares; em pé, sobra a parte de baixo
   const livreW = emPe ? w : w - 176, livreH = emPe ? h - 210 : h;
-  // zoom: a câmera vê uma faixa mais estreita do mundo (corta os lados), na proporção da área livre; deitado, quase nunca muda
-  const vw = zoom ? Math.max(ZOOM_MIN, Math.min(TELA_W, 2 * Math.floor(TELA_H * livreW / livreH / 2))) : TELA_W;
-  let k = Math.min(livreW / vw, livreH / TELA_H);
+  // zoom (pedido do autor, 24/12/2026): o jogo fica com ZOOM_ALTURA px de altura na tela, ou mais se a tela normal já for maior;
+  // a câmera corta os lados para caber na largura livre (visão de 240 a 320 px). Nunca passa da área livre, acima dos controles.
+  const kNormal = Math.min(livreW / TELA_W, livreH / TELA_H);
+  const kZoom = Math.max(kNormal, Math.min(ZOOM_ALTURA / TELA_H, livreH / TELA_H));
+  const vw = zoom ? Math.max(ZOOM_MIN, Math.min(TELA_W, 2 * Math.floor(livreW / kZoom / 2))) : TELA_W;
+  let k = Math.min(zoom ? kZoom : Infinity, livreW / vw, livreH / TELA_H);
   const inteiro = Math.floor(k * dpr);
   if (inteiro >= 1 && inteiro / (k * dpr) > 0.92) k = inteiro / dpr;   // perto da escala inteira, fica com ela: pixels iguais
   k = Math.max(0.5, k);

@@ -136,6 +136,7 @@ export function rotulosCenario(est) {
       }
     }
     lista.push({ texto: nome, x: (xmin + xmax + 1) / 2 * T, y: ymin * T, cenario: true });
+    if (b === B.PRATELEIRA) lista.push({ texto: "livros e enfeites", x: (xmin + xmax + 1) / 2 * T, y: ymin * T - 10, decoracao: true });   // pintados sobre a tábua, sem colisão
   }
   return lista;
 }

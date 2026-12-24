@@ -9,9 +9,9 @@ export const DECOR = {
   D3: [["vitral", 380, 50]], E3: [["rolo", 60, 28], ["esfera", 540, 118]], G2: [["rolo", 330, 26], ["esfera", 200, 118]], E2: [["crocodilo", 380, 22]], D2: [["vitral", 130, 56], ["selo", 320, 214]],
   C2: [["rolo", 150, 24]], D1: [["selo", 220, 214], ["esfera", 560, 118], ["rolo", 70, 26]], E1: [["vitral", 210, 60], ["vitral", 440, 60]],
 };
-// nomes para a opção 4 do debug; x = meio, y = topo, em pixels do mundo
+// nomes para a opção 4 do debug; x = meio, y = meio da peça, em pixels do mundo
 const NOME_ORN = { rolo: "rolo pintado", vitral: "vitral do pavão", crocodilo: "crocodilo empalhado", esfera: "esfera armilar", selo: "selo do ouroboros" };
-const ALTURA_ORN = { selo: 0 };
+const ALTURA_ORN = { rolo: 84, vitral: 52, crocodilo: 25, esfera: 46, selo: 12 };   // rótulo no meio da peça
 export function decoracoes(est) {
   const nomeVitral = { n: "nigredo", a: "albedo", r: "rubedo" };
   return Object.entries(DECOR).flatMap(([id, ls]) => { const o = origem(id); return ls.map(([n, x, y]) => ({

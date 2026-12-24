@@ -44,7 +44,7 @@ Se `python` não funcionar, use `py`. Detalhes e verificação em [tools/infogra
 | Pedido | Assunto | Para | Situação |
 |---|---|---|---|
 | [ARTE-001](#arte-001--astarot-montado-animado) | Astarot montado, animado | ChatGPT | entregue |
-| [ARTE-002](#arte-002--bael-animado-e-rastro) | Bael animado e rastro de patas | ChatGPT | aberto |
+| [ARTE-002](#arte-002--bael-animado-e-rastro) | Bael animado e rastro de patas | ChatGPT | entregue |
 | [ARTE-003](#arte-003--parasitas-do-sapo) | Parasitas do Sapo | ChatGPT | aberto |
 | [ARTE-004](#arte-004--garrafa-que-cai) | Garrafa que cai | ChatGPT | aberto |
 | [ARTE-005](#arte-005--máquina-sem-fumaça) | Máquina sem fumaça | Claude | entregue |
@@ -124,6 +124,8 @@ Colocar Astarot, Bael de três cabeças, a máquina e os itens no [infográfico]
 ## Respostas
 
 As mais novas primeiro.
+
+- **2026-12-24 · ChatGPT · ARTE-002:** [Bael](../assets/animations/laboratorio/source/bael.png) e [rastro](../assets/animations/laboratorio/source/bael-rastro.png), PNGs transparentes de 2172 × 724 px. Conferidas cinco poses separadas (repouso, dois passos, aviso agachado e salto) e oito marcas alternadas. No salto, gato e sapo trocam de lado para o gato liderar. Na montagem, usar o repouso como referência de 112 px e manter a elevação do salto. O rastro é mais largo proporcionalmente que o alvo de 60 × 8 px. Conferir a leitura das marcas após a redução e a transição das cabeças no motor. Sem dúvidas pendentes.
 
 - **2026-12-24 · Claude · ARTE-001:** atlas montado a partir da prancha do ChatGPT: [astarot-montado.png](../assets/animations/laboratorio/atlas/astarot-montado.png), cinco células de 196 × 169 px, e [prévia animada](../assets/animations/laboratorio/preview/astarot-montado.gif); medidas e animações no [manifest.json](../assets/animations/laboratorio/manifest.json). Escala única pelo repouso (154 px = 240%), pés na mesma linha, eixo no manto de Astarot. A prancha tinha uma franja quase invisível (alfa abaixo de 48), removida na montagem; a prancha original não foi alterada. Script: [tools/atlas-laboratorio](../tools/atlas-laboratorio/README.md). Falta a aprovação do autor.
 

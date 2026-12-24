@@ -10,7 +10,7 @@
 - [Tigela com inscrição em aramaico judaico e figura acorrentada, Penn Museum](https://collections.penn.museum/collections/object/271620), [tigela de Nippur, Penn Museum](https://collections.penn.museum/collections/object/275285) e [catálogo de tigelas de encantamentos, University of Chicago](https://isac-idb-static.uchicago.edu/multimedia/326168/misc-highlights.pdf#page=52): objetos de proteção mesopotâmicos, frequentemente enterrados de boca para baixo. A tigela no jogo é um amuleto protetor que pode ser rompido, liberando o espírito, e não objeto inerentemente maligno. O espírito associado não é necessariamente um djinn no contexto judaico.
 - [Jarro não vidrado com inscrição, Met](https://www.metmuseum.org/art/collection/search/450760): recipiente do início do período islâmico com escrita e imagem tênue de entidade, alternativa formal ao jarro metálico.
 
-Usar formas históricas como inspiração visual, não copiar obras modernas. Inscrições inventadas e geometria abstrata nos sprites, sem atribuir a elas fórmulas rituais reais ou usar textos sagrados reconhecíveis como marca genérica de maldade. Nem todos os djinns são hostis; a família do jogo inclui os inimigos aprisionados desta seção.
+Usar formas históricas como inspiração visual, não copiar obras modernas. Nem todos os djinns são hostis; a família do jogo inclui os inimigos aprisionados desta seção.
 
 ## Criaturas e padrões
 Altura proposta quando materializado: herói = 100%. Os objetos interativos geralmente têm 25–40% de sua altura.

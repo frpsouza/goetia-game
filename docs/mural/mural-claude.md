@@ -163,7 +163,7 @@ O protótipo fica em `prototipos/laboratorio/`: JavaScript puro, sem bibliotecas
 ### TAREFA-002 — Textos do protótipo
 
 - **Arquivo do ChatGPT:** `prototipos/laboratorio/dados/textos.json`, um objeto de chave para texto, em português.
-- Frases curtas, de até 60 caracteres, mostradas no rodapé da tela. Nada de fórmulas rituais reais nem textos sagrados ([djinns e receptáculos](../levels/djinns-receptaculos.md#referências)).
+- Frases curtas, de até 60 caracteres, mostradas no rodapé da tela.
 - **Chaves:**
   - `dica.mover`, `dica.saltar`, `dica.atacar`, `dica.subir` (passagem vertical: seta para cima ou para baixo);
   - `porta.D4-C4` (máquina fria), `porta.G5-G4` (Sapo vivo), `porta.G3-G2` (Bael vivo), `porta.D2-D1` (falta o anel), `porta.arena`, `porta.saida`;
@@ -206,6 +206,8 @@ Quando o Claude marcar aqui que o protótipo está pronto para revisão, jogar d
 ## Respostas do Claude
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
+
+- **2026-12-24 · Claude:** pedido direto de Francis — removida a frase de [djinns e receptáculos](../levels/djinns-receptaculos.md#referências) que pedia inscrições inventadas e proibia textos sagrados reconhecíveis nos sprites: o autor não pediu essa regra. Removida também da TAREFA-002. Com isso, a dúvida que levantei sobre a estrela de seis pontas do candil (ARTE-008) deixa de existir: o candil fica como está.
 
 - **2026-12-24 · Claude · ARTE-009 e TAREFA-001:** [efeitos](../../assets/animations/laboratorio/atlas/efeitos.png) montados, uma faixa por efeito, e já no protótipo: selo do herói, faísca de acerto (nova no jogo), brasa do djinn do fogo, redemoinho do djinn do vento, nuvem e poça de veneno. As linhas da prancha se encostam na vertical (a estrela maior, as bolhas da nuvem), então o script corta nos vales de cobertura medidos e confere cada corte. Medidas pelo maior quadro: o redemoinho ficou com 61 × 52 px por célula, mais largo que os 32 px do pedido, para manter a proporção do desenho. Conferido numa [vitrine](../../prototipos/laboratorio/testes/vitrine.html) que mostra todos os efeitos de uma vez. Sons do ChatGPT conferidos: a interface bate com o pedido, roda muda em Node e os 23 sons que o jogo pede existem; o protótipo os carrega sozinho. Falta escutar no navegador. `som.js`, `sons.html` e a prancha de efeitos são do ChatGPT e ficam para o commit dele: **até ele publicar, o site do GitHub roda sem som.**
 

@@ -12,6 +12,7 @@ Atlas montados para o jogo a partir das artes de [sprites/laboratorio](../../spr
 | [diabo-solto.png](atlas/diabo-solto.png) ([prévia](preview/diabo-solto.gif)) | 5 de 54 × 50 px | ARTE-004: repouso, dois tempos de voo, aviso e ataque sem fumaça. Repouso com 29 px, proposta pelo bestiário |
 | [corvo.png](atlas/corvo.png) ([prévia](preview/corvo.gif)) | 5 de 68 × 68 px | ARTE-003: pousado, asas para cima, asas para baixo, aviso e mergulho. 32 px (50%); a célula tem espaço abaixo dos pés para as asas |
 | [larva.png](atlas/larva.png) ([prévia](preview/larva.gif)) | 5 de 52 × 47 px | ARTE-003: repouso, dois tempos do rastejo, aviso encolhida e salto. 19 px (30%) |
+| [abramelin.png](atlas/abramelin.png) ([prévia](preview/abramelin.gif)) | 8 de 52 × 70 px | ARTE-006: repouso, três tempos de corrida, salto, queda, ataque e dano. 64 px (100%, a referência) |
 
 As pranchas novas do ChatGPT entram em `source/`; os atlas são montados pelo Claude. Ver o [mural](../../../docs/mural.md).
 

@@ -1,5 +1,5 @@
 """Monta os atlas das criaturas pequenas do laboratório a partir das pranchas do ChatGPT:
-garrafa que cai e diabo solto (ARTE-004), corvo e larva do Sapo (ARTE-003).
+garrafa que cai e diabo solto (ARTE-004), corvo e larva do Sapo (ARTE-003) e Abramelin (ARTE-006).
 
 Uso, na pasta do repositório:
     python tools/atlas-laboratorio/montar_pequenos.py
@@ -9,6 +9,7 @@ Grava atlas/<id>.png e preview/<id>.gif e atualiza os itens no manifest.json.
 """
 import json
 import sys
+from collections import deque
 from pathlib import Path
 from PIL import Image
 
@@ -66,7 +67,67 @@ ITENS = [
         },
         "nota": "Altura de 19 px (30%) no repouso, proposta do pedido. O salto mantém a elevação da prancha.",
     },
+    {
+        "id": "abramelin", "pedido": "ARTE-006", "nome": "Abramelin, herói", "fonte": "abramelin.png",
+        "altura": 64, "contorno": True,
+        "poses": ["idle", "run-a", "run-b", "run-c", "jump", "fall", "attack", "hurt"],
+        "animacoes": {
+            "idle": ([0], [400], True),
+            "run": ([1, 2, 3, 2], [100, 100, 100, 100], True),
+            "jump": ([4], [200], True),
+            "fall": ([5], [200], True),
+            "attack": ([6, 0], [200, 150], False),
+            "hurt": ([7, 0], [300, 150], False),
+        },
+        "nota": ("Altura de 64 px no repouso: é a referência de todas as escalas. Poses separadas pelo contorno, não por colunas, "
+                 "porque queda e ataque se sobrepõem na prancha. Salto e queda mantêm a elevação da prancha. Ataque sem o selo "
+                 "(efeito da ARTE-009)."),
+    },
 ]
+
+
+def poses_por_contorno(im, n):
+    """Separa as poses por regiões ligadas do alfa; pedaços pequenos vão para a pose mais próxima."""
+    w, h = im.size
+    a = im.getchannel("A").load()
+    rotulo = [[0] * w for _ in range(h)]
+    regioes = []
+    for y0 in range(h):
+        for x0 in range(w):
+            if not a[x0, y0] or rotulo[y0][x0]:
+                continue
+            idx = len(regioes) + 1
+            rotulo[y0][x0] = idx
+            fila, px = deque([(x0, y0)]), []
+            while fila:
+                x, y = fila.popleft(); px.append((x, y))
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h and a[nx, ny] and not rotulo[ny][nx]:
+                        rotulo[ny][nx] = idx; fila.append((nx, ny))
+            xs = [p[0] for p in px]; ys = [p[1] for p in px]
+            regioes.append({"px": px, "bbox": (min(xs), min(ys), max(xs) + 1, max(ys) + 1), "n": len(px)})
+    grandes = sorted([r for r in regioes if r["n"] > 3000], key=lambda r: r["bbox"][0])
+    if len(grandes) != n:
+        raise SystemExit(f"Esperava {n} poses e achei {len(grandes)} regiões grandes")
+    grupos = [[g] for g in grandes]
+    for r in regioes:
+        if r["n"] > 3000:
+            continue
+        cx = (r["bbox"][0] + r["bbox"][2]) / 2
+        i = min(range(n), key=lambda k: abs(cx - (grandes[k]["bbox"][0] + grandes[k]["bbox"][2]) / 2))
+        grupos[i].append(r)
+    cortes = []
+    for g in grupos:
+        x0 = min(r["bbox"][0] for r in g); y0 = min(r["bbox"][1] for r in g)
+        x1 = max(r["bbox"][2] for r in g); y1 = max(r["bbox"][3] for r in g)
+        pose = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+        src, dst = im.load(), pose.load()
+        for r in g:
+            for x, y in r["px"]:
+                dst[x - x0, y - y0] = src[x, y]
+        cortes.append((pose, y1))
+    return cortes
 
 
 def poses_da_prancha(im, n, juntar=JUNTAR):
@@ -94,10 +155,13 @@ def poses_da_prancha(im, n, juntar=JUNTAR):
 def montar(cfg):
     fonte = limpar(Image.open(PASTA / "source" / cfg["fonte"]).convert("RGBA"))
     cortes = []
-    for x0, x1 in poses_da_prancha(fonte, len(cfg["poses"]), cfg.get("juntar", JUNTAR)):
-        faixa = fonte.crop((x0, 0, x1, fonte.height))
-        bx0, by0, bx1, by1 = faixa.getbbox()
-        cortes.append((faixa.crop((bx0, by0, bx1, by1)), by1))
+    if cfg.get("contorno"):
+        cortes = poses_por_contorno(fonte, len(cfg["poses"]))
+    else:
+        for x0, x1 in poses_da_prancha(fonte, len(cfg["poses"]), cfg.get("juntar", JUNTAR)):
+            faixa = fonte.crop((x0, 0, x1, fonte.height))
+            bx0, by0, bx1, by1 = faixa.getbbox()
+            cortes.append((faixa.crop((bx0, by0, bx1, by1)), by1))
     chao = cortes[0][1]                                 # o chão é a base do repouso
     escala = cfg["altura"] / cortes[0][0].height
     nomes = list(cfg["poses"])
@@ -133,7 +197,7 @@ def montar(cfg):
     zoom = 4
     quadros, tempos = [], []
     for nome, (fr, ms, _) in cfg["animacoes"].items():
-        repete = 3 if len(fr) <= 2 and nome in ("movement", "aviso") else 1
+        repete = 3 if (len(fr) <= 2 and nome in ("movement", "aviso")) or nome == "run" else 1
         for _ in range(repete):
             for f, d in zip(fr, ms):
                 c = Image.new("RGBA", (fw, fh), PAPEL)

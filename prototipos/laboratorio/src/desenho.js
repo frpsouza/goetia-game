@@ -27,7 +27,7 @@ const SOLTAS = {
 const ATLAS = {
   garrafa: [ATLAS_LAB, "garrafa"], "diabo-solto": [ATLAS_LAB, "diabo-solto"], bael: [ATLAS_LAB, "bael"], "bael-rastro": [ATLAS_LAB, "bael-rastro"],
   astarot: [ATLAS_LAB, "astarot-montado"], maquina: [ATLAS_LAB, "maquina"], corvo: [ATLAS_LAB, "corvo"],
-  sapo: [ATLAS_NOVAS, "sapo-do-nigredo"], homunculo: [ATLAS_NOVAS, "homunculo"],
+  heroi: [ATLAS_LAB, "abramelin"], sapo: [ATLAS_NOVAS, "sapo-do-nigredo"], homunculo: [ATLAS_NOVAS, "homunculo"],
 };
 
 function carregar(url) {
@@ -283,12 +283,20 @@ export function criarDesenho(cx, rec) {
     const h = est.heroi;
     if (h.morto) { cx.globalAlpha = Math.max(0, h.tMorte / 1.5); }
     else if (h.inv > 0 && Math.floor(est.t * 20) % 2) cx.globalAlpha = 0.35;
-    const im = rec.img.heroi, x = h.x + h.w / 2, y = h.y + h.h;
-    const passo = h.chao && Math.abs(h.vx) > 20 ? Math.abs(Math.sin(est.t * 14)) * 2 : 0;
-    if (im) {
-      cx.save(); cx.translate(Math.round(x), Math.round(y - passo));
-      const esc = h.h / 64; cx.scale(h.olhar * esc * (h.tAtaque > 0 ? 1.05 : 1), esc);
-      if (!h.chao) cx.rotate(Math.max(-0.12, Math.min(0.12, h.vy / 3000)));
+    const x = h.x + h.w / 2, y = h.y + h.h, esc = h.h / 64;
+    const corre = ["run-a", "run-b", "run-c", "run-b"][Math.floor(est.t * 10) % 4];
+    const pose = h.inv > est.aj.heroi.invencivel_s - 0.35 ? "hurt" : h.tAtaque > 0 ? "attack"
+      : !h.chao ? (h.vy < 0 ? "jump" : "fall") : Math.abs(h.vx) > 20 ? corre : "idle";
+    const a = rec.atlas.heroi, im = rec.img.heroi;
+    if (a) {
+      cx.save(); cx.translate(Math.round(x), Math.round(y));
+      cx.scale(h.olhar > 0 ? -esc : esc, esc);
+      const i = Math.max(0, a.frames.indexOf(pose));
+      cx.drawImage(a.img, i * a.fw, 0, a.fw, a.fh, -a.ox, -a.oy, a.fw, a.fh);
+      cx.restore();
+    } else if (im) {
+      cx.save(); cx.translate(Math.round(x), Math.round(y));
+      cx.scale(h.olhar * esc, esc);
       cx.drawImage(im, -Math.round(im.width / 2), -im.height);
       cx.restore();
     } else caixa("#f3e6c8", h.x, h.y, h.w, h.h);

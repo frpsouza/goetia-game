@@ -6,7 +6,7 @@ Scripts que transformam as pranchas do ChatGPT (`assets/animations/laboratorio/s
 |---|---|---|
 | `montar_astarot.py` | ARTE-001 | `atlas/astarot-montado.png`, 5 células de 196 × 169 px |
 | `montar_bael.py` | ARTE-002 | `atlas/bael.png`, 5 células de 160 × 118 px, e `atlas/bael-rastro.png`, 95 × 8 px |
-| `montar_pequenos.py` | ARTE-003 e ARTE-004 | `atlas/garrafa.png`, `diabo-solto.png`, `corvo.png` e `larva.png` |
+| `montar_pequenos.py` | ARTE-003, ARTE-004 e ARTE-006 | `atlas/garrafa.png`, `diabo-solto.png`, `corvo.png`, `larva.png` e `abramelin.png` (este separado por contorno) |
 
 Uso, na pasta do repositório (precisa de Pillow: `pip install pillow`):
 

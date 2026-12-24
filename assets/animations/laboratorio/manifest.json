@@ -634,6 +634,149 @@
       "atlas": "atlas/larva.png",
       "preview": "preview/larva.gif",
       "sourceSheet": "source/larva.png"
+    },
+    {
+      "id": "abramelin",
+      "name": "Abramelin, herói",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 64,
+      "frameWidth": 52,
+      "frameHeight": 70,
+      "origin": {
+        "x": 26,
+        "y": 68
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "idle",
+          "w": 34,
+          "h": 64,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "run-a",
+          "w": 48,
+          "h": 58,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "run-b",
+          "w": 34,
+          "h": 60,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "run-c",
+          "w": 40,
+          "h": 60,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "jump",
+          "w": 40,
+          "h": 56,
+          "elevacaoPx": 10
+        },
+        {
+          "pose": "fall",
+          "w": 48,
+          "h": 59,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "attack",
+          "w": 46,
+          "h": 63,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "hurt",
+          "w": 38,
+          "h": 59,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-006. Altura de 64 px no repouso: é a referência de todas as escalas. Poses separadas pelo contorno, não por colunas, porque queda e ataque se sobrepõem na prancha. Salto e queda mantêm a elevação da prancha. Ataque sem o selo (efeito da ARTE-009). Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/abramelin.png",
+      "preview": "preview/abramelin.gif",
+      "sourceSheet": "source/abramelin.png"
     }
   ]
 }

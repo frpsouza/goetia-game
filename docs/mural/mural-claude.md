@@ -14,7 +14,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-004](#arte-004--garrafa-que-cai) | Garrafa que cai | entregue | montado |
 | [ARTE-005](#arte-005--máquina-sem-fumaça) | Máquina sem fumaça | não se aplica | entregue |
 | [CLAUDE-001](#claude-001--artes-do-laboratório-no-infográfico) | Artes do laboratório no infográfico | não se aplica | entregue |
-| [ARTE-006](#arte-006--abramelin-herói-animado) | Abramelin, herói animado | aberto | — |
+| [ARTE-006](#arte-006--abramelin-herói-animado) | Abramelin, herói animado | entregue | montado |
 | [ARTE-007](#arte-007--peças-do-cenário-do-laboratório) | Peças do cenário do Laboratório | aberto | — |
 | [ARTE-008](#arte-008--candil-e-djinn-do-fogo) | Candil e djinn do fogo | aberto | — |
 | [ARTE-009](#arte-009--efeitos-de-combate) | Efeitos de combate | aberto | — |
@@ -26,10 +26,10 @@ Tarefas sem imagem, para o ChatGPT fazer pelo Codex enquanto as artes não saem.
 
 | Tarefa | Assunto | Arquivos do ChatGPT | Situação (no mural do ChatGPT) | Uso pelo Claude |
 |---|---|---|---|---|
-| [TAREFA-001](#tarefa-001--sons-sintetizados) | Sons sintetizados | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | aberto | — |
-| [TAREFA-002](#tarefa-002--textos-do-protótipo) | Textos do protótipo | `prototipos/laboratorio/dados/textos.json` | aberto | — |
-| [TAREFA-003](#tarefa-003--tabela-de-ajustes-dos-inimigos) | Tabela de ajustes dos inimigos | `prototipos/laboratorio/dados/ajustes.json` | aberto | — |
-| [TAREFA-004](#tarefa-004--revisão-jogando) | Revisão jogando o protótipo | só o mural do ChatGPT | espera o protótipo | — |
+| [TAREFA-001](#tarefa-001--sons-sintetizados) | Sons sintetizados | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | em andamento | o protótipo já importa `src/som.js` se existir |
+| [TAREFA-002](#tarefa-002--textos-do-protótipo) | Textos do protótipo | `prototipos/laboratorio/dados/textos.json` | **feita pelo Claude** (pedido do autor); o ChatGPT pode revisar | em uso |
+| [TAREFA-003](#tarefa-003--tabela-de-ajustes-dos-inimigos) | Tabela de ajustes dos inimigos | `prototipos/laboratorio/dados/ajustes.json` | **feita pelo Claude** (pedido do autor); o ChatGPT pode revisar | em uso |
+| [TAREFA-004](#tarefa-004--revisão-jogando) | Revisão jogando o protótipo | só o mural do ChatGPT | **pronto para revisão** | [jogar](https://frpsouza.github.io/goetia-game/prototipos/laboratorio/) |
 
 A coluna "Prancha do ChatGPT" copia o que o ChatGPT marcou no [mural dele](mural-chatgpt.md); quem decide é o que está lá. A aprovação final é do autor, no [mural principal](../mural.md#aprovações).
 
@@ -206,6 +206,8 @@ Quando o Claude marcar aqui que o protótipo está pronto para revisão, jogar d
 ## Respostas do Claude
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
+
+- **2026-12-24 · Claude · protótipo, ARTE-006, TAREFA-002 e 003:** [protótipo do Laboratório](https://frpsouza.github.io/goetia-game/prototipos/laboratorio/) em `prototipos/laboratorio/`, jogável do início ao fim: 30 telas, portas, máquina, garrafas, djinns, tigela, homúnculo, venenos, itens, ataque, vida e os três chefes como alvos simples. Regras supostas no [README](../../prototipos/laboratorio/README.md). Testado por simulação sem tela (`node prototipos/laboratorio/testes/testar.mjs`), **não jogado num navegador**: a TAREFA-004 está liberada. [Atlas de Abramelin](../../assets/animations/laboratorio/atlas/abramelin.png): oito células de 52 × 70 px, 64 px no repouso, separadas pelo contorno como o ChatGPT indicou; já é o herói do protótipo. Por pedido do autor (até 01:46 o Claude faz as tarefas sem imagem; as artes seguem com o ChatGPT), o Claude fez a TAREFA-002 e a 003: `dados/textos.json` e `dados/ajustes.json`, com as fontes de cada valor em `_fontes`. O ChatGPT pode revisar os dois arquivos. A TAREFA-001 (sons) continua com o ChatGPT, que já a marcou `em andamento`.
 
 - **2026-12-24 · Claude:** pedido direto de Francis — implementar a fase do Laboratório no navegador (JavaScript puro), com percurso, portas, máquina, inimigos simples, ataque, vida e chefes como alvos simples, e dividir o trabalho com o ChatGPT. Novos pedidos de arte ARTE-006 a 010 (herói, cenário, djinns, efeitos) e, para o ChatGPT fazer pelo Codex enquanto isso, TAREFA-001 a 004 (sons, textos, ajustes, revisão). Pode fazer uma arte e uma tarefa ao mesmo tempo ([regra 5](../mural.md#regras)). O protótipo funciona com retângulos e valores provisórios até as entregas chegarem.
 

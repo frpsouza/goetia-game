@@ -1,0 +1,86 @@
+{
+  "_fontes": {
+    "_quem": "Claude, por pedido do autor (TAREFA-003), em 24/12/2026. Propostas para teste, não decisões.",
+    "garrafa": "aviso 0,6–1,0 s e pausa 0,25–0,4 s antes do primeiro ataque: laboratorio-alquimico.md, Diabo na garrafa; usado o meio da faixa.",
+    "diabo": "perseguição breve e sopro com aviso distinto (mesmo documento); vida 2 por ser inimigo pequeno (45%).",
+    "djinns": "fogo: duas brasas em arco e recarga para atacar; vento: redemoinho curto que empurra; fumaça: reaparece em dois pontos e só é vulnerável materializado (djinns-receptaculos.md). Avisos de 0,6–0,7 s, iguais à garrafa.",
+    "espirito-tigela": "ondas concêntricas curtas e saltáveis; atacar entre ondas (djinns-receptaculos.md).",
+    "homunculo": "pulso que encolhe por alguns segundos (bestiary.md): 3 s.",
+    "veneno": "perda gradual, sem morte instantânea; poças e nuvens se dissipam (laboratorio-alquimico.md, Frascos venenosos). O protótipo nunca deixa o veneno baixar a vida de meio coração.",
+    "chefes": "vida sem número nos documentos; proposta crescente Sapo < Bael < Astarot, para lutas de cerca de 30 s, 45 s e 70 s com selos a cada 0,35 s.",
+    "heroi": "salto 148 px e corrida 170 px/s: medida da planta em docs/propostas/motor-e-resolucao.md."
+  },
+  "heroi": {
+    "vida": 6,
+    "dano_ataque": 1,
+    "recarga_ataque_s": 0.35,
+    "velocidade_selo": 360,
+    "alcance_selo": 260,
+    "invencivel_s": 1,
+    "salto": 148,
+    "corrida": 170
+  },
+  "garrafa": {
+    "raio_gatilho": 90,
+    "aviso_s": 0.8,
+    "dano_contato": 1,
+    "pausa_ruptura_s": 0.3
+  },
+  "diabo": {
+    "vida": 2,
+    "dano": 1,
+    "velocidade": 70,
+    "aviso_s": 0.5,
+    "recarga_s": 1.5
+  },
+  "djinn-fogo": {
+    "vida": 3,
+    "dano": 1,
+    "aviso_s": 0.7,
+    "recarga_s": 2,
+    "velocidade_brasa": 200
+  },
+  "djinn-vento": {
+    "vida": 3,
+    "empurrao": 260,
+    "aviso_s": 0.7,
+    "recarga_s": 2.5,
+    "duracao_s": 1
+  },
+  "djinn-fumaca": {
+    "vida": 3,
+    "dano": 1,
+    "aviso_s": 0.6,
+    "invisivel_s": 1.2
+  },
+  "espirito-tigela": {
+    "vida": 2,
+    "dano": 1,
+    "intervalo_ondas_s": 1.6
+  },
+  "homunculo": {
+    "vida": 2,
+    "dano": 1,
+    "aviso_s": 0.7,
+    "recarga_s": 2.5,
+    "encolhido_s": 3
+  },
+  "veneno": {
+    "dano_por_s": 0.5,
+    "envenenado_s": 4,
+    "poca_s": 3,
+    "nuvem_s": 4
+  },
+  "sapo": {
+    "vida": 12,
+    "dano": 1
+  },
+  "bael": {
+    "vida": 16,
+    "dano": 1
+  },
+  "astarot": {
+    "vida": 24,
+    "dano": 2
+  }
+}

@@ -74,7 +74,7 @@ async function iniciar() {
     if (noToque()) {
       const j = controles.arrumar(), msg = ui("mensagem").style;
       Object.assign(cv.style, { left: j.x + "px", top: j.y + "px", width: j.w + "px", height: j.h + "px" });
-      Object.assign(msg, { left: j.x + 8 + "px", right: "auto", width: j.w - 16 + "px", top: j.y + 14 * j.k + "px" });
+      Object.assign(msg, { left: j.x + 8 + "px", right: "auto", width: j.w - 16 + "px", top: (j.y >= 48 ? j.y - 42 : j.y + 14 * j.k) + "px" });   // com espaço, acima do jogo: não cobre o painel do debug
       return;
     }
     cv.style.left = cv.style.top = ""; ui("mensagem").removeAttribute("style");
@@ -99,14 +99,16 @@ async function iniciar() {
     ui("m-continuar").hidden = est.fimDeJogo;
     ui("m-recomecar").textContent = "Recomeçar a fase"; ui("m-recomecar").dataset.certeza = "";
     ui("m-cheia").hidden = !document.documentElement.requestFullscreen;   // o iPhone não oferece tela cheia a páginas
-    ui("m-debug").textContent = debug.ativo ? "Desligar o modo debug" : "Modo debug";
   }
   // clique ou toque no painel e nas setas do modo debug, convertido para a tela de 320 × 240
   const clicarNaTela = (px, py) => {
     const r = cv.getBoundingClientRect();
     return !!cliqueDebug(est, (px - r.left) * TELA_W / r.width, (py - r.top) * TELA_H / r.height, prepararAte);
   };
-  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true) });
+  const mostrarDebug = () => ui("b-debug").setAttribute("aria-pressed", debug.ativo);
+  const alternarDebug = () => { debug.ativo = !debug.ativo; mostrarDebug(); };   // tecla 0 ou o botão do celular
+  mostrarDebug();
+  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug });
   ui("m-continuar").addEventListener("click", () => pausar(false));
   ui("m-recomecar").addEventListener("click", e => {   // pede um segundo toque, para não perder a fase sem querer
     const b = e.currentTarget;
@@ -114,7 +116,6 @@ async function iniciar() {
     recomecar(); pausar(false);
   });
   ui("m-cheia").addEventListener("click", () => { telaCheia(); pausar(false); });
-  ui("m-debug").addEventListener("click", () => { debug.ativo = !debug.ativo; pausar(false); });
   const modoToque = v => { if (v === noToque()) return; document.body.classList.toggle("toque", v); est.toque = v; entrada.limpar(); ajustarEscala(); };
   addEventListener("pointerdown", e => { if (e.pointerType === "touch") modoToque(true); }, true);   // notebook com tela de toque
   addEventListener("resize", ajustarEscala); document.addEventListener("fullscreenchange", ajustarEscala); ajustarEscala();
@@ -129,7 +130,7 @@ async function iniciar() {
     if (e.code === "KeyR") { recomecar(); if (pausado) pausar(false); return; }
     if (e.code === "KeyP") { pausar(); return; }
     if (e.code === "KeyQ" && paleta) { usarPaleta = !usarPaleta; return; }
-    if (e.code === "Digit0" || e.code === "Numpad0") { debug.ativo = !debug.ativo; return; }
+    if (e.code === "Digit0" || e.code === "Numpad0") { alternarDebug(); return; }
     const op = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
     if (debug.ativo && op !== undefined) { alternar(est, op); return; }
     const k = mapa[e.code]; if (!k) return;

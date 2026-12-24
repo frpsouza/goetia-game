@@ -44,21 +44,21 @@ export function leiaute(w, h, dpr = 1) {
   const jw = Math.floor(TELA_W * k * dpr) / dpr, jh = Math.floor(TELA_H * k * dpr) / dpr;
   const x = Math.round((w - jw) / 2 * dpr) / dpr;
   const y = emPe ? Math.max(0, Math.round((h - 250 - jh) / 2 * dpr) / dpr) : Math.round((h - jh) / 2 * dpr) / dpr;
-  const pe = emPe ? 26 : 8;
+  const pe = emPe ? 26 : 8, yMini = emPe ? Math.min(y + jh + 32, h - 236) : 32;
   return {
     emPe, k, jogo: { x, y, w: jw, h: jh },
     base: { x: emPe ? Math.min(92, w * 0.24 - 6) : Math.max(74, Math.min(96, x / 2)), y: h - pe - 72 },
     ataque: { x: w - 136, y: h - pe - 50 },
     pulo: { x: w - 54, y: h - pe - 96 },
-    pausa: emPe ? { x: w - 32, y: Math.min(y + jh + 32, h - 236) } : { x: w - 32, y: 32 },
+    pausa: { x: w - 32, y: yMini }, debug: { x: 32, y: yMini },   // um em cada canto, longe um do outro
   };
 }
 
 // ---------- página ----------
-// opcoes: { entrada, gesto(), clicar(clientX, clientY) → true se o modo debug usou o toque, pausar() }
-export function ligarToque({ entrada, gesto, clicar, pausar }) {
+// opcoes: { entrada, gesto(), clicar(clientX, clientY) → true se o modo debug usou o toque, pausar(), debug() }
+export function ligarToque({ entrada, gesto, clicar, pausar, debug }) {
   const ui = id => document.getElementById(id);
-  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar");
+  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug");
   const botoes = { ataque: ui("b-ataque"), pulo: ui("b-pulo") };
   let lei = null, joy = null, dirs = {};
   const dedos = new Map();   // pointerId → botão que ele segura
@@ -118,6 +118,7 @@ export function ligarToque({ entrada, gesto, clicar, pausar }) {
   area.addEventListener("touchstart", e => { if (!e.target.closest("button")) e.preventDefault(); }, { passive: false });   // sem lupa, seleção nem zoom
   document.addEventListener("contextmenu", e => { if (document.body.classList.contains("toque")) e.preventDefault(); });
   bPausa.addEventListener("click", () => { gesto(); pausar(); });
+  bDebug.addEventListener("click", () => { gesto(); debug(); });
 
   return {
     // calcula o leiaute e devolve o retângulo do jogo, em px dentro de #controles
@@ -125,7 +126,7 @@ export function ligarToque({ entrada, gesto, clicar, pausar }) {
       const r = area.getBoundingClientRect();
       lei = leiaute(r.width, r.height, devicePixelRatio || 1);
       if (!joy) por(base, lei.base);
-      por(botoes.ataque, lei.ataque); por(botoes.pulo, lei.pulo); por(bPausa, lei.pausa);
+      por(botoes.ataque, lei.ataque); por(botoes.pulo, lei.pulo); por(bPausa, lei.pausa); por(bDebug, lei.debug);
       return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k };
     },
     largar() { soltarJoy(); for (const id of [...dedos.keys()]) segurar(id, null); entrada.limpar(); },

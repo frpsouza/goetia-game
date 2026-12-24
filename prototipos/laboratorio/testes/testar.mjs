@@ -423,5 +423,21 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   rodar(est, {}, 3); ok(!h.arma, "poder: acaba com o tempo"); h.recarga = 0; apertar(est, "ataque"); ok(est.tiros.some(t => t.tipo === "bola"), "poder: volta a bola de energia");
 }
 
+// salto para o lado a partir da escada
+{ const est = novo("A3"), h = est.heroi, m = est.mundo; est.entidades = []; let e = null;
+  const livre = (x, y) => ![0, 1, 2, 3].some(i => [-3, -2, -1, 0, 1, 2, 3].some(j => m.bloco(x + j, y - i) !== 0 && !(j === 0 && escadaB(m.bloco(x, y - i)))));
+  for (let y = 6; y < m.h / TB - 4 && !e; y++) for (let x = 5; x < m.w / TB - 5 && !e; x++)
+    if ([0, 1, 2, 3].every(i => escadaB(m.bloco(x, y - i))) && livre(x, y)) e = { x, y };
+  ok(e, "escada: há um trecho com espaço dos dois lados para testar o salto");
+  if (e) for (const d of [-1, 1]) for (const cima of [false, true]) {
+    Object.assign(h, { x: e.x * TB + (TB - h.w) / 2, y: e.y * TB - h.h + 8, rx: 0, ry: 0, vx: 0, vy: 0, chao: false, escada: true, tEscada: 0, inv: 0, bufferSalto: 0 });
+    const x0 = h.x, y0 = h.y, t = { cima, esq: d < 0, dir: d > 0 }; let topo = y0;
+    passo(est, { ...t, pulo: true }); for (let i = 0; i < 24; i++) { passo(est, t); topo = Math.min(topo, h.y); }
+    ok(!h.escada && (h.x - x0) * d > 12 && topo < y0 - 15 && h.olhar === d, `escada: salta para ${d < 0 ? "a esquerda" : "a direita"}${cima ? " mesmo com ↑ apertado" : ""}`);
+  }
+  if (e) { Object.assign(h, { x: e.x * TB + (TB - h.w) / 2, y: e.y * TB - h.h + 8, vx: 0, vy: 0, chao: false, escada: true, tEscada: 0 }); const y0 = h.y;
+    passo(est, { pulo: true }); rodar(est, {}, 0.1); ok(!h.escada && h.vx === 0 && h.y > y0, "escada: Salto sem lado solta e cai"); }
+}
+
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

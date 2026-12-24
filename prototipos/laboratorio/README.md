@@ -10,11 +10,11 @@ Depois de mudar código, dados ou artes, gerar de novo o `jogar.html` com `node 
 
 ## Controles
 
-**Teclado:** ← → andar · ↓ abaixar · Z saltar · X **ação** · ↑ ↓ escadas e estantes · ↓ + salto desce da plataforma fina · F ou Alt+Enter tela cheia · P pausa · Q liga e desliga a paleta · R recomeça. Ctrl, Shift e Alt não fazem nada no jogo (com eles apertados, as teclas ficam para o navegador).
+**Teclado:** ← → andar · ↓ abaixar · Z saltar · X **ação** · ↑ ↓ escadas e estantes · ← ou → + salto na escada salta para o lado · ↓ + salto desce da plataforma fina · F ou Alt+Enter tela cheia · P pausa · Q liga e desliga a paleta · R recomeça. Ctrl, Shift e Alt não fazem nada no jogo (com eles apertados, as teclas ficam para o navegador).
 
 **Frascos de poder** (encostar para pegar; um de cada vez, com o tempo no alto da tela): **Fogo de enxofre**, 30 s, tiro em parábola que explode e fere em volta; **Quintessência**, 15 s, arcos de energia que avançam, crescem na vertical, atravessam os inimigos e apagam os tiros deles. A Essência de Marte dobra o dano de todos. Letras `i` e `q` em `dados/telas.json`; números em `src/ajustes.js`. Para testar: `?arma=enxofre`, `?arma=quintessencia` ou `?arma=veneno`.
 
-**Celular:** joystick à esquerda e botões **Ação** e **Salto** à direita, na parte de baixo da tela, em pé ou deitado (deitado o jogo fica maior). O joystick nasce onde o polegar pousa, na metade esquerda, e acompanha o dedo; na metade direita, vale o botão mais perto do toque. Para baixo agacha, para cima e para baixo sobe e desce escadas, baixo + Salto desce da plataforma fina. O botão de pausa abre o menu: continuar, recomeçar, tela cheia (o iPhone não oferece a páginas; lá, use “Adicionar à Tela de Início”). O botão da seta em círculo, ao lado da pausa, reinicia a fase com dois toques seguidos (a tecla R). O botão do inseto, do lado do joystick, liga e desliga o modo debug (a tecla 0); com ele ligado, as quatro opções aparecem como botões embaixo, junto dos controles, e o painel de dentro do jogo dá lugar a um minimapa maior. As setas e o minimapa respondem ao toque. O jogo pausa sozinho ao sair da página. Em notebook com tela de toque, os controles aparecem ao tocar e somem ao usar o teclado. `?toque` mostra os controles no computador.
+**Celular:** joystick à esquerda e botões **Ação** e **Salto** à direita, na parte de baixo da tela, em pé ou deitado (deitado o jogo fica maior). O joystick nasce onde o polegar pousa, na metade esquerda, e acompanha o dedo; na metade direita, vale o botão mais perto do toque. Para baixo agacha, para cima e para baixo sobe e desce escadas, esquerda ou direita + Salto na escada salta para o lado, baixo + Salto desce da plataforma fina. O botão de pausa abre o menu: continuar, recomeçar, tela cheia (o iPhone não oferece a páginas; lá, use “Adicionar à Tela de Início”). O botão da seta em círculo, ao lado da pausa, reinicia a fase com dois toques seguidos (a tecla R). O botão do inseto, do lado do joystick, liga e desliga o modo debug (a tecla 0); com ele ligado, as quatro opções aparecem como botões embaixo, junto dos controles, e o painel de dentro do jogo dá lugar a um minimapa maior. As setas e o minimapa respondem ao toque. O jogo pausa sozinho ao sair da página. Em notebook com tela de toque, os controles aparecem ao tocar e somem ao usar o teclado. `?toque` mostra os controles no computador.
 
 O **salto** tem arco fixo. Não há salto duplo. Logo depois de sair da ponta de uma plataforma ainda dá para saltar do chão (coyote time, 0,1 s), e o salto apertado pouco antes de pousar sai no pouso. Valores em `dados/ajustes.json` (`heroi`).
 
@@ -28,7 +28,7 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 
 Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 ligadas. Para escolher outras opções, escreva os números: `?debug=24` liga só a 2 e a 4.
 
-**Outros heróis (ARTE-018):** `?heroi=` troca o herói desenhado: `maria`, `al-razi`, `anselmo`, `dee`, `paracelso`, `agripa`, `flamel` ou `llull` (o padrão é `abramelin`). Só a aparência muda. A escolha oficial de herói ainda é decisão do autor. Os parâmetros se combinam: `jogar.html?heroi=maria&sala=A5&debug`.
+**Outros heróis (ARTE-018):** `?heroi=` troca o herói desenhado: `abramelin`, `maria`, `al-razi`, `dee`, `paracelso`, `agripa`, `flamel` ou `llull` (o padrão é `anselmo`, escolha do autor). Só a aparência muda. Os parâmetros se combinam: `jogar.html?heroi=maria&sala=A5&debug`.
 
 ## Decisões do autor (24/12/2026)
 

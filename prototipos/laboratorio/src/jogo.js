@@ -270,7 +270,8 @@ function fisica(est, ent, apertou, dt) {
   const escadaEm = (yy) => escadaB(m.bloco(colMeio, Math.floor(yy / T)));
 
   // escada: ↑ ou ↓ com o meio do corpo sobre ela
-  if (!h.escada && (ent.cima || ent.baixo) && h.inv < a.invencivel_s - 0.3) {
+  h.tEscada = Math.max(0, (h.tEscada || 0) - dt);   // depois de saltar da escada, não a agarra de novo na mesma hora
+  if (!h.escada && !h.tEscada && (ent.cima || ent.baixo) && h.inv < a.invencivel_s - 0.3) {
     const pegar = ent.cima ? escadaEm(h.y + h.h - 4) || escadaEm(h.y + 4) : h.chao && escadaEm(h.y + h.h + 2);
     if (pegar) {
       h.escada = true; h.vx = 0; h.vy = 0; h.agachado = false; mudarAltura(est, alturaAtual(h));
@@ -282,7 +283,12 @@ function fisica(est, ent, apertou, dt) {
     h.chao = false; h.sobre = null;
     if (dir) h.olhar = dir;
     const vy = (ent.cima ? -1 : 0) + (ent.baixo ? 1 : 0);
-    if (apertou("pulo")) { h.escada = false; h.vy = 0; h.coiote = 0; }
+    if (apertou("pulo")) {
+      h.escada = false; h.vy = 0; h.coiote = 0; h.bufferSalto = 0; h.ry = 0;
+      // com ← ou →, salta para o lado com o arco normal; sem lado (ou com ↓), solta e cai
+      if (dir && !ent.baixo) { h.vx = dir * corrida; h.vy = -v0; h.tEscada = 0.3; som(est, "pulo"); }
+      return;
+    }
     else {
       h.ry += vy * SUBIDA_ESCADA * dt; let n = Math.round(h.ry); h.ry -= n;
       while (n) {

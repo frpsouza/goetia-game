@@ -3,7 +3,7 @@
 import { criarJogo, passo, prepararAte, PASSO } from "./jogo.js";
 import { TELA_W, TELA_H } from "./mundo.js";
 import { juntarTextos } from "./ajustes.js";
-import { carregarRecursos, criarDesenho, HEROIS } from "./desenho.js";
+import { carregarRecursos, criarDesenho, HEROIS, HEROI_PADRAO } from "./desenho.js";
 import { criarTeclas, ligarToque } from "./toque.js";
 import { novoDebug, alternar, cliqueDebug, OPCOES } from "./depurar.js";
 
@@ -37,7 +37,7 @@ function aplicarPaleta(cx, p) {
   cx.putImageData(img, 0, 0);
 }
 
-const heroiPedido = HEROIS[new URLSearchParams(location.search).get("heroi")] ? new URLSearchParams(location.search).get("heroi") : "abramelin";   // ?heroi=maria
+const heroiPedido = HEROIS[new URLSearchParams(location.search).get("heroi")] ? new URLSearchParams(location.search).get("heroi") : HEROI_PADRAO;   // ?heroi=maria
 
 async function iniciar() {
   const [planta, telas, ajustes, textosExt, paletaDados, rec] = await Promise.all([

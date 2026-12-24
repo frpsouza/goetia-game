@@ -35,7 +35,7 @@ function preparar(etapa) {
   return est;
 }
 
-const CAMPOS = ["x", "y", "rx", "ry", "w", "h", "vx", "vy", "chao", "olhar", "escada", "agachado", "inv", "atravessar", "sobre", "vida", "tAtaque", "recarga"];
+const CAMPOS = ["x", "y", "rx", "ry", "w", "h", "vx", "vy", "chao", "olhar", "escada", "agachado", "inv", "atravessar", "sobre", "vida", "tAtaque", "recarga", "tEscada"];
 function foto(est) {
   const h = est.heroi, f = {};
   for (const k of CAMPOS) f[k] = h[k];
@@ -74,6 +74,9 @@ function explorar(etapa) {
       parar: i => i > 2 && h.chao })),
     { n: "sobe", teclas: () => ({ cima: true }), max: 600, parar: i => i > 2 && h.chao },
     { n: "desce", teclas: () => ({ baixo: true }), max: 600, parar: i => i > 2 && h.chao && !h.escada },
+    // salto para o lado no meio da escada, em quatro alturas
+    ...[-1, 1].flatMap(d => [40, 90, 140, 190].map(n => ({ n: "salta da escada", max: 480, parar: i => i > n + 2 && h.chao || i === n - 1 && !h.escada && h.chao,
+      teclas: i => i < n ? { cima: true } : { pulo: i === n, esq: d < 0 && i === n, dir: d > 0 && i === n } }))),
     { n: "atravessa", teclas: i => ({ baixo: true, pulo: i === 4 }), max: 480, parar: i => i > 8 && h.chao },
   ];
   while (fila.length) {

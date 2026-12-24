@@ -8,6 +8,10 @@ Atlas montados para o jogo a partir das artes de [sprites/laboratorio](../../spr
 | [astarot-montado.png](atlas/astarot-montado.png) ([prévia](preview/astarot-montado.gif)) | 5 de 196 × 169 px | ARTE-001: repouso, dois passos, aviso e ataque. Repouso com 154 px (240%), mesma escala nas cinco poses, pés na linha da origem (95, 167). Montado por [tools/atlas-laboratorio](../../../tools/atlas-laboratorio/README.md) |
 | [bael.png](atlas/bael.png) ([prévia](preview/bael.gif)) | 5 de 160 × 118 px | ARTE-002: repouso, dois passos, aviso agachado e salto com o gato à frente. Repouso com 112 px (175%), origem (80, 116). O salto mantém a pequena elevação da prancha (5 px) |
 | [bael-rastro.png](atlas/bael-rastro.png) | 1 de 95 × 8 px | ARTE-002: trilha de oito marcas alternadas, decalque no piso revelado pelo vapor |
+| [garrafa.png](atlas/garrafa.png) ([prévia](preview/garrafa.gif)) | 7 de 33 × 34 px | ARTE-004: repouso, selo aceso, ruptura em dois tempos e três quadros girados pelo Claude (oscila para os dois lados, tombada). 29 px (45%) |
+| [diabo-solto.png](atlas/diabo-solto.png) ([prévia](preview/diabo-solto.gif)) | 5 de 54 × 50 px | ARTE-004: repouso, dois tempos de voo, aviso e ataque sem fumaça. Repouso com 29 px, proposta pelo bestiário |
+| [corvo.png](atlas/corvo.png) ([prévia](preview/corvo.gif)) | 5 de 68 × 68 px | ARTE-003: pousado, asas para cima, asas para baixo, aviso e mergulho. 32 px (50%); a célula tem espaço abaixo dos pés para as asas |
+| [larva.png](atlas/larva.png) ([prévia](preview/larva.gif)) | 5 de 52 × 47 px | ARTE-003: repouso, dois tempos do rastejo, aviso encolhida e salto. 19 px (30%) |
 
 As pranchas novas do ChatGPT entram em `source/`; os atlas são montados pelo Claude. Ver o [mural](../../../docs/mural.md).
 

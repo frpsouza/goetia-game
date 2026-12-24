@@ -247,6 +247,393 @@
       "note": "ARTE-002. Trilha inteira de oito marcas alternadas, reduzida para 8 px de altura; ficou mais larga que os 60 px do pedido porque a prancha é mais comprida. Para trilhas mais curtas, recortar; para mais longas, repetir. Decalque no piso, sem colisão; aparece com o vapor.",
       "atlas": "atlas/bael-rastro.png",
       "sourceSheet": "source/bael-rastro.png"
+    },
+    {
+      "id": "garrafa",
+      "name": "Garrafa com diabo, que cai",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 29,
+      "frameWidth": 33,
+      "frameHeight": 34,
+      "origin": {
+        "x": 16,
+        "y": 32
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "selo-aceso",
+        "ruptura-a",
+        "ruptura-b",
+        "oscila-esq",
+        "oscila-dir",
+        "tombada"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            4,
+            1,
+            5
+          ],
+          "durationsMs": [
+            140,
+            140,
+            140,
+            140
+          ],
+          "loop": true
+        },
+        "queda": {
+          "frames": [
+            6
+          ],
+          "durationsMs": [
+            100
+          ],
+          "loop": true
+        },
+        "ruptura": {
+          "frames": [
+            2,
+            3
+          ],
+          "durationsMs": [
+            120,
+            400
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "idle",
+          "w": 16,
+          "h": 29,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "selo-aceso",
+          "w": 16,
+          "h": 29,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "ruptura-a",
+          "w": 27,
+          "h": 26,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "ruptura-b",
+          "w": 27,
+          "h": 9,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "oscila-esq",
+          "w": 19,
+          "h": 30,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "oscila-dir",
+          "w": 19,
+          "h": 30,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "tombada",
+          "w": 29,
+          "h": 16,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-004. Altura de 29 px (45%) no repouso. oscila-esq, oscila-dir e tombada são o quadro do selo aceso girado 12°, −12° e 90° pelo Claude, como pedia o pedido; a queda em si é movimento no motor. ruptura-a ainda mostra o diabo, que sai em ruptura-b: o diabo solto é o item diabo-solto. Cacos e respingos soltos foram mantidos no quadro. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/garrafa.png",
+      "preview": "preview/garrafa.gif",
+      "sourceSheet": "source/garrafa.png"
+    },
+    {
+      "id": "diabo-solto",
+      "name": "Diabo solto da garrafa",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 29,
+      "frameWidth": 54,
+      "frameHeight": 50,
+      "origin": {
+        "x": 27,
+        "y": 48
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "idle",
+          "w": 37,
+          "h": 29,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "motion-a",
+          "w": 39,
+          "h": 45,
+          "elevacaoPx": 1
+        },
+        {
+          "pose": "motion-b",
+          "w": 50,
+          "h": 32,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "anticipation",
+          "w": 40,
+          "h": 39,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "attack",
+          "w": 46,
+          "h": 31,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-004. Altura de 29 px no repouso: proposta do Claude pelo bestiário (diabo 45%); o pedido não fixava. Fica maior que o diabo desenhado dentro da garrafa. Voo com a altura da prancha. Ataque sem a fumaça. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/diabo-solto.png",
+      "preview": "preview/diabo-solto.gif",
+      "sourceSheet": "source/diabo-solto.png"
+    },
+    {
+      "id": "corvo",
+      "name": "Corvo parasita do Sapo",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 32,
+      "frameWidth": 68,
+      "frameHeight": 68,
+      "origin": {
+        "x": 34,
+        "y": 59
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            110,
+            110
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4
+          ],
+          "durationsMs": [
+            350,
+            300
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "idle",
+          "w": 46,
+          "h": 32,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "motion-a",
+          "w": 53,
+          "h": 51,
+          "elevacaoPx": 4
+        },
+        {
+          "pose": "motion-b",
+          "w": 54,
+          "h": 41,
+          "elevacaoPx": -7
+        },
+        {
+          "pose": "anticipation",
+          "w": 64,
+          "h": 44,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "attack",
+          "w": 53,
+          "h": 57,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-003. Altura de 32 px (50%) no repouso, proposta do pedido. As asas de motion-b descem abaixo da linha dos pés, e o mergulho fica com a altura da prancha; por isso a célula tem espaço abaixo da origem. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/corvo.png",
+      "preview": "preview/corvo.gif",
+      "sourceSheet": "source/corvo.png"
+    },
+    {
+      "id": "larva",
+      "name": "Larva parasita do Sapo",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 19,
+      "frameWidth": 52,
+      "frameHeight": 47,
+      "origin": {
+        "x": 26,
+        "y": 45
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            160,
+            160
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            350,
+            250,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "idle",
+          "w": 37,
+          "h": 19,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "motion-a",
+          "w": 38,
+          "h": 25,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "motion-b",
+          "w": 48,
+          "h": 18,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "anticipation",
+          "w": 29,
+          "h": 22,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "attack",
+          "w": 37,
+          "h": 36,
+          "elevacaoPx": 7
+        }
+      ],
+      "note": "ARTE-003. Altura de 19 px (30%) no repouso, proposta do pedido. O salto mantém a elevação da prancha. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/larva.png",
+      "preview": "preview/larva.gif",
+      "sourceSheet": "source/larva.png"
     }
   ]
 }

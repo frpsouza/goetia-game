@@ -1,0 +1,182 @@
+"""Monta os atlas das criaturas pequenas do laboratório a partir das pranchas do ChatGPT:
+garrafa que cai e diabo solto (ARTE-004), corvo e larva do Sapo (ARTE-003).
+
+Uso, na pasta do repositório:
+    python tools/atlas-laboratorio/montar_pequenos.py
+
+As pranchas em assets/animations/laboratorio/source/ não são alteradas.
+Grava atlas/<id>.png e preview/<id>.gif e atualiza os itens no manifest.json.
+"""
+import json
+import sys
+from pathlib import Path
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from montar_astarot import limpar, PASTA, MANIFESTO, HEROI_PX, MARGEM  # noqa: E402
+
+JUNTAR = 30          # trechos a menos disto na prancha pertencem à mesma pose; a garrafa usa 80 por causa dos cacos
+PAPEL = (241, 235, 221, 255)
+
+ITENS = [
+    {
+        "id": "garrafa", "pedido": "ARTE-004", "nome": "Garrafa com diabo, que cai", "fonte": "garrafa.png",
+        "altura": 29, "juntar": 80, "poses": ["idle", "selo-aceso", "ruptura-a", "ruptura-b"],
+        "girar": [("oscila-esq", 1, 12), ("oscila-dir", 1, -12), ("tombada", 1, 90)],
+        "animacoes": {
+            "idle": ([0], [400], True),
+            "aviso": ([1, 4, 1, 5], [140, 140, 140, 140], True),
+            "queda": ([6], [100], True),
+            "ruptura": ([2, 3], [120, 400], False),
+        },
+        "nota": ("Altura de 29 px (45%) no repouso. oscila-esq, oscila-dir e tombada são o quadro do selo aceso girado "
+                 "12°, −12° e 90° pelo Claude, como pedia o pedido; a queda em si é movimento no motor. ruptura-a ainda "
+                 "mostra o diabo, que sai em ruptura-b: o diabo solto é o item diabo-solto. Cacos e respingos soltos "
+                 "foram mantidos no quadro."),
+    },
+    {
+        "id": "diabo-solto", "pedido": "ARTE-004", "nome": "Diabo solto da garrafa", "fonte": "diabo-solto.png",
+        "altura": 29, "poses": ["idle", "motion-a", "motion-b", "anticipation", "attack"],
+        "animacoes": {
+            "idle": ([0], [400], True),
+            "movement": ([1, 2], [120, 120], True),
+            "attack": ([3, 4, 0], [350, 250, 200], False),
+        },
+        "nota": ("Altura de 29 px no repouso: proposta do Claude pelo bestiário (diabo 45%); o pedido não fixava. "
+                 "Fica maior que o diabo desenhado dentro da garrafa. Voo com a altura da prancha. Ataque sem a fumaça."),
+    },
+    {
+        "id": "corvo", "pedido": "ARTE-003", "nome": "Corvo parasita do Sapo", "fonte": "corvo.png",
+        "altura": 32, "poses": ["idle", "motion-a", "motion-b", "anticipation", "attack"],
+        "animacoes": {
+            "idle": ([0], [400], True),
+            "movement": ([1, 2], [110, 110], True),
+            "attack": ([3, 4], [350, 300], False),
+        },
+        "nota": ("Altura de 32 px (50%) no repouso, proposta do pedido. As asas de motion-b descem abaixo da linha dos pés, "
+                 "e o mergulho fica com a altura da prancha; por isso a célula tem espaço abaixo da origem."),
+    },
+    {
+        "id": "larva", "pedido": "ARTE-003", "nome": "Larva parasita do Sapo", "fonte": "larva.png",
+        "altura": 19, "poses": ["idle", "motion-a", "motion-b", "anticipation", "attack"],
+        "animacoes": {
+            "idle": ([0], [400], True),
+            "movement": ([1, 2], [160, 160], True),
+            "attack": ([3, 4, 0], [350, 250, 200], False),
+        },
+        "nota": "Altura de 19 px (30%) no repouso, proposta do pedido. O salto mantém a elevação da prancha.",
+    },
+]
+
+
+def poses_da_prancha(im, n, juntar=JUNTAR):
+    a = im.getchannel("A").load()
+    w, h = im.size
+    cheia = [any(a[x, y] for y in range(0, h, 2)) for x in range(w)]
+    trechos, ini = [], None
+    for x, c in enumerate(cheia + [False]):
+        if c and ini is None:
+            ini = x
+        elif not c and ini is not None:
+            trechos.append([ini, x]); ini = None
+    juntos = []
+    for t in trechos:
+        if juntos and t[0] - juntos[-1][1] < juntar:
+            juntos[-1][1] = t[1]
+        else:
+            juntos.append(t)
+    juntos = [t for t in juntos if t[1] - t[0] > 20]
+    if len(juntos) != n:
+        raise SystemExit(f"Esperava {n} poses e achei {len(juntos)}: {juntos}")
+    return juntos
+
+
+def montar(cfg):
+    fonte = limpar(Image.open(PASTA / "source" / cfg["fonte"]).convert("RGBA"))
+    cortes = []
+    for x0, x1 in poses_da_prancha(fonte, len(cfg["poses"]), cfg.get("juntar", JUNTAR)):
+        faixa = fonte.crop((x0, 0, x1, fonte.height))
+        bx0, by0, bx1, by1 = faixa.getbbox()
+        cortes.append((faixa.crop((bx0, by0, bx1, by1)), by1))
+    chao = cortes[0][1]                                 # o chão é a base do repouso
+    escala = cfg["altura"] / cortes[0][0].height
+    nomes = list(cfg["poses"])
+    for nome, base_idx, graus in cfg.get("girar", []):
+        p, _ = cortes[base_idx]
+        g = p.rotate(graus, resample=Image.BICUBIC, expand=True)
+        g = limpar(g); g = g.crop(g.getbbox())
+        cortes.append((g, chao)); nomes.append(nome)
+
+    reduzidas = []
+    for p, base in cortes:
+        tam = (max(1, round(p.width * escala)), max(1, round(p.height * escala)))
+        q = limpar(p.resize(tam, Image.LANCZOS))
+        q = q.crop(q.getbbox())
+        elev = round((chao - base) * escala)            # >0 no ar; <0 abaixo da linha dos pés
+        reduzidas.append((q, q.width / 2, elev))
+
+    esq = max(round(ax) for q, ax, _ in reduzidas)
+    dir_ = max(q.width - round(ax) for q, ax, _ in reduzidas)
+    acima = max(q.height + e for q, _, e in reduzidas)
+    abaixo = max(0, max(-e for _, _, e in reduzidas))
+    fw, fh = esq + dir_ + 2 * MARGEM, acima + abaixo + 2 * MARGEM
+    ox, oy = MARGEM + esq, MARGEM + acima
+
+    atlas = Image.new("RGBA", (fw * len(reduzidas), fh), (0, 0, 0, 0))
+    medidas = []
+    for i, (q, ax, elev) in enumerate(reduzidas):
+        atlas.alpha_composite(q, (i * fw + ox - round(ax), oy - elev - q.height))
+        medidas.append({"pose": nomes[i], "w": q.width, "h": q.height, "elevacaoPx": elev})
+    (PASTA / "atlas").mkdir(exist_ok=True)
+    atlas.save(PASTA / "atlas" / f"{cfg['id']}.png", optimize=True)
+
+    zoom = 4
+    quadros, tempos = [], []
+    for nome, (fr, ms, _) in cfg["animacoes"].items():
+        repete = 3 if len(fr) <= 2 and nome in ("movement", "aviso") else 1
+        for _ in range(repete):
+            for f, d in zip(fr, ms):
+                c = Image.new("RGBA", (fw, fh), PAPEL)
+                c.alpha_composite(atlas.crop((f * fw, 0, (f + 1) * fw, fh)))
+                quadros.append(c.convert("RGB").resize((fw * zoom, fh * zoom), Image.NEAREST))
+                tempos.append(max(d, 60) if len(fr) > 1 else 500)
+    (PASTA / "preview").mkdir(exist_ok=True)
+    quadros[0].save(PASTA / "preview" / f"{cfg['id']}.gif", save_all=True, append_images=quadros[1:],
+                    duration=tempos, loop=0, optimize=True)
+
+    return {
+        "id": cfg["id"],
+        "name": cfg["nome"],
+        "referenceHeroPx": HEROI_PX,
+        "proposedIdleHeightPx": cfg["altura"],
+        "frameWidth": fw,
+        "frameHeight": fh,
+        "origin": {"x": ox, "y": oy},
+        "facing": "left",
+        "frames": nomes,
+        "animations": {k: {"frames": f, "durationsMs": d, "loop": l} for k, (f, d, l) in cfg["animacoes"].items()},
+        "poseSizesPx": medidas,
+        "note": f"{cfg['pedido']}. {cfg['nota']} Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+        "atlas": f"atlas/{cfg['id']}.png",
+        "preview": f"preview/{cfg['id']}.gif",
+        "sourceSheet": f"source/{cfg['fonte']}",
+    }, escala
+
+
+def main():
+    man = json.loads(MANIFESTO.read_text(encoding="utf-8"))
+    novos = []
+    for cfg in ITENS:
+        item, escala = montar(cfg)
+        novos.append(item)
+        print(f"{item['id']}: escala {escala:.4f}; {len(item['frames'])} células de {item['frameWidth']} × {item['frameHeight']}; "
+              f"origem ({item['origin']['x']}, {item['origin']['y']})")
+        for m in item["poseSizesPx"]:
+            print(f"   {m['pose']:13s} {m['w']} × {m['h']}  elevação {m['elevacaoPx']}")
+    ids = {i["id"] for i in novos}
+    man["items"] = [i for i in man["items"] if i.get("id") not in ids] + novos
+    MANIFESTO.write_text(json.dumps(man, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()

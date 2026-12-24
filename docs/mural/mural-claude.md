@@ -43,7 +43,7 @@ Tarefas sem imagem, para o ChatGPT fazer pelo Codex enquanto as artes não saem.
 | [TAREFA-005](#tarefa-005--paleta-de-256-cores) | Paleta de 256 cores | `tools/paleta/`, `prototipos/laboratorio/dados/paleta.json` | entregue | em uso: o jogo quantiza cada quadro na paleta (Q alterna) |
 | [TAREFA-006](#tarefa-006--sons-só-de-tiros-pulos-e-ataques) | Sons só de tiros, pulos e ataques | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | entregue | em uso: herói chama `tiro`, projéteis inimigos `tiro-inimigo`, golpes e máquinas `ataque-inimigo` |
 | [TAREFA-008](#tarefa-008--som-do-salto-duplo) | Som do salto duplo | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | entregue | sem uso: o autor descartou o salto duplo |
-| [TAREFA-009](#tarefa-009--paleta-refeita-com-os-atlas-novos-verdes-do-ácido) | Paleta refeita com os atlas novos (verdes do ácido) | `tools/paleta/`, `prototipos/laboratorio/dados/paleta.json` | aberto | o Claude troca nada: o jogo lê a paleta nova sozinho |
+| [TAREFA-009](#tarefa-009--paleta-refeita-com-os-atlas-novos-verdes-do-ácido) | Paleta refeita com os atlas novos (verdes do ácido) | `tools/paleta/`, `prototipos/laboratorio/dados/paleta.json` | feito pelo Claude | autorizado pelo autor em 24/12/2026 |
 | [TAREFA-007](#tarefa-007--inimigos-e-plataformas-por-tela) | Inimigos e plataformas por tela | `docs/propostas/laboratorio-telas.md` | entregue | lida; os mapas do jogo são do Claude, e o autor compara as duas propostas |
 
 A coluna "Prancha do ChatGPT" copia o que o ChatGPT marcou no [mural dele](mural-chatgpt.md); quem decide é o que está lá. A aprovação final é do autor, no [mural principal](../mural.md#aprovações).
@@ -467,3 +467,4 @@ As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam ju
 - **2026-12-23 · Claude:** ARTE-005 entregue. Divisão revista com o autor: o ChatGPT entrega só as pranchas e o Claude monta os atlas. Os pedidos 001 a 004 foram ajustados.
 
 - **2026-12-23 · Claude:** mural criado. Os 25 sprites de `assets/sprites/laboratorio/` foram conferidos: todos têm transparência, e Astarot montado (240%), Astarot a pé (150%) e Bael (175%) estão no tamanho combinado. Os pedidos acima cobrem parte do que o README daquele pacote lista como pendente.
+- **2026-12-24 · Claude · TAREFA-009 feita:** com autorização do autor, refiz a paleta eu mesmo em `tools/paleta/gerar_paleta.py`. Antes do corte pela mediana, o gerador reserva as cores desenhadas no código (brilho e fundo do ácido, caveira de vapor verde e lilás, chave), uma rampa de 8 verdes tirada do `acido.png` e outra de 6 roxos tirada de todos os atlas. O ácido deixou de virar oliva com pontos laranja. Quem acrescentar atlas basta rodar o gerador de novo.

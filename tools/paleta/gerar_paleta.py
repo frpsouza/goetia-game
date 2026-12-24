@@ -12,6 +12,37 @@ ATLAS = RAIZ / "assets/animations/laboratorio/atlas"
 DADOS = RAIZ / "prototipos/laboratorio/dados/paleta.json"
 FIXAS = ["#000000", "#ffffff", "#000000", "#d44217", "#ffb040",
          "#58d040", "#191522", "#dfe6ea", "#da3030"]
+# Cores que o jogo desenha no código e precisam sobreviver à paleta (24/12/2026, autorizado pelo autor):
+# brilho e fundo do ácido, caveira de vapor verde e lilás, chave e fechadura.
+DO_CODIGO = ["#e8ffb0", "#0c1a06", "#c8f0a0", "#8a6ad0", "#d4c4f4", "#e8c060", "#b08a3a", "#fff4c0"]
+RAMPA_ACIDO = 8    # verdes do acido.png, do fundo à crista (TAREFA-009)
+RAMPA_ROXO = 5     # roxos e lilases dos atlas: manto do Abramelin, veneno volátil, selos
+# Reflexos raros da espuma, perdidos no corte pela mediana, e violeta do vidro.
+REFLEXOS = ["#d7ee64", "#ebfb6c", "#f5fa92", "#f8fbc2", "#e3f0ce", "#f7fbe0", "#8470b0"]
+
+
+def rampa(pixels, n):
+    """n cores representativas de uma lista de pixels, por corte pela mediana, do escuro ao claro."""
+    if not pixels:
+        return []
+    amostra = Image.new("RGB", (len(pixels), 1))
+    amostra.putdata(pixels)
+    q = amostra.quantize(n, Image.Quantize.MEDIANCUT).convert("RGB").getcolors()
+    return sorted({c for _, c in q}, key=sum)
+
+
+def reservadas(arquivos):
+    acido, roxos = [], []
+    for arquivo in arquivos:
+        with Image.open(arquivo) as img:
+            for n, (r, g, b, a) in img.convert("RGBA").getcolors(1 << 24):
+                if a < 128:
+                    continue
+                if arquivo.name == "acido.png" and g > r and g > b:
+                    acido += [(r, g, b)] * min(n, 50)
+                if b > g + 18 and r > g + 4 and r + g + b > 90:   # roxo/lilás
+                    roxos += [(r, g, b)] * min(n, 50)
+    return rampa(acido, RAMPA_ACIDO) + rampa(roxos, RAMPA_ROXO)
 
 
 def calcular(arquivos):
@@ -26,8 +57,11 @@ def calcular(arquivos):
         raise ValueError("Nenhum pixel visível nos atlas")
     amostra = Image.new("RGB", (sum(frequencia.values()), 1))
     amostra.putdata(list(frequencia.elements()))
-    reduzida = amostra.quantize(256 - len(FIXAS), Image.Quantize.MEDIANCUT)
     cores = list(map(ImageColor.getrgb, FIXAS))
+    for c in list(map(ImageColor.getrgb, DO_CODIGO)) + reservadas(arquivos) + list(map(ImageColor.getrgb, REFLEXOS)):
+        if c not in cores:
+            cores.append(c)
+    reduzida = amostra.quantize(256 - len(cores), Image.Quantize.MEDIANCUT)
     for _, cor in sorted(reduzida.convert("RGB").getcolors(), reverse=True):
         if cor not in cores:
             cores.append(cor)
@@ -73,7 +107,7 @@ def main():
     if args.aplicar:
         aplicar(arquivos, cores, args.aplicar)
     dados = {
-        "_fontes": f"{len(arquivos)} PNG de assets/animations/laboratorio/atlas, corte pela mediana com Pillow. Índice 0 transparente, 1 e 2 texto, 3 selo, 4 aviso, 5 veneno, 6 a 8 luzes propostas de Nigredo, Albedo e Rubedo.",
+        "_fontes": f"{len(arquivos)} PNG de assets/animations/laboratorio/atlas, corte pela mediana com Pillow. Índice 0 transparente, 1 e 2 texto, 3 selo, 4 aviso, 5 veneno, 6 a 8 luzes propostas de Nigredo, Albedo e Rubedo; depois, cores desenhadas no código e as rampas de verdes do ácido e de roxos (TAREFA-009, feita pelo Claude com autorização do autor).",
         "cores": ["#%02x%02x%02x" % cor for cor in cores],
     }
     DADOS.write_text(json.dumps(dados, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

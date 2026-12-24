@@ -2857,6 +2857,1318 @@
       "note": "ARTE-017. Superfície (4 quadros, 16 × 8 no jogo) e miolo (2 quadros, 16 × 16) amostrados por pontos na resolução do jogo e dobrados sem suavização, para repetirem sem emenda; o jogo desenha o miolo a 65% e espelha blocos alternados, como o ChatGPT propôs. Bolha com 6 px pela bolha inteira e respingo com 16 px de largura no maior, com apoio na base.",
       "atlas": "atlas/acido.png",
       "sourceSheet": "source/acido.png"
+    },
+    {
+      "id": "maria",
+      "name": "Maria a Judia, herói",
+      "referenceHeroPx": 64,
+      "frameWidth": 59,
+      "frameHeight": 69,
+      "origin": {
+        "x": 29,
+        "y": 67
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesmos nomes e escala do Abramelin (repouso com 64 px); pés na linha da origem.",
+      "atlas": "atlas/maria.png",
+      "sourceSheet": "source/maria.png"
+    },
+    {
+      "id": "maria-acoes",
+      "name": "Maria a Judia: escada, saída e agachado",
+      "referenceHeroPx": 64,
+      "frameWidth": 67,
+      "frameHeight": 70,
+      "origin": {
+        "x": 33,
+        "y": 68
+      },
+      "facing": "left",
+      "frames": [
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "escada": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            4,
+            5
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            6
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            7,
+            6
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesma escala das poses do herói; escada de costas, tocada ao contrário para descer.",
+      "atlas": "atlas/maria-acoes.png",
+      "sourceSheet": "source/maria-acoes.png"
+    },
+    {
+      "id": "al-razi",
+      "name": "Al-Razi, herói",
+      "referenceHeroPx": 64,
+      "frameWidth": 64,
+      "frameHeight": 70,
+      "origin": {
+        "x": 32,
+        "y": 68
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesmos nomes e escala do Abramelin (repouso com 64 px); pés na linha da origem.",
+      "atlas": "atlas/al-razi.png",
+      "sourceSheet": "source/al-razi.png"
+    },
+    {
+      "id": "al-razi-acoes",
+      "name": "Al-Razi: escada, saída e agachado",
+      "referenceHeroPx": 64,
+      "frameWidth": 72,
+      "frameHeight": 74,
+      "origin": {
+        "x": 36,
+        "y": 72
+      },
+      "facing": "left",
+      "frames": [
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "escada": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            4,
+            5
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            6
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            7,
+            6
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesma escala das poses do herói; escada de costas, tocada ao contrário para descer.",
+      "atlas": "atlas/al-razi-acoes.png",
+      "sourceSheet": "source/al-razi-acoes.png"
+    },
+    {
+      "id": "anselmo",
+      "name": "Anselmo de Pádua, herói",
+      "referenceHeroPx": 64,
+      "frameWidth": 65,
+      "frameHeight": 71,
+      "origin": {
+        "x": 32,
+        "y": 69
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesmos nomes e escala do Abramelin (repouso com 64 px); pés na linha da origem.",
+      "atlas": "atlas/anselmo.png",
+      "sourceSheet": "source/anselmo.png"
+    },
+    {
+      "id": "anselmo-acoes",
+      "name": "Anselmo de Pádua: escada, saída e agachado",
+      "referenceHeroPx": 64,
+      "frameWidth": 71,
+      "frameHeight": 77,
+      "origin": {
+        "x": 35,
+        "y": 75
+      },
+      "facing": "left",
+      "frames": [
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "escada": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            4,
+            5
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            6
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            7,
+            6
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesma escala das poses do herói; escada de costas, tocada ao contrário para descer.",
+      "atlas": "atlas/anselmo-acoes.png",
+      "sourceSheet": "source/anselmo-acoes.png"
+    },
+    {
+      "id": "dee",
+      "name": "John Dee, herói",
+      "referenceHeroPx": 64,
+      "frameWidth": 65,
+      "frameHeight": 71,
+      "origin": {
+        "x": 32,
+        "y": 69
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesmos nomes e escala do Abramelin (repouso com 64 px); pés na linha da origem.",
+      "atlas": "atlas/dee.png",
+      "sourceSheet": "source/dee.png"
+    },
+    {
+      "id": "dee-acoes",
+      "name": "John Dee: escada, saída e agachado",
+      "referenceHeroPx": 64,
+      "frameWidth": 72,
+      "frameHeight": 72,
+      "origin": {
+        "x": 36,
+        "y": 70
+      },
+      "facing": "left",
+      "frames": [
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "escada": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            4,
+            5
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            6
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            7,
+            6
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesma escala das poses do herói; escada de costas, tocada ao contrário para descer.",
+      "atlas": "atlas/dee-acoes.png",
+      "sourceSheet": "source/dee-acoes.png"
+    },
+    {
+      "id": "paracelso",
+      "name": "Paracelso, herói",
+      "referenceHeroPx": 64,
+      "frameWidth": 62,
+      "frameHeight": 71,
+      "origin": {
+        "x": 31,
+        "y": 69
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesmos nomes e escala do Abramelin (repouso com 64 px); pés na linha da origem.",
+      "atlas": "atlas/paracelso.png",
+      "sourceSheet": "source/paracelso.png"
+    },
+    {
+      "id": "paracelso-acoes",
+      "name": "Paracelso: escada, saída e agachado",
+      "referenceHeroPx": 64,
+      "frameWidth": 70,
+      "frameHeight": 70,
+      "origin": {
+        "x": 35,
+        "y": 68
+      },
+      "facing": "left",
+      "frames": [
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "escada": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            4,
+            5
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            6
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            7,
+            6
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesma escala das poses do herói; escada de costas, tocada ao contrário para descer.",
+      "atlas": "atlas/paracelso-acoes.png",
+      "sourceSheet": "source/paracelso-acoes.png"
+    },
+    {
+      "id": "agripa",
+      "name": "Agripa, herói",
+      "referenceHeroPx": 64,
+      "frameWidth": 63,
+      "frameHeight": 73,
+      "origin": {
+        "x": 31,
+        "y": 71
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesmos nomes e escala do Abramelin (repouso com 64 px); pés na linha da origem.",
+      "atlas": "atlas/agripa.png",
+      "sourceSheet": "source/agripa.png"
+    },
+    {
+      "id": "agripa-acoes",
+      "name": "Agripa: escada, saída e agachado",
+      "referenceHeroPx": 64,
+      "frameWidth": 71,
+      "frameHeight": 73,
+      "origin": {
+        "x": 35,
+        "y": 71
+      },
+      "facing": "left",
+      "frames": [
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "escada": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            4,
+            5
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            6
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            7,
+            6
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesma escala das poses do herói; escada de costas, tocada ao contrário para descer.",
+      "atlas": "atlas/agripa-acoes.png",
+      "sourceSheet": "source/agripa-acoes.png"
+    },
+    {
+      "id": "flamel",
+      "name": "Nicolas Flamel, herói",
+      "referenceHeroPx": 64,
+      "frameWidth": 65,
+      "frameHeight": 68,
+      "origin": {
+        "x": 32,
+        "y": 66
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesmos nomes e escala do Abramelin (repouso com 64 px); pés na linha da origem.",
+      "atlas": "atlas/flamel.png",
+      "sourceSheet": "source/flamel.png"
+    },
+    {
+      "id": "flamel-acoes",
+      "name": "Nicolas Flamel: escada, saída e agachado",
+      "referenceHeroPx": 64,
+      "frameWidth": 75,
+      "frameHeight": 70,
+      "origin": {
+        "x": 37,
+        "y": 68
+      },
+      "facing": "left",
+      "frames": [
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "escada": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            4,
+            5
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            6
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            7,
+            6
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesma escala das poses do herói; escada de costas, tocada ao contrário para descer.",
+      "atlas": "atlas/flamel-acoes.png",
+      "sourceSheet": "source/flamel-acoes.png"
+    },
+    {
+      "id": "llull",
+      "name": "Ramon Llull, herói",
+      "referenceHeroPx": 64,
+      "frameWidth": 61,
+      "frameHeight": 68,
+      "origin": {
+        "x": 30,
+        "y": 66
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesmos nomes e escala do Abramelin (repouso com 64 px); pés na linha da origem.",
+      "atlas": "atlas/llull.png",
+      "sourceSheet": "source/llull.png"
+    },
+    {
+      "id": "llull-acoes",
+      "name": "Ramon Llull: escada, saída e agachado",
+      "referenceHeroPx": 64,
+      "frameWidth": 73,
+      "frameHeight": 71,
+      "origin": {
+        "x": 36,
+        "y": 69
+      },
+      "facing": "left",
+      "frames": [
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "escada": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            4,
+            5
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            6
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            7,
+            6
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-018. Mesma escala das poses do herói; escada de costas, tocada ao contrário para descer.",
+      "atlas": "atlas/llull-acoes.png",
+      "sourceSheet": "source/llull-acoes.png"
     }
   ]
 }

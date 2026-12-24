@@ -3,7 +3,7 @@
 import { criarJogo, passo, prepararAte, PASSO } from "./jogo.js";
 import { TELA_W, TELA_H } from "./mundo.js";
 import { juntarTextos } from "./ajustes.js";
-import { carregarRecursos, criarDesenho } from "./desenho.js";
+import { carregarRecursos, criarDesenho, HEROIS } from "./desenho.js";
 import { novoDebug, alternar, cliqueDebug, OPCOES } from "./depurar.js";
 
 const ui = id => document.getElementById(id);
@@ -36,10 +36,12 @@ function aplicarPaleta(cx, p) {
   cx.putImageData(img, 0, 0);
 }
 
+const heroiPedido = HEROIS[new URLSearchParams(location.search).get("heroi")] ? new URLSearchParams(location.search).get("heroi") : "abramelin";   // ?heroi=maria
+
 async function iniciar() {
   const [planta, telas, ajustes, textosExt, paletaDados, rec] = await Promise.all([
     json("../../docs/levels/laboratorio-layout-v1.json"), json("dados/telas.json"), json("dados/ajustes.json"), json("dados/textos.json"),
-    json("dados/paleta.json"), carregarRecursos(),
+    json("dados/paleta.json"), carregarRecursos(heroiPedido),
   ]);
   if (!planta || !telas) { ui("mensagem").textContent = "Não consegui ler os mapas. Abra jogar.html (funciona com dois cliques) ou a página do GitHub."; return; }
   const textos = juntarTextos(textosExt);
@@ -55,7 +57,7 @@ async function iniciar() {
     const nums = (pedidoDebug.match(/[1-9]/g) || ["1", "3"]).map(Number);
     OPCOES.forEach((o, i) => { debug[o.k] = nums.includes(i + 1); });
   }
-  const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; if (id && id !== "A3") prepararAte(e, id); return e; };
+  const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; e.heroiNome = HEROIS[heroiPedido]; if (id && id !== "A3") prepararAte(e, id); return e; };
   const salaPedida = new URLSearchParams(location.search).get("sala");
   let est = novo(planta.route.includes(salaPedida) ? salaPedida : null);
   const cv = ui("tela"), cx = cv.getContext("2d", { willReadFrequently: true }), desenhar = criarDesenho(cx, rec);

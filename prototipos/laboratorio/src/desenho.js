@@ -25,6 +25,9 @@ const REDUZIR = {
   "sapo-atordoado": [SPR + "sapo-atordoado.png", 56], vapor: [SPR + "vapor-albedo.png", 40], vaporR: [SPR + "vapor-rubedo.png", 40],
   halito: [SPR + "halito-astarot.png", 30],
 };
+// heróis com atlas montado: id → nome (o jogo é de um jogador; a escolha oficial do herói ainda é decisão do autor)
+export const HEROIS = { abramelin: "Abramelin", maria: "Maria a Judia", "al-razi": "Al-Razi", anselmo: "Anselmo de Pádua", dee: "John Dee",
+  paracelso: "Paracelso", agripa: "Agripa", flamel: "Nicolas Flamel", llull: "Ramon Llull" };
 const ATLAS = {
   garrafa: [ATLAS_LAB, "garrafa"], "diabo-solto": [ATLAS_LAB, "diabo-solto"], bael: [ATLAS_LAB, "bael"], "bael-rastro": [ATLAS_LAB, "bael-rastro"],
   astarot: [ATLAS_LAB, "astarot-montado"], maquina: [ATLAS_LAB, "maquina"], corvo: [ATLAS_LAB, "corvo"], larva: [ATLAS_LAB, "larva"],
@@ -71,7 +74,7 @@ function escadaEmendavel(c) {
   } catch { return c; }
 }
 
-export async function carregarRecursos() {
+export async function carregarRecursos(heroi = "abramelin") {
   const r = { img: {}, atlas: {} };
   const [mLab, mNovas] = await Promise.all([
     lerJson(ATLAS_LAB + "manifest.json").then(x => x || { items: [] }).catch(() => ({ items: [] })),
@@ -82,7 +85,10 @@ export async function carregarRecursos() {
   const tarefas = [];
   for (const [k, [url, alt]] of Object.entries(REDUZIR))
     tarefas.push(carregar(url).then(i => { if (i) r.img[k] = reduzir(i, 0, 0, i.width, i.height, Math.max(1, Math.round(i.width * alt / i.height)), alt); }));
-  for (const [k, [base, id]] of Object.entries(ATLAS)) {
+  // ARTE-018: ?heroi= troca o herói desenhado (mesmos nomes de quadros do Abramelin)
+  const id0 = HEROIS[heroi] ? heroi : "abramelin";
+  const atlas = { ...ATLAS, heroi: [ATLAS_LAB, id0], "heroi-acoes": [ATLAS_LAB, id0 + "-acoes"] };
+  for (const [k, [base, id]] of Object.entries(atlas)) {
     const m = info[base][id]; if (!m) continue;
     tarefas.push(carregar(base + m.atlas).then(i => {
       if (!i) return;

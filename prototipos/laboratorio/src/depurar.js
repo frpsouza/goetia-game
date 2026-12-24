@@ -94,7 +94,7 @@ function objetivo(est) {
 const ID_CURTO = /^[A-Za-z]+\d+$/;
 export function rotulos(est) {
   const lista = [], h = est.heroi;
-  if (!h.morto) lista.push({ texto: "Abramelin (herói)", x: h.x + h.w / 2, y: h.y, heroi: true });
+  if (!h.morto) lista.push({ texto: (est.heroiNome || "Abramelin") + " (herói)", x: h.x + h.w / 2, y: h.y, heroi: true });
   for (const e of est.entidades) {
     if (e.morta || e.escondido) continue;
     let texto = e.nome && e.nome !== e.tipo ? e.nome : (e.item || e.tipo);

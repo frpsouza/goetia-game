@@ -31,3 +31,5 @@ python tools/atlas-laboratorio/montar_acido.py
 ```
 
 Regras seguidas, as da seção Montagem do [mural](../../docs/mural.md): herói de 64 px; uma escala para todas as poses, calculada pelo repouso; células iguais; pés na linha da origem; ordem `idle`, `motion-a`, `motion-b`, `anticipation`, `attack`. Pixels com alfa abaixo de 48 são franja da prancha e saem; acima de 200 ficam opacos.
+
+- `montar_herois.py` (ARTE-018): os oito demais heróis. Lê as faixas `source/<id>.png` e `source/<id>-acoes.png` (oito células iguais cada uma) e grava `atlas/<id>.png`, `atlas/<id>-acoes.png` e os itens no manifest, na escala do Abramelin.

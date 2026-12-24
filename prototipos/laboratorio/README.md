@@ -24,6 +24,8 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 
 Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 ligadas. Para escolher outras opções, escreva os números: `?debug=24` liga só a 2 e a 4.
 
+**Outros heróis (ARTE-018):** `?heroi=` troca o herói desenhado: `maria`, `al-razi`, `anselmo`, `dee`, `paracelso`, `agripa`, `flamel` ou `llull` (o padrão é `abramelin`). Só a aparência muda. A escolha oficial de herói ainda é decisão do autor. Os parâmetros se combinam: `jogar.html?heroi=maria&sala=A5&debug`.
+
 ## Decisões do autor (24/12/2026)
 
 - Rolagem contínua; a divisão em telas serve só para desenhar o mapa. Inspiração de ritmo: os plataformas de ação dos fliperamas dos anos 80 (só inspiração, sem copiar personagens, arte ou fases).

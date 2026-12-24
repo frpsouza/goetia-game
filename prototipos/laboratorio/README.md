@@ -59,6 +59,9 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 - O Sapo é um miniboss com máquina de estados: padrões de ataque e momentos em que fica vulnerável.
 - Coyote time na ponta das plataformas. Sem salto duplo (pedido e depois descartado pelo autor).
 - Efeitos como os da bola de energia podem usar um sistema de partículas; a arte da bola veio do ChatGPT (ARTE-015) e já está no jogo.
+- Placar com pontos por inimigos e chefes, por itens e garrafas, e conquistas (24/12/2026).
+- Herói com 48 px de altura; só o herói cresce e os mapas são redesenhados (24/12/2026, **em andamento**: o jogo ainda usa 32 px).
+- Modo zoom do celular: corte da tela normal, só na câmera; o jogo fica com 320 px de altura na tela do aparelho (24/12/2026).
 
 ## Arquivos
 
@@ -72,7 +75,9 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 | `src/particulas.js` | Sistema de partículas: emissores em tabela (rastro e impacto da bola, ricochete, poeira, baba, parasitas, fúria), sorteio com semente | Claude |
 | `src/desenho.js` | Desenho com as artes existentes (atlas reduzidos à metade); blocos e retângulos onde falta arte | Claude |
 | `src/grandes.js` | Máquinas grandes (roda de livros, pelicano, cabeça de vapor e pilões, parafuso d'água, forno dos quatro ventos), retorta-mãe, homúnculo solto e golem | Claude |
-| `src/pintura.js` | Desenho provisório dessas peças e da decoração de manuscritos, até chegarem as ARTE-022 a 029 | Claude |
+| `src/pintura.js` | Desenho dessas peças com as artes ARTE-022 a 029 (o desenho em código fica de reserva) | Claude |
+| `src/decoracao.js` | Lugares e nomes da decoração de manuscritos | Claude |
+| `src/placar.js` | Placar, pontos por inimigo, chefe, item e garrafa, e conquistas | Claude |
 | `src/estantes.js` | Estantes, pilhas de livros e enfeites de prateleira montados livro por livro, com sorteio fixo por posição; só desenho | Claude |
 | `src/frascos.js` | Potes de veneno com rolha grande e rótulo de caveira, em 22 × 25 px | Claude |
 | `src/caixotes.js` | Caixotes: junta os blocos vizinhos em pilhas de peças de tamanhos variados, com tábuas pregadas tortas; só desenho | Claude |
@@ -132,3 +137,4 @@ node prototipos/laboratorio/testes/alcance.mjs
 - Arenas: o portão de trás fecha até o chefe cair.
 - Sapo: língua no piso e vapores; garrafa lançada nele o atordoa (golpes valem o triplo). Bael: invisível, só o vapor das válvulas o revela. Astarot: hálito que cobre o piso; com metade da vida desce do dragão.
 - Ao morrer, volta ao último ponto de retorno com a vida cheia, e os inimigos voltam.
+- Valores do placar (larva 100, corvo 150, Sapo 5000, golem 3000, Bael 7000, Astarot 10000, chave 500, garrafa apanhada 50, acerto com garrafa 100, conquista 1000) e a lista de conquistas em `src/placar.js`.

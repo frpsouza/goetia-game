@@ -494,6 +494,76 @@ function aparencia(q) {
 
 return { MAX_PARTICULAS, PRESETS, aparencia, atualizarParticulas, emitir };
 })();
+M.placar = (() => {
+// Placar e conquistas. Pedido do autor (24/12/2026): pontos por inimigos e chefes, por itens e garrafas, e conquistas.
+// Sem DOM: roda no navegador e em Node. Os valores e a lista de conquistas são propostas para teste.
+
+const PONTOS = { larva: 100, corvo: 150, homunculo: 150, "homunculo-solto": 100, djinn: 300, tigela: 200, maquina: 500, valvula: 200, tanque: 300, retorta: 500 };
+const CHEFES = { sapo: 5000, golem: 3000, bael: 7000, astarot: 10000 };
+const ITENS = { chave: 500, "materia-negra": 1000, prata: 1000, anel: 1000, pedra: 2000, outro: 200 };
+const ACOES = { "garrafa-apanhada": 50, "garrafa-acerto": 100 };
+const BONUS_CONQUISTA = 1000;
+
+// p = placar; est = estado do jogo
+const CONQUISTAS = [
+  { id: "nigredo", nome: "Nigredo: o Sapo vencido", se: p => p.chefes.has("sapo") },
+  { id: "met", nome: "Met: o golem desfeito", se: p => p.chefes.has("golem") },
+  { id: "bael", nome: "Bael vencido", se: p => p.chefes.has("bael") },
+  { id: "astarot", nome: "Astarot vencido", se: p => p.chefes.has("astarot") },
+  { id: "intacto", nome: "Sem um arranhão: um chefe vencido sem levar dano", se: p => p.intacto },
+  { id: "mao-leve", nome: "Mão leve: 10 garrafas apanhadas", se: p => (p.cont["garrafa-apanhada"] || 0) >= 10 },
+  { id: "artilheiro", nome: "Artilheiro: 5 acertos com garrafas e frascos", se: p => (p.cont["garrafa-acerto"] || 0) >= 5 },
+  { id: "cacador", nome: "Caçador: 50 inimigos", se: p => p.inimigos >= 50 },
+  { id: "chaveiro", nome: "Chaveiro: 3 chaves", se: p => (p.cont.chave || 0) >= 3 },
+  { id: "imortal", nome: "Imortal: o fim da fase sem morrer", se: (p, est) => est.fimDeJogo && p.mortes === 0 },
+];
+
+function novoPlacar() {
+  return { pontos: 0, inimigos: 0, chefes: new Set(), cont: {}, conquistas: [], mortes: 0, intacto: false, danoNoChefe: 0, vidaAntes: null,
+           flutua: [], avisos: [] };
+}
+
+// Soma pontos; com (x, y) mostra "+N" no mundo, subindo.
+function marcar(est, motivo, pontos, x, y) {
+  const p = est.placar; if (!p) return;
+  p.pontos += pontos; p.cont[motivo] = (p.cont[motivo] || 0) + 1;
+  if (x !== undefined) p.flutua.push({ texto: "+" + pontos, x, y, t: 0 });
+}
+
+// A cada passo, antes de as entidades mortas saírem da lista. chefe = chefe da arena ativa (ou null).
+function pontuar(est, dt, chefe) {
+  const p = est.placar; if (!p) return;
+  const h = est.heroi;
+  for (const e of est.entidades) {
+    if (!e.morta || e.contado) continue;
+    e.contado = true;
+    if (e.tipo === "item") { marcar(est, e.item === "chave" ? "chave" : "item", ITENS[e.item] ?? ITENS.outro, e.x, e.y - 12); continue; }
+    if (e.tipo === "garrafa" && h.carrega?.id === e.id) { marcar(est, "garrafa-apanhada", ACOES["garrafa-apanhada"], e.x, e.y - 16); continue; }
+    const v = PONTOS[e.tipo];
+    if (!v || e.vida > 0 || e.fugitivo) continue;   // só o que o herói venceu; o que foge, cai ou some não conta
+    p.inimigos++; marcar(est, "inimigo", v * (e.porte || 1), e.x, e.y - (e.h || 10));
+  }
+  // dano levado durante a luta com um chefe
+  if (chefe && p.vidaAntes !== null && h.vida < p.vidaAntes) p.danoNoChefe++;
+  if (!chefe) p.danoNoChefe = 0;
+  p.vidaAntes = h.vida;
+  for (const c of Object.keys(CHEFES)) {
+    if (p.chefes.has(c) || !(c === "golem" ? est.golemVencido : est.flags[c])) continue;
+    p.chefes.add(c); marcar(est, "chefe", CHEFES[c], h.x + h.w / 2, h.y - 8);
+    if (c !== "golem" && p.danoNoChefe === 0) p.intacto = true;
+  }
+  for (const q of CONQUISTAS) {
+    if (p.conquistas.includes(q.id) || !q.se(p, est)) continue;
+    p.conquistas.push(q.id); p.pontos += BONUS_CONQUISTA; p.avisos.push({ texto: q.nome, t: 0 });
+    est.eventos.push({ tipo: "som", nome: "item" });
+  }
+  for (const f of p.flutua) f.t += dt;
+  p.flutua = p.flutua.filter(f => f.t < 1);
+  if (p.avisos.length) { p.avisos[0].t += dt; if (p.avisos[0].t > 3) p.avisos.shift(); }   // um aviso de cada vez
+}
+
+return { ACOES, BONUS_CONQUISTA, CHEFES, CONQUISTAS, ITENS, PONTOS, marcar, novoPlacar, pontuar };
+})();
 M.depurar = (() => {
 // Modo debug (pedido do autor, 24/12/2026): tecla 0 liga e desliga; um painel com três opções.
 // 1 caminho: seta indicando para onde seguir; 2 invulnerável; 3 trocar de sala: setas nas saídas, clique pula de sala.
@@ -2120,6 +2190,7 @@ const { juntarAjustes } = M.ajustes;
 const { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber, retSapo, derramarVeneno, venenoNosInimigos, explodir, soltarHomunculo } = M.entidades;
 
 const { emitir, atualizarParticulas } = M.particulas;
+const { novoPlacar, marcar, pontuar, ACOES } = M.placar;
 const PASSO = 1 / 120;
 const HEROI_W = 12, HEROI_H = 32, H_AGACHADO = 20, H_ENCOLHIDO = 18, SUBIDA_ESCADA = 70;
 
@@ -2128,7 +2199,7 @@ function criarJogo(dadosPlanta, ajustesExternos, dadosTelas) {
   const aj = juntarAjustes(ajustesExternos);
   const est = {
     mundo, aj, sala: "A3", t: 0, eventos: [], entidades: [], novas: [], tiros: [], perigos: [], faiscas: [],
-    flags: {}, resolvidos: new Set(), vistos: new Set(), fimDeJogo: false, avisoPortao: 0,
+    flags: {}, resolvidos: new Set(), vistos: new Set(), fimDeJogo: false, avisoPortao: 0, placar: novoPlacar(),
     heroi: novoHeroi(aj), cam: { x: 0, y: 0 }, anterior: {}, dados: { planta: dadosPlanta, telas: dadosTelas, ajustes: ajustesExternos },
   };
   est.portaoFechado = k => !!motivoFechado(k, est);
@@ -2165,6 +2236,9 @@ function prepararAte(est, id, de) {
   if (passou("D4")) f.albedo = true;
   if (passou("G3")) { f.bael = true; f.prata = true; }
   if (passou("D2")) { f.rubedo = true; f.anel = true; est.heroi.anelCarga = 3; }
+  // chefes dados como vencidos ao começar adiante não rendem pontos nem conquistas
+  const CONQ = { sapo: "nigredo", bael: "bael", astarot: "astarot" };
+  for (const c of Object.keys(CONQ)) if (f[c] && !est.placar.chefes.has(c)) { est.placar.chefes.add(c); est.placar.conquistas.push(CONQ[c]); }
   const p = inicioDaSala(est.mundo, est, id, de);
   est.retorno = { sala: id, x: p.x, y: p.y, id: "salto" };
   Object.assign(est.heroi, novoHeroi(est.aj), { anelCarga: f.anel ? 3 : 0 });
@@ -2271,7 +2345,7 @@ function passo(est, ent, dt = PASSO) {
   avisarPortao(est);
   est.sala = salaEm(h.x + h.w / 2, h.y + h.h / 2) || est.sala;
   entrouNaSala(est);
-  if (h.x + h.w > est.mundo.w - 2 && est.flags.astarot) { est.fimDeJogo = true; texto(est, "fim"); return; }
+  if (h.x + h.w > est.mundo.w - 2 && est.flags.astarot) { est.fimDeJogo = true; texto(est, "fim"); pontuar(est, dt, null); return; }
 
   // entidades perto da câmera, tiros e perigos
   const c = est.cam, cx = c.x + TELA_W / 2, cy = c.y + TELA_H / 2;
@@ -2282,6 +2356,7 @@ function passo(est, ent, dt = PASSO) {
     if (perto || (e.tipo === "desmorona" && e.fase === "cai")) COMPORTAMENTOS[e.tipo]?.atualizar(e, est, dt);
   }
   if (est.novas.length) { est.entidades.push(...est.novas); est.novas = []; }
+  pontuar(est, dt, chefeAtivo(est));   // antes de as mortas saírem da lista
   est.entidades = est.entidades.filter(e => !e.morta);
   atualizarTiros(est, dt);
   atualizarPerigos(est, dt);
@@ -2289,7 +2364,7 @@ function passo(est, ent, dt = PASSO) {
   atualizarParticulas(est, dt);
   est.tremor = Math.max(0, (est.tremor || 0) - dt);
   est.faiscas = est.faiscas.filter(f => f.t < (f.frasco ? 0.5 : 0.24));   // cacos do frasco ficam um pouco mais
-  if (h.vida <= 0 && !h.morto) { h.morto = true; h.tMorte = 1.5; }
+  if (h.vida <= 0 && !h.morto) { h.morto = true; h.tMorte = 1.5; est.placar.mortes++; }
   centrarCamera(est, false, dt);
 }
 
@@ -2554,6 +2629,7 @@ function atualizarTiros(est, dt) {
         if (toca(caixa, retAlvo(e, est)) && atingir(est, e, p.dano, p.tipo, { x: p.x, y: p.y })) {
           p.morto = true;
           if (!est.ricochete) { est.faiscas.push({ x: p.x, y: p.y, t: 0, tipo: p.tipo === "bola" ? "bola-impacto" : null }); if (p.tipo === "bola") emitir(est, "bola-impacto", p.x, p.y); }
+          if (p.quebra) marcar(est, "garrafa-acerto", ACOES["garrafa-acerto"], e.x, e.y - (e.h || 10) - 8);
           p.direto = e; if (p.quebra) quebrarLancada(est, p, p.tipo === "enxofre" ? p.y : e.y);
           break;
         }
@@ -3588,6 +3664,7 @@ const { BOLHA_SOLTA, SOBRA, pintarPoca, quadroDaPoca } = M.acido;
 const { MARGEM, arrumarCaixotes, pintarCaixote } = M.caixotes;
 const { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } = M.estantes;
 const { chefeAtivo } = M.jogo;
+const { CONQUISTAS } = M.placar;
 const { ATRAS, usarArte, pintarGrande, pintarSopro, pintarBarro, pintarDecoracao, pintarSelos } = M.pintura;
 const { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, mapaDe, retSalaMapa, rotulos } = M.depurar;
 // Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
@@ -4696,6 +4773,16 @@ function criarDesenho(cx, rec) {
     if (est.flags.anel) { caixa("#555", x, 4, 16, 3); caixa("#f0f0f0", x, 4, 16 * h.anelCarga / 3, 3); x += 20; }
     for (const [n, t] of [["mercurio", h.mercurio], ["marte", h.marte], ["lunar", h.lunar], [h.arma === "veneno" ? "pote-" + (h.armaSub === "volatil" ? "volatil" : "verde") : h.arma, h.arma ? h.armaT : 0]]) icone(n, t > 0, Math.ceil(t) + "");
     cx.textAlign = "right"; cx.fillStyle = "#c9b99f"; cx.fillText(`${est.sala} ${s?.title || ""}`, VW - 3, 9);
+    const pl = est.placar;
+    if (pl) {   // placar embaixo do nome da sala; conquista nova numa faixa no alto
+      cx.fillStyle = "#ffe7a0"; cx.fillText(String(pl.pontos).padStart(7, "0"), VW - 3, 19);
+      const a = pl.avisos[0];
+      if (a) {
+        cx.textAlign = "center"; const w = Math.min(VW - 8, cx.measureText(a.texto).width + 16), y = 30, al = Math.min(1, a.t * 4, (3 - a.t) * 2);
+        cx.globalAlpha = al; caixa("rgba(20,12,4,.85)", VW / 2 - w / 2, y - 9, w, 13); caixa("#c08a2a", VW / 2 - w / 2, y + 3, w, 1);
+        cx.fillStyle = "#ffe7a0"; cx.fillText("★ " + a.texto, VW / 2, y); cx.globalAlpha = 1;
+      }
+    }
     const c = chefeAtivo(est);
     if (c) {
       const base = TELA_H - (est.debug?.ativo && est.debug.folga || 0);   // acima dos botões do debug no celular deitado
@@ -4708,6 +4795,7 @@ function criarDesenho(cx, rec) {
       cx.textAlign = "center"; cx.fillStyle = "#ffe7a0"; cx.font = "bold 12px Georgia,serif";
       cx.fillText("Fim do protótipo do Laboratório", VW / 2, TELA_H / 2 - 4);
       cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; if (!est.toque) cx.fillText("Aperte R para recomeçar.", VW / 2, TELA_H / 2 + 12);
+      if (pl) cx.fillText(`${pl.pontos} pontos · ${pl.conquistas.length} de ${CONQUISTAS.length} conquistas`, VW / 2, TELA_H / 2 + 26);
     }
   }
 
@@ -4828,6 +4916,11 @@ function criarDesenho(cx, rec) {
     perigos(est);
     heroi(est);
     tiros(est);
+    if (est.placar?.flutua.length) {   // pontos ganhos, subindo e sumindo
+      cx.font = "bold 8px ui-monospace,Consolas,monospace"; cx.textAlign = "center";
+      for (const f of est.placar.flutua) { const y = Math.round(f.y - f.t * 18); cx.globalAlpha = Math.min(1, (1 - f.t) * 3); cx.fillStyle = "#000"; cx.fillText(f.texto, Math.round(f.x) + 1, y + 1); cx.fillStyle = "#ffe7a0"; cx.fillText(f.texto, Math.round(f.x), y); }
+      cx.globalAlpha = 1; cx.font = "8px ui-monospace,Consolas,monospace";
+    }
     particulas(est);
     for (const f of est.faiscas) {   // faíscas, saída da mão, impacto e ricochete da bola: um quadro a cada 0,08 s, sem repetir
       if (f.explosao) {   // clarão, bola de fogo que se rasga e anel

@@ -9,6 +9,7 @@ import { BOLHA_SOLTA, SOBRA, pintarPoca, quadroDaPoca } from "./acido.js";
 import { MARGEM, arrumarCaixotes, pintarCaixote } from "./caixotes.js";
 import { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } from "./estantes.js";
 import { chefeAtivo } from "./jogo.js";
+import { CONQUISTAS } from "./placar.js";
 import { ATRAS, usarArte, pintarGrande, pintarSopro, pintarBarro, pintarDecoracao, pintarSelos } from "./pintura.js";
 import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, mapaDe, retSalaMapa, rotulos } from "./depurar.js";
 
@@ -1118,6 +1119,16 @@ export function criarDesenho(cx, rec) {
     if (est.flags.anel) { caixa("#555", x, 4, 16, 3); caixa("#f0f0f0", x, 4, 16 * h.anelCarga / 3, 3); x += 20; }
     for (const [n, t] of [["mercurio", h.mercurio], ["marte", h.marte], ["lunar", h.lunar], [h.arma === "veneno" ? "pote-" + (h.armaSub === "volatil" ? "volatil" : "verde") : h.arma, h.arma ? h.armaT : 0]]) icone(n, t > 0, Math.ceil(t) + "");
     cx.textAlign = "right"; cx.fillStyle = "#c9b99f"; cx.fillText(`${est.sala} ${s?.title || ""}`, VW - 3, 9);
+    const pl = est.placar;
+    if (pl) {   // placar embaixo do nome da sala; conquista nova numa faixa no alto
+      cx.fillStyle = "#ffe7a0"; cx.fillText(String(pl.pontos).padStart(7, "0"), VW - 3, 19);
+      const a = pl.avisos[0];
+      if (a) {
+        cx.textAlign = "center"; const w = Math.min(VW - 8, cx.measureText(a.texto).width + 16), y = 30, al = Math.min(1, a.t * 4, (3 - a.t) * 2);
+        cx.globalAlpha = al; caixa("rgba(20,12,4,.85)", VW / 2 - w / 2, y - 9, w, 13); caixa("#c08a2a", VW / 2 - w / 2, y + 3, w, 1);
+        cx.fillStyle = "#ffe7a0"; cx.fillText("★ " + a.texto, VW / 2, y); cx.globalAlpha = 1;
+      }
+    }
     const c = chefeAtivo(est);
     if (c) {
       const base = TELA_H - (est.debug?.ativo && est.debug.folga || 0);   // acima dos botões do debug no celular deitado
@@ -1130,6 +1141,7 @@ export function criarDesenho(cx, rec) {
       cx.textAlign = "center"; cx.fillStyle = "#ffe7a0"; cx.font = "bold 12px Georgia,serif";
       cx.fillText("Fim do protótipo do Laboratório", VW / 2, TELA_H / 2 - 4);
       cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; if (!est.toque) cx.fillText("Aperte R para recomeçar.", VW / 2, TELA_H / 2 + 12);
+      if (pl) cx.fillText(`${pl.pontos} pontos · ${pl.conquistas.length} de ${CONQUISTAS.length} conquistas`, VW / 2, TELA_H / 2 + 26);
     }
   }
 
@@ -1250,6 +1262,11 @@ export function criarDesenho(cx, rec) {
     perigos(est);
     heroi(est);
     tiros(est);
+    if (est.placar?.flutua.length) {   // pontos ganhos, subindo e sumindo
+      cx.font = "bold 8px ui-monospace,Consolas,monospace"; cx.textAlign = "center";
+      for (const f of est.placar.flutua) { const y = Math.round(f.y - f.t * 18); cx.globalAlpha = Math.min(1, (1 - f.t) * 3); cx.fillStyle = "#000"; cx.fillText(f.texto, Math.round(f.x) + 1, y + 1); cx.fillStyle = "#ffe7a0"; cx.fillText(f.texto, Math.round(f.x), y); }
+      cx.globalAlpha = 1; cx.font = "8px ui-monospace,Consolas,monospace";
+    }
     particulas(est);
     for (const f of est.faiscas) {   // faíscas, saída da mão, impacto e ricochete da bola: um quadro a cada 0,08 s, sem repetir
       if (f.explosao) {   // clarão, bola de fogo que se rasga e anel

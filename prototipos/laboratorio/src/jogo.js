@@ -7,6 +7,7 @@ import { juntarAjustes } from "./ajustes.js";
 import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber, retSapo, derramarVeneno, venenoNosInimigos, explodir, soltarHomunculo } from "./entidades.js";
 import "./grandes.js";   // máquinas grandes, homúnculos soltos e golem entram nas tabelas de entidades
 import { emitir, atualizarParticulas } from "./particulas.js";
+import { novoPlacar, marcar, pontuar, ACOES } from "./placar.js";
 
 export const PASSO = 1 / 120;
 const HEROI_W = 12, HEROI_H = 32, H_AGACHADO = 20, H_ENCOLHIDO = 18, SUBIDA_ESCADA = 70;
@@ -16,7 +17,7 @@ export function criarJogo(dadosPlanta, ajustesExternos, dadosTelas) {
   const aj = juntarAjustes(ajustesExternos);
   const est = {
     mundo, aj, sala: "A3", t: 0, eventos: [], entidades: [], novas: [], tiros: [], perigos: [], faiscas: [],
-    flags: {}, resolvidos: new Set(), vistos: new Set(), fimDeJogo: false, avisoPortao: 0,
+    flags: {}, resolvidos: new Set(), vistos: new Set(), fimDeJogo: false, avisoPortao: 0, placar: novoPlacar(),
     heroi: novoHeroi(aj), cam: { x: 0, y: 0 }, anterior: {}, dados: { planta: dadosPlanta, telas: dadosTelas, ajustes: ajustesExternos },
   };
   est.portaoFechado = k => !!motivoFechado(k, est);
@@ -53,6 +54,9 @@ export function prepararAte(est, id, de) {
   if (passou("D4")) f.albedo = true;
   if (passou("G3")) { f.bael = true; f.prata = true; }
   if (passou("D2")) { f.rubedo = true; f.anel = true; est.heroi.anelCarga = 3; }
+  // chefes dados como vencidos ao começar adiante não rendem pontos nem conquistas
+  const CONQ = { sapo: "nigredo", bael: "bael", astarot: "astarot" };
+  for (const c of Object.keys(CONQ)) if (f[c] && !est.placar.chefes.has(c)) { est.placar.chefes.add(c); est.placar.conquistas.push(CONQ[c]); }
   const p = inicioDaSala(est.mundo, est, id, de);
   est.retorno = { sala: id, x: p.x, y: p.y, id: "salto" };
   Object.assign(est.heroi, novoHeroi(est.aj), { anelCarga: f.anel ? 3 : 0 });
@@ -159,7 +163,7 @@ export function passo(est, ent, dt = PASSO) {
   avisarPortao(est);
   est.sala = salaEm(h.x + h.w / 2, h.y + h.h / 2) || est.sala;
   entrouNaSala(est);
-  if (h.x + h.w > est.mundo.w - 2 && est.flags.astarot) { est.fimDeJogo = true; texto(est, "fim"); return; }
+  if (h.x + h.w > est.mundo.w - 2 && est.flags.astarot) { est.fimDeJogo = true; texto(est, "fim"); pontuar(est, dt, null); return; }
 
   // entidades perto da câmera, tiros e perigos
   const c = est.cam, cx = c.x + TELA_W / 2, cy = c.y + TELA_H / 2;
@@ -170,6 +174,7 @@ export function passo(est, ent, dt = PASSO) {
     if (perto || (e.tipo === "desmorona" && e.fase === "cai")) COMPORTAMENTOS[e.tipo]?.atualizar(e, est, dt);
   }
   if (est.novas.length) { est.entidades.push(...est.novas); est.novas = []; }
+  pontuar(est, dt, chefeAtivo(est));   // antes de as mortas saírem da lista
   est.entidades = est.entidades.filter(e => !e.morta);
   atualizarTiros(est, dt);
   atualizarPerigos(est, dt);
@@ -177,7 +182,7 @@ export function passo(est, ent, dt = PASSO) {
   atualizarParticulas(est, dt);
   est.tremor = Math.max(0, (est.tremor || 0) - dt);
   est.faiscas = est.faiscas.filter(f => f.t < (f.frasco ? 0.5 : 0.24));   // cacos do frasco ficam um pouco mais
-  if (h.vida <= 0 && !h.morto) { h.morto = true; h.tMorte = 1.5; }
+  if (h.vida <= 0 && !h.morto) { h.morto = true; h.tMorte = 1.5; est.placar.mortes++; }
   centrarCamera(est, false, dt);
 }
 
@@ -442,6 +447,7 @@ function atualizarTiros(est, dt) {
         if (toca(caixa, retAlvo(e, est)) && atingir(est, e, p.dano, p.tipo, { x: p.x, y: p.y })) {
           p.morto = true;
           if (!est.ricochete) { est.faiscas.push({ x: p.x, y: p.y, t: 0, tipo: p.tipo === "bola" ? "bola-impacto" : null }); if (p.tipo === "bola") emitir(est, "bola-impacto", p.x, p.y); }
+          if (p.quebra) marcar(est, "garrafa-acerto", ACOES["garrafa-acerto"], e.x, e.y - (e.h || 10) - 8);
           p.direto = e; if (p.quebra) quebrarLancada(est, p, p.tipo === "enxofre" ? p.y : e.y);
           break;
         }

@@ -522,5 +522,18 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     for (let n = 0; n < 2; n++) { bola(g.y - 102); if (n === 0) rodar(est, {}, 10.5); } ok(g.fase === "desfeito", "golem: na terceira letra, não acorda mais"); }
 }
 
+// placar: inimigo vencido, item, garrafa apanhada, chefe e conquista
+{
+  const est = novo("A5"), p = est.placar;
+  const larva = est.entidades.find(e => e.tipo === "larva");
+  if (larva) { larva.vida = 0; larva.morta = true; } passo(est, {});
+  ok(!larva || (p.pontos === 100 && p.inimigos === 1 && p.flutua.length === 1), `placar: larva vencida vale 100 (${p.pontos})`);
+  const antes = p.pontos; est.entidades.push({ id: "x-fuga", tipo: "homunculo-solto", x: 0, y: 0, vida: 1, porte: 1, fugitivo: true, morta: true }); passo(est, {});
+  ok(p.pontos === antes, "placar: o que foge ou some não conta");
+  est.flags.sapo = true; passo(est, {});
+  ok(p.chefes.has("sapo") && p.conquistas.includes("nigredo") && p.pontos >= antes + 5000 + 1000, `placar: Sapo vale 5000 e dá a conquista nigredo (${p.pontos})`);
+  ok(p.conquistas.includes("intacto"), "placar: chefe vencido sem dano dá 'sem um arranhão'");
+}
+
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

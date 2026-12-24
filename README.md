@@ -38,6 +38,8 @@ Repositório público para consulta e desenvolvimento. Nenhuma licença de reuti
 
 [Esboço de cada tela do Laboratório](https://frpsouza.github.io/goetia-game/assets/posters/laboratorio-telas.html): as 30 telas da planta 7 × 5, com plataformas, passagens, portões, inimigos e itens. Gerado por [tools/telas-laboratorio](tools/telas-laboratorio/README.md).
 
+[Sala de teste](https://frpsouza.github.io/goetia-game/prototipos/sala-de-teste/) (descartável): caixas no lugar da arte para andar e pular pelas telas do Laboratório, trocando resolução e altura do salto. Ajuda a decidir [motor e resolução](docs/propostas/motor-e-resolucao.md), que continuam em aberto.
+
 ## Galeria do projeto
 
 ![Mockup da luta final de Paimon](assets/mockups/paimon-final-boss.png)

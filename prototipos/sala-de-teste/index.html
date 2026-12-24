@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala de teste: saltos no Laboratório (descartável)</title>
+<style>
+@font-face{font-family:Alegreya;font-weight:400;src:url(../../assets/posters/fonts/alegreya-latin-400-normal.woff2)}
+@font-face{font-family:Alegreya;font-weight:700;src:url(../../assets/posters/fonts/alegreya-latin-700-normal.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#1d1813;color:#efe6d6;font:400 16px/1.45 Alegreya,Georgia,serif}
+main{max-width:1500px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;gap:20px}
+#palco{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:10px}
+canvas{width:100%;height:auto;image-rendering:pixelated;background:#000;border:1px solid #6b5a44;touch-action:none}
+aside{flex:1 1 300px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:24px;margin:0;line-height:1.15}
+p{margin:0}
+.aviso{background:#3a2b1c;border:1px solid #8a6a3a;padding:10px 12px;font-size:15px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+label span{font-weight:400;color:#c9b99f;font-size:14px}
+select,input[type=range]{width:100%;font:inherit;min-height:36px}
+select{background:#2b231b;color:#efe6d6;border:1px solid #6b5a44;padding:4px 8px}
+.check{flex-direction:row;align-items:center;gap:10px;font-weight:400}
+.check input{width:22px;height:22px}
+#leitura{font:14px/1.5 ui-monospace,Consolas,monospace;background:#2b231b;border:1px solid #6b5a44;padding:10px;white-space:pre-line;min-height:130px}
+.toque{display:none;gap:10px;justify-content:space-between}
+.toque div{display:flex;gap:10px}
+.toque button{width:64px;height:64px;font:700 22px Alegreya,serif;background:#3a2b1c;color:#efe6d6;border:1px solid #8a6a3a;border-radius:10px;touch-action:none;user-select:none}
+@media (pointer:coarse){.toque{display:flex}}
+a{color:#e0b070}
+kbd{font:13px ui-monospace,Consolas,monospace;background:#2b231b;border:1px solid #6b5a44;padding:0 4px}
+</style>
+</head>
+<body>
+<main>
+<div id="palco">
+<canvas id="tela" width="640" height="360" aria-label="Sala de teste com a tela atual da planta"></canvas>
+<div class="toque" aria-hidden="true">
+<div><button data-k="esq">◀</button><button data-k="dir">▶</button></div>
+<div><button data-k="baixo">▼</button><button data-k="cima">▲</button><button data-k="pulo">⤒</button></div>
+</div>
+<p><kbd>←</kbd> <kbd>→</kbd> andar · <kbd>Espaço</kbd>, <kbd>Z</kbd> ou <kbd>↑</kbd> pular (segure para ir mais alto) · <kbd>↑</kbd> ou <kbd>↓</kbd> numa escada ou elevador (marca azul) troca de andar · <kbd>R</kbd> volta ao início da tela.</p>
+</div>
+<aside>
+<h1>Sala de teste: saltos no Laboratório</h1>
+<p class="aviso"><b>Descartável.</b> Caixas no lugar da arte, para sentir a escala e os saltos da <a href="../../assets/posters/laboratorio-telas.html">planta 7 × 5</a>. Não é o protótipo do jogo e não escolhe motor, resolução nem controles: só ajuda a decidir. Portões, inimigos e máquinas não funcionam; todas as passagens estão abertas.</p>
+<label>Tela
+<select id="sala"></select></label>
+<label>Resolução interna
+<select id="res">
+<option value="384x216">384 × 216 (herói = 30% da altura)</option>
+<option value="480x270">480 × 270 (herói = 24%)</option>
+<option value="640x360" selected>640 × 360 (herói = 18%)</option>
+</select>
+<span>O herói tem sempre 64 px; muda o tamanho da tela em volta dele.</span></label>
+<label>Altura do salto: <output id="saltoTxt"></output>
+<input id="salto" type="range" min="64" max="256" step="4" value="148"></label>
+<label>Velocidade de corrida: <output id="corridaTxt"></output>
+<input id="corrida" type="range" min="80" max="320" step="10" value="170"></label>
+<label class="check"><input id="atravessa" type="checkbox" checked> Plataformas atravessáveis por baixo</label>
+<div id="leitura" aria-live="polite"></div>
+</aside>
+</main>
+<script>
+"use strict";
+const URL_PLANTA = "../../docs/levels/laboratorio-layout-v1.json";
+const HEROI_H = 64, HEROI_W = 24, ESPESSURA = 8, PAREDE = 8;
+const COLS = "ABCDEFG";
+const VX = { "A3|A4": 20, "A4|A5": 55, "G4|G5": 90, "B3|B4": 52, "G2|G3": 90, "D1|D2": 90 };
+const COR_ESTAGIO = { n: "#3b342c", a: "#5e5a52", r: "#5a3f37" };
+const COR_MARCA = { diabo:"#c0392b", fogo:"#e67e22", vento:"#48b0b8", fumaca:"#9a9590", tigela:"#9b6fd6", homunculo:"#d07aae",
+  veneno:"#58b040", volatil:"#58b040", boss:"#9b6fd6", item:"#e2b53a", lift:"#4f8fe0", checkpoint:"#48b0b8", maquina:"#b07a40", entrada:"#efe6d6" };
+
+const cv = document.getElementById("tela"), cx = cv.getContext("2d");
+const ui = id => document.getElementById(id);
+let planta, salas = {}, ligacoes = new Set();
+let W = 640, H = 360;
+const teclas = {}, ultimo = {};
+const heroi = { x: 0, y: 0, vx: 0, vy: 0, chao: false, coyote: 0, buffer: 0, baseSalto: 0, apice: 0, ultimoSalto: null };
+let sala = "A3", entrada = { x: 40, y: 0 };
+
+const chave = (a, b) => [a, b].sort().join("|");
+function vizinha(id, lado) {
+  let c = COLS.indexOf(id[0]), r = +id.slice(1);
+  if (lado === "L") c--; if (lado === "R") c++; if (lado === "U") r--; if (lado === "D") r++;
+  if (c < 0 || c > 6 || r < 1 || r > 5) return null;
+  const v = COLS[c] + r; return salas[v] ? v : null;
+}
+const ligada = (a, b) => b && ligacoes.has(chave(a, b));
+
+function geometria(id) {
+  const s = salas[id], sol = [], plat = [];
+  for (const [x0, x1, y] of s.platforms) {
+    const r = { x: x0 / 100 * W, w: (x1 - x0) / 100 * W, y: y / 100 * H };
+    if (y >= 88 || (x0 <= 0 && x1 >= 100)) sol.push({ x: r.x, y: r.y, w: r.w, h: H - r.y + 40 });
+    else plat.push({ x: r.x, y: r.y, w: r.w, h: ESPESSURA });
+  }
+  // paredes laterais com vão nas passagens
+  for (const lado of ["L", "R"]) {
+    const v = vizinha(id, lado);
+    const x = lado === "L" ? -PAREDE : W;
+    const aberta = ligada(id, v) || (id === "G1" && lado === "R");   // a entrada externa de A3 fica fechada no teste
+    if (!aberta) { sol.push({ x, y: -200, w: PAREDE, h: H + 400, parede: true }); continue; }
+    const oy = alturaVao(id, v, lado);
+    const topo = Math.max(0, oy - Math.max(0.2 * H, HEROI_H + 12));
+    sol.push({ x, y: -200, w: PAREDE, h: topo + 200, parede: true });
+    if (oy < H - 2) sol.push({ x, y: oy, w: PAREDE, h: H - oy + 40, parede: true });
+  }
+  return { sol, plat };
+}
+function bordas(id, lado) {
+  return salas[id].platforms.filter(([x0, x1]) => lado === "L" ? x0 <= 3 : x1 >= 97).map(p => p[2]);
+}
+function alturaVao(id, v, lado) {
+  if (!v) return 0.91 * H;
+  const a = bordas(id, lado), b = bordas(v, lado === "L" ? "R" : "L");
+  let melhor = null;
+  for (const p of a) for (const q of b) if (!melhor || Math.abs(p - q) < Math.abs(melhor[0] - melhor[1])) melhor = [p, q];
+  return (melhor ? melhor[0] : (a.length ? Math.max(...a) : 91)) / 100 * H;
+}
+
+let geo;
+function entrar(id, x, y) {
+  sala = id; geo = geometria(id);
+  heroi.x = x; heroi.y = y; heroi.vx = 0; heroi.vy = 0;
+  entrada = { x, y };
+  ui("sala").value = id;
+}
+function pousoEm(id, xPct) {
+  const g = geometria(id), x = xPct / 100 * W;
+  const sob = [...g.sol, ...g.plat].filter(r => !r.parede && x >= r.x && x <= r.x + r.w).sort((a, b) => b.y - a.y);
+  return sob.length ? sob[0].y - HEROI_H : H * 0.5;
+}
+function inicioDaSala(id) {
+  const s = salas[id];
+  const ent = s.markers.find(m => m.kind === "entrada" || m.kind === "checkpoint");
+  const xPct = ent ? ent.x : (s.platforms.find(p => p[2] >= 88 || (p[0] <= 0 && p[1] >= 100))?.[0] ?? 0) + 6;
+  return { x: Math.min(W - 40, Math.max(16, xPct / 100 * W)), y: pousoEm(id, xPct) };
+}
+
+function sobrepoe(a, r) { return a.x < r.x + r.w && a.x + HEROI_W > r.x && a.y < r.y + r.h && a.y + HEROI_H > r.y; }
+
+function fisica(dt) {
+  const hSalto = +ui("salto").value, tApice = 0.38;
+  const g = 2 * hSalto / (tApice * tApice), v0 = 2 * hSalto / tApice;
+  const corrida = +ui("corrida").value;
+  const dir = (teclas.dir ? 1 : 0) - (teclas.esq ? 1 : 0);
+  const acel = heroi.chao ? 1600 : 1100;
+  const alvo = dir * corrida;
+  if (heroi.vx < alvo) heroi.vx = Math.min(alvo, heroi.vx + acel * dt);
+  if (heroi.vx > alvo) heroi.vx = Math.max(alvo, heroi.vx - acel * dt);
+
+  heroi.coyote = heroi.chao ? 0.08 : Math.max(0, heroi.coyote - dt);
+  heroi.buffer = Math.max(0, heroi.buffer - dt);
+  if (heroi.buffer > 0 && heroi.coyote > 0) {
+    heroi.vy = -v0; heroi.buffer = 0; heroi.coyote = 0; heroi.chao = false;
+    heroi.baseSalto = heroi.y; heroi.apice = heroi.y; heroi.saltando = true;
+  }
+  if (!teclas.pulo && heroi.vy < 0) heroi.vy *= 0.5 ** (dt * 30);   // soltar corta o salto
+  heroi.vy = Math.min(heroi.vy + g * dt, 900);
+
+  // eixo x
+  heroi.x += heroi.vx * dt;
+  for (const r of geo.sol) if (sobrepoe(heroi, r)) {
+    heroi.x = heroi.vx > 0 ? r.x - HEROI_W : r.x + r.w; heroi.vx = 0;
+  }
+  // eixo y
+  const yAntes = heroi.y;
+  heroi.y += heroi.vy * dt;
+  const estavaNoChao = heroi.chao; heroi.chao = false;
+  for (const r of geo.sol) if (sobrepoe(heroi, r)) {
+    if (heroi.vy > 0) { heroi.y = r.y - HEROI_H; heroi.chao = true; } else heroi.y = r.y + r.h;
+    heroi.vy = 0;
+  }
+  const atravessa = ui("atravessa").checked;
+  for (const r of geo.plat) if (sobrepoe(heroi, r)) {
+    const pesAntes = yAntes + HEROI_H;
+    if (heroi.vy >= 0 && pesAntes <= r.y + 1 && !(teclas.baixo && atravessa)) { heroi.y = r.y - HEROI_H; heroi.vy = 0; heroi.chao = true; }
+    else if (!atravessa) { if (heroi.vy < 0) { heroi.y = r.y + r.h; heroi.vy = 0; } else if (pesAntes <= r.y + 1) { heroi.y = r.y - HEROI_H; heroi.vy = 0; heroi.chao = true; } }
+  }
+  heroi.apice = Math.min(heroi.apice, heroi.y);
+  if (heroi.chao && !estavaNoChao && heroi.saltando) {
+    heroi.ultimoSalto = { subiu: heroi.baseSalto - heroi.apice, desnivel: heroi.baseSalto - heroi.y };
+    heroi.saltando = false;
+  }
+  transicoes();
+}
+
+function transicoes() {
+  const meio = heroi.x + HEROI_W / 2;
+  if (meio < 0) { const v = vizinha(sala, "L"); if (v) return entrar(v, W - HEROI_W - 6, heroi.y); }
+  if (meio > W) {
+    if (sala === "G1") { mensagem = "Saída do laboratório."; return entrar(sala, entrada.x, entrada.y); }
+    const v = vizinha(sala, "R"); if (v) return entrar(v, 6, heroi.y);
+  }
+  if (heroi.y > H + 20) {
+    const v = vizinha(sala, "D");
+    if (ligada(sala, v)) return entrar(v, heroi.x, -HEROI_H);
+    mensagem = "Caiu num vão sem saída: voltou ao início da tela.";
+    return entrar(sala, entrada.x, entrada.y);
+  }
+  if (heroi.y < -HEROI_H - 10) { heroi.y = -HEROI_H - 10; heroi.vy = 0; }
+}
+
+function trocarAndar(lado) {
+  const v = vizinha(sala, lado);
+  if (!ligada(sala, v)) return;
+  const xPct = VX[chave(sala, v)] ?? 50;
+  if (Math.abs(heroi.x + HEROI_W / 2 - xPct / 100 * W) > 0.1 * W) return;
+  const x = xPct / 100 * W - HEROI_W / 2;
+  entrar(v, x, pousoEm(v, xPct));
+}
+
+let mensagem = "";
+function desenhar() {
+  const s = salas[sala];
+  cx.fillStyle = COR_ESTAGIO[s.stage]; cx.fillRect(0, 0, W, H);
+  if (sala[0] === "D") { cx.fillStyle = "rgba(0,0,0,.18)"; cx.fillRect(W * .42, 0, W * .16, H); }
+  for (const r of geo.sol) { cx.fillStyle = r.parede ? "#14110d" : "#8c7a5e"; cx.fillRect(r.x, r.y, r.w, r.h); }
+  for (const r of geo.plat) { cx.fillStyle = "#c2a878"; cx.fillRect(r.x, r.y, r.w, r.h); }
+  // vãos verticais
+  for (const lado of ["U", "D"]) {
+    const v = vizinha(sala, lado); if (!ligada(sala, v)) continue;
+    const x = (VX[chave(sala, v)] ?? 50) / 100 * W;
+    cx.fillStyle = "#4f8fe0"; cx.font = "bold 11px ui-monospace,monospace"; cx.textAlign = "center";
+    cx.fillText(lado === "U" ? "▲ " + v : "▼ " + v, x, lado === "U" ? 14 : H - 6);
+  }
+  // marcadores
+  cx.textAlign = "center"; cx.font = "bold 10px ui-monospace,monospace";
+  for (const m of s.markers) {
+    if (m.kind === "arena") continue;
+    const x = m.x / 100 * W, y = m.y / 100 * H, cor = COR_MARCA[m.kind] || "#fff", t = m.kind === "boss" ? 14 : 7;
+    cx.fillStyle = cor; cx.globalAlpha = m.kind === "boss" ? .55 : 1;
+    cx.fillRect(x - t, y - t * 2, t * 2, t * 2); cx.globalAlpha = 1;
+    cx.fillStyle = "#fff"; cx.fillText(m.id, x, y - t * 2 - 4);
+  }
+  // herói
+  cx.fillStyle = "#f3e6c8"; cx.fillRect(Math.round(heroi.x), Math.round(heroi.y), HEROI_W, HEROI_H);
+  cx.fillStyle = "#2a2119"; cx.fillRect(Math.round(heroi.x) + (heroi.vx < 0 ? 4 : HEROI_W - 10), Math.round(heroi.y) + 10, 6, 6);
+  // régua de 64 px
+  cx.fillStyle = "rgba(255,255,255,.6)"; cx.fillRect(W - 14, H - 12 - HEROI_H, 3, HEROI_H);
+  cx.textAlign = "right"; cx.font = "10px ui-monospace,monospace"; cx.fillText("64 px", W - 18, H - 14);
+  cx.textAlign = "left"; cx.fillStyle = "#fff"; cx.font = "bold 13px ui-monospace,monospace";
+  cx.fillText(`${sala} · ${s.title}`, 10, 18);
+}
+
+function leitura() {
+  const hs = +ui("salto").value, s = salas[sala];
+  const u = heroi.ultimoSalto;
+  ui("leitura").textContent =
+    `Tela ${sala}: ${s.title}\n` +
+    `Resolução ${W} × ${H}; herói 64 px\n` +
+    `Salto máximo ${hs} px = ${(hs / HEROI_H).toFixed(2)} heróis = ${Math.round(hs / H * 100)}% da altura\n` +
+    (u ? `Último salto: subiu ${Math.round(u.subiu)} px; pousou ${Math.round(u.desnivel)} px acima da partida\n` : "Último salto: nenhum ainda\n") +
+    (mensagem ? mensagem : "");
+}
+
+function ajustarResolucao() {
+  [W, H] = ui("res").value.split("x").map(Number);
+  cv.width = W; cv.height = H;
+  const p = inicioDaSala(sala); entrar(sala, p.x, p.y);
+}
+
+function teclado(e, baixo) {
+  const k = e.key;
+  const mapa = { ArrowLeft: "esq", a: "esq", A: "esq", ArrowRight: "dir", d: "dir", D: "dir", ArrowDown: "baixo", s: "baixo", S: "baixo",
+                 ArrowUp: "cima", w: "cima", W: "cima", " ": "pulo", z: "pulo", Z: "pulo" };
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  const n = mapa[k];
+  if (k === "r" || k === "R") { if (baixo) entrar(sala, entrada.x, entrada.y); return; }
+  if (!n) return;
+  e.preventDefault();
+  apertar(n, baixo);
+}
+function apertar(n, baixo) {
+  if (baixo && !teclas[n]) {
+    if (n === "pulo") heroi.buffer = 0.1;
+    if (n === "cima") { const antes = sala; trocarAndar("U"); if (antes === sala) { teclas.pulo = true; heroi.buffer = 0.1; } }
+    if (n === "baixo") trocarAndar("D");
+    mensagem = "";
+  }
+  if (!baixo && n === "cima") teclas.pulo = false;
+  teclas[n] = baixo;
+}
+addEventListener("keydown", e => teclado(e, true));
+addEventListener("keyup", e => teclado(e, false));
+for (const b of document.querySelectorAll(".toque button")) {
+  const n = b.dataset.k;
+  b.addEventListener("pointerdown", e => { e.preventDefault(); b.setPointerCapture(e.pointerId); apertar(n, true); });
+  b.addEventListener("pointerup", () => apertar(n, false));
+  b.addEventListener("pointercancel", () => apertar(n, false));
+}
+for (const id of ["salto", "corrida"]) ui(id).addEventListener("input", rotulos);
+function rotulos() {
+  ui("saltoTxt").textContent = `${ui("salto").value} px (${(ui("salto").value / HEROI_H).toFixed(2)} heróis)`;
+  ui("corridaTxt").textContent = `${ui("corrida").value} px/s`;
+}
+ui("res").addEventListener("change", ajustarResolucao);
+ui("sala").addEventListener("change", () => { const id = ui("sala").value; const p = inicioDaSala(id); entrar(id, p.x, p.y); cv.focus(); });
+
+let antes = 0, sobra = 0;
+function quadro(t) {
+  const dt = Math.min(0.05, (t - antes) / 1000 || 0); antes = t; sobra += dt;
+  while (sobra >= 1 / 120) { fisica(1 / 120); sobra -= 1 / 120; }
+  desenhar(); leitura();
+  requestAnimationFrame(quadro);
+}
+
+fetch(URL_PLANTA).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(dados => {
+  planta = dados;
+  for (const s of dados.rooms) salas[s.id] = s;
+  dados.route.forEach((id, i) => { if (i) ligacoes.add(chave(dados.route[i - 1], id)); });
+  for (const [a, b] of dados.optionalEdges) ligacoes.add(chave(a, b));
+  for (const id of dados.route.concat(dados.optionalEdges.map(e => e[1]))) {
+    if (ui("sala").querySelector(`option[value="${id}"]`)) continue;
+    const o = document.createElement("option"); o.value = id; o.textContent = `${id} · ${salas[id].title}`; ui("sala").append(o);
+  }
+  rotulos(); ajustarResolucao();
+  requestAnimationFrame(quadro);
+}).catch(() => {
+  ui("leitura").textContent = "Não consegui ler a planta (docs/levels/laboratorio-layout-v1.json). Abra pela página do GitHub ou por um servidor local; aberto como arquivo, o navegador bloqueia a leitura.";
+});
+</script>
+</body>
+</html>

@@ -6,6 +6,8 @@ Atlas montados para o jogo a partir das artes de [sprites/laboratorio](../../spr
 |---|---|---|
 | [maquina.png](atlas/maquina.png) | 3 de 186 × 196 px | Nigredo, albedo e rubedo na mesma posição, sem a fumaça que vinha desenhada junto |
 | [astarot-montado.png](atlas/astarot-montado.png) ([prévia](preview/astarot-montado.gif)) | 5 de 196 × 169 px | ARTE-001: repouso, dois passos, aviso e ataque. Repouso com 154 px (240%), mesma escala nas cinco poses, pés na linha da origem (95, 167). Montado por [tools/atlas-laboratorio](../../../tools/atlas-laboratorio/README.md) |
+| [bael.png](atlas/bael.png) ([prévia](preview/bael.gif)) | 5 de 160 × 118 px | ARTE-002: repouso, dois passos, aviso agachado e salto com o gato à frente. Repouso com 112 px (175%), origem (80, 116). O salto mantém a pequena elevação da prancha (5 px) |
+| [bael-rastro.png](atlas/bael-rastro.png) | 1 de 95 × 8 px | ARTE-002: trilha de oito marcas alternadas, decalque no piso revelado pelo vapor |
 
 As pranchas novas do ChatGPT entram em `source/`; os atlas são montados pelo Claude. Ver o [mural](../../../docs/mural.md).
 

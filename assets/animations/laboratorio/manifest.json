@@ -139,6 +139,114 @@
       "atlas": "atlas/astarot-montado.png",
       "preview": "preview/astarot-montado.gif",
       "sourceSheet": "source/astarot-montado.png"
+    },
+    {
+      "id": "bael",
+      "name": "Bael de três cabeças",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 112,
+      "frameWidth": 160,
+      "frameHeight": 118,
+      "origin": {
+        "x": 86,
+        "y": 116
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            150,
+            150
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            400,
+            300,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "idle",
+          "w": 113,
+          "h": 112,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "motion-a",
+          "w": 129,
+          "h": 112,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "motion-b",
+          "w": 125,
+          "h": 113,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "anticipation",
+          "w": 120,
+          "h": 89,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "attack",
+          "w": 156,
+          "h": 109,
+          "elevacaoPx": 5
+        }
+      ],
+      "note": "ARTE-002. Escala única pelo repouso (112 px = 175%). Pés na linha da origem, exceto o salto, que mantém a elevação da prancha. No salto o gato passa à frente (esquerda) e o sapo para trás. Invisibilidade por opacidade no motor; o rastro é o item bael-rastro. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/bael.png",
+      "preview": "preview/bael.gif",
+      "sourceSheet": "source/bael.png"
+    },
+    {
+      "id": "bael-rastro",
+      "name": "Rastro de patas de Bael",
+      "referenceHeroPx": 64,
+      "frameWidth": 95,
+      "frameHeight": 8,
+      "origin": {
+        "x": 0,
+        "y": 8
+      },
+      "frames": [
+        "trilha"
+      ],
+      "note": "ARTE-002. Trilha inteira de oito marcas alternadas, reduzida para 8 px de altura; ficou mais larga que os 60 px do pedido porque a prancha é mais comprida. Para trilhas mais curtas, recortar; para mais longas, repetir. Decalque no piso, sem colisão; aparece com o vapor.",
+      "atlas": "atlas/bael-rastro.png",
+      "sourceSheet": "source/bael-rastro.png"
     }
   ]
 }

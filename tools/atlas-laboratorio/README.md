@@ -5,11 +5,13 @@ Scripts que transformam as pranchas do ChatGPT (`assets/animations/laboratorio/s
 | Script | Pedido | Resultado |
 |---|---|---|
 | `montar_astarot.py` | ARTE-001 | `atlas/astarot-montado.png`, 5 células de 196 × 169 px |
+| `montar_bael.py` | ARTE-002 | `atlas/bael.png`, 5 células de 160 × 118 px, e `atlas/bael-rastro.png`, 95 × 8 px |
 
 Uso, na pasta do repositório (precisa de Pillow: `pip install pillow`):
 
 ```
 python tools/atlas-laboratorio/montar_astarot.py
+python tools/atlas-laboratorio/montar_bael.py
 ```
 
 Regras seguidas, as da seção Montagem do [mural](../../docs/mural.md): herói de 64 px; uma escala para todas as poses, calculada pelo repouso; células iguais; pés na linha da origem; ordem `idle`, `motion-a`, `motion-b`, `anticipation`, `attack`. Pixels com alfa abaixo de 48 são franja da prancha e saem; acima de 200 ficam opacos.

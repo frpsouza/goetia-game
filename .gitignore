@@ -9,3 +9,4 @@ Thumbs.db
 
 # Cache do PowerShell criado por engano na pasta do projeto
 Microsoft/
+__pycache__/

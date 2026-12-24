@@ -863,6 +863,29 @@ export function criarDesenho(cx, rec) {
         quadro("corvo", f, e.x, e.y, e.olhar) || caixa("#202024", e.x - 7, e.y - 12, 14, 12);
         break;
       }
+      case "poco-acido": {   // aviso: a superfície incha no ponto de onde a bolha vai sair
+        if (e.fase !== "aviso") break;
+        const f = 1 - e.t / est.aj.bolha.aviso_s, lw = 4 + Math.round(f * 8), alt = Math.round(f * 4);
+        for (let i = 0; i < lw; i++) {
+          const u = (i + 0.5) / lw * 2 - 1, hcol = Math.round(alt * Math.sqrt(1 - u * u));
+          const x = Math.round(e.bx - lw / 2 + i), yt = e.y + 2 - hcol;
+          caixa("#8ae040", x, yt, 1, hcol + 1); caixa("#e8ffb0", x, yt, 1, 1);
+        }
+        if (Math.floor(est.t * 12) % 2) caixa("#f8fbc2", Math.round(e.bx - lw / 4), e.y + 1 - alt, 1, 1);
+        break;
+      }
+      case "bolha-acido": {   // até a ARTE-021: 10 px com contorno claro contínuo e reflexo, para não se confundir com as bolhinhas do líquido
+        if (rec.atlas.bolha && quadro("bolha", "flutua-" + (Math.floor(e.t * 6) % 4), e.x, e.y)) break;
+        const x0 = Math.round(e.x - 5), y0 = Math.round(e.y - 10), mole = Math.floor(e.t * 5) % 2;   // respira: alarga 1 px de vez em quando
+        BOLHA.forEach((linha, l) => [...linha].forEach((ch, k) => {
+          if (ch === ".") return;
+          const dx = mole && l >= 3 && l <= 6 ? (k < 5 ? -0.5 : 0.5) : 0;
+          cx.globalAlpha = ch === "G" ? 0.55 : ch === "D" ? 0.8 : 1;
+          caixa({ O: "#e8ffb0", G: "#8ae040", H: "#ffffff", D: "#3a7a1a" }[ch], Math.round(x0 + k + dx), y0 + l, 1, 1);
+        }));
+        cx.globalAlpha = 1;
+        break;
+      }
       case "larva": {
         const f = e.fase === "aviso" ? "anticipation" : e.fase === "salto" ? "attack" : (Math.floor(est.t * 6) % 2 ? "motion-a" : "motion-b");
         quadro("larva", f, e.x, e.y, e.olhar) || caixa("#8a7a4a", e.x - 6, e.y - 8, 12, 8);
@@ -914,6 +937,8 @@ export function criarDesenho(cx, rec) {
     cx.globalAlpha = 1;
   }
 
+  const BOLHA = ["...OOOO...", ".OOGGGGOO.", ".OGHHGGGO.", "OGHHGGGGGO", "OGHGGGGGGO",
+                 "OGGGGGGGDO", "OGGGGGGGDO", ".OGGGGGDO.", ".OODDDDOO.", "...OOOO..."];
   // vapor do frasco quebrado: os fiapos chegam um a um, formam a caveira, que sobe, ondula e se desfaz
   const CAVEIRA = ["..XXXXXXX..", ".XXXXXXXXX.", "XXXXXXXXXXX", "XX..XXX..XX", "XX..XXX..XX", "XXXXX.XXXXX",
                    ".XXXX.XXXX.", "..XXXXXXX..", "..X.X.X.X..", "..XXXXXXX.."];
@@ -1203,6 +1228,11 @@ export function criarDesenho(cx, rec) {
     tiros(est);
     particulas(est);
     for (const f of est.faiscas) {   // faíscas, saída da mão, impacto e ricochete da bola: um quadro a cada 0,08 s, sem repetir
+      if (f.bolha) {   // estouro da bolha: anel de gotas que se abre e some
+        const r = 3 + f.t * 40; cx.globalAlpha = Math.max(0, 1 - f.t / 0.24);
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; caixa(i % 2 ? "#8ae040" : "#e8ffb0", Math.round(f.x + Math.cos(a) * r), Math.round(f.y + Math.sin(a) * r), 1, 1); }
+        cx.globalAlpha = 1; continue;
+      }
       if (f.frasco) { cx.globalAlpha = Math.min(1, (0.5 - f.t) / 0.15); quadro("frascos", `${f.frasco}-${f.t < 0.1 ? "racha" : "cacos"}`, f.x, f.y); cx.globalAlpha = 1; continue; }
       const n = rec.efeitos?.[f.tipo]?.quadros.length;
       if (f.tipo && n && efeito(f.tipo, Math.min(n - 1, Math.floor(f.t / 0.08)), f.x, f.y, { espelho: !!f.espelho })) continue;

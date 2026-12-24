@@ -103,7 +103,7 @@ export function rotulos(est) {
   const lista = [], h = est.heroi;
   if (!h.morto) lista.push({ texto: (est.heroiNome || "Abramelin") + " (herói)", x: h.x + h.w / 2, y: h.y, heroi: true });
   for (const e of est.entidades) {
-    if (e.morta || e.escondido) continue;
+    if (e.morta || e.escondido || e.oculto) continue;
     let texto = e.nome && e.nome !== e.tipo ? e.nome : (e.item || e.tipo);
     if (e.id && ID_CURTO.test(e.id)) texto += " · " + e.id;
     lista.push({ texto, x: e.movel ? e.x + e.w / 2 : e.x, y: e.movel ? e.y : e.y - (e.h || 0) });

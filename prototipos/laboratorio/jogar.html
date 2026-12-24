@@ -278,6 +278,7 @@ const AJUSTES_PADRAO = {
                        prensa_dano: 2, prensa_subida: 50, prensa_pausa_s: 1.4, caldeirao_pausa_s: 2.4, sopro_s: 1.4,
                        fole_empurrao: 90, fole_pausa_s: 2.0, cadinho_pausa_s: 1.6 },
   tanque:            { vida: 5, intervalo_s: 3.5 },
+  bolha:             { largura_min: 4, aviso_s: 0.6, intervalo_s: 1.6, subida: 45, altura: 44, oscila: 6, vida_s: 3.4, dano: 1 },
   sapo:              { vida: 24, dano: 1, recuo_s: 1.4, recuo_rapido_s: 0.7, incha_s: 0.9, incha_rapido_s: 0.6, lingua_s: 0.45,
                        lingua_estendida_s: 0.9, alcance_lingua: 280, engasgo_acertos: 3, engasgado_s: 1.6, atordoado_s: 3.5, vapores_s: 3, onda_vel: 150 },
   bael:              { vida: 16, dano: 1 },
@@ -382,6 +383,8 @@ const PRESETS = {
   "poeira":        { n: 18, vida: [0.35, 0.8], vel: [30, 110], ang: [-90, 160], g: 90, atrito: 2.5, tam: [3, 1], cores: ["#9a8a70", "#6a5a48", "#3a3028"], brilho: false, esp: 10 },
   "cuspe-rastro":  { n: 1, vida: [0.2, 0.35], vel: [0, 10], ang: [90, 60], g: 60, atrito: 1, tam: [2, 1], cores: ["#b0d050", "#6a8a30"], brilho: false, esp: 1 },
   "parasitas":     { n: 2, vida: [0.25, 0.5], vel: [10, 35], ang: [-90, 70], g: -10, atrito: 1, tam: [1, 1], cores: ["#ffd060", "#e07030", "#802010"], brilho: true, esp: 14 },
+  "bolha-borbulha":{ n: 2, vida: [0.15, 0.3], vel: [10, 35], ang: [-90, 50], g: 160, atrito: 1, tam: [1, 1], cores: ["#e8ffb0", "#8ae040"], brilho: false, esp: 4 },
+  "bolha-estouro": { n: 10, vida: [0.2, 0.4], vel: [40, 100], ang: [0, 360], g: 260, atrito: 1, tam: [2, 1], cores: ["#e8ffb0", "#8ae040", "#3a7a1a"], brilho: false, esp: 3 },
   "respingo-acido":{ n: 22, vida: [0.3, 0.6], vel: [50, 150], ang: [-90, 70], g: 420, atrito: 0.5, tam: [2, 1], cores: ["#d8ff90", "#8ae040", "#3a7a1a"], brilho: false, esp: 5 },
   "veneno-verde":  { n: 18, vida: [0.3, 0.7], vel: [30, 110], ang: [-90, 200], g: 160, atrito: 1.5, tam: [2, 1], cores: ["#76db2b", "#58d040", "#58d040"], brilho: false, esp: 4 },
   "veneno-azul":   { n: 18, vida: [0.3, 0.7], vel: [30, 110], ang: [-90, 200], g: 120, atrito: 1.5, tam: [2, 1], cores: ["#ffffff", "#c0e0f4", "#2a6da0"], brilho: false, esp: 4 },
@@ -542,7 +545,7 @@ function rotulos(est) {
   const lista = [], h = est.heroi;
   if (!h.morto) lista.push({ texto: (est.heroiNome || "Abramelin") + " (herói)", x: h.x + h.w / 2, y: h.y, heroi: true });
   for (const e of est.entidades) {
-    if (e.morta || e.escondido) continue;
+    if (e.morta || e.escondido || e.oculto) continue;
     let texto = e.nome && e.nome !== e.tipo ? e.nome : (e.item || e.tipo);
     if (e.id && ID_CURTO.test(e.id)) texto += " · " + e.id;
     lista.push({ texto, x: e.movel ? e.x + e.w / 2 : e.x, y: e.movel ? e.y : e.y - (e.h || 0) });
@@ -610,7 +613,7 @@ M.entidades = (() => {
 // proposta docs/propostas/maquinas-laboratorio.md. Sem DOM. Posição: x = centro, y = base (pés ou fundo).
 // Escala: herói de 32 px (metade da escala das artes de 64 px).
 
-const { T, SALA_W, SALA_H, ARENAS, origem, superficie, solidoB } = M.mundo;
+const { T, B, SALA_W, SALA_H, ARENAS, origem, superficie, solidoB, salaEm } = M.mundo;
 const { emitir } = M.particulas;
 const { invulneravel } = M.depurar;
 const G_OBJ = 600;   // gravidade dos objetos que caem (px/s²)
@@ -700,6 +703,29 @@ const ITENS = {
   "Essência de Júpiter": "jupiter", "Antídoto": "antidoto", "Anel de prata": "anel", "Pedra filosofal": "pedra",
 };
 
+// Superfícies de ácido com pelo menos `minimo` blocos de largura: { x0, x1, y } em pixels do mundo (y = topo do bloco).
+function pocosDeAcido(m, minimo = 4) {
+  const lista = [], W = m.w / T, H = m.h / T, COLS_SALA = SALA_W / T;
+  const sup = (k, cy) => m.bloco(k, cy) === B.ACIDO && m.bloco(k, cy - 1) !== B.ACIDO;
+  for (let cy = 1; cy < H; cy++) {
+    let ini = -1;
+    for (let k = 0; k <= W; k++) {
+      if (ini >= 0 && (k === W || !sup(k, cy) || k % COLS_SALA === 0)) {   // o trecho acaba no fim do ácido ou na divisa da sala
+        if (k - ini >= minimo) lista.push({ x0: ini * T, x1: k * T, y: cy * T });
+        ini = -1;
+      }
+      if (ini < 0 && k < W && sup(k, cy)) ini = k;
+    }
+  }
+  return lista;
+}
+
+function estourarBolha(est, e) {
+  e.morta = true; som(est, "bolha-estouro");
+  emitir(est, "bolha-estouro", e.x, e.y - 5);
+  est.faiscas.push({ x: e.x, y: e.y - 5, t: 0, bolha: true });
+}
+
 function criarEntidades(est) {
   const m = est.mundo, lista = [];
   for (const [id, s] of Object.entries(m.salas)) {
@@ -771,6 +797,12 @@ function criarEntidades(est) {
       case "x": lista.push({ ...base, tipo: "frasco-veneno", sub: "volatil", w: 12, h: 16, fase: "parado" }); break;
       case "[": case "]": case "^": case "_": (pares[L.sala] ||= []).push(L); break;
     }
+  }
+  // poços de ácido largos: cada um solta uma bolha de tempos em tempos (proposta do ChatGPT, aprovada pelo autor)
+  for (const p of pocosDeAcido(m, est.aj.bolha.largura_min)) {
+    const sala = salaEm(p.x0 + 1, p.y - 1); if (!sala) continue;
+    lista.push({ id: `poco-${sala}-${p.x0 / T}`, tipo: "poco-acido", oculto: true, x: (p.x0 + p.x1) / 2, y: p.y, x0: p.x0, x1: p.x1, w: p.x1 - p.x0, h: 2,
+                 t: 1 + (p.x0 * 0.013 % 1.5), fase: "espera", n: 0, sala, area: areaDe(sala) });
   }
   // plataformas que andam: [ ... ] na mesma linha, ^ ... _ na mesma coluna
   for (const [sala, ls] of Object.entries(pares)) {
@@ -1238,6 +1270,41 @@ const COMPORTAMENTOS = {
     atingido(e, est, dano) { if (perderVida(est, e, dano)) { e.morta = true; est.resolvidos.add(e.id); } },
   },
 
+  // Poço de ácido: invisível; borbulha no ponto de saída (aviso) e solta uma bolha. Só uma bolha por poço de cada vez.
+  "poco-acido": {
+    atualizar(e, est, dt) {
+      const a = est.aj.bolha;
+      if (e.bolha && !e.bolha.morta) return;
+      e.bolha = null; e.t -= dt;
+      if (e.fase === "espera" && e.t <= 0) {
+        e.n++; const sorte = (e.n * 0.618034 + e.x0 * 0.0137) % 1;
+        Object.assign(e, { fase: "aviso", t: a.aviso_s, bx: Math.round(e.x0 + 8 + sorte * Math.max(0, e.x1 - e.x0 - 16)) });
+      } else if (e.fase === "aviso") {
+        if ((e.tBorb = (e.tBorb || 0) - dt) <= 0) { e.tBorb = 0.1; emitir(est, "bolha-borbulha", e.bx, e.y + 2); }
+        if (e.t <= 0) {
+          e.bolha = { id: e.id + "-b" + e.n, tipo: "bolha-acido", nome: "bolha de ácido", x: e.bx, x0: e.bx, y0: e.y, cy: e.y + 2, y: e.y + 7,
+                      w: 10, h: 10, t: 0, piscar: 0, sala: e.sala, area: e.area };
+          est.novas.push(e.bolha); som(est, "bolha-solta");
+          Object.assign(e, { fase: "espera", t: a.intervalo_s });
+        }
+      }
+    },
+  },
+
+  // Bolha de ácido solta: sobe até a altura do salto, oscila para os lados e estoura sozinha; o contato fere uma vez, o tiro a estoura.
+  "bolha-acido": {
+    atualizar(e, est, dt) {
+      const a = est.aj.bolha;
+      e.t += dt;
+      e.cy = Math.max(e.y0 - a.altura, e.cy - a.subida * dt);   // centro da bolha
+      e.x = e.x0 + Math.sin(e.t * 2.2) * a.oscila * Math.min(1, e.t / 0.8);
+      e.y = e.cy + Math.round(Math.sin(e.t * 3.1) * 1.5) + e.h / 2;
+      if (e.t >= a.vida_s) { estourarBolha(est, e); return; }
+      if (tocaHeroi(est, e, { x: e.x - 4, y: e.y - 9, w: 8, h: 8 })) { ferir(est, a.dano, e.x); estourarBolha(est, e); }
+    },
+    atingido(e, est) { estourarBolha(est, e); },
+  },
+
   // Larva: rasteja até o herói sem cair das bordas; perto, encolhe (aviso) e salta.
   larva: {
     atualizar(e, est, dt) {
@@ -1670,7 +1737,7 @@ function cuspir(e, est) {
   som(est, "ataque");
 }
 
-return { COMPORTAMENTOS, MAQUINAS, SAPO_PADROES, atingir, beber, bocaSapo, criarEntidades, derramarVeneno, envenenar, faseDoSapo, ferir, mudarSapo, quebraFrasco, retCorpo, retDjinn, retDorso, retEnt, retEspirito, retGarganta, retHeroi, retLingua, retPonta, retSapo, som, texto, toca, venenoNosInimigos };
+return { COMPORTAMENTOS, MAQUINAS, SAPO_PADROES, atingir, beber, bocaSapo, criarEntidades, derramarVeneno, envenenar, faseDoSapo, ferir, mudarSapo, pocosDeAcido, quebraFrasco, retCorpo, retDjinn, retDorso, retEnt, retEspirito, retGarganta, retHeroi, retLingua, retPonta, retSapo, som, texto, toca, venenoNosInimigos };
 })();
 M.jogo = (() => {
 // Núcleo do protótipo: estado, herói, câmera e progresso no mundo contínuo. Sem DOM.
@@ -3315,6 +3382,29 @@ function criarDesenho(cx, rec) {
         quadro("corvo", f, e.x, e.y, e.olhar) || caixa("#202024", e.x - 7, e.y - 12, 14, 12);
         break;
       }
+      case "poco-acido": {   // aviso: a superfície incha no ponto de onde a bolha vai sair
+        if (e.fase !== "aviso") break;
+        const f = 1 - e.t / est.aj.bolha.aviso_s, lw = 4 + Math.round(f * 8), alt = Math.round(f * 4);
+        for (let i = 0; i < lw; i++) {
+          const u = (i + 0.5) / lw * 2 - 1, hcol = Math.round(alt * Math.sqrt(1 - u * u));
+          const x = Math.round(e.bx - lw / 2 + i), yt = e.y + 2 - hcol;
+          caixa("#8ae040", x, yt, 1, hcol + 1); caixa("#e8ffb0", x, yt, 1, 1);
+        }
+        if (Math.floor(est.t * 12) % 2) caixa("#f8fbc2", Math.round(e.bx - lw / 4), e.y + 1 - alt, 1, 1);
+        break;
+      }
+      case "bolha-acido": {   // até a ARTE-021: 10 px com contorno claro contínuo e reflexo, para não se confundir com as bolhinhas do líquido
+        if (rec.atlas.bolha && quadro("bolha", "flutua-" + (Math.floor(e.t * 6) % 4), e.x, e.y)) break;
+        const x0 = Math.round(e.x - 5), y0 = Math.round(e.y - 10), mole = Math.floor(e.t * 5) % 2;   // respira: alarga 1 px de vez em quando
+        BOLHA.forEach((linha, l) => [...linha].forEach((ch, k) => {
+          if (ch === ".") return;
+          const dx = mole && l >= 3 && l <= 6 ? (k < 5 ? -0.5 : 0.5) : 0;
+          cx.globalAlpha = ch === "G" ? 0.55 : ch === "D" ? 0.8 : 1;
+          caixa({ O: "#e8ffb0", G: "#8ae040", H: "#ffffff", D: "#3a7a1a" }[ch], Math.round(x0 + k + dx), y0 + l, 1, 1);
+        }));
+        cx.globalAlpha = 1;
+        break;
+      }
       case "larva": {
         const f = e.fase === "aviso" ? "anticipation" : e.fase === "salto" ? "attack" : (Math.floor(est.t * 6) % 2 ? "motion-a" : "motion-b");
         quadro("larva", f, e.x, e.y, e.olhar) || caixa("#8a7a4a", e.x - 6, e.y - 8, 12, 8);
@@ -3366,6 +3456,8 @@ function criarDesenho(cx, rec) {
     cx.globalAlpha = 1;
   }
 
+  const BOLHA = ["...OOOO...", ".OOGGGGOO.", ".OGHHGGGO.", "OGHHGGGGGO", "OGHGGGGGGO",
+                 "OGGGGGGGDO", "OGGGGGGGDO", ".OGGGGGDO.", ".OODDDDOO.", "...OOOO..."];
   // vapor do frasco quebrado: os fiapos chegam um a um, formam a caveira, que sobe, ondula e se desfaz
   const CAVEIRA = ["..XXXXXXX..", ".XXXXXXXXX.", "XXXXXXXXXXX", "XX..XXX..XX", "XX..XXX..XX", "XXXXX.XXXXX",
                    ".XXXX.XXXX.", "..XXXXXXX..", "..X.X.X.X..", "..XXXXXXX.."];
@@ -3655,6 +3747,11 @@ function criarDesenho(cx, rec) {
     tiros(est);
     particulas(est);
     for (const f of est.faiscas) {   // faíscas, saída da mão, impacto e ricochete da bola: um quadro a cada 0,08 s, sem repetir
+      if (f.bolha) {   // estouro da bolha: anel de gotas que se abre e some
+        const r = 3 + f.t * 40; cx.globalAlpha = Math.max(0, 1 - f.t / 0.24);
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; caixa(i % 2 ? "#8ae040" : "#e8ffb0", Math.round(f.x + Math.cos(a) * r), Math.round(f.y + Math.sin(a) * r), 1, 1); }
+        cx.globalAlpha = 1; continue;
+      }
       if (f.frasco) { cx.globalAlpha = Math.min(1, (0.5 - f.t) / 0.15); quadro("frascos", `${f.frasco}-${f.t < 0.1 ? "racha" : "cacos"}`, f.x, f.y); cx.globalAlpha = 1; continue; }
       const n = rec.efeitos?.[f.tipo]?.quadros.length;
       if (f.tipo && n && efeito(f.tipo, Math.min(n - 1, Math.floor(f.t / 0.08)), f.x, f.y, { espelho: !!f.espelho })) continue;

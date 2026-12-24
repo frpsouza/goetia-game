@@ -3,7 +3,7 @@
 // proposta docs/propostas/maquinas-laboratorio.md. Sem DOM. Posição: x = centro, y = base (pés ou fundo).
 // Escala: herói de 32 px (metade da escala das artes de 64 px).
 
-import { T, SALA_W, SALA_H, ARENAS, origem, superficie, solidoB } from "./mundo.js";
+import { T, B, SALA_W, SALA_H, ARENAS, origem, superficie, solidoB, salaEm } from "./mundo.js";
 import { emitir } from "./particulas.js";
 import { invulneravel } from "./depurar.js";
 
@@ -94,6 +94,29 @@ const ITENS = {
   "Essência de Júpiter": "jupiter", "Antídoto": "antidoto", "Anel de prata": "anel", "Pedra filosofal": "pedra",
 };
 
+// Superfícies de ácido com pelo menos `minimo` blocos de largura: { x0, x1, y } em pixels do mundo (y = topo do bloco).
+export function pocosDeAcido(m, minimo = 4) {
+  const lista = [], W = m.w / T, H = m.h / T, COLS_SALA = SALA_W / T;
+  const sup = (k, cy) => m.bloco(k, cy) === B.ACIDO && m.bloco(k, cy - 1) !== B.ACIDO;
+  for (let cy = 1; cy < H; cy++) {
+    let ini = -1;
+    for (let k = 0; k <= W; k++) {
+      if (ini >= 0 && (k === W || !sup(k, cy) || k % COLS_SALA === 0)) {   // o trecho acaba no fim do ácido ou na divisa da sala
+        if (k - ini >= minimo) lista.push({ x0: ini * T, x1: k * T, y: cy * T });
+        ini = -1;
+      }
+      if (ini < 0 && k < W && sup(k, cy)) ini = k;
+    }
+  }
+  return lista;
+}
+
+function estourarBolha(est, e) {
+  e.morta = true; som(est, "bolha-estouro");
+  emitir(est, "bolha-estouro", e.x, e.y - 5);
+  est.faiscas.push({ x: e.x, y: e.y - 5, t: 0, bolha: true });
+}
+
 export function criarEntidades(est) {
   const m = est.mundo, lista = [];
   for (const [id, s] of Object.entries(m.salas)) {
@@ -165,6 +188,12 @@ export function criarEntidades(est) {
       case "x": lista.push({ ...base, tipo: "frasco-veneno", sub: "volatil", w: 12, h: 16, fase: "parado" }); break;
       case "[": case "]": case "^": case "_": (pares[L.sala] ||= []).push(L); break;
     }
+  }
+  // poços de ácido largos: cada um solta uma bolha de tempos em tempos (proposta do ChatGPT, aprovada pelo autor)
+  for (const p of pocosDeAcido(m, est.aj.bolha.largura_min)) {
+    const sala = salaEm(p.x0 + 1, p.y - 1); if (!sala) continue;
+    lista.push({ id: `poco-${sala}-${p.x0 / T}`, tipo: "poco-acido", oculto: true, x: (p.x0 + p.x1) / 2, y: p.y, x0: p.x0, x1: p.x1, w: p.x1 - p.x0, h: 2,
+                 t: 1 + (p.x0 * 0.013 % 1.5), fase: "espera", n: 0, sala, area: areaDe(sala) });
   }
   // plataformas que andam: [ ... ] na mesma linha, ^ ... _ na mesma coluna
   for (const [sala, ls] of Object.entries(pares)) {
@@ -630,6 +659,41 @@ export const COMPORTAMENTOS = {
       if (e.fase !== "pousado" && tocaHeroi(est, e)) ferir(est, 1, e.x);
     },
     atingido(e, est, dano) { if (perderVida(est, e, dano)) { e.morta = true; est.resolvidos.add(e.id); } },
+  },
+
+  // Poço de ácido: invisível; borbulha no ponto de saída (aviso) e solta uma bolha. Só uma bolha por poço de cada vez.
+  "poco-acido": {
+    atualizar(e, est, dt) {
+      const a = est.aj.bolha;
+      if (e.bolha && !e.bolha.morta) return;
+      e.bolha = null; e.t -= dt;
+      if (e.fase === "espera" && e.t <= 0) {
+        e.n++; const sorte = (e.n * 0.618034 + e.x0 * 0.0137) % 1;
+        Object.assign(e, { fase: "aviso", t: a.aviso_s, bx: Math.round(e.x0 + 8 + sorte * Math.max(0, e.x1 - e.x0 - 16)) });
+      } else if (e.fase === "aviso") {
+        if ((e.tBorb = (e.tBorb || 0) - dt) <= 0) { e.tBorb = 0.1; emitir(est, "bolha-borbulha", e.bx, e.y + 2); }
+        if (e.t <= 0) {
+          e.bolha = { id: e.id + "-b" + e.n, tipo: "bolha-acido", nome: "bolha de ácido", x: e.bx, x0: e.bx, y0: e.y, cy: e.y + 2, y: e.y + 7,
+                      w: 10, h: 10, t: 0, piscar: 0, sala: e.sala, area: e.area };
+          est.novas.push(e.bolha); som(est, "bolha-solta");
+          Object.assign(e, { fase: "espera", t: a.intervalo_s });
+        }
+      }
+    },
+  },
+
+  // Bolha de ácido solta: sobe até a altura do salto, oscila para os lados e estoura sozinha; o contato fere uma vez, o tiro a estoura.
+  "bolha-acido": {
+    atualizar(e, est, dt) {
+      const a = est.aj.bolha;
+      e.t += dt;
+      e.cy = Math.max(e.y0 - a.altura, e.cy - a.subida * dt);   // centro da bolha
+      e.x = e.x0 + Math.sin(e.t * 2.2) * a.oscila * Math.min(1, e.t / 0.8);
+      e.y = e.cy + Math.round(Math.sin(e.t * 3.1) * 1.5) + e.h / 2;
+      if (e.t >= a.vida_s) { estourarBolha(est, e); return; }
+      if (tocaHeroi(est, e, { x: e.x - 4, y: e.y - 9, w: 8, h: 8 })) { ferir(est, a.dano, e.x); estourarBolha(est, e); }
+    },
+    atingido(e, est) { estourarBolha(est, e); },
   },
 
   // Larva: rasteja até o herói sem cair das bordas; perto, encolhe (aviso) e salta.

@@ -372,5 +372,29 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   const q = retSalaMapa("D3", est.debug); cliqueDebug(est, q.x + 2, q.y + 2, prepararAte); ok(est.sala === "D3", "debug no celular: o mapa grande troca de sala");
 }
 
+{   // bolhas de ácido: aviso na superfície, sobem até a altura do salto, ferem uma vez no contato e estouram com o tiro
+  const est = novo("A4"), a = est.aj.bolha;
+  const poco = est.entidades.find(e => e.tipo === "poco-acido" && e.sala === "A4");
+  ok(!!poco, "bolha: o poço da A4 tem emissor");
+  por(est, poco.x0 - 40, poco.y - TB);
+  let avisou = false, b = null;
+  for (let i = 0; i < 6 * 120 && !b; i++) { passo(est, {}); if (poco.fase === "aviso") avisou = true; b = est.entidades.find(e => e.tipo === "bolha-acido"); }
+  ok(b && avisou, "bolha: a superfície avisa antes de a bolha sair");
+  const vida0 = est.heroi.vida;
+  rodar(est, {}, 1.5);
+  ok(!b.morta && Math.abs(b.cy - (poco.y - a.altura)) < 1 && b.x >= poco.x0 - a.oscila && b.x <= poco.x1 + a.oscila, "bolha: sobe até a altura do salto e flutua sobre o poço");
+  ok(est.heroi.vida === vida0, "bolha: quem espera na margem não se fere");
+  ok(!est.entidades.some(e => e.tipo === "bolha-acido" && e !== b), "bolha: uma de cada vez por poço");
+  rodar(est, {}, a.vida_s);
+  ok(b.morta, "bolha: estoura sozinha depois de alguns segundos");
+  let c = null; for (let i = 0; i < 6 * 120 && !c; i++) { passo(est, {}); c = est.entidades.find(e => e.tipo === "bolha-acido" && !e.morta); }
+  rodar(est, {}, 1.2);
+  const h = est.heroi; Object.assign(h, { x: Math.round(c.x - h.w / 2), y: Math.round(c.y - h.h + 4), vx: 0, vy: 0, chao: false, inv: 0 });
+  COMPORTAMENTOS["bolha-acido"].atualizar(c, est, 1 / 120);
+  ok(c.morta && h.vida === vida0 - a.dano, "bolha: o contato fere uma vez e estoura a bolha");
+  let d = null; for (let i = 0; i < 8 * 120 && !d; i++) { passo(est, {}); d = est.entidades.find(e => e.tipo === "bolha-acido" && !e.morta); }
+  ok(d && atingir(est, d, 1, "bola", { x: d.x, y: d.y - 5 }) && d.morta, "bolha: o tiro estoura a bolha");
+}
+
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

@@ -253,8 +253,20 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 @media(max-width:930px){.arraste{display:block}}
 @media(max-width:720px){.passos,.frascos,.frascos.quatro{grid-template-columns:minmax(0,1fr)}.frascos{gap:24px}.passos{gap:14px}}
 </style>
-<section class="lab">
-<div class="w" style="padding-block:46px 24px"><div class="tit" style="margin:0"><h2>Laboratório dos Espíritos Aprisionados</h2><p>Proposta de cenário, ainda sem lugar definido na campanha. Prateleiras em três alturas, onde cada recipiente pode ser recompensa, veneno ou armadilha.</p></div><p class="arraste papel">Arraste a cena para o lado.</p></div>
+<style>
+/* Miniatura de navegação para a planta do laboratório */
+.lab-mapa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(15px,3vw,32px);align-items:center;margin:24px 0 30px;padding:15px;border:1px solid var(--fio);border-radius:5px;background:#2b2036;color:var(--creme);text-decoration:none}
+.lab-mapa img{width:100%;height:auto;border:1px solid #8d755b;border-radius:3px}
+.lab-mapa h3{color:var(--ouro);font-size:clamp(25px,3vw,38px);margin-bottom:6px}
+.lab-mapa p{max-width:42ch;color:#ead6b0}.lab-mapa .lab-abre{display:inline-block;margin-top:12px;color:var(--ouro);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.lab-mapa:hover{border-color:var(--ouro);background:#34243d}.lab-mapa:focus-visible{outline:3px solid var(--creme);outline-offset:4px}
+@media(max-width:640px){.lab-mapa{grid-template-columns:1fr;gap:12px;padding:12px}}
+</style>
+<section class="lab" id="laboratorio">
+<div class="w" style="padding-block:46px 24px"><div class="tit" style="margin:0"><h2>Laboratório dos Espíritos Aprisionados</h2><p>Proposta de cenário, ainda sem lugar definido na campanha. Prateleiras em três alturas, onde cada recipiente pode ser recompensa, veneno ou armadilha.</p></div><a class="lab-mapa" href="laboratorio.html" aria-label="Abrir o mapa completo do Laboratório dos Espíritos Aprisionados">
+<img src="../levels/laboratorio-layout-v1.png" width="2050" height="1300" loading="lazy" alt="Miniatura da planta de 7 por 5 telas, com seis pisos, a rota e as três arenas">
+<div><h3>Mapa do laboratório</h3><p>Três andares superiores, térreo e dois subsolos. Explore a rota até Astarot e veja onde ficam os inimigos, itens e mecanismos.</p><span class="lab-abre">Abrir mapa e legendas →</span></div>
+</a><p class="arraste papel">Arraste a cena para o lado.</p></div>
 <div class="cena" tabindex="0" role="region" aria-label="Cena do laboratório, com pontos numerados"><div>
 <button class="ver" type="button" data-larga="1" data-nome="Laboratório alquímico" data-papel="Estudo de cenário" aria-label="Ver a cena do laboratório em tamanho real"><img src="img/laboratorio.webp" width="2172" height="724" alt="Laboratório em pixel art com estantes, alambique, escadas, Abramelin e Maria, frascos com diabos e um homúnculo"></button>
 <span class="n" style="left:43.6%;top:28%">1</span><span class="n" style="left:49.6%;top:51%">2</span><span class="n" style="left:50.6%;top:86%">3</span><span class="n" style="left:63.6%;top:80%">4</span><span class="n" style="left:85.2%;top:17%">5</span><span class="n" style="left:57%;top:43%">6</span>

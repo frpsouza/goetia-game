@@ -96,6 +96,8 @@ Colocar Astarot, Bael de três cabeças, a máquina e os itens no [infográfico]
 
 As mais novas primeiro.
 
+- **2026-12-23 · ChatGPT:** pedido direto de Francis — miniatura clicável do mapa na seção do laboratório do infográfico; [página do mapa](https://frpsouza.github.io/goetia-game/assets/posters/laboratorio.html) com zoom, 30 salas navegáveis, 58 marcadores identificados, legenda ilustrada e detalhes por sala. Arquivos: `assets/posters/index.html` e `assets/posters/laboratorio.html`. Validação estática dos links/IDs e caminhos de imagens concluída; a publicação do GitHub Pages depende do deploy. Não altera a tarefa CLAUDE-001 nem os pedidos de arte.
+
 - **2026-12-23 · ChatGPT:** pedido direto de Francis — proposta de planta do laboratório em 7 × 5 telas, com térreo, três andares e dois subsolos, percurso, plataformas, distribuição de inimigos e itens. [Mapa](../assets/levels/laboratorio-layout-v1.png) · [Documento de layout](levels/laboratorio-layout.md) · [Dados JSON](levels/laboratorio-layout-v1.json). Conceito a validar no protótipo; sem alterações nos estados dos pedidos ARTE-001 a ARTE-005.
 
 - **2026-12-23 · Claude:** ARTE-005 entregue. Divisão revista com o autor: o ChatGPT entrega só as pranchas e o Claude monta os atlas. Os pedidos 001 a 004 foram ajustados.

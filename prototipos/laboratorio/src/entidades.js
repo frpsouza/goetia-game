@@ -46,8 +46,15 @@ export function envenenar(est) {
 }
 
 // Frasco de veneno que o herói joga: quebra, forma uma nuvem que fere quem estiver nela e vai se dissipando até sumir.
+// Frasco que quebra: vidro rachando e cacos (ARTE-019) e o vapor que sobe e vira uma caveira (só enfeite; o dano é da nuvem e da poça).
+export function quebraFrasco(est, sub, x, y) {
+  est.faiscas.push({ x, y, t: 0, frasco: sub === "volatil" ? "volatil" : "verde" });
+  perigo(est, { tipo: "caveira", sub, x, y: y - 6, w: 22, h: 20, dur: 1.9, inofensivo: true });
+}
+
 export function derramarVeneno(est, sub, x, y) {
   const chao = superficie(est.mundo, x, y - 2, est), noChao = chao !== null && chao - y < 40;
+  quebraFrasco(est, sub, x, noChao ? chao : y);
   est.perigos.push({ t: 0, tipo: "veneno", sub, x, y: noChao ? chao : y + 12, w: 56, h: 30, dur: est.aj.veneno.lancado_s, dissipa: true, poca: noChao });
   emitir(est, sub === "volatil" ? "veneno-azul" : "veneno-verde", x, y - 4);
 }
@@ -368,6 +375,7 @@ export const COMPORTAMENTOS = {
         if (e.y >= e.alvoY) {
           e.y = e.alvoY; e.morta = true; som(est, "garrafa-quebra");
           perigo(est, { tipo: "poca", x: e.x, y: e.y, w: 28, h: 4, dur: a.poca_s, dissipa: true });
+          quebraFrasco(est, "verde", e.x, e.y);
         }
       }
     },
@@ -785,6 +793,7 @@ function quebrarVeneno(est, e) {
   if (e.sub === "volatil") {
     e.morta = true; som(est, "garrafa-quebra");
     perigo(est, { tipo: "nuvem", x: e.x, y: e.y + 4, w: 56, h: 36, dur: a.nuvem_s, dissipa: true });
+    quebraFrasco(est, "volatil", e.x, e.y);
   } else { e.fase = "caindo"; e.vy = 0; e.alvoY = superficie(est.mundo, e.x, e.y + 2, est); som(est, "garrafa-aviso"); }
 }
 

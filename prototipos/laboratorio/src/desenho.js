@@ -36,7 +36,7 @@ const ATLAS = {
   heroi: [ATLAS_LAB, "abramelin"], "heroi-acoes": [ATLAS_LAB, "abramelin-acoes"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], jarro: [ATLAS_LAB, "jarro"],
   "djinn-vento": [ATLAS_LAB, "djinn-vento"], incensario: [ATLAS_LAB, "incensario"], "djinn-fumaca": [ATLAS_LAB, "djinn-fumaca"],
   tigela: [ATLAS_LAB, "tigela"], "espirito-tigela": [ATLAS_LAB, "espirito-tigela"], sapo: [ATLAS_NOVAS, "sapo-do-nigredo"], homunculo: [ATLAS_NOVAS, "homunculo"],
-  alambique: [ATLAS_LAB, "alambique"], atanor: [ATLAS_LAB, "atanor"], prensa: [ATLAS_LAB, "prensa"], caldeirao: [ATLAS_LAB, "caldeirao-v2"],
+  alambique: [ATLAS_LAB, "alambique"], atanor: [ATLAS_LAB, "atanor"], prensa: [ATLAS_LAB, "prensa"], caldeirao: [ATLAS_LAB, "caldeirao-v2"], frascos: [ATLAS_LAB, "frascos-veneno"],
   fole: [ATLAS_LAB, "fole"], cadinho: [ATLAS_LAB, "cadinho"], tanque: [ATLAS_LAB, "tanque-larvas"],
 };
 
@@ -264,8 +264,10 @@ export function criarDesenho(cx, rec) {
   const venenos = {};
   for (const n of ["verde", "volatil"]) { venenos[n] = tela(VENENO_W, VENENO_H); pintarVeneno(venenos[n].getContext("2d"), n); }
   // (x, y) = centro da base; com giro, roda em quartos de volta para o pixel não borrar
-  function frascoVeneno(sub, x, y, giro = 0) {
-    const c = venenos[sub === "volatil" ? "volatil" : "verde"];
+  function frascoVeneno(sub, x, y, giro = 0, aviso = false) {
+    const s = sub === "volatil" ? "volatil" : "verde";
+    if (rec.atlas.frascos) { quadro("frascos", `${s}-${aviso ? "aviso" : "repouso"}`, x, y, -1, 1, 1, Math.round(giro / (Math.PI / 2)) * Math.PI / 2); return; }   // ARTE-019
+    const c = venenos[s];
     cx.save(); cx.translate(Math.round(x), Math.round(y) - VENENO_H / 2); cx.rotate(Math.round(giro / (Math.PI / 2)) * Math.PI / 2);
     cx.drawImage(c, -7, -VENENO_H / 2); cx.restore();
   }
@@ -690,7 +692,7 @@ export function criarDesenho(cx, rec) {
       }
       case "frasco-veneno": {
         const dx = e.fase === "aviso" ? Math.round(Math.sin(est.t * 50)) : 0, giro = e.fase === "caindo" ? est.t * 8 : 0;
-        frascoVeneno(e.sub, e.x + dx, e.y, giro);
+        frascoVeneno(e.sub, e.x + dx, e.y, giro, e.fase === "aviso" && Math.floor(est.t * 8) % 2 === 0);
         break;
       }
       case "poca-fixa":
@@ -911,11 +913,29 @@ export function criarDesenho(cx, rec) {
     cx.globalAlpha = 1;
   }
 
+  // vapor do frasco quebrado: os fiapos chegam um a um, formam a caveira, que sobe, ondula e se desfaz
+  const CAVEIRA = ["..XXXXXXX..", ".XXXXXXXXX.", "XXXXXXXXXXX", "XX..XXX..XX", "XX..XXX..XX", "XXXXX.XXXXX",
+                   ".XXXX.XXXX.", "..XXXXXXX..", "..X.X.X.X..", "..XXXXXXX.."];
+  function caveiraDeVapor(p, est) {
+    const forma = Math.min(1, p.t / 0.6), some = Math.min(1, (p.dur - p.t) / 0.7), roxo = p.sub === "volatil";
+    const x0 = Math.round(p.x - 11), y0 = Math.round(p.y - 20 - p.t * 8);
+    CAVEIRA.forEach((linha, l) => [...linha].forEach((ch, k) => {
+      if (ch !== "X") return;
+      const r = hashB(k, l), chega = Math.min(1, Math.max(0, forma * 1.7 - r * 0.7));
+      const dx = Math.round(Math.sin(est.t * 3 + l * 0.7) * (1 - chega) * 7 + Math.sin(est.t * 2.2 + l * 0.9) * 0.7 * chega);
+      const dy = Math.round((1 - chega) * 10);
+      cx.globalAlpha = Math.max(0, chega * some * (0.7 + 0.3 * Math.sin(est.t * 5 + r * 6)));
+      caixa(roxo ? (r < 0.3 ? "#8a6ad0" : "#d4c4f4") : (r < 0.3 ? "#58d040" : "#c8f0a0"), x0 + k * 2 + dx, y0 + l * 2 + dy, 2, 2);
+    }));
+    cx.globalAlpha = 1;
+  }
+
   function perigos(est) {
     for (const p of est.perigos) {
       const x = p.x - p.w / 2, y = p.y - p.h, f = Math.min(1, p.t / 0.25), fim = Math.min(1, (p.dur - p.t) / 0.35);
       cx.globalAlpha = p.dissipa ? f * Math.min(1, (p.forca ?? 1) * 1.3) : f * fim;
       switch (p.tipo) {
+        case "caveira": caveiraDeVapor(p, est); break;
         case "poca": efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w }) || caixa("#5fae3a", x, p.y - 3, p.w, 3); break;
         case "veneno": {   // frasco jogado: poça e bolas de fumaça que sobem, se espalham e somem
           const azul = p.sub === "volatil", forca = p.forca ?? 1, a = cx.globalAlpha;
@@ -1179,6 +1199,7 @@ export function criarDesenho(cx, rec) {
     tiros(est);
     particulas(est);
     for (const f of est.faiscas) {   // faíscas, saída da mão, impacto e ricochete da bola: um quadro a cada 0,08 s, sem repetir
+      if (f.frasco) { cx.globalAlpha = Math.min(1, (0.5 - f.t) / 0.15); quadro("frascos", `${f.frasco}-${f.t < 0.1 ? "racha" : "cacos"}`, f.x, f.y); cx.globalAlpha = 1; continue; }
       const n = rec.efeitos?.[f.tipo]?.quadros.length;
       if (f.tipo && n && efeito(f.tipo, Math.min(n - 1, Math.floor(f.t / 0.08)), f.x, f.y, { espelho: !!f.espelho })) continue;
       efeito("acerto", Math.floor(f.t / 0.08), f.x, f.y) || caixa("#fff", f.x - 2, f.y - 2, 4, 4);

@@ -171,7 +171,7 @@ export function passo(est, ent, dt = PASSO) {
   for (const f of est.faiscas) f.t += dt;
   atualizarParticulas(est, dt);
   est.tremor = Math.max(0, (est.tremor || 0) - dt);
-  est.faiscas = est.faiscas.filter(f => f.t < 0.24);
+  est.faiscas = est.faiscas.filter(f => f.t < (f.frasco ? 0.5 : 0.24));   // cacos do frasco ficam um pouco mais
   if (h.vida <= 0 && !h.morto) { h.morto = true; h.tMorte = 1.5; }
   centrarCamera(est, false, dt);
 }

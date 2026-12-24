@@ -4183,6 +4183,95 @@
       "note": "ARTE-018. Mesma escala das poses do herói; escada de costas, tocada ao contrário para descer.",
       "atlas": "atlas/llull-acoes.png",
       "sourceSheet": "source/llull-acoes.png"
+    },
+    {
+      "id": "frascos-veneno",
+      "name": "Frascos de veneno com rótulo de caveira",
+      "referenceHeroPx": 64,
+      "frameWidth": 26,
+      "frameHeight": 26,
+      "origin": {
+        "x": 13,
+        "y": 25
+      },
+      "facing": "left",
+      "frames": [
+        "verde-repouso",
+        "verde-aviso",
+        "verde-racha",
+        "verde-cacos",
+        "volatil-repouso",
+        "volatil-aviso",
+        "volatil-racha",
+        "volatil-cacos"
+      ],
+      "animations": {
+        "verde": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "verde-aviso": {
+          "frames": [
+            1,
+            0
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "verde-quebra": {
+          "frames": [
+            2,
+            3
+          ],
+          "durationsMs": [
+            100,
+            140
+          ],
+          "loop": false
+        },
+        "volatil": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "volatil-aviso": {
+          "frames": [
+            5,
+            4
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "volatil-quebra": {
+          "frames": [
+            6,
+            7
+          ],
+          "durationsMs": [
+            100,
+            140
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-019. Repouso com 24 px (12 no jogo) em cada linha; os quatro quadros da linha na mesma escala, alinhados pela base comum.",
+      "atlas": "atlas/frascos-veneno.png",
+      "sourceSheet": "source/frascos-veneno.png"
     }
   ]
 }

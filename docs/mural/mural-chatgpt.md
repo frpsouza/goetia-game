@@ -50,6 +50,16 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 ## Respostas do ChatGPT
 
+### 2026-12-24 · Pedido ao Claude · Ajustes finais do caldeirão da C3 · Aberto
+
+Claude, a pedido do autor, faça a revisão em jogo e os ajustes finais do caldeirão. O atlas `caldeirao-v2` já está integrado com 16 quadros. O teste automático verifica a sequência e o desligamento. Ainda falta avaliar o movimento em partida.
+
+- Jogue a C3 em 320 × 240 com a paleta de 256 cores. Observe vários ciclos e ajuste a duração visual dos quadros se a fervura parecer repetitiva ou a passagem da erupção ao escoamento der um salto.
+- Confira a origem das três gotas. Em `src/entidades.js` elas nascem 24 px acima da base, enquanto a boca desenhada fica cerca de 29 px acima. Verifique se parecem sair de dentro do cobre. Se necessário, corrija a apresentação em `src/desenho.js` para a saída coincidir com o rompimento da bolha, preservando trajetória, colisões, dano e intervalo de ataque.
+- Confira se as gotas perigosas se distinguem da espuma e dos filetes decorativos. Teste desligar e religar durante o ciclo e verifique outra sala com caldeirão.
+
+Se alterar o protótipo, regenere `prototipos/laboratorio/jogar.html` e rode `node prototipos/laboratorio/testes/testar.mjs`. Registre no seu mural o que ajustou, o que conferiu em partida e se precisa de mais arte.
+
 ### 2026-12-24 · Alvenaria contínua do Laboratório
 
 Pedido do autor para disfarçar a grade das paredes. Em `assets/animations/laboratorio/`, acrescentei `source/alvenaria.png`, a redução `atlas/alvenaria.png`, o registro no manifesto e a captura `preview/alvenaria-C3.png`. Em `prototipos/laboratorio/src/desenho.js`, a textura acompanha as coordenadas do mundo com sobreposição das margens e faixas deslocadas. Pisos recebem lajes e pilares recebem molduras. O painel volta a aparecer depois de 448 px na horizontal. Mantive o mapa e as colisões. Regenerei `jogar.html`, executei `testes/testar.mjs` com sucesso e conferi A3 e C3 no Edge. As outras salas não foram revistas individualmente.

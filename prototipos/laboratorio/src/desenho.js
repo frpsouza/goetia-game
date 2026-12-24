@@ -1145,7 +1145,14 @@ export function criarDesenho(cx, rec) {
     }
   }
 
-  // modo debug (tecla 0): painel de opções, seta do caminho e setas de troca de sala
+  // modo debug (tecla 0): painel de opções, seta do caminho e setas de troca de sala.
+  // Os textos do debug não vão para a tela de 320 × 240: ficam numa lista, em coordenadas do jogo, e principal.js os escreve
+  // numa camada por cima, na resolução do aparelho (pedido do autor, 24/12/2026). O HUD continua na resolução do jogo.
+  const textosDebug = [];
+  const tam = () => parseFloat(cx.font) || 8;
+  function alto(texto, x, y, { fundo = null } = {}) {
+    textosDebug.push({ texto, x, y, cor: cx.fillStyle, tam: tam(), negrito: cx.font.startsWith("bold"), alinhar: cx.textAlign, fundo });
+  }
   function triangulo(x, y, ang, tam, cor) {
     cx.save(); cx.translate(x, y); cx.rotate(ang); cx.fillStyle = cor;
     cx.beginPath(); cx.moveTo(tam, 0); cx.lineTo(-tam * 0.7, -tam * 0.75); cx.lineTo(-tam * 0.3, 0); cx.lineTo(-tam * 0.7, tam * 0.75); cx.closePath();
@@ -1179,8 +1186,7 @@ export function criarDesenho(cx, rec) {
         sy = Math.max(sy, 22);   // topo acima da tela (escada que vem de cima): o rótulo fica logo abaixo do HUD
         for (let n = 0; n < 4 && usados.some(u => Math.abs(u.x - sx) < (u.w + w) / 2 && Math.abs(u.y - sy) < 9); n++) sy -= 9;
         usados.push({ x: sx, y: sy, w });
-        caixa("rgba(0,0,0,.65)", sx - w / 2, sy - 7, w, 9);
-        cx.fillStyle = q.heroi ? "#9cff9c" : q.perigo ? "#ff9a6a" : q.cenario ? "#9ad4ff" : q.decoracao ? "#d8b4ff" : "#f0e6c8"; cx.fillText(q.texto, sx, sy);
+        cx.fillStyle = q.heroi ? "#9cff9c" : q.perigo ? "#ff9a6a" : q.cenario ? "#9ad4ff" : q.decoracao ? "#d8b4ff" : "#f0e6c8"; alto(q.texto, sx, sy, { fundo: "rgba(0,0,0,.65)" });
       }
       cx.font = "8px ui-monospace,Consolas,monospace";
     }
@@ -1191,8 +1197,8 @@ export function criarDesenho(cx, rec) {
         caixa("rgba(0,0,0,.55)", r.x, r.y, r.w, r.h);
         triangulo(mx, my, ang[s.lado], 8, "#ffd75a");
         cx.fillStyle = "#fff"; cx.textAlign = "center";
-        if (s.lado === "U") { cx.textAlign = "left"; cx.fillText(s.destino, r.x + r.w + 3, my + 3); }   // à direita, longe do nome da sala
-        else cx.fillText(s.destino, mx, s.lado === "D" ? r.y - 3 : r.y + r.h + 9);
+        if (s.lado === "U") { cx.textAlign = "left"; alto(s.destino, r.x + r.w + 3, my + 3); }   // à direita, longe do nome da sala
+        else alto(s.destino, mx, s.lado === "D" ? r.y - 3 : r.y + r.h + 9);
       }
       // minimapa: salas da planta, ligações (vermelhas se o portão está fechado), rota percorrida e a sala atual piscando
       const MAPA = mapaDe(d), mm = est.mundo, rota = mm.rota, iAqui = rota.indexOf(est.sala);
@@ -1216,18 +1222,18 @@ export function criarDesenho(cx, rec) {
       const mx = d.toque ? Math.min(226, VW - w / 2 - 3) : VW / 2;   // no celular, à direita do mapa grande, sem sair da visão estreita do zoom
       cx.font = "bold 12px ui-monospace,Consolas,monospace"; cx.textAlign = "center";
       caixa("rgba(0,0,0,.6)", mx - w / 2, 40, w, 26);
-      cx.fillStyle = "#ffd75a"; cx.fillText("sala " + est.sala, mx, 52);
-      cx.font = "8px ui-monospace,Consolas,monospace"; cx.fillStyle = "#efe6d6"; cx.fillText(titulo, mx, 62);
+      cx.fillStyle = "#ffd75a"; alto("sala " + est.sala, mx, 52);
+      cx.font = "8px ui-monospace,Consolas,monospace"; cx.fillStyle = "#efe6d6"; alto(titulo, mx, 62);
     }
     if (d.toque) return;   // no celular, as opções são os botões de baixo
     const p = PAINEL;
     caixa("rgba(10,10,20,.78)", p.x, p.y, p.w, 12 + OPCOES.length * p.linha + 2);
-    cx.textAlign = "left"; cx.fillStyle = "#ff8a5a"; cx.fillText("DEBUG (0)", p.x + 3, p.y + 9);
+    cx.textAlign = "left"; cx.fillStyle = "#ff8a5a"; alto("DEBUG (0)", p.x + 3, p.y + 9);
     OPCOES.forEach((o, i) => {
       const r = linhaOpcao(i), on = !!d[o.k];
       caixa(on ? "#3a6a3a" : "#333", r.x + 3, r.y + 2, 6, 6);
       if (on) caixa("#9cff9c", r.x + 4, r.y + 3, 4, 4);
-      cx.fillStyle = on ? "#fff" : "#aaa"; cx.fillText(o.rotulo, r.x + 12, r.y + 8);
+      cx.fillStyle = on ? "#fff" : "#aaa"; alto(o.rotulo, r.x + 12, r.y + 8);
     });
   }
 
@@ -1243,7 +1249,8 @@ export function criarDesenho(cx, rec) {
   }
 
   const fundoPrimeiro = new Set(["maquina", "jato", "retorno", "alavanca", "porta", "tanque", "atanor", "alambique", "caldeirao", "fole", "plataforma", "desmorona"]);
-  return function desenhar(est) {
+  const desenhar = function (est) {
+    textosDebug.length = 0;
     VW = est.vistaW || TELA_W;   // largura da visão: 320, ou menos no modo zoom do celular
     fundo(est);
     const c = est.cam;
@@ -1294,4 +1301,6 @@ export function criarDesenho(cx, rec) {
     hud(est);
     depuracao(est);
   };
+  desenhar.textosDebug = textosDebug;   // lidos por principal.js depois de cada quadro
+  return desenhar;
 }

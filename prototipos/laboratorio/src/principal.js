@@ -173,6 +173,31 @@ async function iniciar() {
     if (tMsg <= 0) { const m = fila.shift(); ui("mensagem").textContent = m || ""; tMsg = m ? 2.6 : 0; }
   }
 
+  // Camada dos textos do debug, na resolução do aparelho, por cima do jogo (que continua em 320 × 240). Não recebe cliques.
+  const hd = document.createElement("canvas"), hx = hd.getContext("2d");
+  hd.style.cssText = "position:fixed;pointer-events:none;z-index:1;left:0;top:0;width:0;height:0;background:transparent;image-rendering:auto";
+  cv.parentElement.appendChild(hd);
+  function textosAltos() {
+    const lista = desenhar.textosDebug || [];
+    if (!lista.length) { if (hd.width) { hd.width = 0; hd.style.width = "0px"; } return; }
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (hd.width !== W || hd.height !== H) { hd.width = W; hd.height = H; }
+    Object.assign(hd.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+    const kx = W / cv.width, ky = H / TELA_H;   // de pixel do jogo para pixel do aparelho
+    hx.clearRect(0, 0, W, H); hx.textBaseline = "alphabetic";
+    for (const q of lista) {
+      const px = Math.max(9 * dpr, q.tam * ky * 0.9);   // nunca menor que 9 px de tela
+      hx.font = `${q.negrito ? "bold " : ""}${px}px ui-monospace,Consolas,monospace`; hx.textAlign = q.alinhar;
+      const x = q.x * kx, y = q.y * ky;
+      if (q.fundo) {
+        const w = hx.measureText(q.texto).width + 4 * dpr, x0 = q.alinhar === "center" ? x - w / 2 : q.alinhar === "right" ? x - w : x - 2 * dpr;
+        hx.fillStyle = q.fundo; hx.fillRect(x0, y - px * 0.95, w, px * 1.25);
+      }
+      hx.fillStyle = q.cor; hx.fillText(q.texto, x, y);
+    }
+  }
+
   let antes = performance.now(), sobra = 0;
   function quadro(t) {
     const dt = Math.min(0.05, (t - antes) / 1000); antes = t;
@@ -182,6 +207,7 @@ async function iniciar() {
     desenhar(est);
     if (pausado && !noToque()) { cx.fillStyle = "rgba(0,0,0,.5)"; cx.fillRect(0, 0, cv.width, TELA_H); cx.fillStyle = "#fff"; cx.font = "bold 12px Georgia"; cx.textAlign = "center"; cx.fillText("Pausa (P)", cv.width / 2, TELA_H / 2); }
     if (usarPaleta) aplicarPaleta(cx, paleta);
+    textosAltos();
     requestAnimationFrame(quadro);
   }
   requestAnimationFrame(quadro);

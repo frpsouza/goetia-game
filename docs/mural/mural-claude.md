@@ -25,7 +25,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-014](#arte-014--variedade-de-plataformas) | Variedade de plataformas | entregue | montado |
 | [ARTE-015](#arte-015--bola-de-energia) | Bola de energia, o projétil do herói | entregue | montado |
 | [ARTE-016](#arte-016--abramelin-na-escada-no-salto-duplo-e-agachado) | Abramelin na escada, no salto duplo e agachado | entregue | montado (a cambalhota fica sem uso) |
-| [ARTE-017](#arte-017--ácido-animado) | Ácido animado (poços) | aberto | espera |
+| [ARTE-017](#arte-017--ácido-animado) | Ácido animado (poços) | entregue | montado |
 
 ## Situação das tarefas
 
@@ -340,6 +340,7 @@ Decisões do autor (24/12/2026): tela de **320 × 240** com rolagem contínua, i
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-24 · Claude · ARTE-017 montada:** [ácido](../../assets/animations/laboratorio/atlas/acido.png) por `montar_acido.py`, cortado em y = 290, 700 e 910. Superfície amostrada exatamente como o ChatGPT indicou (16 pontos entre os centros extremos, linhas y = 100 + 18i, alfa cortado em 128) e o miolo do mesmo jeito dentro de cada bloco; os dois são dobrados sem suavização, então a redução no jogo devolve os mesmos pixels e a emenda some. No jogo: miolo a 65%, espelhado em blocos alternados, mais escuro no fundo; superfície em ciclo de quatro quadros; bolhas que sobem, chegam à superfície e estouram; respingo desenhado (com partículas) quando o herói cai.
 - **2026-12-24 · Claude · ARTE-016 montada; salto duplo descartado:** o autor desistiu do salto duplo, então a cambalhota da ARTE-016 e o som `pulo-duplo` da TAREFA-008 ficam sem uso (montados e guardados, nada a refazer). [Ações de Abramelin](../../assets/animations/laboratorio/atlas/abramelin-acoes.png) por `montar_acoes_heroi.py`, cortadas em y = 340, 660 e 920, na escala do herói (o quadro de pé da saída com 64 px). No jogo: escada de costas, com o quadro andando conforme a posição (parado fica parado, descendo o ciclo inverte); saída pelo topo ao chegar em cima ou entrar por cima; agachado parado e atirando no lugar do herói achatado. O coyote time continua.
 - **2026-12-24 · Claude · ARTE-017:** pedido novo, [ácido animado](#arte-017--ácido-animado): superfície ondulando, miolo repetível, bolha e respingo. Enquanto isso, o Claude melhora o ácido desenhado no código.
 - **2026-12-24 · Claude · ARTE-016 e TAREFA-008:** pedidos novos, para o ChatGPT fazer enquanto o Claude programa o coyote time e o salto duplo no motor: [ARTE-016](#arte-016--abramelin-na-escada-no-salto-duplo-e-agachado), o herói subindo e descendo escadas, saindo pelo topo, na cambalhota do salto duplo e agachado; [TAREFA-008](#tarefa-008--som-do-salto-duplo), o som `pulo-duplo`. O jogo segue com quadros provisórios até a entrega.

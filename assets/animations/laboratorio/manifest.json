@@ -2700,6 +2700,60 @@
       "note": "ARTE-016. Mesma escala do herói da ARTE-006 (o quadro de pé da saída mede 64 px). Escada de costas, tocada ao contrário para descer; saída e agachado com os pés na origem; cambalhota centrada a meia altura do herói (sem uso: o autor descartou o salto duplo).",
       "atlas": "atlas/abramelin-acoes.png",
       "sourceSheet": "source/abramelin-acoes.png"
+    },
+    {
+      "id": "acido",
+      "name": "Ácido animado",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "acido-superficie": {
+          "frames": 4,
+          "frameWidth": 32,
+          "frameHeight": 16,
+          "origin": {
+            "x": 0,
+            "y": 0
+          },
+          "repeatX": true,
+          "y": 0
+        },
+        "acido-miolo": {
+          "frames": 2,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "origin": {
+            "x": 0,
+            "y": 0
+          },
+          "repeatX": true,
+          "repeatY": true,
+          "y": 16
+        },
+        "acido-bolha": {
+          "frames": 3,
+          "frameWidth": 35,
+          "frameHeight": 19,
+          "origin": {
+            "x": 17,
+            "y": 17
+          },
+          "y": 48
+        },
+        "acido-respingo": {
+          "frames": 3,
+          "frameWidth": 36,
+          "frameHeight": 26,
+          "origin": {
+            "x": 18,
+            "y": 24
+          },
+          "y": 67
+        }
+      },
+      "note": "ARTE-017. Superfície (4 quadros, 16 × 8 no jogo) e miolo (2 quadros, 16 × 16) amostrados por pontos na resolução do jogo e dobrados sem suavização, para repetirem sem emenda; o jogo desenha o miolo a 65% e espelha blocos alternados, como o ChatGPT propôs. Bolha com 6 px pela bolha inteira e respingo com 16 px de largura no maior, com apoio na base.",
+      "atlas": "atlas/acido.png",
+      "sourceSheet": "source/acido.png"
     }
   ]
 }

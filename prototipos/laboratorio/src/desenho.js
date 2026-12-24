@@ -76,7 +76,7 @@ export async function carregarRecursos() {
   }
   const cen = info[ATLAS_LAB].cenario, fundo = info[ATLAS_LAB]["fundo-laboratorio"];
   r.efeitos = {};
-  for (const ef of [info[ATLAS_LAB].efeitos, info[ATLAS_LAB]["efeitos-maquinas"], info[ATLAS_LAB]["bola-energia"]]) if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
+  for (const ef of [info[ATLAS_LAB].efeitos, info[ATLAS_LAB]["efeitos-maquinas"], info[ATLAS_LAB]["bola-energia"], info[ATLAS_LAB].acido]) if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
     if (!i) return;
     for (const [n, d] of Object.entries(ef.effects)) {
       const w = Math.round(d.frameWidth * ESC), h = Math.round(d.frameHeight * ESC);
@@ -207,6 +207,21 @@ export function criarDesenho(cx, rec) {
   const hashB = (k, l) => { let v = (k * 374761393 + l * 668265263) >>> 0; v = Math.imul(v ^ (v >>> 13), 1274126177) >>> 0; return v / 4294967296; };
   function acido(est, m, k, l, x, y) {
     const t = est.t, superficie = m.bloco(k, l - 1) !== B.ACIDO, fundo = m.bloco(k, l + 1) !== B.ACIDO;
+    const E = rec.efeitos || {}, S = E["acido-superficie"], M = E["acido-miolo"], Bo = E["acido-bolha"];
+    if (S && M) {   // ARTE-017: miolo a 65% com blocos espelhados alternados (as bordas casam), superfície em ciclo
+      cx.save(); cx.globalAlpha = 0.65;
+      cx.translate(x + (k & 1 ? T : 0), y + (l & 1 ? T : 0)); cx.scale(k & 1 ? -1 : 1, l & 1 ? -1 : 1);
+      cx.drawImage(M.quadros[Math.floor(t * 1.5) % 2], 0, 0); cx.restore();
+      if (fundo) { cx.globalAlpha = 0.35; caixa("#0c1a06", x, y + T / 2, T, T / 2); cx.globalAlpha = 1; }
+      if (superficie) cx.drawImage(S.quadros[Math.floor(t * 6) % 4], x, y + 1);
+      const r = hashB(k, l), ciclo = 1.6 + r * 1.4, f = ((t + r * 9) % ciclo) / ciclo;
+      if (Bo && r < 0.6) {
+        const bx = x + 4 + Math.floor(hashB(l, k) * 8), alto = superficie ? y + 6 : y, by = Math.round(y + T - f * (y + T - alto));
+        if (f < 0.75) cx.drawImage(Bo.quadros[0], bx - Bo.ox, by - Bo.oy);
+        else if (superficie) cx.drawImage(Bo.quadros[f < 0.87 ? 1 : 2], bx - Bo.ox, alto - Bo.oy + 2);
+      }
+      return;
+    }
     if (!superficie) {
       cx.globalAlpha = 0.9; caixa(fundo ? "#16300c" : "#1f4212", x, y, T, T); cx.globalAlpha = 1;
     } else {

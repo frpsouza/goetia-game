@@ -343,7 +343,9 @@ function apoioFirme(est) {
 // Ácido ou queda: um de dano e volta ao último chão firme.
 function acido(est) {
   const h = est.heroi;
-  emitir(est, "respingo-acido", h.x + h.w / 2, Math.floor((h.y + h.h) / T) * T + 3);
+  const ys = Math.floor((h.y + h.h) / T) * T + 3;
+  emitir(est, "respingo-acido", h.x + h.w / 2, ys);
+  est.faiscas.push({ x: h.x + h.w / 2, y: ys + 2, t: 0, tipo: "acido-respingo" });
   h.inv = 0; ferir(est, 1);
   if (h.morto) return;
   const s = h.seguro || est.retorno;

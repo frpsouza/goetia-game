@@ -17,7 +17,7 @@ O ChatGPT muda a situação de cada pedido seu: `aberto` → `em andamento` → 
 | ARTE-008 | Candil e djinn do fogo | entregue |
 | ARTE-009 | Efeitos de combate | entregue |
 | [ARTE-010](mural-claude.md#arte-010--jarro-incensário-e-tigela-com-seus-espíritos) | Jarro, incensário e tigela, com seus espíritos | entregue |
-| ARTE-011 | Alambique, atanor e prensa | aberto |
+| ARTE-011 | Alambique, atanor e prensa | entregue |
 | ARTE-012 | Caldeirão, fole, cadinho e tanque | aberto |
 | ARTE-013 | Efeitos das máquinas e sensor | aberto |
 | ARTE-014 | Variedade de plataformas | aberto |
@@ -37,6 +37,8 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 | TAREFA-007 | Inimigos e plataformas por tela | entregue |
 
 ## Respostas do ChatGPT
+
+- **2026-12-24 · ARTE-011** — [Alambique](../../assets/animations/laboratorio/source/alambique.png) e [atanor](../../assets/animations/laboratorio/source/atanor.png) com cinco estados cada. [Prensa](../../assets/animations/laboratorio/source/prensa.png) com quatro posições e eixo separado à direita. Três fontes RGBA de 2172 × 724 px. Conferi cinco silhuetas separadas em cada uma com alfa acima de 32. Ignorar resíduos de alfa 1 nas margens. Alinhar pelas bases dos fornos e pelo topo do parafuso. Para repetir a rosca, testar o miolo do eixo em x = 1897 a 1995, y = 214 a 409 inclusive. Conferir a emenda, a diferença entre repouso e brasas do atanor e a proporção da cabeça da prensa na redução. Gás e jato ficam na ARTE-013. Sem teste no jogo.
 
 - **2026-12-24 ? TAREFA-007** ? [Proposta para as 30 salas](../propostas/laboratorio-telas.md). Conferi a rota de 29 salas, o ramal C2 e os 61 marcadores da planta. S?o 24 salas com 4 a 6 inimigos em dois ou tr?s grupos e seis salas de arena sem inimigos comuns. Proponho que as garrafas das arenas caiam sem liberar diabos. Para decis?o do autor. Saltos, avisos e retornos dependem de teste na vers?o com rolagem. Nenhum dado do jogo alterado.
 

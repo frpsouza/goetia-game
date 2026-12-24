@@ -345,6 +345,13 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
       && l.opcoes.w >= 56 && l.opcoes.y + 23 <= h && l.opcoes.y - 23 >= (l.emPe ? l.pausa.y + 24 : 0) && (l.emPe ? l.opcoes.y + 23 <= l.pulo.y - 40 : l.opcoes.x0 >= l.base.x + 62 && l.opcoes.x1 <= l.ataque.x - 40) && dist(l.debug, l.base) >= 86
       && dist(l.base, l.ataque) >= 102 && dist(l.ataque, l.pulo) >= 80, `celular ${w} × ${h}: jogo e controles cabem sem se encostar`);
   }
+  for (const [w, h] of [[320, 568], [360, 640], [390, 844], [412, 915], [768, 1024], [844, 390]]) {   // modo zoom
+    const z = leiaute(w, h, 2, true), n = leiaute(w, h, 2), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const topo = Math.min(z.base.y - 62, z.ataque.y - 40, z.pulo.y - 40, z.debug.y - 24);
+    ok(z.vw >= 240 && z.vw <= 320 && z.jogo.h >= n.jogo.h && z.jogo.x >= 0 && z.jogo.x + z.jogo.w <= w && z.jogo.y + z.jogo.h <= Math.max(topo, z.opcoes.y + 23) + (z.emPe ? 0 : h)
+       && dist(z.zoom, z.debug) >= 50 && dist(z.zoom, z.reiniciar) >= 50 && dist(z.zoom, z.pausa) >= 50 && dist(z.zoom, z.base) >= 86,
+       `zoom ${w} × ${h}: visão de ${z.vw} px, jogo ${Math.round(n.jogo.h)} → ${Math.round(z.jogo.h)} px de altura, sem cobrir os controles`);
+  }
   const t = criarTeclas(); t.apertar("pulo"); t.soltar("pulo");
   const visto = t.teclas.pulo; t.lidas();
   ok(visto && !t.teclas.pulo, "toque mais curto que um quadro chega ao jogo e depois solta");

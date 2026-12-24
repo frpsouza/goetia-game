@@ -42,6 +42,7 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 #b-reiniciar.armado{background:#e9b75c;color:#2a2018;border-color:#fff}
 #b-reiniciar.armado::before{content:"Toque de novo";position:absolute;right:54px;white-space:nowrap;padding:8px 10px;border-radius:8px;background:#2a2018;color:#ffe7a0;font:700 13px/1 Georgia,serif}
 #b-debug svg{width:24px;height:24px}
+#b-zoom[aria-pressed=true]{background:#e9b75c;color:#2a2018;border-color:#fff}
 #b-debug[aria-pressed=true]{background:#9cff9c;color:#10240f;border-color:#fff}
 .toque.pausado #menu{display:grid;place-items:center;position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.72)}
 #opcoes{display:none;position:absolute;transform:translate(-50%,-50%);gap:6px}
@@ -71,6 +72,7 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 <div class="bt" id="b-ataque"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.4 7.2L22 12l-7.6 3.8L12 23l-2.4-7.2L2 12l7.6-3.8z"/></svg>Ação</div>
 <div class="bt" id="b-pulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V4M6 10l6-6 6 6M5 21h14"/></svg>Salto</div>
 <button class="mini" id="b-debug" type="button" aria-label="Modo debug" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 7a4 4 0 0 1 8 0M7 10h10v5a5 5 0 0 1-10 0zM12 10v10M7 12H3M21 12h-4M7 16l-3 3M17 16l3 3M7 10L4 7M17 10l3-3"/></svg></button>
+<button class="mini" id="b-zoom" type="button" aria-label="Zoom: jogo maior, cortando os lados" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button>
 <button class="mini" id="b-reiniciar" type="button" aria-label="Reiniciar a fase; toque duas vezes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 3.5v5h5"/></svg></button>
 <button class="mini" id="pausar" type="button" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
 </div>

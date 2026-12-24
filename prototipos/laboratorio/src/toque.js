@@ -34,14 +34,18 @@ export function criarTeclas() {
 
 // ---------- leiaute: onde fica o jogo e onde ficam os controles ----------
 // w, h: área livre em px de CSS; dpr: pixels físicos por px. Devolve o retângulo do jogo e os centros dos controles.
-export function leiaute(w, h, dpr = 1) {
+export const ZOOM_MIN = 240;   // modo zoom: a visão encolhe até 240 × 240 e o jogo cresce para encher a área livre
+export function leiaute(w, h, dpr = 1, zoom = false) {
   const emPe = h > w;
   // deitado, o jogo usa a altura toda e deixa margem para os polegares; em pé, sobra a parte de baixo
-  let k = emPe ? Math.min(w / TELA_W, (h - 210) / TELA_H) : Math.min(h / TELA_H, (w - 176) / TELA_W);
+  const livreW = emPe ? w : w - 176, livreH = emPe ? h - 210 : h;
+  // zoom: a câmera vê uma faixa mais estreita do mundo (corta os lados), na proporção da área livre; deitado, quase nunca muda
+  const vw = zoom ? Math.max(ZOOM_MIN, Math.min(TELA_W, 2 * Math.floor(TELA_H * livreW / livreH / 2))) : TELA_W;
+  let k = Math.min(livreW / vw, livreH / TELA_H);
   const inteiro = Math.floor(k * dpr);
   if (inteiro >= 1 && inteiro / (k * dpr) > 0.92) k = inteiro / dpr;   // perto da escala inteira, fica com ela: pixels iguais
   k = Math.max(0.5, k);
-  const jw = Math.floor(TELA_W * k * dpr) / dpr, jh = Math.floor(TELA_H * k * dpr) / dpr;
+  const jw = Math.floor(vw * k * dpr) / dpr, jh = Math.floor(TELA_H * k * dpr) / dpr;
   const x = Math.round((w - jw) / 2 * dpr) / dpr;
   const y = emPe ? Math.max(0, Math.round((h - 250 - jh) / 2 * dpr) / dpr) : Math.round((h - jh) / 2 * dpr) / dpr;
   const pe = emPe ? 26 : 8, yMini = emPe ? Math.min(y + jh + 32, h - 236) : 32;
@@ -51,20 +55,20 @@ export function leiaute(w, h, dpr = 1) {
   opcoes.h = 46; opcoes.w = Math.min(92, (opcoes.x1 - opcoes.x0 - 18) / 4);
   return {
     opcoes, folga: Math.max(0, Math.ceil((y + jh - (opcoes.y - 25)) / k)),
-    emPe, k, jogo: { x, y, w: jw, h: jh },
+    emPe, k, vw, jogo: { x, y, w: jw, h: jh },
     base: { x: emPe ? Math.min(92, w * 0.24 - 6) : Math.max(74, Math.min(96, x / 2)), y: h - pe - 72 },
     ataque: { x: w - 136, y: h - pe - 50 },
     pulo: { x: w - 54, y: h - pe - 96 },
-    pausa: { x: w - 32, y: yMini }, debug: { x: 32, y: yMini },
+    pausa: { x: w - 32, y: yMini }, debug: { x: 32, y: yMini }, zoom: emPe ? { x: 88, y: yMini } : { x: 32, y: yMini + 54 },
     reiniciar: emPe ? { x: w - 88, y: yMini } : { x: w - 32, y: yMini + 54 },   // vizinho da pausa; o debug fica no outro canto
   };
 }
 
 // ---------- página ----------
 // opcoes: { entrada, gesto(), clicar(clientX, clientY) → true se o modo debug usou o toque, pausar(), debug(), opcao(i), reiniciar() }
-export function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao, reiniciar }) {
+export function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao, reiniciar, zoom }) {
   const ui = id => document.getElementById(id);
-  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug"), bReiniciar = ui("b-reiniciar"), fila = ui("opcoes");
+  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug"), bReiniciar = ui("b-reiniciar"), bZoom = ui("b-zoom"), fila = ui("opcoes");
   const botoes = { ataque: ui("b-ataque"), pulo: ui("b-pulo") };
   let lei = null, joy = null, dirs = {};
   const dedos = new Map();   // pointerId → botão que ele segura
@@ -133,17 +137,19 @@ export function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao, reini
     bReiniciar.classList.add("armado"); prazo = setTimeout(desarmar, 2000);
   });
   bDebug.addEventListener("click", () => { gesto(); debug(); });
+  bZoom.addEventListener("click", () => { gesto(); zoom(); });
   [...fila.children].forEach((b, i) => b.addEventListener("click", () => { gesto(); opcao(i); }));
 
   return {
     // calcula o leiaute e devolve o retângulo do jogo, em px dentro de #controles
-    arrumar() {
+    arrumar(comZoom = false) {
       const r = area.getBoundingClientRect();
-      lei = leiaute(r.width, r.height, devicePixelRatio || 1);
+      lei = leiaute(r.width, r.height, devicePixelRatio || 1, comZoom);
+      por(bZoom, lei.zoom); bZoom.setAttribute("aria-pressed", comZoom);
       if (!joy) por(base, lei.base);
       por(botoes.ataque, lei.ataque); por(botoes.pulo, lei.pulo); por(bPausa, lei.pausa); por(bReiniciar, lei.reiniciar); por(bDebug, lei.debug);
       const o = lei.opcoes; Object.assign(fila.style, { left: (o.x0 + o.x1) / 2 + "px", top: o.y + "px" }); fila.style.setProperty("--lb", o.w + "px");
-      return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k, folga: lei.folga };
+      return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k, folga: lei.folga, vw: lei.vw };
     },
     largar() { soltarJoy(); for (const id of [...dedos.keys()]) segurar(id, null); entrada.limpar(); },
   };

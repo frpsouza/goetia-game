@@ -43,6 +43,7 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 #b-reiniciar.armado{background:#e9b75c;color:#2a2018;border-color:#fff}
 #b-reiniciar.armado::before{content:"Toque de novo";position:absolute;right:54px;white-space:nowrap;padding:8px 10px;border-radius:8px;background:#2a2018;color:#ffe7a0;font:700 13px/1 Georgia,serif}
 #b-debug svg{width:24px;height:24px}
+#b-zoom[aria-pressed=true]{background:#e9b75c;color:#2a2018;border-color:#fff}
 #b-debug[aria-pressed=true]{background:#9cff9c;color:#10240f;border-color:#fff}
 .toque.pausado #menu{display:grid;place-items:center;position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.72)}
 #opcoes{display:none;position:absolute;transform:translate(-50%,-50%);gap:6px}
@@ -72,6 +73,7 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 <div class="bt" id="b-ataque"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.4 7.2L22 12l-7.6 3.8L12 23l-2.4-7.2L2 12l7.6-3.8z"/></svg>Ação</div>
 <div class="bt" id="b-pulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V4M6 10l6-6 6 6M5 21h14"/></svg>Salto</div>
 <button class="mini" id="b-debug" type="button" aria-label="Modo debug" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 7a4 4 0 0 1 8 0M7 10h10v5a5 5 0 0 1-10 0zM12 10v10M7 12H3M21 12h-4M7 16l-3 3M17 16l3 3M7 10L4 7M17 10l3-3"/></svg></button>
+<button class="mini" id="b-zoom" type="button" aria-label="Zoom: jogo maior, cortando os lados" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button>
 <button class="mini" id="b-reiniciar" type="button" aria-label="Reiniciar a fase; toque duas vezes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 3.5v5h5"/></svg></button>
 <button class="mini" id="pausar" type="button" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
 </div>
@@ -476,11 +478,11 @@ const PAINEL = { x: 4, y: 16, w: 92, linha: 11 };
 const linhaOpcao = i => ({ x: PAINEL.x, y: PAINEL.y + 12 + i * PAINEL.linha, w: PAINEL.w, h: PAINEL.linha - 1 });
 const SETA = 22;
 // folga: quanto os botões do celular cobrem a parte de baixo do jogo; a seta sobe para não ficar atrás deles
-function retSeta(lado, folga = 0) {
+function retSeta(lado, folga = 0, W = TELA_W) {
   if (lado === "L") return { x: 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
-  if (lado === "R") return { x: TELA_W - SETA - 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
-  if (lado === "U") return { x: TELA_W / 2 - SETA / 2, y: 14, w: SETA, h: SETA };
-  return { x: TELA_W / 2 - SETA / 2, y: TELA_H - SETA - Math.max(14, folga + 2), w: SETA, h: SETA };
+  if (lado === "R") return { x: W - SETA - 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
+  if (lado === "U") return { x: W / 2 - SETA / 2, y: 14, w: SETA, h: SETA };
+  return { x: W / 2 - SETA / 2, y: TELA_H - SETA - Math.max(14, folga + 2), w: SETA, h: SETA };
 }
 // minimapa da opção 3: 7 × 5 salas no canto de baixo à esquerda; clicar numa sala também pula para ela
 const MAPA = { x: 6, y: TELA_H - 6 - 5 * 9, cw: 12, ch: 9 };
@@ -573,7 +575,7 @@ const NOMES_BLOCO = { [B.CAIXOTE]: "caixote", [B.TABUA]: "tábua", [B.VIGA]: "vi
   [B.ESCADA]: "escada", [B.ACIDO]: "ácido", [B.VAPOR]: "vapor", [B.ESTANTE]: "estante", [B.LIVROS]: "livros" };
 function rotulosCenario(est) {
   const m = est.mundo, c = est.cam || { x: 0, y: 0 };
-  const c0 = Math.floor(c.x / T), c1 = Math.ceil((c.x + TELA_W) / T), l0 = Math.floor(c.y / T), l1 = Math.ceil((c.y + TELA_H) / T);
+  const c0 = Math.floor(c.x / T), c1 = Math.ceil((c.x + (est.vistaW || TELA_W)) / T), l0 = Math.floor(c.y / T), l1 = Math.ceil((c.y + TELA_H) / T);
   const visto = new Set(), lista = [];
   for (let l = l0; l < l1; l++) for (let k = c0; k < c1; k++) {
     const b = m.bloco(k, l), nome = NOMES_BLOCO[b];
@@ -607,7 +609,7 @@ function cliqueDebug(est, x, y, prepararAte) {
   if (!d?.ativo) return false;
   if (!d.toque) for (let i = 0; i < OPCOES.length; i++) if (dentro(linhaOpcao(i), x, y)) { alternar(est, i); return true; }
   if (d.telas) {
-    for (const s of saidas(est)) if (dentro(retSeta(s.lado, d.folga), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
+    for (const s of saidas(est)) if (dentro(retSeta(s.lado, d.folga, est.vistaW || TELA_W), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
     for (const id of Object.keys(est.mundo.salas)) if (id !== est.sala && dentro(retSalaMapa(id, d), x, y)) { prepararAte(est, id); return true; }
   }
   return false;
@@ -2203,13 +2205,14 @@ function centrarCamera(est, ja, dt = PASSO) {
   let foco = h.x + h.w / 2 + h.olhar * 24;
   // na arena, mira entre o herói e o chefe, sem deixar o herói sair da tela (margem de 56 px)
   const chefe = s?.arena && !est.flags[s.arena] ? chefeAtivo(est) : null;
-  if (chefe && Math.abs(chefe.x - h.x) < TELA_W * 1.5) { const hx = h.x + h.w / 2; foco = Math.max(hx - TELA_W / 2 + 56, Math.min(hx + TELA_W / 2 - 56, (hx + chefe.x) / 2)); }
-  const alvoX = Math.max(fx.x0, Math.min(fx.x1 - TELA_W, foco - TELA_W / 2));
+  const VW = est.vistaW || TELA_W;   // largura da visão (menor no modo zoom do celular)
+  if (chefe && Math.abs(chefe.x - h.x) < TELA_W * 1.5) { const hx = h.x + h.w / 2, mg = Math.min(56, VW / 2 - 40); foco = Math.max(hx - VW / 2 + mg, Math.min(hx + VW / 2 - mg, (hx + chefe.x) / 2)); }
+  const alvoX = Math.max(fx.x0, Math.min(fx.x1 - VW, foco - VW / 2));
   const alvoY = origem(sala).y;
   if (ja) { c.x = alvoX; c.y = alvoY; return; }
   c.x += (alvoX - c.x) * Math.min(1, dt * 6);
   const dy = alvoY - c.y; c.y += Math.sign(dy) * Math.min(Math.abs(dy), 480 * dt);
-  c.x = Math.max(fx.x0, Math.min(fx.x1 - TELA_W, c.x));
+  c.x = Math.max(fx.x0, Math.min(fx.x1 - VW, c.x));
 }
 
 // ---------- tiros e perigos ----------
@@ -3116,6 +3119,7 @@ function quadroCaldeirao(e, a) {
 }
 
 function criarDesenho(cx, rec) {
+  let VW = TELA_W;
   cx.imageSmoothingEnabled = false;
   const caixa = (cor, x, y, w, h) => { cx.fillStyle = cor; cx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
@@ -3159,14 +3163,14 @@ function criarDesenho(cx, rec) {
 
   function fundo(est) {
     const c = est.cam, s = est.mundo.salas[est.sala];
-    caixa("#16110d", 0, 0, TELA_W, TELA_H);
+    caixa("#16110d", 0, 0, VW, TELA_H);
     if (rec.fundo) {
       const w = rec.fundo.width, px = -Math.floor(c.x * 0.4) % w, py = Math.round((origem(est.sala).y - c.y) * 0.6);
       cx.globalAlpha = 0.6;
-      for (let x = px - w; x < TELA_W; x += w) cx.drawImage(rec.fundo, x, py);
+      for (let x = px - w; x < VW; x += w) cx.drawImage(rec.fundo, x, py);
       cx.globalAlpha = 1;
     }
-    caixa(COR_ESTAGIO[s?.stage] || COR_ESTAGIO.n, 0, 0, TELA_W, TELA_H);
+    caixa(COR_ESTAGIO[s?.stage] || COR_ESTAGIO.n, 0, 0, VW, TELA_H);
   }
 
   let caixotes = null;
@@ -3243,7 +3247,7 @@ function criarDesenho(cx, rec) {
 
   function blocos(est) {
     const m = est.mundo, c = est.cam, Bk = rec.blocos;
-    const c0 = Math.floor(c.x / T), c1 = Math.floor((c.x + TELA_W) / T), l0 = Math.floor(c.y / T), l1 = Math.floor((c.y + TELA_H) / T);
+    const c0 = Math.floor(c.x / T), c1 = Math.floor((c.x + VW) / T), l0 = Math.floor(c.y / T), l1 = Math.floor((c.y + TELA_H) / T);
     const ox = -Math.round(c.x), oy = -Math.round(c.y);
     const peca = (n, x, y) => cx.drawImage(Bk.img, Bk.at(n), 0, T, T, x, y, T, T);
     const P = rec.plat;
@@ -3333,7 +3337,7 @@ function criarDesenho(cx, rec) {
       caixotes = { mundo: m, pecas: arrumarCaixotes((k, l) => m.bloco(k, l) === B.CAIXOTE, 7 * 40, 5 * 15) };
       for (const q of caixotes.pecas) { q.img = tela(q.w + 2 * MARGEM, q.h); pintarCaixote(q.img.getContext("2d"), q.x, q.y, q.w, q.h); }
     }
-    for (const q of caixotes.pecas) if (q.x + q.w + ox > -MARGEM && q.x + ox < TELA_W + MARGEM && q.y + q.h + oy > 0 && q.y + oy < TELA_H) cx.drawImage(q.img, q.x - MARGEM + ox, q.y + oy);
+    for (const q of caixotes.pecas) if (q.x + q.w + ox > -MARGEM && q.x + ox < VW + MARGEM && q.y + q.h + oy > 0 && q.y + oy < TELA_H) cx.drawImage(q.img, q.x - MARGEM + ox, q.y + oy);
     for (let l = l0; l <= l1 + 6; l++) for (let k = c0 - 1; k <= c1; k++) {
       const b = m.bloco(k, l), x = k * T + ox, y = l * T + oy;
       // Uma corrente ainda pode estar visível até seis blocos acima da tábua.
@@ -3438,7 +3442,7 @@ function criarDesenho(cx, rec) {
     for (const p of m.portoes) {   // portões fechados
       if (!est.portaoFechado?.(p.k)) continue;
       const x = p.x + ox, y = p.y + oy;
-      if (x > TELA_W || x + p.w < 0 || y > TELA_H || y + p.h < 0) continue;
+      if (x > VW || x + p.w < 0 || y > TELA_H || y + p.h < 0) continue;
       if (p.vertical) { caixa("#3a3a3e", x, y, p.w, 6); for (let i = 0; i < 4; i++) caixa("#8a8a90", x + 1 + i * 4, y, 2, 6); continue; }
       caixa("rgba(20,20,22,.6)", x, y, p.w, p.h);
       for (let i = 0; i < 3; i++) caixa("#7a7a80", x + 1 + i * 4, y, 2, p.h);
@@ -3998,7 +4002,7 @@ function criarDesenho(cx, rec) {
 
   function hud(est) {
     const h = est.heroi, max = est.aj.heroi.vida, s = est.mundo.salas[est.sala];
-    caixa("rgba(0,0,0,.5)", 0, 0, TELA_W, 12);
+    caixa("rgba(0,0,0,.5)", 0, 0, VW, 12);
     for (let i = 0; i < max; i++) {
       const cheio = Math.max(0, Math.min(1, h.vida - i));
       caixa("#3a1e1e", 3 + i * 9, 2, 7, 7);
@@ -4015,19 +4019,19 @@ function criarDesenho(cx, rec) {
     icone("materia-negra", est.flags.materia); icone("prata", est.flags.prata); icone("anel", est.flags.anel);
     if (est.flags.anel) { caixa("#555", x, 4, 16, 3); caixa("#f0f0f0", x, 4, 16 * h.anelCarga / 3, 3); x += 20; }
     for (const [n, t] of [["mercurio", h.mercurio], ["marte", h.marte], ["lunar", h.lunar], [h.arma === "veneno" ? "pote-" + (h.armaSub === "volatil" ? "volatil" : "verde") : h.arma, h.arma ? h.armaT : 0]]) icone(n, t > 0, Math.ceil(t) + "");
-    cx.textAlign = "right"; cx.fillStyle = "#c9b99f"; cx.fillText(`${est.sala} ${s?.title || ""}`, TELA_W - 3, 9);
+    cx.textAlign = "right"; cx.fillStyle = "#c9b99f"; cx.fillText(`${est.sala} ${s?.title || ""}`, VW - 3, 9);
     const c = chefeAtivo(est);
     if (c) {
       const base = TELA_H - (est.debug?.ativo && est.debug.folga || 0);   // acima dos botões do debug no celular deitado
       caixa("rgba(0,0,0,.6)", 60, base - 10, 200, 7); caixa("#a02a3a", 61, base - 9, 198 * c.vida / c.vidaMax, 5);
       cx.textAlign = "center"; cx.fillStyle = "#fff";
-      cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.fase === "atordoado" || c.atordoado > 0 ? " · atordoado" : ""), TELA_W / 2, base - 12);
+      cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.fase === "atordoado" || c.atordoado > 0 ? " · atordoado" : ""), VW / 2, base - 12);
     }
     if (est.fimDeJogo) {
-      caixa("rgba(0,0,0,.7)", 0, 0, TELA_W, TELA_H);
+      caixa("rgba(0,0,0,.7)", 0, 0, VW, TELA_H);
       cx.textAlign = "center"; cx.fillStyle = "#ffe7a0"; cx.font = "bold 12px Georgia,serif";
-      cx.fillText("Fim do protótipo do Laboratório", TELA_W / 2, TELA_H / 2 - 4);
-      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; if (!est.toque) cx.fillText("Aperte R para recomeçar.", TELA_W / 2, TELA_H / 2 + 12);
+      cx.fillText("Fim do protótipo do Laboratório", VW / 2, TELA_H / 2 - 4);
+      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; if (!est.toque) cx.fillText("Aperte R para recomeçar.", VW / 2, TELA_H / 2 + 12);
     }
   }
 
@@ -4049,7 +4053,7 @@ function criarDesenho(cx, rec) {
         const pulso = 0.6 + 0.4 * Math.sin(est.t * 8);
         cx.globalAlpha = pulso;
         if (dist > 30) triangulo(hx + Math.cos(ang) * 26, hy + Math.sin(ang) * 26, ang, 8, "#7dffb0");
-        if (ax > -4 && ax < TELA_W + 4 && ay > -4 && ay < TELA_H + 4) {   // o destino na tela: um anel
+        if (ax > -4 && ax < VW + 4 && ay > -4 && ay < TELA_H + 4) {   // o destino na tela: um anel
           cx.strokeStyle = "#7dffb0"; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(ax, ay, 6 + 2 * Math.sin(est.t * 6), 0, Math.PI * 2); cx.stroke();
         }
         cx.globalAlpha = 1;
@@ -4061,7 +4065,7 @@ function criarDesenho(cx, rec) {
       for (const q of rotulos(est)) {
         const sx = Math.round(q.x - c.x), w = Math.ceil(cx.measureText(q.texto).width) + 4;
         let sy = Math.round(q.y - c.y) - 3;
-        if (sx < -w || sx > TELA_W + w || sy > TELA_H + 20) continue;
+        if (sx < -w || sx > VW + w || sy > TELA_H + 20) continue;
         sy = Math.max(sy, 22);   // topo acima da tela (escada que vem de cima): o rótulo fica logo abaixo do HUD
         for (let n = 0; n < 4 && usados.some(u => Math.abs(u.x - sx) < (u.w + w) / 2 && Math.abs(u.y - sy) < 9); n++) sy -= 9;
         usados.push({ x: sx, y: sy, w });
@@ -4073,7 +4077,7 @@ function criarDesenho(cx, rec) {
     if (d.telas) {
       const ang = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };
       for (const s of saidas(est)) {
-        const r = retSeta(s.lado, d.folga), mx = r.x + r.w / 2, my = r.y + r.h / 2;
+        const r = retSeta(s.lado, d.folga, VW), mx = r.x + r.w / 2, my = r.y + r.h / 2;
         caixa("rgba(0,0,0,.55)", r.x, r.y, r.w, r.h);
         triangulo(mx, my, ang[s.lado], 8, "#ffd75a");
         cx.fillStyle = "#fff"; cx.textAlign = "center";
@@ -4098,8 +4102,8 @@ function criarDesenho(cx, rec) {
       }
       // em qual sala o herói está
       const titulo = est.mundo.salas[est.sala]?.title || "";
-      const mx = d.toque ? 226 : TELA_W / 2;   // no celular, à direita do mapa grande
       const w = Math.max(64, cx.measureText(titulo).width + 12);
+      const mx = d.toque ? Math.min(226, VW - w / 2 - 3) : VW / 2;   // no celular, à direita do mapa grande, sem sair da visão estreita do zoom
       cx.font = "bold 12px ui-monospace,Consolas,monospace"; cx.textAlign = "center";
       caixa("rgba(0,0,0,.6)", mx - w / 2, 40, w, 26);
       cx.fillStyle = "#ffd75a"; cx.fillText("sala " + est.sala, mx, 52);
@@ -4130,15 +4134,16 @@ function criarDesenho(cx, rec) {
 
   const fundoPrimeiro = new Set(["maquina", "jato", "retorno", "alavanca", "porta", "tanque", "atanor", "alambique", "caldeirao", "fole", "plataforma", "desmorona"]);
   return function desenhar(est) {
+    VW = est.vistaW || TELA_W;   // largura da visão: 320, ou menos no modo zoom do celular
     fundo(est);
     blocos(est);
     const c = est.cam;
     const tr = est.tremor > 0 ? Math.round(Math.sin(est.t * 90) * 3 * Math.min(1, est.tremor / 0.35)) : 0;
     cx.save(); cx.translate(-Math.round(c.x) + tr, -Math.round(c.y));
     const visivel = e => e.tipo === "plataforma"
-      ? (e.x1 ?? e.x) + e.w >= c.x && (e.x0 ?? e.x) <= c.x + TELA_W &&
+      ? (e.x1 ?? e.x) + e.w >= c.x && (e.x0 ?? e.x) <= c.x + VW &&
         (e.y1 ?? e.y) + 28 >= c.y && (e.y0 ?? e.y) - 22 <= c.y + TELA_H
-      : e.x > c.x - 120 && e.x < c.x + TELA_W + 120 && e.y > c.y - 40 && e.y < c.y + TELA_H + 140;
+      : e.x > c.x - 120 && e.x < c.x + VW + 120 && e.y > c.y - 40 && e.y < c.y + TELA_H + 140;
     for (const e of est.entidades) if (fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);
     for (const e of est.entidades) if (!fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);
     perigos(est);
@@ -4322,14 +4327,18 @@ function criarTeclas() {
 
 // ---------- leiaute: onde fica o jogo e onde ficam os controles ----------
 // w, h: área livre em px de CSS; dpr: pixels físicos por px. Devolve o retângulo do jogo e os centros dos controles.
-function leiaute(w, h, dpr = 1) {
+const ZOOM_MIN = 240;   // modo zoom: a visão encolhe até 240 × 240 e o jogo cresce para encher a área livre
+function leiaute(w, h, dpr = 1, zoom = false) {
   const emPe = h > w;
   // deitado, o jogo usa a altura toda e deixa margem para os polegares; em pé, sobra a parte de baixo
-  let k = emPe ? Math.min(w / TELA_W, (h - 210) / TELA_H) : Math.min(h / TELA_H, (w - 176) / TELA_W);
+  const livreW = emPe ? w : w - 176, livreH = emPe ? h - 210 : h;
+  // zoom: a câmera vê uma faixa mais estreita do mundo (corta os lados), na proporção da área livre; deitado, quase nunca muda
+  const vw = zoom ? Math.max(ZOOM_MIN, Math.min(TELA_W, 2 * Math.floor(TELA_H * livreW / livreH / 2))) : TELA_W;
+  let k = Math.min(livreW / vw, livreH / TELA_H);
   const inteiro = Math.floor(k * dpr);
   if (inteiro >= 1 && inteiro / (k * dpr) > 0.92) k = inteiro / dpr;   // perto da escala inteira, fica com ela: pixels iguais
   k = Math.max(0.5, k);
-  const jw = Math.floor(TELA_W * k * dpr) / dpr, jh = Math.floor(TELA_H * k * dpr) / dpr;
+  const jw = Math.floor(vw * k * dpr) / dpr, jh = Math.floor(TELA_H * k * dpr) / dpr;
   const x = Math.round((w - jw) / 2 * dpr) / dpr;
   const y = emPe ? Math.max(0, Math.round((h - 250 - jh) / 2 * dpr) / dpr) : Math.round((h - jh) / 2 * dpr) / dpr;
   const pe = emPe ? 26 : 8, yMini = emPe ? Math.min(y + jh + 32, h - 236) : 32;
@@ -4339,20 +4348,20 @@ function leiaute(w, h, dpr = 1) {
   opcoes.h = 46; opcoes.w = Math.min(92, (opcoes.x1 - opcoes.x0 - 18) / 4);
   return {
     opcoes, folga: Math.max(0, Math.ceil((y + jh - (opcoes.y - 25)) / k)),
-    emPe, k, jogo: { x, y, w: jw, h: jh },
+    emPe, k, vw, jogo: { x, y, w: jw, h: jh },
     base: { x: emPe ? Math.min(92, w * 0.24 - 6) : Math.max(74, Math.min(96, x / 2)), y: h - pe - 72 },
     ataque: { x: w - 136, y: h - pe - 50 },
     pulo: { x: w - 54, y: h - pe - 96 },
-    pausa: { x: w - 32, y: yMini }, debug: { x: 32, y: yMini },
+    pausa: { x: w - 32, y: yMini }, debug: { x: 32, y: yMini }, zoom: emPe ? { x: 88, y: yMini } : { x: 32, y: yMini + 54 },
     reiniciar: emPe ? { x: w - 88, y: yMini } : { x: w - 32, y: yMini + 54 },   // vizinho da pausa; o debug fica no outro canto
   };
 }
 
 // ---------- página ----------
 // opcoes: { entrada, gesto(), clicar(clientX, clientY) → true se o modo debug usou o toque, pausar(), debug(), opcao(i), reiniciar() }
-function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao, reiniciar }) {
+function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao, reiniciar, zoom }) {
   const ui = id => document.getElementById(id);
-  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug"), bReiniciar = ui("b-reiniciar"), fila = ui("opcoes");
+  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug"), bReiniciar = ui("b-reiniciar"), bZoom = ui("b-zoom"), fila = ui("opcoes");
   const botoes = { ataque: ui("b-ataque"), pulo: ui("b-pulo") };
   let lei = null, joy = null, dirs = {};
   const dedos = new Map();   // pointerId → botão que ele segura
@@ -4421,23 +4430,25 @@ function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao, reiniciar })
     bReiniciar.classList.add("armado"); prazo = setTimeout(desarmar, 2000);
   });
   bDebug.addEventListener("click", () => { gesto(); debug(); });
+  bZoom.addEventListener("click", () => { gesto(); zoom(); });
   [...fila.children].forEach((b, i) => b.addEventListener("click", () => { gesto(); opcao(i); }));
 
   return {
     // calcula o leiaute e devolve o retângulo do jogo, em px dentro de #controles
-    arrumar() {
+    arrumar(comZoom = false) {
       const r = area.getBoundingClientRect();
-      lei = leiaute(r.width, r.height, devicePixelRatio || 1);
+      lei = leiaute(r.width, r.height, devicePixelRatio || 1, comZoom);
+      por(bZoom, lei.zoom); bZoom.setAttribute("aria-pressed", comZoom);
       if (!joy) por(base, lei.base);
       por(botoes.ataque, lei.ataque); por(botoes.pulo, lei.pulo); por(bPausa, lei.pausa); por(bReiniciar, lei.reiniciar); por(bDebug, lei.debug);
       const o = lei.opcoes; Object.assign(fila.style, { left: (o.x0 + o.x1) / 2 + "px", top: o.y + "px" }); fila.style.setProperty("--lb", o.w + "px");
-      return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k, folga: lei.folga };
+      return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k, folga: lei.folga, vw: lei.vw };
     },
     largar() { soltarJoy(); for (const id of [...dedos.keys()]) segurar(id, null); entrada.limpar(); },
   };
 }
 
-return { RAIO, ZONA_MORTA, criarTeclas, direcoes, leiaute, ligarToque };
+return { RAIO, ZONA_MORTA, ZOOM_MIN, criarTeclas, direcoes, leiaute, ligarToque };
 })();
 (() => {
 // Liga o jogo ao navegador (index.html e jogar.html): carrega planta, mapas, ajustes, textos, paleta, sons e artes; lê teclado e toque; roda o laço.
@@ -4473,7 +4484,7 @@ function criarPaleta(dados) {
   return { tab, n: cores.length + 1 };
 }
 function aplicarPaleta(cx, p) {
-  const img = cx.getImageData(0, 0, TELA_W, TELA_H), px = new Uint32Array(img.data.buffer);
+  const img = cx.getImageData(0, 0, cx.canvas.width, TELA_H), px = new Uint32Array(img.data.buffer);
   for (let i = 0; i < px.length; i++) { const v = px[i]; px[i] = p.tab[((v & 0xf8) << 7) | ((v >> 6) & 0x3e0) | ((v >> 19) & 31)]; }
   cx.putImageData(img, 0, 0);
 }
@@ -4499,10 +4510,13 @@ async function iniciar() {
     const nums = (pedidoDebug.match(/[1-9]/g) || ["1", "3"]).map(Number);
     OPCOES.forEach((o, i) => { debug[o.k] = nums.includes(i + 1); });
   }
-  const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; e.heroiNome = HEROIS[heroiPedido]; e.toque = document.body.classList.contains("toque"); if (id && id !== "A3") prepararAte(e, id);
+  const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; e.heroiNome = HEROIS[heroiPedido]; e.toque = document.body.classList.contains("toque"); e.vistaW = vistaW; if (id && id !== "A3") prepararAte(e, id);
     const arma = new URLSearchParams(location.search).get("arma"); if (["enxofre", "quintessencia", "veneno"].includes(arma)) { e.heroi.arma = arma; e.heroi.armaT = 600; }   // ?arma=enxofre, quintessencia ou veneno, para teste
     return e; };
   const salaPedida = new URLSearchParams(location.search).get("sala");
+  let vistaW = TELA_W, zoom = false;   // modo zoom do celular, lembrado entre as visitas (?zoom liga para teste)
+  try { zoom = !!localStorage.getItem("lab.zoom"); } catch {}
+  if (new URLSearchParams(location.search).has("zoom")) zoom = true;
   // ---------- celular ou teclado: o toque liga os controles, uma tecla do jogo os esconde (a não ser em celular) ----------
   const soToque = matchMedia("(pointer:coarse)").matches || new URLSearchParams(location.search).has("toque");   // ?toque testa no computador
   document.body.classList.toggle("toque", soToque);
@@ -4513,15 +4527,21 @@ async function iniciar() {
 
   // escala inteira do canvas; Alt+Enter alterna a tela cheia
   const moldura = ui("moldura");
+  // largura da visão: 320, ou menos no modo zoom do celular (a câmera corta os lados e o jogo cresce)
+  function mudarVista(w) {
+    vistaW = w; est.vistaW = w;
+    if (cv.width !== w) { cv.width = w; cx.imageSmoothingEnabled = false; }   // redimensionar limpa o estado do contexto
+  }
   function ajustarEscala() {
     if (noToque()) {
-      const j = controles.arrumar(), msg = ui("mensagem").style;
+      const j = controles.arrumar(zoom), msg = ui("mensagem").style;
+      mudarVista(j.vw);
       debug.toque = true; debug.folga = j.folga;
       Object.assign(cv.style, { left: j.x + "px", top: j.y + "px", width: j.w + "px", height: j.h + "px" });
       Object.assign(msg, { left: j.x + 8 + "px", right: "auto", width: j.w - 16 + "px", top: (j.y >= 48 ? j.y - 42 : j.y + 14 * j.k) + "px" });   // com espaço, acima do jogo: não cobre o painel do debug
       return;
     }
-    debug.toque = false; debug.folga = 0;
+    debug.toque = false; debug.folga = 0; mudarVista(TELA_W);
     cv.style.left = cv.style.top = ""; ui("mensagem").removeAttribute("style");
     const cheia = document.fullscreenElement === moldura;
     const w = cheia ? innerWidth : moldura.clientWidth, h = cheia ? innerHeight : moldura.clientHeight;
@@ -4548,7 +4568,7 @@ async function iniciar() {
   // clique ou toque no painel e nas setas do modo debug, convertido para a tela de 320 × 240
   const clicarNaTela = (px, py) => {
     const r = cv.getBoundingClientRect();
-    const usou = !!cliqueDebug(est, (px - r.left) * TELA_W / r.width, (py - r.top) * TELA_H / r.height, prepararAte);
+    const usou = !!cliqueDebug(est, (px - r.left) * cv.width / r.width, (py - r.top) * TELA_H / r.height, prepararAte);
     if (usou) mostrarDebug();
     return usou;
   };
@@ -4558,7 +4578,8 @@ async function iniciar() {
   };
   const alternarDebug = () => { debug.ativo = !debug.ativo; mostrarDebug(); };   // tecla 0 ou o botão do celular
   mostrarDebug();
-  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug, opcao: i => { alternar(est, i); mostrarDebug(); }, reiniciar: () => { controles.largar(); recomecar(); } });
+  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug, opcao: i => { alternar(est, i); mostrarDebug(); }, reiniciar: () => { controles.largar(); recomecar(); },
+    zoom: () => { zoom = !zoom; try { localStorage.setItem("lab.zoom", zoom ? "1" : ""); } catch {} ajustarEscala(); } });
   ui("m-continuar").addEventListener("click", () => pausar(false));
   ui("m-recomecar").addEventListener("click", e => {   // pede um segundo toque, para não perder a fase sem querer
     const b = e.currentTarget;
@@ -4610,7 +4631,7 @@ async function iniciar() {
     if (est.fimDeJogo && noToque() && !pausado) pausar(true);   // sem teclado, o menu oferece recomeçar
     mensagens(dt);
     desenhar(est);
-    if (pausado && !noToque()) { cx.fillStyle = "rgba(0,0,0,.5)"; cx.fillRect(0, 0, TELA_W, TELA_H); cx.fillStyle = "#fff"; cx.font = "bold 12px Georgia"; cx.textAlign = "center"; cx.fillText("Pausa (P)", TELA_W / 2, TELA_H / 2); }
+    if (pausado && !noToque()) { cx.fillStyle = "rgba(0,0,0,.5)"; cx.fillRect(0, 0, cv.width, TELA_H); cx.fillStyle = "#fff"; cx.font = "bold 12px Georgia"; cx.textAlign = "center"; cx.fillText("Pausa (P)", cv.width / 2, TELA_H / 2); }
     if (usarPaleta) aplicarPaleta(cx, paleta);
     requestAnimationFrame(quadro);
   }

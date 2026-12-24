@@ -398,13 +398,14 @@ export function centrarCamera(est, ja, dt = PASSO) {
   let foco = h.x + h.w / 2 + h.olhar * 24;
   // na arena, mira entre o herói e o chefe, sem deixar o herói sair da tela (margem de 56 px)
   const chefe = s?.arena && !est.flags[s.arena] ? chefeAtivo(est) : null;
-  if (chefe && Math.abs(chefe.x - h.x) < TELA_W * 1.5) { const hx = h.x + h.w / 2; foco = Math.max(hx - TELA_W / 2 + 56, Math.min(hx + TELA_W / 2 - 56, (hx + chefe.x) / 2)); }
-  const alvoX = Math.max(fx.x0, Math.min(fx.x1 - TELA_W, foco - TELA_W / 2));
+  const VW = est.vistaW || TELA_W;   // largura da visão (menor no modo zoom do celular)
+  if (chefe && Math.abs(chefe.x - h.x) < TELA_W * 1.5) { const hx = h.x + h.w / 2, mg = Math.min(56, VW / 2 - 40); foco = Math.max(hx - VW / 2 + mg, Math.min(hx + VW / 2 - mg, (hx + chefe.x) / 2)); }
+  const alvoX = Math.max(fx.x0, Math.min(fx.x1 - VW, foco - VW / 2));
   const alvoY = origem(sala).y;
   if (ja) { c.x = alvoX; c.y = alvoY; return; }
   c.x += (alvoX - c.x) * Math.min(1, dt * 6);
   const dy = alvoY - c.y; c.y += Math.sign(dy) * Math.min(Math.abs(dy), 480 * dt);
-  c.x = Math.max(fx.x0, Math.min(fx.x1 - TELA_W, c.x));
+  c.x = Math.max(fx.x0, Math.min(fx.x1 - VW, c.x));
 }
 
 // ---------- tiros e perigos ----------

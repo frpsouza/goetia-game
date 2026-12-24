@@ -326,6 +326,13 @@
       "sourceSheet": "source/cenario.png"
     },
     {
+      "id": "alvenaria",
+      "name": "Alvenaria contínua do Laboratório",
+      "atlas": "atlas/alvenaria.png",
+      "sourceSheet": "source/alvenaria.png",
+      "note": "Painel de 480 × 320 px em escala de jogo, com 32 px de sobreposição nas emendas."
+    },
+    {
       "id": "fundo-laboratorio",
       "name": "Fundo do Laboratório",
       "kind": "background",

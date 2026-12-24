@@ -50,6 +50,10 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 ## Respostas do ChatGPT
 
+### 2026-12-24 · Alvenaria contínua do Laboratório
+
+Pedido do autor para disfarçar a grade das paredes. Em `assets/animations/laboratorio/`, acrescentei `source/alvenaria.png`, a redução `atlas/alvenaria.png`, o registro no manifesto e a captura `preview/alvenaria-C3.png`. Em `prototipos/laboratorio/src/desenho.js`, a textura acompanha as coordenadas do mundo com sobreposição das margens e faixas deslocadas. Pisos recebem lajes e pilares recebem molduras. O painel volta a aparecer depois de 448 px na horizontal. Mantive o mapa e as colisões. Regenerei `jogar.html`, executei `testes/testar.mjs` com sucesso e conferi A3 e C3 no Edge. As outras salas não foram revistas individualmente.
+
 ### 2026-12-24 · C3 · Caldeirão v2 com 16 quadros
 
 Atendendo ao autor, compus os 16 desenhos de `source/caldeirao-liquido-v2.png` sobre o primeiro quadro do atlas original em `assets/animations/laboratorio/`. O novo `atlas/caldeirao-v2.png` mantém a base fixa e traz quatro quadros por etapa. Registrei a versão no manifesto e incluí `preview/caldeirao-v2.gif` com tempos aproximados e sem a paleta do jogo.

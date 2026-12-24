@@ -99,12 +99,36 @@ export async function carregarRecursos() {
                 "alavanca-ligada": pc("alavanca-ligada"), "retorno-apagado": pc("retorno-apagado"), "retorno-aceso": pc("retorno-aceso") };
   }));
   if (fundo) tarefas.push(carregar(ATLAS_LAB + fundo.atlas).then(i => { if (i) r.fundo = reduzir(i, 0, 0, i.width, i.height, Math.round(i.width * TELA_H / i.height), TELA_H); }));
+  const muro = info[ATLAS_LAB].alvenaria;
+  if (muro) tarefas.push(carregar(ATLAS_LAB + muro.atlas).then(i => {
+    if (i) r.muro = prepararAlvenaria(i);
+  }));
   await Promise.all(tarefas);
   r.blocos = desenharBlocos(r);
   return r;
 }
 
-// ---------- blocos (16 × 16), feitos uma vez ----------
+// As juntas atravessam a grade de colisão. Desencontrar os painéis de uma
+// faixa para outra e misturar só nas margens, uma vez durante a carga.
+function prepararAlvenaria(img) {
+  const w = img.width - 2 * T, h = img.height - 2 * T;
+  const faixa = tela(w, img.height), ctx = faixa.getContext("2d");
+  ctx.drawImage(img, 0, 0);
+  for (let i = 0; i < 2 * T; i++) {
+    ctx.globalAlpha = 1 - i / (2 * T);
+    ctx.drawImage(img, w + i, 0, 1, img.height, i, 0, 1, img.height);
+  }
+  // A faixa de baixo começa 11 blocos à direita na textura.
+  const passo = 11 * T;
+  const painel = tela(w, h), destino = painel.getContext("2d");
+  destino.drawImage(faixa, 0, 0);
+  for (let i = 0; i < 2 * T; i++) {
+    destino.globalAlpha = 1 - i / (2 * T);
+    destino.drawImage(faixa, w - passo, h + i, passo, 1, 0, i, passo, 1);
+    destino.drawImage(faixa, 0, h + i, w - passo, 1, passo, i, w - passo, 1);
+  }
+  return { painel, w, h, passo };
+}
 
 function desenharBlocos(r) {
   const tipos = ["pedra", "pedra-topo", "caixote", "tabua", "viga", "prateleira", "tubo", "escada", "estante", "estante-topo", "livros"];
@@ -299,7 +323,44 @@ export function criarDesenho(cx, rec) {
       switch (b) {
         case B.PEDRA: {
           const cima = m.bloco(k, l - 1), topo = !(cima === B.PEDRA || cima === B.LIVROS || cima === B.CAIXOTE);
-          peca(topo ? "pedra-topo" : "pedra", x, y);
+          if (!rec.muro) peca(topo ? "pedra-topo" : "pedra", x, y);
+          else {
+            const { painel, w, h, passo } = rec.muro;
+            const u = k * T + Math.floor(l * T / h) * passo;
+            cx.drawImage(painel, ((u % w) + w) % w, ((l * T % h) + h) % h, T, T, x, y, T, T);
+            const baixo = m.bloco(k, l + 1);
+            if (baixo !== B.PEDRA) {
+              caixa("rgba(15,8,19,.35)", x, y + T - 4, T, 3);
+              caixa("#211524", x, y + T - 1, T, 1);
+            }
+            const esq = m.bloco(k - 1, l) !== B.PEDRA, dir = m.bloco(k + 1, l) !== B.PEDRA;
+            if (esq) caixa("rgba(241,180,108,.35)", x, y, 1, T);
+            if (dir) caixa("rgba(19,12,22,.62)", x + T - 2, y, 2, T);
+            // Moldura na união com o teto e no pé livre dos pilares.
+            if (!topo && (esq || dir)) {
+              const encontro = (esq && m.bloco(k - 1, l - 1) === B.PEDRA) ||
+                               (dir && m.bloco(k + 1, l - 1) === B.PEDRA);
+              if (encontro || baixo === B.VAZIO) {
+                const base = encontro ? y : y + T - 6;
+                const inicio = x - (esq ? 2 : 0), largura = T + (esq ? 2 : 0) + (dir ? 2 : 0);
+                caixa("#291b21", inicio, base, largura, 6);
+                caixa("#92674b", inicio, base + 1, largura, 1);
+                caixa("#573938", inicio, base + 2, largura, 2);
+                caixa("#714b3d", x, base + 4, T, 1);
+              }
+            }
+            if (topo) {
+              // Lajes do piso com juntas de larguras irregulares, fixas no mundo.
+              caixa("rgba(208,143,80,.48)", x, y, T, 4);
+              caixa("rgba(24,13,24,.72)", x, y + 4, T, 1);
+              for (let i = 0; i < T; i++) {
+                const p = k * T + i, n = Math.floor(p / 24);
+                const junta = p === n * 24 + Math.floor(hashB(n, l) * 15);
+                if (junta) caixa("#39242a", x + i, y, 1, 5);
+                else caixa(hashB(p, l) < .18 ? "#a5714a" : "#dbaf75", x + i, y, 1, 1);
+              }
+            }
+          }
           // borda de tijolos quebrada onde um piso de pedra termina no vazio (com chão de pedra por baixo)
           if (P && topo && m.bloco(k, l + 1) === B.PEDRA && m.bloco(k, l + 2) === B.PEDRA) {
             if (m.bloco(k - 1, l) === B.VAZIO && m.bloco(k - 1, l + 1) === B.VAZIO) cx.drawImage(P["borda-esq"].c, x, y);

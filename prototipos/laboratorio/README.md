@@ -17,7 +17,8 @@ Fase do Laboratório jogável no navegador, em JavaScript puro, sem bibliotecas 
 | `src/som.js`, `sons.html` | Sons sintetizados ([TAREFA-001](../../docs/mural/mural-claude.md#tarefa-001--sons-sintetizados)) | ver mural |
 | `dados/textos.json` | Textos ([TAREFA-002](../../docs/mural/mural-claude.md#tarefa-002--textos-do-protótipo)) | ver mural |
 | `dados/ajustes.json` | Vida, dano e tempos ([TAREFA-003](../../docs/mural/mural-claude.md#tarefa-003--tabela-de-ajustes-dos-inimigos)) | ver mural |
-| `testes/testar.mjs` | Testes sem tela | Claude |
+| `testes/testar.mjs`, `testes/robo.mjs` | Testes sem tela e robô da rota | Claude |
+| `testes/vitrine.html` | Todos os efeitos numa tela, para conferir o desenho sem jogar (`?sala=` muda o fundo) | Claude |
 
 Sem `som.js`, `textos.json` ou `ajustes.json`, o jogo roda mudo e com os valores de `src/ajustes.js`.
 

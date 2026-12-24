@@ -11,7 +11,7 @@ export function criarJogo(dadosPlanta, ajustesExternos) {
   const planta = criarPlanta(dadosPlanta);
   const aj = juntarAjustes(ajustesExternos);
   const est = {
-    planta, aj, sala: "A3", t: 0, eventos: [], entidades: [], novas: [], tiros: [], perigos: [],
+    planta, aj, sala: "A3", t: 0, eventos: [], entidades: [], novas: [], tiros: [], perigos: [], faiscas: [],
     flags: {}, resolvidos: new Set(), vistos: new Set(), geoSuja: false, fimDeJogo: false,
     heroi: { x: 0, y: 0, w: HEROI_W, h: HEROI_H, vx: 0, vy: 0, chao: false, coyote: 0, buffer: 0, olhar: 1,
              vida: aj.heroi.vida, inv: 0, recarga: 0, envenenado: 0, encolhido: 0, mercurio: 0, marte: 0, lunar: 0,
@@ -34,7 +34,7 @@ export function entrar(est, id, x, yPes) {
   h.x = x; h.y = yPes - h.h; h.vx = 0; h.vy = Math.min(h.vy, 0) * 0; h.empurrao = 0;
   est.entrada = { x, y: yPes };
   est.entidades = criarEntidades(est, id);
-  est.tiros = []; est.perigos = []; est.novas = [];
+  est.tiros = []; est.perigos = []; est.novas = []; est.faiscas = [];
   const s = est.planta.salas[id];
   if (s.arena) {
     if (!est.flags[s.arena] && ARENAS[s.arena].telas[0] === id && anterior !== ARENAS[s.arena].telas[1]) texto(est, "porta.arena");
@@ -102,6 +102,8 @@ export function passo(est, ent, dt = PASSO) {
   est.entidades = est.entidades.filter(e => !e.morta);
   atualizarTiros(est, dt);
   atualizarPerigos(est, dt);
+  for (const f of est.faiscas) f.t += dt;
+  est.faiscas = est.faiscas.filter(f => f.t < 0.24);
   if (h.vida <= 0 && !h.morto) { h.morto = true; h.tMorte = 1.5; }
 }
 
@@ -215,7 +217,7 @@ function atualizarTiros(est, dt) {
       if (est.geo.sol.some(r => toca(caixa, r) && (r.parede || r.piso))) { p.morto = true; continue; }
       for (const e of est.entidades) {
         if (!COMPORTAMENTOS[e.tipo]?.atingido) continue;
-        if (toca(caixa, retAlvo(e)) && atingir(est, e, p.dano)) { p.morto = true; break; }
+        if (toca(caixa, retAlvo(e)) && atingir(est, e, p.dano)) { p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0 }); break; }
       }
       continue;
     }

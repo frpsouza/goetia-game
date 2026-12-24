@@ -17,6 +17,7 @@ Atlas montados para o jogo a partir das artes de [sprites/laboratorio](../../spr
 | [djinn-fogo.png](atlas/djinn-fogo.png) ([prévia](preview/djinn-fogo.gif)) | 5 de 45 × 58 px | ARTE-008: surgindo, repouso, aviso, ataque e dissipando. 54 px (85%) no repouso |
 | [cenario.png](atlas/cenario.png) | 11 peças | ARTE-007: bloco 32 × 32, parede 16 × 32, plataforma (pontas e meio, tábua de 8 px), grade aberta e fechada (portal de 44 × 64), alavanca e retorno. Retângulos no `manifest.json` |
 | [fundo-laboratorio.png](atlas/fundo-laboratorio.png) | 640 × 360 | ARTE-007: fundo passivo, reduzido de 1280 × 720 |
+| [efeitos.png](atlas/efeitos.png) | 6 faixas | ARTE-009: selo (3), acerto (3), brasa (2), redemoinho (3), nuvem venenosa (3) e poça (2). Faixas e células no `manifest.json` |
 
 As pranchas novas do ChatGPT entram em `source/`; os atlas são montados pelo Claude. Ver o [mural](../../../docs/mural.md).
 

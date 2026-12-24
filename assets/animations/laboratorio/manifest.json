@@ -1035,6 +1035,77 @@
       "note": "ARTE-007. Reduzido de 1280 × 720 para a tela de 640 × 360. Passivo: não é plataforma.",
       "atlas": "atlas/fundo-laboratorio.png",
       "sourceSheet": "source/fundo-laboratorio.png"
+    },
+    {
+      "id": "efeitos",
+      "name": "Efeitos de combate",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "selo": {
+          "frames": 3,
+          "frameWidth": 20,
+          "frameHeight": 20,
+          "origin": {
+            "x": 10,
+            "y": 10
+          },
+          "y": 0
+        },
+        "acerto": {
+          "frames": 3,
+          "frameWidth": 22,
+          "frameHeight": 20,
+          "origin": {
+            "x": 11,
+            "y": 10
+          },
+          "y": 20
+        },
+        "brasa": {
+          "frames": 2,
+          "frameWidth": 20,
+          "frameHeight": 12,
+          "origin": {
+            "x": 10,
+            "y": 6
+          },
+          "y": 40
+        },
+        "redemoinho": {
+          "frames": 3,
+          "frameWidth": 61,
+          "frameHeight": 52,
+          "origin": {
+            "x": 30,
+            "y": 50
+          },
+          "y": 52
+        },
+        "nuvem": {
+          "frames": 3,
+          "frameWidth": 68,
+          "frameHeight": 25,
+          "origin": {
+            "x": 34,
+            "y": 23
+          },
+          "y": 104
+        },
+        "poca": {
+          "frames": 2,
+          "frameWidth": 52,
+          "frameHeight": 9,
+          "origin": {
+            "x": 26,
+            "y": 7
+          },
+          "y": 129
+        }
+      },
+      "note": "ARTE-009. Uma faixa por efeito, a partir de y; células iguais dentro da faixa. Medidas pelo maior quadro: selo e acerto com 16 px de altura, brasa com 16 px de largura (o rastro conta), redemoinho com 48 px de altura, nuvem com 64 px e poça com 48 px de largura. Selo, acerto e brasa com apoio no centro; os outros na base.",
+      "atlas": "atlas/efeitos.png",
+      "sourceSheet": "source/efeitos.png"
     }
   ]
 }

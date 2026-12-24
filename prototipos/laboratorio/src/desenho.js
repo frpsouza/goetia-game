@@ -4,7 +4,7 @@ import { W, H, VX, chave, vizinha, ligada, motivoFechada } from "./planta.js";
 import { retDjinn, retEspirito } from "./entidades.js";
 import { chefeDaSala } from "./jogo.js";
 
-const A = "../../assets/";
+const A = new URL("../../../assets/", import.meta.url).href;   // relativo a este módulo, vale para qualquer página
 const ATLAS_LAB = A + "animations/laboratorio/";
 const ATLAS_NOVAS = A + "animations/novas-criaturas/";
 const IMG = A + "posters/img/";
@@ -63,7 +63,8 @@ export async function carregarRecursos() {
     const m = info[base][id]; if (!m) continue;
     tarefas.push(carregar(base + m.atlas).then(i => { if (i) r.atlas[k] = { img: i, fw: m.frameWidth, fh: m.frameHeight, ox: m.origin.x, oy: m.origin.y, frames: m.frames }; }));
   }
-  const cen = info[ATLAS_LAB].cenario, fundo = info[ATLAS_LAB]["fundo-laboratorio"];
+  const cen = info[ATLAS_LAB].cenario, fundo = info[ATLAS_LAB]["fundo-laboratorio"], ef = info[ATLAS_LAB].efeitos;
+  if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => { if (i) r.efeitos = { img: i, e: ef.effects }; }));
   if (cen) tarefas.push(carregar(ATLAS_LAB + cen.atlas).then(i => { if (i) r.cenario = { img: i, p: cen.pieces }; }));
   if (fundo) tarefas.push(carregar(ATLAS_LAB + fundo.atlas).then(i => { if (i) r.fundo = i; }));
   await Promise.all(tarefas);
@@ -90,6 +91,15 @@ export function criarDesenho(cx, rec) {
     if (giro) cx.rotate(giro);
     if (olhar) cx.scale(olhar, 1);
     cx.drawImage(im, -Math.round(im.width / 2), -im.height);
+    cx.restore(); return true;
+  }
+  // quadro i do efeito `nome`, com o apoio em (x, y); larguraAlvo estica na horizontal (nuvem, poça)
+  function efeito(nome, i, x, y, { espelho = false, larguraAlvo = 0, alpha = 1 } = {}) {
+    const E = rec.efeitos; if (!E || !E.e[nome]) return false;
+    const d = E.e[nome], k = ((i % d.frames) + d.frames) % d.frames;
+    const esc = larguraAlvo ? larguraAlvo / d.frameWidth : 1;
+    cx.save(); cx.globalAlpha *= alpha; cx.translate(Math.round(x), Math.round(y)); cx.scale(espelho ? -esc : esc, 1);
+    cx.drawImage(E.img, k * d.frameWidth, d.y, d.frameWidth, d.frameHeight, -d.origin.x, -d.origin.y, d.frameWidth, d.frameHeight);
     cx.restore(); return true;
   }
   const caixa = (cor, x, y, w, h) => { cx.fillStyle = cor; cx.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -186,7 +196,10 @@ export function criarDesenho(cx, rec) {
           quadro("djinn-fogo", f, e.x, r.y + r.h + bob, e.olhar, alpha * (pisca ? .4 : 1));
         } else if (!imagem(e.sub, e.x, r.y + r.h + bob, { olhar: e.olhar > 0 ? -1 : 1, alpha: alpha * (pisca ? .4 : 1) })) caixa("#e67e22", r.x, r.y, r.w, r.h);
         if (pronto) { cx.globalAlpha = 0.5 + 0.5 * Math.sin(est.t * 30); caixa("#fff1a0", e.x - 3, r.y - 8, 6, 6); cx.globalAlpha = 1; }
-        if (e.sub === "vento" && (e.fase === "mira" || e.fase === "sopro")) {
+        if (e.sub === "vento" && e.fase === "sopro" && rec.efeitos) {
+          const prog = 1 - e.t / est.aj["djinn-vento"].duracao_s;
+          efeito("redemoinho", Math.floor(est.t * 12), e.x + e.sentido * (30 + prog * 230), e.y, { espelho: e.sentido > 0 });
+        } else if (e.sub === "vento" && (e.fase === "mira" || e.fase === "sopro")) {
           cx.strokeStyle = e.fase === "sopro" ? "rgba(200,240,255,.7)" : "rgba(200,240,255,.35)";
           for (let i = 0; i < 6; i++) { const x = e.x + e.sentido * ((est.t * 300 + i * 47) % 280); cx.beginPath(); cx.moveTo(x, e.y - 20 - i * 16); cx.lineTo(x + e.sentido * 18, e.y - 20 - i * 16); cx.stroke(); }
         }
@@ -211,6 +224,7 @@ export function criarDesenho(cx, rec) {
         break;
       }
       case "poca-fixa": {
+        if (efeito("poca", Math.floor(est.t * 3), e.x, e.y, { larguraAlvo: e.w, alpha: e.ativa ? 0.95 : 0.3 })) break;
         cx.globalAlpha = e.ativa ? 0.85 : 0.3; caixa("#5fae3a", e.x - e.w / 2, e.y - 5, e.w, 5); caixa("#8ee05a", e.x - e.w / 2 + 6, e.y - 6, e.w - 12, 2); cx.globalAlpha = 1;
         if (e.ativa) for (let i = 0; i < 3; i++) caixa("#9ef06a", e.x - 20 + i * 18, e.y - 8 - ((est.t * 20 + i * 7) % 14), 3, 3);
         break;
@@ -292,7 +306,13 @@ export function criarDesenho(cx, rec) {
     for (const p of est.perigos) {
       const x = p.x - p.w / 2, y = p.y - p.h, f = Math.min(1, p.t / 0.3), fim = Math.min(1, (p.dur - p.t) / 0.4);
       cx.globalAlpha = f * fim;
-      if (p.tipo === "poca") { caixa("#5fae3a", x, p.y - 5, p.w, 5); caixa("#9ef06a", x + 8, p.y - 6, p.w - 16, 2); }
+      if (p.tipo === "poca" && efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w })) { /* desenhado */ }
+      else if (p.tipo === "nuvem" && rec.efeitos) {
+        const n = Math.min(2, Math.floor(p.t / 0.25));
+        efeito("nuvem", n === 2 ? 2 - (Math.floor(est.t * 4) % 2) : n, p.x, p.y, { larguraAlvo: p.w });
+      } else if (p.tipo === "vapores" && rec.efeitos) {
+        for (let k = 0; k < 10; k++) efeito("nuvem", k + Math.floor(est.t * 3), x + (k + 0.5) * p.w / 10, p.y, { larguraAlvo: p.w / 8, alpha: 0.85 });
+      } else if (p.tipo === "poca") { caixa("#5fae3a", x, p.y - 5, p.w, 5); caixa("#9ef06a", x + 8, p.y - 6, p.w - 16, 2); }
       else if (p.tipo === "nuvem" || p.tipo === "vapores") {
         cx.fillStyle = "rgba(150,90,200,.45)";
         for (let i = 0; i < 7; i++) { cx.beginPath(); cx.ellipse(x + (i + .5) * p.w / 7, y + p.h * (0.5 + 0.2 * Math.sin(est.t * 3 + i)), p.w / 9, p.h / 2.2, 0, 0, 7); cx.fill(); }
@@ -310,6 +330,8 @@ export function criarDesenho(cx, rec) {
 
   function tiros(est) {
     for (const p of est.tiros) {
+      if (p.tipo === "selo" && efeito("selo", Math.floor(est.t * 15), p.x, p.y)) continue;
+      if (p.tipo === "brasa" && efeito("brasa", Math.floor(est.t * 10), p.x, p.y, { espelho: p.vx > 0 })) continue;
       if (p.tipo === "selo") {
         cx.save(); cx.translate(p.x, p.y); cx.rotate(est.t * 12);
         cx.strokeStyle = "#ffe7a0"; cx.lineWidth = 2; cx.strokeRect(-5, -5, 10, 10); cx.rotate(Math.PI / 4); cx.strokeRect(-5, -5, 10, 10);
@@ -392,6 +414,7 @@ export function criarDesenho(cx, rec) {
     perigos(est);
     heroi(est);
     tiros(est);
+    for (const f of est.faiscas || []) efeito("acerto", Math.floor(f.t / 0.08), f.x, f.y);
     hud(est);
   };
 }

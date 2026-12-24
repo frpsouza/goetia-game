@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vitrine dos efeitos do protótipo</title>
+<style>body{margin:0;background:#111}canvas{width:1280px;image-rendering:pixelated}</style>
+</head>
+<body>
+<canvas id="tela" width="640" height="360"></canvas>
+<script type="module">
+// Monta um estado com todos os efeitos de uma vez, para conferir o desenho sem jogar.
+import { criarJogo, prepararAte } from "../src/jogo.js";
+import { carregarRecursos, criarDesenho } from "../src/desenho.js";
+
+const planta = await fetch("../../../docs/levels/laboratorio-layout-v1.json").then(r => r.json());
+const rec = await carregarRecursos();
+const est = criarJogo(planta);
+prepararAte(est, new URLSearchParams(location.search).get("sala") || "C5");
+est.t = 0.5;
+est.tiros.push({ tipo: "selo", doHeroi: true, x: 200, y: 290, vx: 360, vy: 0, r: 7, t: 0 });
+est.tiros.push({ tipo: "brasa", x: 330, y: 200, vx: -150, vy: 0, r: 5, t: 0 });
+est.tiros.push({ tipo: "pulso", x: 420, y: 180, vx: -100, vy: 0, r: 9, t: 0 });
+est.faiscas.push({ x: 250, y: 280, t: 0.1 });
+est.perigos.push({ tipo: "nuvem", x: 470, y: 327, w: 110, h: 70, dur: 4, t: 1, envenena: true });
+est.perigos.push({ tipo: "poca", x: 120, y: 327, w: 56, h: 8, dur: 3, t: 1 });
+est.perigos.push({ tipo: "onda", x: 560, y: 327, w: 14, h: 18, dur: 2, t: 0.5 });
+est.entidades.push({ id: "v", tipo: "djinn", sub: "vento", x: 560, y: 228, w: 18, h: 20, fase: "sopro", t: 0.5, sentido: -1, olhar: -1, casa: { x: 560, y: 228 }, piscar: 0, vida: 3 });
+const desenhar = criarDesenho(document.getElementById("tela").getContext("2d"), rec);
+desenhar(est);
+document.title = "pronto";
+</script>
+</body>
+</html>

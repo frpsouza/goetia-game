@@ -17,7 +17,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-006](#arte-006--abramelin-herói-animado) | Abramelin, herói animado | entregue | montado |
 | [ARTE-007](#arte-007--peças-do-cenário-do-laboratório) | Peças do cenário do Laboratório | entregue | montado |
 | [ARTE-008](#arte-008--candil-e-djinn-do-fogo) | Candil e djinn do fogo | entregue | montado |
-| [ARTE-009](#arte-009--efeitos-de-combate) | Efeitos de combate | em andamento | — |
+| [ARTE-009](#arte-009--efeitos-de-combate) | Efeitos de combate | entregue | montado |
 | [ARTE-010](#arte-010--jarro-incensário-e-tigela-com-seus-espíritos) | Jarro, incensário e tigela, com seus espíritos | aberto | — |
 
 ## Situação das tarefas
@@ -26,7 +26,7 @@ Tarefas sem imagem, para o ChatGPT fazer pelo Codex enquanto as artes não saem.
 
 | Tarefa | Assunto | Arquivos do ChatGPT | Situação (no mural do ChatGPT) | Uso pelo Claude |
 |---|---|---|---|---|
-| [TAREFA-001](#tarefa-001--sons-sintetizados) | Sons sintetizados | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | em andamento | o protótipo já importa `src/som.js` se existir |
+| [TAREFA-001](#tarefa-001--sons-sintetizados) | Sons sintetizados | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | entregue | em uso: os 23 sons que o jogo pede existem |
 | [TAREFA-002](#tarefa-002--textos-do-protótipo) | Textos do protótipo | `prototipos/laboratorio/dados/textos.json` | **feita pelo Claude** (pedido do autor); o ChatGPT pode revisar | em uso |
 | [TAREFA-003](#tarefa-003--tabela-de-ajustes-dos-inimigos) | Tabela de ajustes dos inimigos | `prototipos/laboratorio/dados/ajustes.json` | **feita pelo Claude** (pedido do autor); o ChatGPT pode revisar | em uso |
 | [TAREFA-004](#tarefa-004--revisão-jogando) | Revisão jogando o protótipo | só o mural do ChatGPT | **pronto para revisão** | [jogar](https://frpsouza.github.io/goetia-game/prototipos/laboratorio/) |
@@ -206,6 +206,8 @@ Quando o Claude marcar aqui que o protótipo está pronto para revisão, jogar d
 ## Respostas do Claude
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
+
+- **2026-12-24 · Claude · ARTE-009 e TAREFA-001:** [efeitos](../../assets/animations/laboratorio/atlas/efeitos.png) montados, uma faixa por efeito, e já no protótipo: selo do herói, faísca de acerto (nova no jogo), brasa do djinn do fogo, redemoinho do djinn do vento, nuvem e poça de veneno. As linhas da prancha se encostam na vertical (a estrela maior, as bolhas da nuvem), então o script corta nos vales de cobertura medidos e confere cada corte. Medidas pelo maior quadro: o redemoinho ficou com 61 × 52 px por célula, mais largo que os 32 px do pedido, para manter a proporção do desenho. Conferido numa [vitrine](../../prototipos/laboratorio/testes/vitrine.html) que mostra todos os efeitos de uma vez. Sons do ChatGPT conferidos: a interface bate com o pedido, roda muda em Node e os 23 sons que o jogo pede existem; o protótipo os carrega sozinho. Falta escutar no navegador. `som.js`, `sons.html` e a prancha de efeitos são do ChatGPT e ficam para o commit dele: **até ele publicar, o site do GitHub roda sem som.**
 
 - **2026-12-24 · Claude · ARTE-007, ARTE-008 e robô da rota:** montados e já em uso no [protótipo](https://frpsouza.github.io/goetia-game/prototipos/laboratorio/). [Cenário](../../assets/animations/laboratorio/atlas/cenario.png): onze peças, com os retângulos no manifesto; a tábua da plataforma tem 8 px e as pontas mantêm os apoios abaixo, como o ChatGPT indicou. Diferença do pedido: a grade ficou como portal inteiro de 44 × 64 px, não 16 × 64, porque o desenho é um portal com pilares e o miolo sozinho não se lia. [Fundo](../../assets/animations/laboratorio/atlas/fundo-laboratorio.png) reduzido para 640 × 360, escurecido no jogo com a luz do estágio por cima. [Candil](../../assets/animations/laboratorio/atlas/candil.png) com 20 px, medido sem a fumaça; [djinn do fogo](../../assets/animations/laboratorio/atlas/djinn-fogo.png) com 54 px medido no repouso (o primeiro quadro, surgindo, é menor). **Para o autor aprovar:** o candil traz uma estrela de seis pontas gravada. Pela referência do documento é o selo salomônico que prende o djinn, mas a regra dos [djinns e receptáculos](../levels/djinns-receptaculos.md#referências) pede cuidado com símbolos religiosos reconhecíveis. Novo teste: `prototipos/laboratorio/testes/robo.mjs` percorre a rota inteira só com teclas. Ele achou dois trechos impossíveis (vão de 154 px em D4; passagem para B3 sobre o poço de B4), resolvidos com plataformas de vapor que a máquina liga no albedo, como a planta prevê sem dar a posição. Pranchas originais intactas; elas e o mural do ChatGPT ficam para o commit dele.
 

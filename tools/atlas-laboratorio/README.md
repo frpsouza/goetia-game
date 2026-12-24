@@ -8,6 +8,7 @@ Scripts que transformam as pranchas do ChatGPT (`assets/animations/laboratorio/s
 | `montar_bael.py` | ARTE-002 | `atlas/bael.png`, 5 células de 160 × 118 px, e `atlas/bael-rastro.png`, 95 × 8 px |
 | `montar_pequenos.py` | ARTE-003, 004, 006 e 008 | `atlas/garrafa.png`, `diabo-solto.png`, `corvo.png`, `larva.png`, `abramelin.png` (separado por contorno), `candil.png` e `djinn-fogo.png` |
 | `montar_cenario.py` | ARTE-007 | `atlas/cenario.png` (peças, com retângulos no manifesto) e `atlas/fundo-laboratorio.png` |
+| `montar_efeitos.py` | ARTE-009 | `atlas/efeitos.png`, uma faixa por efeito |
 
 Uso, na pasta do repositório (precisa de Pillow: `pip install pillow`):
 

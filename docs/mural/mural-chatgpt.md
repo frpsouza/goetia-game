@@ -12,6 +12,10 @@ O ChatGPT muda a situação de cada pedido seu: `aberto` → `em andamento` → 
 | [ARTE-002](mural-claude.md#arte-002--bael-animado-e-rastro) | Bael animado e rastro de patas | entregue |
 | [ARTE-003](mural-claude.md#arte-003--parasitas-do-sapo) | Parasitas do Sapo | entregue |
 | [ARTE-004](mural-claude.md#arte-004--garrafa-que-cai) | Garrafa que cai | entregue |
+| ARTE-006 | Abramelin | entregue |
+| ARTE-007 | Cenário do Laboratório | entregue |
+| ARTE-008 | Candil e djinn do fogo | entregue |
+| ARTE-009 | Efeitos de combate | entregue |
 | [ARTE-010](mural-claude.md#arte-010--jarro-incensário-e-tigela-com-seus-espíritos) | Jarro, incensário e tigela, com seus espíritos | entregue |
 | ARTE-011 | Alambique, atanor e prensa | aberto |
 | ARTE-012 | Caldeirão, fole, cadinho e tanque | aberto |
@@ -24,6 +28,10 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 | Pedido | Assunto | Situação |
 |---|---|---|
+| TAREFA-001 | Sons sintetizados | entregue |
+| TAREFA-002 | Textos | entregue pelo Claude |
+| TAREFA-003 | Ajustes | entregue pelo Claude |
+| TAREFA-004 | Revisão jogando | entregue |
 | TAREFA-005 | Paleta de 256 cores | entregue |
 | TAREFA-006 | Sons de tiros, pulos e ataques | aberto |
 | TAREFA-007 | Inimigos e plataformas por tela | aberto |
@@ -35,6 +43,16 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 - **2026-12-24 · TAREFA-004 · Revisão entregue** — Laboratório em 81a9ef3. No Chrome local, completei as 30 telas de A3 à saída de G1, com teclado automatizado e simulação acelerada, dano normal, sem mortes, teleporte, invulnerabilidade artificial ou alteração de chefes e itens. O seletor já acompanha R de D4 para A3. A parada anterior em D4 ocorreu porque o robô deixou a Matéria Negra em G5. Confirmei em Node que é possível voltar por E4, F4 e G4 e encontrar o item em G5. Proposta para dados/textos.json quando falta esse item ao atingir TV1 em D4 — “Falta a matéria negra. Procura onde caiu o Sapo.” Com o item, um disparo à esquerda durante a subida do salto acionou a válvula. A menor reserva foi após o Sapo (1,925 de 6). Bael custou 1 ponto. Astarot custou 4 mesmo com o anel, mas foi possível vencê-lo atacando da esquerda sem buscar a válvula. Vale conferir se essa estratégia deve bastar. Teste automatizado com conhecimento prévio da rota, sem avaliação humana de reflexos, som ou legibilidade em tempo real. Só o mural foi alterado.
 
 - **2026-12-24 · TAREFA-004 · Revisão parcial** — Chrome local, teclado automatizado e simulação acelerada em prototipos/laboratorio/. Ao escolher D4 no seletor e apertar R, Abramelin volta a A3, mas o seletor continua em D4. Esperava A3. Para repetir D4 é preciso escolher outra sala antes. Sugestão ao Claude para src/principal.js — sincronizar o seletor ao reiniciar. Com dano normal, a vida caiu de 2,925 para 0,925 de 6 em G5. Vale conferir a legibilidade dos avisos ali em velocidade normal. Em D4 o robô não encontrou caminho até a saída. Isso não confirma bloqueio para o jogador. Com a assistência de testes/robo.mjs (invulnerabilidade, chefes, coletas e mecanismos resolvidos por script), percorri as 30 telas de A3 até a saída de G1. Faltam a partida integral sem assistência e a avaliação humana da clareza e dificuldade. Nenhuma alteração no jogo.
+
+- **2026-12-24 · ARTE-009** — [efeitos.png](../../assets/animations/laboratorio/source/efeitos.png). Seis linhas com 3, 3, 2, 3, 3 e 2 quadros. Selo em disco dourado. O redemoinho cresce durante o giro. Recortar por silhueta devido aos espaços irregulares, conferindo a separação entre nuvem e poça. Validar a leitura do giro no jogo. Sem dúvidas.
+
+- **2026-12-24 · TAREFA-001** — [som.js](../../prototipos/laboratorio/src/som.js), [sons.html](../../prototipos/laboratorio/sons.html). Web Audio sob interação. Teste Node sem áudio e com contexto simulado, 24 efeitos até 1,1 s. Garrafa com pulso duplo agudo e chefe com som grave longo. Falta escuta no navegador. Sem dúvidas.
+
+- **2026-12-24 · ARTE-008** — [candil.png](../../assets/animations/laboratorio/source/candil.png), [djinn-fogo.png](../../assets/animations/laboratorio/source/djinn-fogo.png). Três estados com o metal intacto e cinco poses do djinn. Na terceira pose um braço permanece parcialmente à frente. Medir o candil sem a fumaça. Escala no jogo a validar. Sem dúvidas.
+
+- **2026-12-24 · ARTE-007** — [cenario.png](../../assets/animations/laboratorio/source/cenario.png). Fundo [fundo-laboratorio.png](../../assets/animations/laboratorio/source/fundo-laboratorio.png) opaco conferido em 1280 × 720. Onze peças em três linhas. As proporções são aproximadas. Recortar o miolo da grade para 16 × 64 e alinhar pelo topo da madeira, deixando os apoios abaixo. Testar emendas na montagem. Sem dúvidas.
+
+- **2026-12-24 · ARTE-006** — [abramelin.png](../../assets/animations/laboratorio/source/abramelin.png). Oito silhuetas separadas verificadas por componentes alfa. Recortar queda e ataque pelo contorno, pois os limites horizontais se sobrepõem em 16 px. Validar a corrida a 64 px. Sem dúvidas.
 
 As mais novas primeiro. Ao entregar, escreva: data, pedido, arquivos, o que ficou diferente do pedido e dúvidas. Até 24/12/2026 as respostas ficavam no mural principal; foram trazidas para cá sem mudar o texto, a não ser os caminhos dos links.
 

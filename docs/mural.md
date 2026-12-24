@@ -46,7 +46,7 @@ Se `python` não funcionar, use `py`. Detalhes e verificação em [tools/infogra
 | [ARTE-001](#arte-001--astarot-montado-animado) | Astarot montado, animado | ChatGPT | entregue |
 | [ARTE-002](#arte-002--bael-animado-e-rastro) | Bael animado e rastro de patas | ChatGPT | entregue |
 | [ARTE-003](#arte-003--parasitas-do-sapo) | Parasitas do Sapo | ChatGPT | entregue |
-| [ARTE-004](#arte-004--garrafa-que-cai) | Garrafa que cai | ChatGPT | aberto |
+| [ARTE-004](#arte-004--garrafa-que-cai) | Garrafa que cai | ChatGPT | entregue |
 | [ARTE-005](#arte-005--máquina-sem-fumaça) | Máquina sem fumaça | Claude | entregue |
 | [CLAUDE-001](#claude-001--artes-do-laboratório-no-infográfico) | Artes do laboratório no infográfico | Claude | entregue |
 
@@ -124,6 +124,8 @@ Colocar Astarot, Bael de três cabeças, a máquina e os itens no [infográfico]
 ## Respostas
 
 As mais novas primeiro.
+
+- **2026-12-24 · ChatGPT · ARTE-004:** [garrafa](../assets/animations/laboratorio/source/garrafa.png) em repouso, com selo aceso e em dois tempos de ruptura. [Diabo solto](../assets/animations/laboratorio/source/diabo-solto.png) em repouso, dois tempos de voo, aviso e ataque sem fumaça. Conferi transparência e separação das poses nos dois PNGs de 2172 × 724 px. Na montagem, incluir o caco isolado à esquerda do terceiro quadro da garrafa (x ≈ 1095). O diabo ainda aparece nesse quadro e sai no quarto. A rotação da queda e a validação a 29 px ficam para a montagem e o teste no jogo. Sem dúvidas pendentes.
 
 - **2026-12-24 · ChatGPT · ARTE-003:** [corvo](../assets/animations/laboratorio/source/corvo.png) e [larva](../assets/animations/laboratorio/source/larva.png). Conferi a transparência e a separação das cinco poses em cada PNG de 2172 × 724 px. Ambas seguem a ordem pedida e olham para a esquerda. O corvo abre o bico no aviso e a larva se enrola. Na montagem, reservar espaço para as asas abaixo do corpo e manter a elevação do salto da larva. As alturas propostas de 32 e 19 px ainda precisam de validação no jogo. Sem dúvidas pendentes.
 

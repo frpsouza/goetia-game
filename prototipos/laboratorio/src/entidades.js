@@ -56,7 +56,7 @@ export function derramarVeneno(est, sub, x, y) {
   const chao = superficie(est.mundo, x, y - 2, est), noChao = chao !== null && chao - y < 40;
   quebraFrasco(est, sub, x, noChao ? chao : y);
   est.perigos.push({ t: 0, tipo: "veneno", sub, x, y: noChao ? chao : y + 12, w: 56, h: 30, dur: est.aj.veneno.lancado_s, dissipa: true, poca: noChao });
-  emitir(est, sub === "volatil" ? "veneno-azul" : "veneno-verde", x, y - 4);
+  emitir(est, sub === "volatil" ? "veneno-roxo" : "veneno-verde", x, y - 4);
 }
 const VENENO_FERE = new Set(["diabo", "corvo", "larva", "djinn", "tigela", "homunculo"]);   // chefes e máquinas não sentem
 // Quem está dentro da nuvem perde vida de tempos em tempos; recipientes ainda fechados não acordam.
@@ -135,7 +135,7 @@ export function criarEntidades(est) {
         case "homunculo": lista.push({ ...base, tipo: "homunculo", w: 9, h: 12, fase: "repouso", vida: est.aj.homunculo.vida }); break;
         case "veneno": case "volatil":
           if (k.y >= 88) lista.push({ ...base, tipo: "poca-fixa", w: 30, h: 4 });
-          else lista.push({ ...base, tipo: "frasco-veneno", sub: k.kind, w: 12, h: 16, fase: "parado" });
+          else lista.push({ ...base, tipo: "frasco-veneno", sub: k.kind, w: 16, h: 22, fase: "parado" });
           break;
         case "item": {
           const item = ITENS[k.name] || "elixir-solar";
@@ -185,7 +185,7 @@ export function criarEntidades(est) {
       case "g": lista.push(novaGarrafa(est, base, "diabo", false, false)); break;
       case "e": lista.push(novaGarrafa(est, base, "elixir-solar", false, false)); break;
       case "u": lista.push(novaGarrafa(est, base, "marte", false, false)); break;
-      case "x": lista.push({ ...base, tipo: "frasco-veneno", sub: "volatil", w: 12, h: 16, fase: "parado" }); break;
+      case "x": lista.push({ ...base, tipo: "frasco-veneno", sub: "volatil", w: 16, h: 22, fase: "parado" }); break;
       case "[": case "]": case "^": case "_": (pares[L.sala] ||= []).push(L); break;
     }
   }

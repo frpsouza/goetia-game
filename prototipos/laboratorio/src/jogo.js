@@ -217,7 +217,7 @@ function lancarGarrafa(est) {
   h.recarga = 0.4; h.tAtaque = 0.2;
   if (h.carrega.conteudo === "veneno") {   // mais leve que a garrafa: vai longe, mais de meia tela
     est.tiros.push({ tipo: "frasco", sub: h.carrega.sub, doHeroi: true, x: h.x + h.w / 2 + h.olhar * 6, y: h.y + 2, vx: h.olhar * 235, vy: -215, gravidade: 600,
-                     r: 4, dano: 1, percorrido: 0, vida: 3, t: 0, quebra: true, conteudo: "veneno" });
+                     r: 6, dano: 1, percorrido: 0, vida: 3, t: 0, quebra: true, conteudo: "veneno" });
     h.carrega = null; som(est, "tiro"); return;
   }
   est.tiros.push({ tipo: "garrafa", doHeroi: true, x: h.x + h.w / 2 + h.olhar * 6, y: h.y + 4, vx: h.olhar * 150, vy: -170, gravidade: 600,
@@ -485,7 +485,7 @@ function atualizarPerigos(est, dt) {
       p.w0 ??= p.w; p.h0 ??= p.h; p.forca = 1 - p.t / p.dur;
       p.w = p.w0 * (0.4 + 0.6 * p.forca); p.h = p.h0 * (0.5 + 0.5 * p.forca);
       if (p.tipo === "veneno") {
-        if ((p.tFumo = (p.tFumo || 0) + dt) > 0.05 / Math.max(0.15, p.forca)) { p.tFumo = 0; emitir(est, p.sub === "volatil" ? "veneno-fumo-azul" : "veneno-fumo-verde", p.x + Math.sin(est.t * 37) * p.w * 0.45, p.y - 3 - p.h * 0.4 * Math.abs(Math.sin(est.t * 23))); }
+        if ((p.tFumo = (p.tFumo || 0) + dt) > 0.05 / Math.max(0.15, p.forca)) { p.tFumo = 0; emitir(est, p.sub === "volatil" ? "veneno-fumo-roxo" : "veneno-fumo-verde", p.x + Math.sin(est.t * 37) * p.w * 0.45, p.y - 3 - p.h * 0.4 * Math.abs(Math.sin(est.t * 23))); }
         if (p.forca > 0.15 && (p.tFere = (p.tFere || 0) - dt) <= 0) { p.tFere = est.aj.veneno.intervalo_inimigo_s; venenoNosInimigos(est, { x: p.x - p.w / 2, y: p.y - p.h, w: p.w, h: p.h }); }
       }
       if (p.forca <= 0.15) continue;

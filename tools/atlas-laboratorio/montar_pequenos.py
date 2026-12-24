@@ -212,7 +212,9 @@ def montar(cfg):
     if cfg.get("contorno"):
         cortes = poses_por_contorno(fonte, len(cfg["poses"]))
     else:
-        for x0, x1 in poses_da_prancha(fonte, len(cfg["poses"]), cfg.get("juntar", JUNTAR)):
+        n = len(cfg["poses"])
+        trechos = poses_da_prancha(fonte, n + cfg.get("descartar", 0), cfg.get("juntar", JUNTAR))[:n]
+        for x0, x1 in trechos:
             faixa = fonte.crop((x0, 0, x1, fonte.height))
             bx0, by0, bx1, by1 = faixa.getbbox()
             cortes.append((faixa.crop((bx0, by0, bx1, by1)), by1))
@@ -231,7 +233,7 @@ def montar(cfg):
         tam = (max(1, round(p.width * escala)), max(1, round(p.height * escala)))
         q = limpar(p.resize(tam, Image.LANCZOS))
         q = q.crop(q.getbbox())
-        elev = round((chao - base) * escala)            # >0 no ar; <0 abaixo da linha dos pés
+        elev = 0 if cfg.get("sem_elevacao") else round((chao - base) * escala)  # >0 no ar; <0 abaixo dos pés
         reduzidas.append((q, q.width / 2, elev))
 
     esq = max(round(ax) for q, ax, _ in reduzidas)

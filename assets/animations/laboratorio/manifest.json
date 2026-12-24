@@ -1619,6 +1619,618 @@
       "atlas": "atlas/abramelin.png",
       "preview": "preview/abramelin.gif",
       "sourceSheet": "source/abramelin.png"
+    },
+    {
+      "id": "alambique",
+      "name": "Alambique de cobre (gás tóxico)",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 80,
+      "frameWidth": 54,
+      "frameHeight": 89,
+      "origin": {
+        "x": 27,
+        "y": 87
+      },
+      "facing": "left",
+      "frames": [
+        "repouso",
+        "aviso-a",
+        "aviso-b",
+        "efeito",
+        "recarga"
+      ],
+      "animations": {
+        "repouso": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "efeito": {
+          "frames": [
+            3
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "recarga": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "repouso",
+          "w": 50,
+          "h": 80,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso-a",
+          "w": 50,
+          "h": 80,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso-b",
+          "w": 50,
+          "h": 80,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "efeito",
+          "w": 50,
+          "h": 85,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "recarga",
+          "w": 50,
+          "h": 76,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-011. Altura de 80 px no repouso. O gás é efeito do motor, fora do quadro. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/alambique.png",
+      "preview": "preview/alambique.gif",
+      "sourceSheet": "source/alambique.png"
+    },
+    {
+      "id": "atanor",
+      "name": "Atanor (forno que lança fogo)",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 96,
+      "frameWidth": 62,
+      "frameHeight": 100,
+      "origin": {
+        "x": 31,
+        "y": 98
+      },
+      "facing": "left",
+      "frames": [
+        "repouso",
+        "aviso-a",
+        "aviso-b",
+        "efeito",
+        "recarga"
+      ],
+      "animations": {
+        "repouso": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "efeito": {
+          "frames": [
+            3
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "recarga": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "repouso",
+          "w": 51,
+          "h": 96,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso-a",
+          "w": 51,
+          "h": 96,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso-b",
+          "w": 54,
+          "h": 96,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "efeito",
+          "w": 58,
+          "h": 96,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "recarga",
+          "w": 51,
+          "h": 96,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-011. Altura de 96 px no repouso. A porta da fornalha abre no aviso; a labareda é efeito do motor. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/atanor.png",
+      "preview": "preview/atanor.gif",
+      "sourceSheet": "source/atanor.png"
+    },
+    {
+      "id": "prensa",
+      "name": "Prensa de rosca (desce do teto)",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 64,
+      "frameWidth": 82,
+      "frameHeight": 133,
+      "origin": {
+        "x": 41,
+        "y": 131
+      },
+      "facing": "left",
+      "frames": [
+        "alto",
+        "aviso",
+        "embaixo",
+        "sobe"
+      ],
+      "animations": {
+        "alto": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            0
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "embaixo": {
+          "frames": [
+            2
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "sobe": {
+          "frames": [
+            3
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "alto",
+          "w": 76,
+          "h": 64,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso",
+          "w": 78,
+          "h": 76,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "embaixo",
+          "w": 75,
+          "h": 129,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "sobe",
+          "w": 75,
+          "h": 93,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-011. Altura de 64 px na pose alta, com a rosca. As poses ficam alinhadas pela base da cabeça: a descida é movimento no motor. O eixo de rosca separado, à direita da prancha, ficou de fora deste atlas. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/prensa.png",
+      "preview": "preview/prensa.gif",
+      "sourceSheet": "source/prensa.png"
+    },
+    {
+      "id": "caldeirao",
+      "name": "Caldeirão que transborda",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 64,
+      "frameWidth": 80,
+      "frameHeight": 81,
+      "origin": {
+        "x": 40,
+        "y": 79
+      },
+      "facing": "left",
+      "frames": [
+        "repouso",
+        "aviso",
+        "efeito",
+        "recarga"
+      ],
+      "animations": {
+        "repouso": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            0
+          ],
+          "durationsMs": [
+            140,
+            140
+          ],
+          "loop": true
+        },
+        "efeito": {
+          "frames": [
+            2
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "recarga": {
+          "frames": [
+            3
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "repouso",
+          "w": 75,
+          "h": 64,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso",
+          "w": 75,
+          "h": 77,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "efeito",
+          "w": 76,
+          "h": 71,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "recarga",
+          "w": 75,
+          "h": 64,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-012. Altura de 64 px no repouso. A espuma do aviso e o transbordo ficam no quadro. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/caldeirao.png",
+      "preview": "preview/caldeirao.gif",
+      "sourceSheet": "source/caldeirao.png"
+    },
+    {
+      "id": "fole",
+      "name": "Fole que sopra o herói",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 26,
+      "frameWidth": 102,
+      "frameHeight": 52,
+      "origin": {
+        "x": 51,
+        "y": 50
+      },
+      "facing": "left",
+      "frames": [
+        "repouso",
+        "aviso-a",
+        "aviso-b",
+        "efeito"
+      ],
+      "animations": {
+        "repouso": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            140,
+            140
+          ],
+          "loop": true
+        },
+        "efeito": {
+          "frames": [
+            3
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "repouso",
+          "w": 98,
+          "h": 26,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso-a",
+          "w": 98,
+          "h": 36,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso-b",
+          "w": 98,
+          "h": 48,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "efeito",
+          "w": 98,
+          "h": 20,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-012. Altura de 26 px no repouso (cerca de 96 px de comprimento). O bico aponta para a esquerda; o sopro é efeito do motor. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/fole.png",
+      "preview": "preview/fole.gif",
+      "sourceSheet": "source/fole.png"
+    },
+    {
+      "id": "cadinho",
+      "name": "Cadinho suspenso que derrama metal",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 80,
+      "frameWidth": 50,
+      "frameHeight": 85,
+      "origin": {
+        "x": 25,
+        "y": 83
+      },
+      "facing": "left",
+      "frames": [
+        "repouso",
+        "aviso",
+        "efeito"
+      ],
+      "animations": {
+        "repouso": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            0
+          ],
+          "durationsMs": [
+            140,
+            140
+          ],
+          "loop": true
+        },
+        "efeito": {
+          "frames": [
+            2
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "repouso",
+          "w": 45,
+          "h": 80,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso",
+          "w": 45,
+          "h": 80,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "efeito",
+          "w": 46,
+          "h": 81,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-012. Altura de 80 px no repouso, com a corrente (cerca de 40 px só o cadinho). No efeito o cadinho tomba e o fio de metal fica no quadro; as poses ficam alinhadas pela base. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/cadinho.png",
+      "preview": "preview/cadinho.gif",
+      "sourceSheet": "source/cadinho.png"
+    },
+    {
+      "id": "tanque-larvas",
+      "name": "Tanque de larvas",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 72,
+      "frameWidth": 67,
+      "frameHeight": 104,
+      "origin": {
+        "x": 34,
+        "y": 102
+      },
+      "facing": "left",
+      "frames": [
+        "repouso",
+        "aviso",
+        "efeito",
+        "quebrado"
+      ],
+      "animations": {
+        "repouso": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            0
+          ],
+          "durationsMs": [
+            140,
+            140
+          ],
+          "loop": true
+        },
+        "efeito": {
+          "frames": [
+            2
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "quebrado": {
+          "frames": [
+            3
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "repouso",
+          "w": 57,
+          "h": 72,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso",
+          "w": 57,
+          "h": 76,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "efeito",
+          "w": 63,
+          "h": 100,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "quebrado",
+          "w": 59,
+          "h": 62,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-012. Altura de 72 px no repouso. A tampa aberta do efeito sobe acima da célula de repouso. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/tanque-larvas.png",
+      "preview": "preview/tanque-larvas.gif",
+      "sourceSheet": "source/tanque-larvas.png"
     }
   ]
 }

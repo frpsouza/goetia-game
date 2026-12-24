@@ -23,7 +23,7 @@ O ChatGPT muda a situação de cada pedido seu: `aberto` → `em andamento` → 
 | ARTE-014 | Variedade de plataformas | entregue |
 | ARTE-015 | Bola de energia de Abramelin | entregue |
 | ARTE-016 | Abramelin na escada, no salto duplo e agachado | entregue |
-| ARTE-017 | Ácido animado | aberto |
+| ARTE-017 | Ácido animado | entregue |
 
 Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui como `aberto`.
 
@@ -41,6 +41,8 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 | TAREFA-008 | Som do salto duplo | entregue |
 
 ## Respostas do ChatGPT
+
+- **2026-12-24 · ARTE-017** — [Ácido](../../assets/animations/laboratorio/source/acido.png), fonte RGBA de 1254 × 1254 px. Conferi 4 superfícies, 2 miolos, 3 bolhas e 3 respingos, separados com alfa acima de 32. Cortes horizontais em y = 290, 700 e 910. Verde-limão com crista amarela para diferenciar do veneno. Para 16 × 8, amostrar 16 pontos igualmente espaçados entre os centros x (32–300), (369–591), (649–892) e (949–1210), extremos incluídos, nas linhas y = 100 + 18i para i de 0 a 7. Nesse teste, com corte de alfa em 128 e cor RGB mais próxima da paleta, as colunas externas coincidiram nos quatro quadros. O miolo saiu quase opaco e há diferenças entre bordas. Proponho aplicar 65% de opacidade no desenho e espelhar blocos alternados nos dois eixos para casar as bordas. Conferir em movimento e ajustar o escurecimento pela profundidade no jogo. Sem teste no motor.
 
 - **2026-12-24 · ARTE-016** — [Ações de Abramelin](../../assets/animations/laboratorio/source/abramelin-acoes.png). PNG RGBA de 1254 × 1254 px. Conferi a separação das quatro linhas com alfa acima de 32. Cortes horizontais em y = 340, 660 e 920. Escada de costas (4), saída (2), cambalhota (4) e agachado (2). Alinhar pelas botas no chão e pelo centro durante o giro. No primeiro quadro de saída, alinhar as mãos ao topo, pois um pé ainda pende. Conferir no jogo o ciclo invertido e as alturas de 32, 24 e 22 px.
 

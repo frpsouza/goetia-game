@@ -249,6 +249,164 @@
       "sourceSheet": "source/bael-rastro.png"
     },
     {
+      "id": "cenario",
+      "name": "Peças do cenário do Laboratório",
+      "referenceHeroPx": 64,
+      "kind": "tileset",
+      "pieces": {
+        "bloco": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "parede": {
+          "x": 36,
+          "y": 2,
+          "w": 16,
+          "h": 32
+        },
+        "plataforma-esq": {
+          "x": 54,
+          "y": 2,
+          "w": 30,
+          "h": 13
+        },
+        "plataforma-meio": {
+          "x": 86,
+          "y": 2,
+          "w": 37,
+          "h": 8
+        },
+        "plataforma-dir": {
+          "x": 125,
+          "y": 2,
+          "w": 31,
+          "h": 13
+        },
+        "grade-aberta": {
+          "x": 158,
+          "y": 2,
+          "w": 44,
+          "h": 64
+        },
+        "grade-fechada": {
+          "x": 204,
+          "y": 2,
+          "w": 44,
+          "h": 64
+        },
+        "alavanca-desligada": {
+          "x": 250,
+          "y": 2,
+          "w": 20,
+          "h": 16
+        },
+        "alavanca-ligada": {
+          "x": 272,
+          "y": 2,
+          "w": 20,
+          "h": 16
+        },
+        "retorno-apagado": {
+          "x": 294,
+          "y": 2,
+          "w": 32,
+          "h": 12
+        },
+        "retorno-aceso": {
+          "x": 328,
+          "y": 2,
+          "w": 32,
+          "h": 12
+        }
+      },
+      "note": "ARTE-007. Bloco de piso 32 × 32 e parede 16 × 32 que se repetem. Plataformas: a tábua tem 8 px (escala tirada da peça do meio); as pontas mantêm os apoios abaixo da tábua, alinhadas pelo topo. Grade: o portal inteiro com 64 px de altura, mais largo que os 16 px do pedido, porque o desenho é um portal com pilares. Alavanca com 16 px de altura; retorno com 32 px de largura. Neutras: a cor do estágio vem por cima, no motor.",
+      "atlas": "atlas/cenario.png",
+      "sourceSheet": "source/cenario.png"
+    },
+    {
+      "id": "fundo-laboratorio",
+      "name": "Fundo do Laboratório",
+      "kind": "background",
+      "frameWidth": 640,
+      "frameHeight": 360,
+      "note": "ARTE-007. Reduzido de 1280 × 720 para a tela de 640 × 360. Passivo: não é plataforma.",
+      "atlas": "atlas/fundo-laboratorio.png",
+      "sourceSheet": "source/fundo-laboratorio.png"
+    },
+    {
+      "id": "efeitos",
+      "name": "Efeitos de combate",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "selo": {
+          "frames": 3,
+          "frameWidth": 20,
+          "frameHeight": 20,
+          "origin": {
+            "x": 10,
+            "y": 10
+          },
+          "y": 0
+        },
+        "acerto": {
+          "frames": 3,
+          "frameWidth": 22,
+          "frameHeight": 20,
+          "origin": {
+            "x": 11,
+            "y": 10
+          },
+          "y": 20
+        },
+        "brasa": {
+          "frames": 2,
+          "frameWidth": 20,
+          "frameHeight": 12,
+          "origin": {
+            "x": 10,
+            "y": 6
+          },
+          "y": 40
+        },
+        "redemoinho": {
+          "frames": 3,
+          "frameWidth": 61,
+          "frameHeight": 52,
+          "origin": {
+            "x": 30,
+            "y": 50
+          },
+          "y": 52
+        },
+        "nuvem": {
+          "frames": 3,
+          "frameWidth": 68,
+          "frameHeight": 25,
+          "origin": {
+            "x": 34,
+            "y": 23
+          },
+          "y": 104
+        },
+        "poca": {
+          "frames": 2,
+          "frameWidth": 52,
+          "frameHeight": 9,
+          "origin": {
+            "x": 26,
+            "y": 7
+          },
+          "y": 129
+        }
+      },
+      "note": "ARTE-009. Uma faixa por efeito, a partir de y; células iguais dentro da faixa. Medidas pelo maior quadro: selo e acerto com 16 px de altura, brasa com 16 px de largura (o rastro conta), redemoinho com 48 px de altura, nuvem com 64 px e poça com 48 px de largura. Selo, acerto e brasa com apoio no centro; os outros na base.",
+      "atlas": "atlas/efeitos.png",
+      "sourceSheet": "source/efeitos.png"
+    },
+    {
       "id": "garrafa",
       "name": "Garrafa com diabo, que cai",
       "referenceHeroPx": 64,
@@ -807,6 +965,519 @@
       "sourceSheet": "source/djinn-fogo.png"
     },
     {
+      "id": "jarro",
+      "name": "Jarro lacrado de cobre",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 22,
+      "frameWidth": 28,
+      "frameHeight": 26,
+      "origin": {
+        "x": 14,
+        "y": 24
+      },
+      "facing": "left",
+      "frames": [
+        "selado",
+        "aviso",
+        "aberto"
+      ],
+      "animations": {
+        "selado": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            0
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "aberto": {
+          "frames": [
+            2
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "selado",
+          "w": 19,
+          "h": 22,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso",
+          "w": 19,
+          "h": 22,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aberto",
+          "w": 24,
+          "h": 20,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-010. Altura de 22 px no jarro selado. No aberto, o lacre cede e a tampa fica solta ao lado; o metal não se quebra. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/jarro.png",
+      "preview": "preview/jarro.gif",
+      "sourceSheet": "source/jarro.png"
+    },
+    {
+      "id": "incensario",
+      "name": "Incensário em forma de ave",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 22,
+      "frameWidth": 28,
+      "frameHeight": 28,
+      "origin": {
+        "x": 14,
+        "y": 26
+      },
+      "facing": "left",
+      "frames": [
+        "selado",
+        "aviso",
+        "aberto"
+      ],
+      "animations": {
+        "selado": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            0
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "aberto": {
+          "frames": [
+            2
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "selado",
+          "w": 24,
+          "h": 22,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso",
+          "w": 24,
+          "h": 22,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aberto",
+          "w": 24,
+          "h": 24,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-010. Altura de 22 px no selado. O aberto tem um fio curto de fumaça violeta, que fica no quadro. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/incensario.png",
+      "preview": "preview/incensario.gif",
+      "sourceSheet": "source/incensario.png"
+    },
+    {
+      "id": "tigela",
+      "name": "Tigela de encantamento",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 16,
+      "frameWidth": 33,
+      "frameHeight": 20,
+      "origin": {
+        "x": 16,
+        "y": 18
+      },
+      "facing": "left",
+      "frames": [
+        "selado",
+        "aviso",
+        "partida"
+      ],
+      "animations": {
+        "selado": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "aviso": {
+          "frames": [
+            1,
+            0
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "partida": {
+          "frames": [
+            2
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "selado",
+          "w": 28,
+          "h": 16,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "aviso",
+          "w": 28,
+          "h": 16,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "partida",
+          "w": 29,
+          "h": 9,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-010. Altura de 16 px na tigela intacta (de boca para baixo). Na partida, os três cacos ficam no mesmo quadro. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/tigela.png",
+      "preview": "preview/tigela.gif",
+      "sourceSheet": "source/tigela.png"
+    },
+    {
+      "id": "djinn-vento",
+      "name": "Djinn do vento",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 64,
+      "frameWidth": 103,
+      "frameHeight": 70,
+      "origin": {
+        "x": 52,
+        "y": 67
+      },
+      "facing": "left",
+      "frames": [
+        "surgindo",
+        "idle",
+        "anticipation",
+        "attack",
+        "dissipando"
+      ],
+      "animations": {
+        "surgindo": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            300
+          ],
+          "loop": false
+        },
+        "idle": {
+          "frames": [
+            1
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            2,
+            3,
+            1
+          ],
+          "durationsMs": [
+            300,
+            250,
+            200
+          ],
+          "loop": false
+        },
+        "dissipando": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            300
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "surgindo",
+          "w": 39,
+          "h": 65,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "idle",
+          "w": 61,
+          "h": 64,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "anticipation",
+          "w": 55,
+          "h": 64,
+          "elevacaoPx": -1
+        },
+        {
+          "pose": "attack",
+          "w": 99,
+          "h": 63,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "dissipando",
+          "w": 44,
+          "h": 59,
+          "elevacaoPx": 1
+        }
+      ],
+      "note": "ARTE-010. Altura de 64 px (100%) no repouso. Flutua: as pontas do vento ficam alinhadas como na prancha. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/djinn-vento.png",
+      "preview": "preview/djinn-vento.gif",
+      "sourceSheet": "source/djinn-vento.png"
+    },
+    {
+      "id": "djinn-fumaca",
+      "name": "Djinn da fumaça",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 48,
+      "frameWidth": 59,
+      "frameHeight": 52,
+      "origin": {
+        "x": 30,
+        "y": 50
+      },
+      "facing": "left",
+      "frames": [
+        "surgindo",
+        "idle",
+        "anticipation",
+        "attack",
+        "dissipando"
+      ],
+      "animations": {
+        "surgindo": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            300
+          ],
+          "loop": false
+        },
+        "idle": {
+          "frames": [
+            1
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            2,
+            3,
+            1
+          ],
+          "durationsMs": [
+            300,
+            250,
+            200
+          ],
+          "loop": false
+        },
+        "dissipando": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            300
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "surgindo",
+          "w": 17,
+          "h": 43,
+          "elevacaoPx": 4
+        },
+        {
+          "pose": "idle",
+          "w": 37,
+          "h": 48,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "anticipation",
+          "w": 36,
+          "h": 42,
+          "elevacaoPx": 5
+        },
+        {
+          "pose": "attack",
+          "w": 55,
+          "h": 43,
+          "elevacaoPx": 3
+        },
+        {
+          "pose": "dissipando",
+          "w": 28,
+          "h": 41,
+          "elevacaoPx": 7
+        }
+      ],
+      "note": "ARTE-010. Altura de 48 px (75%) no repouso. A cauda de fumaça muda de altura entre as poses (cerca de 7 px), como avisou o ChatGPT; o alinhamento segue a prancha. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/djinn-fumaca.png",
+      "preview": "preview/djinn-fumaca.gif",
+      "sourceSheet": "source/djinn-fumaca.png"
+    },
+    {
+      "id": "espirito-tigela",
+      "name": "Espírito da tigela",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 42,
+      "frameWidth": 37,
+      "frameHeight": 46,
+      "origin": {
+        "x": 18,
+        "y": 44
+      },
+      "facing": "left",
+      "frames": [
+        "surgindo",
+        "idle",
+        "anticipation",
+        "attack",
+        "dissipando"
+      ],
+      "animations": {
+        "surgindo": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            300
+          ],
+          "loop": false
+        },
+        "idle": {
+          "frames": [
+            1
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            2,
+            3,
+            1
+          ],
+          "durationsMs": [
+            300,
+            250,
+            200
+          ],
+          "loop": false
+        },
+        "dissipando": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            300
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "surgindo",
+          "w": 21,
+          "h": 39,
+          "elevacaoPx": 2
+        },
+        {
+          "pose": "idle",
+          "w": 30,
+          "h": 42,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "anticipation",
+          "w": 24,
+          "h": 42,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "attack",
+          "w": 33,
+          "h": 42,
+          "elevacaoPx": 0
+        },
+        {
+          "pose": "dissipando",
+          "w": 24,
+          "h": 41,
+          "elevacaoPx": 0
+        }
+      ],
+      "note": "ARTE-010. Altura de 42 px (65%) no repouso. Surgindo e dissipando são fumaça solta, juntada ao quadro da pose. Eixo horizontal no centro de cada pose. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/espirito-tigela.png",
+      "preview": "preview/espirito-tigela.gif",
+      "sourceSheet": "source/espirito-tigela.png"
+    },
+    {
       "id": "abramelin",
       "name": "Abramelin, herói",
       "referenceHeroPx": 64,
@@ -948,164 +1619,6 @@
       "atlas": "atlas/abramelin.png",
       "preview": "preview/abramelin.gif",
       "sourceSheet": "source/abramelin.png"
-    },
-    {
-      "id": "cenario",
-      "name": "Peças do cenário do Laboratório",
-      "referenceHeroPx": 64,
-      "kind": "tileset",
-      "pieces": {
-        "bloco": {
-          "x": 2,
-          "y": 2,
-          "w": 32,
-          "h": 32
-        },
-        "parede": {
-          "x": 36,
-          "y": 2,
-          "w": 16,
-          "h": 32
-        },
-        "plataforma-esq": {
-          "x": 54,
-          "y": 2,
-          "w": 30,
-          "h": 13
-        },
-        "plataforma-meio": {
-          "x": 86,
-          "y": 2,
-          "w": 37,
-          "h": 8
-        },
-        "plataforma-dir": {
-          "x": 125,
-          "y": 2,
-          "w": 31,
-          "h": 13
-        },
-        "grade-aberta": {
-          "x": 158,
-          "y": 2,
-          "w": 44,
-          "h": 64
-        },
-        "grade-fechada": {
-          "x": 204,
-          "y": 2,
-          "w": 44,
-          "h": 64
-        },
-        "alavanca-desligada": {
-          "x": 250,
-          "y": 2,
-          "w": 20,
-          "h": 16
-        },
-        "alavanca-ligada": {
-          "x": 272,
-          "y": 2,
-          "w": 20,
-          "h": 16
-        },
-        "retorno-apagado": {
-          "x": 294,
-          "y": 2,
-          "w": 32,
-          "h": 12
-        },
-        "retorno-aceso": {
-          "x": 328,
-          "y": 2,
-          "w": 32,
-          "h": 12
-        }
-      },
-      "note": "ARTE-007. Bloco de piso 32 × 32 e parede 16 × 32 que se repetem. Plataformas: a tábua tem 8 px (escala tirada da peça do meio); as pontas mantêm os apoios abaixo da tábua, alinhadas pelo topo. Grade: o portal inteiro com 64 px de altura, mais largo que os 16 px do pedido, porque o desenho é um portal com pilares. Alavanca com 16 px de altura; retorno com 32 px de largura. Neutras: a cor do estágio vem por cima, no motor.",
-      "atlas": "atlas/cenario.png",
-      "sourceSheet": "source/cenario.png"
-    },
-    {
-      "id": "fundo-laboratorio",
-      "name": "Fundo do Laboratório",
-      "kind": "background",
-      "frameWidth": 640,
-      "frameHeight": 360,
-      "note": "ARTE-007. Reduzido de 1280 × 720 para a tela de 640 × 360. Passivo: não é plataforma.",
-      "atlas": "atlas/fundo-laboratorio.png",
-      "sourceSheet": "source/fundo-laboratorio.png"
-    },
-    {
-      "id": "efeitos",
-      "name": "Efeitos de combate",
-      "referenceHeroPx": 64,
-      "kind": "effects",
-      "effects": {
-        "selo": {
-          "frames": 3,
-          "frameWidth": 20,
-          "frameHeight": 20,
-          "origin": {
-            "x": 10,
-            "y": 10
-          },
-          "y": 0
-        },
-        "acerto": {
-          "frames": 3,
-          "frameWidth": 22,
-          "frameHeight": 20,
-          "origin": {
-            "x": 11,
-            "y": 10
-          },
-          "y": 20
-        },
-        "brasa": {
-          "frames": 2,
-          "frameWidth": 20,
-          "frameHeight": 12,
-          "origin": {
-            "x": 10,
-            "y": 6
-          },
-          "y": 40
-        },
-        "redemoinho": {
-          "frames": 3,
-          "frameWidth": 61,
-          "frameHeight": 52,
-          "origin": {
-            "x": 30,
-            "y": 50
-          },
-          "y": 52
-        },
-        "nuvem": {
-          "frames": 3,
-          "frameWidth": 68,
-          "frameHeight": 25,
-          "origin": {
-            "x": 34,
-            "y": 23
-          },
-          "y": 104
-        },
-        "poca": {
-          "frames": 2,
-          "frameWidth": 52,
-          "frameHeight": 9,
-          "origin": {
-            "x": 26,
-            "y": 7
-          },
-          "y": 129
-        }
-      },
-      "note": "ARTE-009. Uma faixa por efeito, a partir de y; células iguais dentro da faixa. Medidas pelo maior quadro: selo e acerto com 16 px de altura, brasa com 16 px de largura (o rastro conta), redemoinho com 48 px de altura, nuvem com 64 px e poça com 48 px de largura. Selo, acerto e brasa com apoio no centro; os outros na base.",
-      "atlas": "atlas/efeitos.png",
-      "sourceSheet": "source/efeitos.png"
     }
   ]
 }

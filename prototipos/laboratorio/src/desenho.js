@@ -27,7 +27,8 @@ const SOLTAS = {
 const ATLAS = {
   garrafa: [ATLAS_LAB, "garrafa"], "diabo-solto": [ATLAS_LAB, "diabo-solto"], bael: [ATLAS_LAB, "bael"], "bael-rastro": [ATLAS_LAB, "bael-rastro"],
   astarot: [ATLAS_LAB, "astarot-montado"], maquina: [ATLAS_LAB, "maquina"], corvo: [ATLAS_LAB, "corvo"],
-  heroi: [ATLAS_LAB, "abramelin"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], sapo: [ATLAS_NOVAS, "sapo-do-nigredo"], homunculo: [ATLAS_NOVAS, "homunculo"],
+  heroi: [ATLAS_LAB, "abramelin"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], jarro: [ATLAS_LAB, "jarro"], "djinn-vento": [ATLAS_LAB, "djinn-vento"],
+  incensario: [ATLAS_LAB, "incensario"], "djinn-fumaca": [ATLAS_LAB, "djinn-fumaca"], tigela: [ATLAS_LAB, "tigela"], "espirito-tigela": [ATLAS_LAB, "espirito-tigela"], sapo: [ATLAS_NOVAS, "sapo-do-nigredo"], homunculo: [ATLAS_NOVAS, "homunculo"],
 };
 
 function carregar(url) {
@@ -183,7 +184,7 @@ export function criarDesenho(cx, rec) {
         const recip = { fogo: "candil", vento: "jarro", fumaca: "incensario" }[e.sub], casa = e.casa;
         const aviso = e.fase === "aviso-receptaculo";
         const dxA = aviso ? Math.sin(est.t * 40) : 0;
-        if (e.sub === "fogo" && rec.atlas.candil) quadro("candil", e.fase === "selado" ? "selado" : aviso ? "aviso" : "aberto", casa.x + dxA, casa.y);
+        if (rec.atlas[recip]) quadro(recip, e.fase === "selado" ? "selado" : aviso ? "aviso" : "aberto", casa.x + dxA, casa.y);
         else imagem(recip, casa.x + dxA, casa.y) || caixa("#b07a40", casa.x - 9, casa.y - 20, 18, 20);
         if (aviso) { cx.globalAlpha = 0.5; caixa(e.sub === "fogo" ? "#ffb040" : "#d0d0ff", casa.x - 3, casa.y - 30, 6, 8); cx.globalAlpha = 1; }
         if (["selado", "aviso-receptaculo", "dissipando"].includes(e.fase) && e.fase !== "dissipando") break;
@@ -191,9 +192,15 @@ export function criarDesenho(cx, rec) {
         const alpha = e.fase === "surgindo" ? 1 - e.t / 0.6 : e.fase === "dissipando" ? e.t / 0.6 : 1;
         const r = retDjinn(e), bob = Math.sin(est.t * 3) * 2;
         const pronto = e.fase === "mira" ? 1 : 0;
-        if (e.sub === "fogo" && rec.atlas["djinn-fogo"]) {
-          const f = e.fase === "surgindo" ? "surgindo" : e.fase === "dissipando" ? "dissipando" : e.fase === "mira" ? "anticipation" : (e.t > (est.aj["djinn-fogo"].recarga_s - 0.3) ? "attack" : "idle");
-          quadro("djinn-fogo", f, e.x, r.y + r.h + bob, e.olhar, alpha * (pisca ? .4 : 1));
+        if (rec.atlas["djinn-" + e.sub]) {
+          // pose pela fase: avisos em anticipation; golpe em attack logo depois de agir
+          let f = "idle";
+          if (e.fase === "surgindo" || e.fase === "dissipando") f = e.fase;
+          else if (e.fase === "mira") f = "anticipation";
+          else if (e.sub === "fogo") f = e.t > est.aj["djinn-fogo"].recarga_s - 0.3 ? "attack" : "idle";
+          else if (e.sub === "vento") f = e.fase === "sopro" ? "attack" : "idle";
+          else if (e.sub === "fumaca") f = e.garra > 0 ? "anticipation" : e.garra === false && e.recargaGarra > 0.9 ? "attack" : "idle";
+          quadro("djinn-" + e.sub, f, e.x, r.y + r.h + bob, e.olhar, alpha * (pisca ? .4 : 1));
         } else if (!imagem(e.sub, e.x, r.y + r.h + bob, { olhar: e.olhar > 0 ? -1 : 1, alpha: alpha * (pisca ? .4 : 1) })) caixa("#e67e22", r.x, r.y, r.w, r.h);
         if (pronto) { cx.globalAlpha = 0.5 + 0.5 * Math.sin(est.t * 30); caixa("#fff1a0", e.x - 3, r.y - 8, 6, 6); cx.globalAlpha = 1; }
         if (e.sub === "vento" && e.fase === "sopro" && rec.efeitos) {
@@ -206,10 +213,17 @@ export function criarDesenho(cx, rec) {
         break;
       }
       case "tigela": {
-        imagem("tigela", e.x, e.y, { alpha: e.fase === "contida" ? 1 : 0.5 }) || caixa("#a06a40", e.x - 11, e.y - 14, 22, 14);
+        const perto = Math.abs(est.heroi.x + est.heroi.w / 2 - e.x) < 120;
+        if (rec.atlas.tigela) quadro("tigela", e.fase === "contida" ? (perto && Math.floor(est.t * 6) % 2 ? "aviso" : "selado") : "partida", e.x, e.y);
+        else imagem("tigela", e.x, e.y, { alpha: e.fase === "contida" ? 1 : 0.5 }) || caixa("#a06a40", e.x - 11, e.y - 14, 22, 14);
         if (e.fase === "contida") { cx.globalAlpha = 0.25 + 0.15 * Math.sin(est.t * 3); cx.strokeStyle = "#d9c8ff"; cx.beginPath(); cx.arc(e.x, e.y - 8, 16, 0, 7); cx.stroke(); cx.globalAlpha = 1; break; }
         const alpha = e.fase === "surgindo" ? 1 - e.t / 0.8 : e.fase === "dissipando" ? e.t / 0.6 : 1;
-        imagem("aprisionado", e.x, e.y - 6 + Math.sin(est.t * 3) * 2, { alpha }) || caixa("#9b6fd6", e.x - 12, e.y - 48, 24, 42);
+        const yEsp = e.y - 6 + Math.sin(est.t * 3) * 2, olharEsp = est.heroi.x + est.heroi.w / 2 > e.x ? 1 : -1;
+        if (rec.atlas["espirito-tigela"]) {
+          const intervalo = est.aj["espirito-tigela"].intervalo_ondas_s;
+          const f = e.fase === "surgindo" || e.fase === "dissipando" ? e.fase : e.t < 0.4 ? "anticipation" : e.t > intervalo - 0.25 ? "attack" : "idle";
+          quadro("espirito-tigela", f, e.x, yEsp, olharEsp, alpha);
+        } else imagem("aprisionado", e.x, yEsp, { alpha }) || caixa("#9b6fd6", e.x - 12, e.y - 48, 24, 42);
         break;
       }
       case "homunculo": {

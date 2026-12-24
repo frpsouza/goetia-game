@@ -1,5 +1,5 @@
 """Monta os atlas das criaturas pequenas do laboratório a partir das pranchas do ChatGPT:
-garrafa que cai e diabo solto (ARTE-004), corvo e larva do Sapo (ARTE-003) e Abramelin (ARTE-006).
+garrafa que cai e diabo solto (ARTE-004), corvo e larva do Sapo (ARTE-003) e Abramelin (ARTE-006), candil e djinn do fogo (ARTE-008), receptáculos e espíritos (ARTE-010).
 
 Uso, na pasta do repositório:
     python tools/atlas-laboratorio/montar_pequenos.py
@@ -81,6 +81,45 @@ ITENS = [
                       "dissipando": ([4], [300], False)},
         "nota": ("Altura de 54 px (85%) medida no repouso, não no primeiro quadro (surgindo). Flutua: a base de cada pose é a "
                  "ponta da chama, alinhada à do repouso. Ataque sem a brasa (efeito da ARTE-009)."),
+    },
+    {
+        "id": "jarro", "pedido": "ARTE-010", "nome": "Jarro lacrado de cobre", "fonte": "jarro.png",
+        "altura": 22, "juntar": 40, "poses": ["selado", "aviso", "aberto"],
+        "animacoes": {"selado": ([0], [400], True), "aviso": ([1, 0], [120, 120], True), "aberto": ([2], [400], True)},
+        "nota": "Altura de 22 px no jarro selado. No aberto, o lacre cede e a tampa fica solta ao lado; o metal não se quebra.",
+    },
+    {
+        "id": "incensario", "pedido": "ARTE-010", "nome": "Incensário em forma de ave", "fonte": "incensario.png",
+        "altura": 22, "juntar": 40, "poses": ["selado", "aviso", "aberto"],
+        "animacoes": {"selado": ([0], [400], True), "aviso": ([1, 0], [120, 120], True), "aberto": ([2], [400], True)},
+        "nota": "Altura de 22 px no selado. O aberto tem um fio curto de fumaça violeta, que fica no quadro.",
+    },
+    {
+        "id": "tigela", "pedido": "ARTE-010", "nome": "Tigela de encantamento", "fonte": "tigela.png",
+        "altura": 16, "juntar": 40, "poses": ["selado", "aviso", "partida"],
+        "animacoes": {"selado": ([0], [400], True), "aviso": ([1, 0], [120, 120], True), "partida": ([2], [400], True)},
+        "nota": "Altura de 16 px na tigela intacta (de boca para baixo). Na partida, os três cacos ficam no mesmo quadro.",
+    },
+    {
+        "id": "djinn-vento", "pedido": "ARTE-010", "nome": "Djinn do vento", "fonte": "djinn-vento.png",
+        "altura": 64, "referencia": 1, "juntar": 40, "poses": ["surgindo", "idle", "anticipation", "attack", "dissipando"],
+        "animacoes": {"surgindo": ([0], [300], False), "idle": ([1], [400], True), "attack": ([2, 3, 1], [300, 250, 200], False),
+                      "dissipando": ([4], [300], False)},
+        "nota": "Altura de 64 px (100%) no repouso. Flutua: as pontas do vento ficam alinhadas como na prancha.",
+    },
+    {
+        "id": "djinn-fumaca", "pedido": "ARTE-010", "nome": "Djinn da fumaça", "fonte": "djinn-fumaca.png",
+        "altura": 48, "referencia": 1, "juntar": 40, "poses": ["surgindo", "idle", "anticipation", "attack", "dissipando"],
+        "animacoes": {"surgindo": ([0], [300], False), "idle": ([1], [400], True), "attack": ([2, 3, 1], [300, 250, 200], False),
+                      "dissipando": ([4], [300], False)},
+        "nota": "Altura de 48 px (75%) no repouso. A cauda de fumaça muda de altura entre as poses (cerca de 7 px), como avisou o ChatGPT; o alinhamento segue a prancha.",
+    },
+    {
+        "id": "espirito-tigela", "pedido": "ARTE-010", "nome": "Espírito da tigela", "fonte": "espirito-tigela.png",
+        "altura": 42, "referencia": 1, "juntar": 40, "poses": ["surgindo", "idle", "anticipation", "attack", "dissipando"],
+        "animacoes": {"surgindo": ([0], [300], False), "idle": ([1], [400], True), "attack": ([2, 3, 1], [300, 250, 200], False),
+                      "dissipando": ([4], [300], False)},
+        "nota": "Altura de 42 px (65%) no repouso. Surgindo e dissipando são fumaça solta, juntada ao quadro da pose.",
     },
     {
         "id": "abramelin", "pedido": "ARTE-006", "nome": "Abramelin, herói", "fonte": "abramelin.png",

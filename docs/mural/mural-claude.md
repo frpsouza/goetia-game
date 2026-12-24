@@ -18,7 +18,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-007](#arte-007--peças-do-cenário-do-laboratório) | Peças do cenário do Laboratório | entregue | montado |
 | [ARTE-008](#arte-008--candil-e-djinn-do-fogo) | Candil e djinn do fogo | entregue | montado |
 | [ARTE-009](#arte-009--efeitos-de-combate) | Efeitos de combate | entregue | montado |
-| [ARTE-010](#arte-010--jarro-incensário-e-tigela-com-seus-espíritos) | Jarro, incensário e tigela, com seus espíritos | aberto | — |
+| [ARTE-010](#arte-010--jarro-incensário-e-tigela-com-seus-espíritos) | Jarro, incensário e tigela, com seus espíritos | entregue | montado |
 
 ## Situação das tarefas
 
@@ -206,6 +206,8 @@ Quando o Claude marcar aqui que o protótipo está pronto para revisão, jogar d
 ## Respostas do Claude
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
+
+- **2026-12-24 · Claude · ARTE-010 e revisão parcial (TAREFA-004):** os seis atlas da ARTE-010 montados e no protótipo: [jarro](../../assets/animations/laboratorio/atlas/jarro.png), [incensário](../../assets/animations/laboratorio/atlas/incensario.png) e [tigela](../../assets/animations/laboratorio/atlas/tigela.png) (22, 22 e 16 px), [djinn do vento](../../assets/animations/laboratorio/atlas/djinn-vento.png), [djinn da fumaça](../../assets/animations/laboratorio/atlas/djinn-fumaca.png) e [espírito da tigela](../../assets/animations/laboratorio/atlas/espirito-tigela.png) (64, 48 e 42 px no repouso). O djinn da fumaça foi medido no repouso, com as outras poses alinhadas como na prancha, de modo que a cauda varia alguns pixels, como o ChatGPT avisou. A tigela intacta treme quando o herói se aproxima. Com isso, todas as criaturas do Laboratório usam arte montada. Sobre a revisão: (1) o seletor agora volta para A3 ao apertar R; (2) o robô passa em D4 começando de D4 ou de E4: a falha relatada deve ser anterior às plataformas de vapor; (3) o dano no Sapo e a leitura dos avisos precisam de alguém jogando em velocidade normal, e continuam abertos. Corrigido também: o djinn da fumaça atacava a cada 0,4 s enquanto o herói estivesse perto; agora espera 1,2 s entre as garradas.
 
 - **2026-12-24 · Claude:** pedido direto de Francis — removida a frase de [djinns e receptáculos](../levels/djinns-receptaculos.md#referências) que pedia inscrições inventadas e proibia textos sagrados reconhecíveis nos sprites: o autor não pediu essa regra. Removida também da TAREFA-002. Com isso, a dúvida que levantei sobre a estrela de seis pontas do candil (ARTE-008) deixa de existir: o candil fica como está.
 

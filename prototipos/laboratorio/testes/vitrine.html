@@ -25,6 +25,10 @@ est.perigos.push({ tipo: "nuvem", x: 470, y: 327, w: 110, h: 70, dur: 4, t: 1, e
 est.perigos.push({ tipo: "poca", x: 120, y: 327, w: 56, h: 8, dur: 3, t: 1 });
 est.perigos.push({ tipo: "onda", x: 560, y: 327, w: 14, h: 18, dur: 2, t: 0.5 });
 est.entidades.push({ id: "v", tipo: "djinn", sub: "vento", x: 560, y: 228, w: 18, h: 20, fase: "sopro", t: 0.5, sentido: -1, olhar: -1, casa: { x: 560, y: 228 }, piscar: 0, vida: 3 });
+est.entidades.push({ id: "f", tipo: "djinn", sub: "fumaca", x: 330, y: 327, w: 18, h: 20, fase: "repouso", t: 1, olhar: -1, casa: { x: 330, y: 327 }, piscar: 0, vida: 3, solido: true });
+est.entidades.push({ id: "g", tipo: "djinn", sub: "fogo", x: 60, y: 170, w: 18, h: 20, fase: "mira", t: 0.3, olhar: 1, casa: { x: 60, y: 170 }, piscar: 0, vida: 3 });
+est.entidades.push({ id: "t", tipo: "tigela", x: 610, y: 327, w: 22, h: 14, fase: "ativo", t: 1, piscar: 0, vida: 2 });
+est.entidades.push({ id: "t2", tipo: "tigela", x: 160, y: 327, w: 22, h: 14, fase: "contida", t: 1, piscar: 0, vida: 2 });
 const desenhar = criarDesenho(document.getElementById("tela").getContext("2d"), rec);
 desenhar(est);
 document.title = "pronto";

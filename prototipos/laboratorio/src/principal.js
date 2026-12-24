@@ -38,7 +38,7 @@ async function iniciar() {
   const primeiroGesto = () => { if (!somLigado) { somLigado = true; som.ligar(); } };
   addEventListener("keydown", e => {
     if (e.target.tagName === "SELECT") return;
-    if (e.code === "KeyR") { est = criarJogo(planta, ajustes); return; }
+    if (e.code === "KeyR") { est = criarJogo(planta, ajustes); ui("sala").value = "A3"; return; }   // recomeça do início; o seletor acompanha
     if (e.code === "KeyP") { pausado = !pausado; return; }
     const k = mapa[e.code]; if (!k) return;
     e.preventDefault(); primeiroGesto(); teclas[k] = true;

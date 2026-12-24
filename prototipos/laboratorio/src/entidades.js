@@ -543,12 +543,13 @@ function djinnFumaca(e, est, a) {
   }
   if (e.fase === "repouso") {
     e.solido = true;
-    if (distX(est, e) < 60 && e.t > 0.4 && !e.garra) { e.garra = 0.4; }
+    e.recargaGarra = Math.max(0, (e.recargaGarra || 0) - 1 / 120);   // uma garrada a cada 1,2 s, no máximo
+    if (distX(est, e) < 60 && e.t > 0.4 && !e.garra && e.recargaGarra <= 0) { e.garra = 0.4; }
     if (e.garra !== undefined && e.garra !== false) {
       e.garra -= 1 / 120;
       if (e.garra <= 0) {
         perigo(est, { tipo: "garra", x: e.x + e.olhar * 26, y: e.y - 20, w: 40, h: 36, dur: 0.2, dano: a.dano });
-        som(est, "ataque"); e.garra = false;
+        som(est, "ataque"); e.garra = false; e.recargaGarra = 1.2;
       }
     }
     if (e.t <= 0) { Object.assign(e, { fase: "some", t: a.invisivel_s, solido: false, garra: undefined }); e.ponto = 1 - e.ponto; som(est, "fumaca"); }

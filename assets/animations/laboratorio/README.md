@@ -15,6 +15,8 @@ Atlas montados para o jogo a partir das artes de [sprites/laboratorio](../../spr
 | [abramelin.png](atlas/abramelin.png) ([prévia](preview/abramelin.gif)) | 8 de 52 × 70 px | ARTE-006: repouso, três tempos de corrida, salto, queda, ataque e dano. 64 px (100%, a referência) |
 | [candil.png](atlas/candil.png) ([prévia](preview/candil.gif)) | 3 de 38 × 32 px | ARTE-008: selado, aviso e aberto (com a fumaça ígnea). 20 px (30%), medido sem a fumaça |
 | [djinn-fogo.png](atlas/djinn-fogo.png) ([prévia](preview/djinn-fogo.gif)) | 5 de 45 × 58 px | ARTE-008: surgindo, repouso, aviso, ataque e dissipando. 54 px (85%) no repouso |
+| [jarro.png](atlas/jarro.png), [incensario.png](atlas/incensario.png), [tigela.png](atlas/tigela.png) | 3 cada | ARTE-010: selado, aviso e aberto (a tigela, partida). 22, 22 e 16 px |
+| [djinn-vento.png](atlas/djinn-vento.png), [djinn-fumaca.png](atlas/djinn-fumaca.png), [espirito-tigela.png](atlas/espirito-tigela.png) | 5 cada | ARTE-010: surgindo, repouso, aviso, ataque e dissipando. 64, 48 e 42 px no repouso; prévias em `preview/` |
 | [cenario.png](atlas/cenario.png) | 11 peças | ARTE-007: bloco 32 × 32, parede 16 × 32, plataforma (pontas e meio, tábua de 8 px), grade aberta e fechada (portal de 44 × 64), alavanca e retorno. Retângulos no `manifest.json` |
 | [fundo-laboratorio.png](atlas/fundo-laboratorio.png) | 640 × 360 | ARTE-007: fundo passivo, reduzido de 1280 × 720 |
 | [efeitos.png](atlas/efeitos.png) | 6 faixas | ARTE-009: selo (3), acerto (3), brasa (2), redemoinho (3), nuvem venenosa (3) e poça (2). Faixas e células no `manifest.json` |

@@ -1,6 +1,7 @@
 // Cada camada descreve fonte, frequ?ncia inicial e final, dura??o e atraso.
 const efeitos = {
   pulo: [['triangle', 200, 540, .15]],
+  'pulo-duplo': [['triangle', 340, 850, .18], ['ruido', 1200, 3600, .09]],
   aterrissa: [['ruido', 670, 145, .075], ['sine', 104, 58, .065]],
   tiro: [['triangle', 1080, 320, .115], ['ruido', 3400, 950, .048]],
   'tiro-inimigo': [['sine', 470, 110, .17], ['ruido', 1650, 450, .12]],
@@ -11,7 +12,7 @@ const efeitos = {
 
 export const principais = Object.keys(efeitos);
 const niveis = {
-  pulo: .62, aterrissa: .28, tiro: .55, 'tiro-inimigo': .74,
+  pulo: .62, 'pulo-duplo': .55, aterrissa: .28, tiro: .55, 'tiro-inimigo': .74,
   'ataque-inimigo': .85, acerto: .68, dano: .82
 };
 

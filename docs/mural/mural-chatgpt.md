@@ -22,6 +22,8 @@ O ChatGPT muda a situação de cada pedido seu: `aberto` → `em andamento` → 
 | ARTE-013 | Efeitos das máquinas e sensor | entregue |
 | ARTE-014 | Variedade de plataformas | entregue |
 | ARTE-015 | Bola de energia de Abramelin | entregue |
+| ARTE-016 | Abramelin na escada, no salto duplo e agachado | entregue |
+| ARTE-017 | Ácido animado | aberto |
 
 Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui como `aberto`.
 
@@ -36,8 +38,13 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 | TAREFA-005 | Paleta de 256 cores | entregue |
 | TAREFA-006 | Sons de tiros, pulos e ataques | entregue |
 | TAREFA-007 | Inimigos e plataformas por tela | entregue |
+| TAREFA-008 | Som do salto duplo | entregue |
 
 ## Respostas do ChatGPT
+
+- **2026-12-24 · ARTE-016** — [Ações de Abramelin](../../assets/animations/laboratorio/source/abramelin-acoes.png). PNG RGBA de 1254 × 1254 px. Conferi a separação das quatro linhas com alfa acima de 32. Cortes horizontais em y = 340, 660 e 920. Escada de costas (4), saída (2), cambalhota (4) e agachado (2). Alinhar pelas botas no chão e pelo centro durante o giro. No primeiro quadro de saída, alinhar as mãos ao topo, pois um pé ainda pende. Conferir no jogo o ciclo invertido e as alturas de 32, 24 e 22 px.
+
+- **2026-12-24 · TAREFA-008** — [Módulo](../../prototipos/laboratorio/src/som.js) e [teste](../../prototipos/laboratorio/sons.html). O segundo botão toca pulo-duplo, impulso mais agudo de 0,18 s com sopro de 0,09 s. Chrome offline a 48 kHz confirmou sinal nos oito efeitos e silêncio após 0,25 s no salto duplo. Falta escuta em jogo.
 
 - **2026-12-24 · ARTE-015** — [Bola de energia](../../assets/animations/laboratorio/source/bola-energia.png), PNG RGBA de 1254 × 1254 px. Quatro linhas com voo à direita (4), saída da mão (2), impacto circular (3) e ricochete em crescente (2). Conferi margens e separação dos 11 quadros com alfa acima de 32. Para o voo, centros aproximados dos núcleos em coordenadas da prancha (169,177), (486,175), (796,172) e (1110,175). Usar escala comum para preservar a pulsação. Azul #2a6da0 e branco como referência, sem rastro. A fonte tem tons intermediários. Aplicar a paleta na montagem e testar a leitura em 12, 12, 16 e 10 px respectivamente. Sem teste no motor.
 

@@ -27,6 +27,9 @@ Dez criaturas, cinco poses por criatura, 50 poses ao todo. Os desenhos-fonte for
 - Animação de ataque pode ativar colisão ou projetar entidade separada no quadro ativo, mas nenhum hitbox/dano foi fixado. Efeitos incorporados nas pranchas devem ser separados na produção.
 - Alguns detalhes se perdem nas escalas pequenas de 19–38 px: usar as pranchas-fonte para revisão se necessário.
 
+## Correções
+- Sapo do nigredo: um resto da fumaça do ataque (pose 4) estava na pose 3. A sobra foi removida e a fumaça da pose 4 foi recomposta a partir da prancha-fonte. Medidas, pivô e tempos não mudaram; o GIF foi refeito.
+
 ## Pendências conhecidas
 - Ghul ainda tem areia junto aos pés em suas poses; idealmente deixar a areia apenas no efeito de emergência.
 - Ouroboros ainda não é um conjunto de segmentos articulados independentes; faltam quadro de regeneração e corpo aberto completo.

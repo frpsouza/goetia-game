@@ -53,6 +53,92 @@
         "../../sprites/laboratorio/sprites/maquina-albedo.png",
         "../../sprites/laboratorio/sprites/maquina-rubedo.png"
       ]
+    },
+    {
+      "id": "astarot-montado",
+      "name": "Astarot montado no dragão",
+      "referenceHeroPx": 64,
+      "proposedIdleHeightPx": 154,
+      "frameWidth": 196,
+      "frameHeight": 169,
+      "origin": {
+        "x": 95,
+        "y": 167
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "motion-a",
+        "motion-b",
+        "anticipation",
+        "attack"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "movement": {
+          "frames": [
+            1,
+            2
+          ],
+          "durationsMs": [
+            160,
+            160
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            3,
+            4,
+            0
+          ],
+          "durationsMs": [
+            380,
+            300,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "poseSizesPx": [
+        {
+          "pose": "idle",
+          "w": 168,
+          "h": 154
+        },
+        {
+          "pose": "motion-a",
+          "w": 166,
+          "h": 153
+        },
+        {
+          "pose": "motion-b",
+          "w": 166,
+          "h": 154
+        },
+        {
+          "pose": "anticipation",
+          "w": 150,
+          "h": 165
+        },
+        {
+          "pose": "attack",
+          "w": 192,
+          "h": 153
+        }
+      ],
+      "note": "ARTE-001. Escala única para as cinco poses, calculada pelo repouso (154 px = 240%). Pés na linha da origem; eixo horizontal no manto de Astarot, que fica parado no dorso. Sem hálito: usar halito-astarot.png do pacote de sprites. Sem hitboxes; não testado em motor.",
+      "atlas": "atlas/astarot-montado.png",
+      "preview": "preview/astarot-montado.gif",
+      "sourceSheet": "source/astarot-montado.png"
     }
   ]
 }

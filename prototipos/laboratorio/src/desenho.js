@@ -732,6 +732,7 @@ export function criarDesenho(cx, rec) {
         break;
       }
       case "desmorona": {
+        if (e.y - e.casaY > 3 * T) break; // não desenhar os cacos atravessando o andar inferior
         const dx = e.fase === "treme" ? Math.round(Math.sin(est.t * 60)) : 0, y = e.y - e.h;
         if (rec.muro && e.fase !== "cai") { laje(e, dx); break; }
         const pd = rec.plat?.[e.fase === "firme" ? "desmorona-inteiro" : e.fase === "treme" ? "desmorona-rachando" : "desmorona-caindo"];

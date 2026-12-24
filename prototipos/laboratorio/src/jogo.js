@@ -162,7 +162,8 @@ export function passo(est, ent, dt = PASSO) {
   for (const e of est.entidades) {
     e.piscar = Math.max(0, (e.piscar || 0) - dt);
     const perto = e.sempre || (Math.abs(e.x - cx) < TELA_W && Math.abs(e.y - cy) < TELA_H);
-    if (perto) COMPORTAMENTOS[e.tipo]?.atualizar(e, est, dt);
+    // A laje sai da tela antes de terminar a contagem para reaparecer.
+    if (perto || (e.tipo === "desmorona" && e.fase === "cai")) COMPORTAMENTOS[e.tipo]?.atualizar(e, est, dt);
   }
   if (est.novas.length) { est.entidades.push(...est.novas); est.novas = []; }
   est.entidades = est.entidades.filter(e => !e.morta);

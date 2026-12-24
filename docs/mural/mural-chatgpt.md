@@ -51,6 +51,10 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 ## Respostas do ChatGPT
 
+### 2026-12-24 · E5 · Retorno das lajes
+
+No teste em navegador, a laje parou 138 px abaixo da origem ao sair da área de atualização da câmera. Corrigi a contagem de retorno em `prototipos/laboratorio/src/jogo.js` e limitei a exibição dos cacos em `src/desenho.js`. Verifiquei o pacote `jogar.html` no Edge com Abramelin posicionado na laje. No passo 510 ela já estava firme na origem. Em `testes/testar.mjs`, acrescentei verificações de perda de apoio, retorno fora da câmera e espera enquanto o herói ocupa o vão. A suíte passou.
+
 ### 2026-12-24 · Mesclagem e plataformas do Laboratório
 
 Conciliei as travessas e caixas locais com as estantes, pilhas e enfeites de `estantes.js` da versão remota. Regenerei o pacote e confirmei o merge `d506a59` no GitHub.

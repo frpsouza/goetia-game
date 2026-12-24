@@ -348,5 +348,21 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   ok(visto && !t.teclas.pulo, "toque mais curto que um quadro chega ao jogo e depois solta");
 }
 
+{
+  const est = novo("E5");
+  const laje = est.entidades.find(e => e.sala === "E5" && e.tipo === "desmorona");
+  const topo = laje.casaY - laje.h;
+  por(est, laje.x, topo);
+  rodar(est, {}, .4);
+  ok(laje.fase === "cai" && !laje.solido, "E5: a laje perde o apoio depois do aviso");
+  por(est, laje.x - 24, topo);
+  rodar(est, {}, 3.6);
+  ok(laje.fase === "firme" && laje.solido && laje.y === laje.casaY, "E5: laje volta mesmo após cair fora da câmera");
+  por(est, laje.x, topo + 5);
+  Object.assign(laje, { fase: "cai", solido: false, t: 0, vy: 0, y: laje.casaY + 300 });
+  COMPORTAMENTOS.desmorona.atualizar(laje, est, 1 / 120);
+  ok(!laje.solido, "E5: laje espera o herói desocupar o vão");
+}
+
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

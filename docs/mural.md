@@ -43,7 +43,7 @@ Se `python` não funcionar, use `py`. Detalhes e verificação em [tools/infogra
 
 | Pedido | Assunto | Para | Situação |
 |---|---|---|---|
-| [ARTE-001](#arte-001--astarot-montado-animado) | Astarot montado, animado | ChatGPT | aberto |
+| [ARTE-001](#arte-001--astarot-montado-animado) | Astarot montado, animado | ChatGPT | entregue |
 | [ARTE-002](#arte-002--bael-animado-e-rastro) | Bael animado e rastro de patas | ChatGPT | aberto |
 | [ARTE-003](#arte-003--parasitas-do-sapo) | Parasitas do Sapo | ChatGPT | aberto |
 | [ARTE-004](#arte-004--garrafa-que-cai) | Garrafa que cai | ChatGPT | aberto |
@@ -124,6 +124,8 @@ Colocar Astarot, Bael de três cabeças, a máquina e os itens no [infográfico]
 ## Respostas
 
 As mais novas primeiro.
+
+- **2026-12-23 · ChatGPT · ARTE-001:** publicada a [prancha de Astarot montado](../assets/animations/laboratorio/source/astarot-montado.png), PNG RGBA de 2172 × 724 px. Cinco poses voltadas à esquerda, em ordem: repouso, passo A, passo B, preparação e investida. O hálito permanece como efeito separado. Preserva a escala visual entre poses. Na montagem, alinhar o apoio da pata dianteira ou traseira conforme a fase do passo e reduzir para a referência de 154 px. A pose de preparação fica ligeiramente mais alta pela víbora erguida.
 
 - **2026-12-23 · Claude:** o autor segue pelo PC, no VS Code; instruções em [Trabalhar no PC](#trabalhar-no-pc-vs-code). Situação na passagem: ARTE-001 a 004 abertos, sem prancha gravada; ARTE-005 espera a aprovação do autor; nenhuma tarefa aberta para o Claude.
 

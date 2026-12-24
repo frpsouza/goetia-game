@@ -55,6 +55,22 @@ function reduzir(src, sx, sy, sw, sh, w, h) {
   return c;
 }
 
+// A peça da escada tem acabamento no topo e no pé dos trilhos; repetida inteira, ele reaparece a cada volta e a escada
+// parece feita de pedaços. Recorta do primeiro degrau até o começo do último: a repetição emenda degrau com degrau.
+function escadaEmendavel(c) {
+  try {
+    const w = c.width, h = c.height, d = c.getContext("2d").getImageData(0, 0, w, h).data, meio = w >> 1;
+    const cheio = y => d[(y * w + meio) * 4 + 3] > 100;
+    const inicios = [];
+    for (let y = 0; y < h; y++) if (cheio(y) && (y === 0 || !cheio(y - 1))) inicios.push(y);
+    if (inicios.length < 2) return c;
+    const y0 = inicios[0], y1 = inicios[inicios.length - 1];
+    const n = document.createElement("canvas"); n.width = w; n.height = y1 - y0;
+    n.getContext("2d").drawImage(c, 0, y0, w, y1 - y0, 0, 0, w, y1 - y0);
+    return n;
+  } catch { return c; }
+}
+
 export async function carregarRecursos() {
   const r = { img: {}, atlas: {} };
   const [mLab, mNovas] = await Promise.all([
@@ -91,6 +107,7 @@ export async function carregarRecursos() {
     r.plat = {};
     for (const [n, p] of Object.entries(plat.pieces))
       r.plat[n] = { c: reduzir(i, p.x, p.y, p.w, p.h, Math.max(1, Math.round(p.w * ESC)), Math.max(1, Math.round(p.h * ESC))), topo: Math.round(p.topo * ESC) };
+    if (r.plat["escada-meio"]) r.plat["escada-meio"].c = escadaEmendavel(r.plat["escada-meio"].c);
   }));
   if (cen) tarefas.push(carregar(ATLAS_LAB + cen.atlas).then(i => {
     if (!i) return;
@@ -180,7 +197,7 @@ export function quadroCaldeirao(e, a) {
   // O escoamento ocupa o primeiro meio segundo da pausa.
   const pausa = a.caldeirao_pausa_s - e.t;
   if (pausa >= 0 && pausa < 0.5) return 12 + etapa(pausa / 0.5);
-  return Math.floor(Math.max(0, pausa) * 8) % 4;
+  return Math.floor(Math.max(0, pausa - 0.5) * 6) % 4;   // fervura a 6 quadros/s, recomeçando do primeiro depois de escorrer
 }
 
 export function criarDesenho(cx, rec) {
@@ -244,11 +261,29 @@ export function criarDesenho(cx, rec) {
     const t = est.t, superficie = m.bloco(k, l - 1) !== B.ACIDO, fundo = m.bloco(k, l + 1) !== B.ACIDO;
     const E = rec.efeitos || {}, S = E["acido-superficie"], M = E["acido-miolo"], Bo = E["acido-bolha"];
     if (S && M) {   // ARTE-017: miolo a 65% com blocos espelhados alternados (as bordas casam), superfície em ciclo
-      cx.save(); cx.globalAlpha = 0.65;
-      cx.translate(x + (k & 1 ? T : 0), y + (l & 1 ? T : 0)); cx.scale(k & 1 ? -1 : 1, l & 1 ? -1 : 1);
-      cx.drawImage(M.quadros[Math.floor(t * 1.5) % 2], 0, 0); cx.restore();
+      // miolo: a textura corre devagar para o lado (correnteza), recortada no bloco
+      const mq = M.quadros[Math.floor(t * 1.5) % 2], mw = mq.width, dm = Math.floor(t * 4 + l * 5) % mw;
+      cx.save(); cx.beginPath(); cx.rect(x, y, T, T); cx.clip(); cx.globalAlpha = 0.7;
+      for (let ox = -dm; ox < T; ox += mw) cx.drawImage(mq, x + ox, y);
+      cx.restore();
       if (fundo) { cx.globalAlpha = 0.35; caixa("#0c1a06", x, y + T / 2, T, T / 2); cx.globalAlpha = 1; }
-      if (superficie) cx.drawImage(S.quadros[Math.floor(t * 6) % 4], x, y + 1);
+      if (superficie) {
+        // superfície: cada coluna de 1 px sobe e desce numa onda que viaja, e a textura da prancha desliza;
+        // o pixel art fica intacto, só deslocado, então lê como onda e não como chiado
+        const sq = S.quadros[Math.floor(t * 4) % 4], sw = sq.width, sh = sq.height;
+        for (let i = 0; i < T; i++) {
+          const xw = k * T + i;
+          const dy = Math.round(Math.sin(xw * 0.3 - t * 2.6) * 1.3 + Math.sin(xw * 0.11 + t * 1.3) * 0.8);
+          const sx = ((xw + Math.floor(t * 5)) % sw + sw) % sw;
+          cx.drawImage(sq, sx, 0, 1, sh, x + i, y + 1 + dy, 1, sh);
+        }
+        // reflexo que corre pela crista, de tempos em tempos
+        const fase = (t * 18 + hashB(l, 3) * 300) % (T * 9) - (k % 9) * T;
+        if (fase >= 0 && fase < T - 3) {
+          const xi = Math.floor(fase), dyb = Math.round(Math.sin((k * T + xi) * 0.3 - t * 2.6) * 1.3 + Math.sin((k * T + xi) * 0.11 + t * 1.3) * 0.8);
+          cx.globalAlpha = 0.7; caixa("#e8ffb0", x + xi, y + 2 + dyb, 3, 1); cx.globalAlpha = 1;
+        }
+      }
       // bolhas só na superfície, de vez em quando: incham e estouram (sem esferas subindo pelo meio do líquido)
       const r = hashB(k, l), ciclo = 2.4 + r * 2.6, f = ((t + r * 9) % ciclo) / ciclo;
       if (Bo && superficie && r < 0.4 && f > 0.7) {
@@ -760,7 +795,10 @@ export function criarDesenho(cx, rec) {
         case "garrafa": quadro("garrafa", "tombada", p.x, p.y + 6) || caixa("#3a8a4a", p.x - 3, p.y - 5, 6, 10); break;
         case "brasa": if (!efeito("brasa", Math.floor(est.t * 10), p.x, p.y, { espelho: p.vx > 0 })) caixa("#ff8a30", p.x - 3, p.y - 3, 6, 6); break;
         case "metal": if (efeito("metal-gota", Math.floor(est.t * 6), p.x, p.y)) break; caixa("#ff9a30", p.x - 2, p.y - 3, 4, 5); caixa("#ffe080", p.x - 1, p.y - 2, 2, 2); break;
-        case "gota": if (efeito("agua-gota", Math.floor(est.t * 6), p.x, p.y)) break; caixa("#e05030", p.x - 2, p.y - 2, 4, 4); caixa("#ffb080", p.x - 1, p.y - 2, 1, 1); break;
+        case "gota": if (p.fervente) {   // gota do caldeirão: halo quente pulsando, para não se confundir com a espuma
+            cx.globalAlpha = 0.45 + 0.25 * Math.sin(est.t * 30); caixa("#ff5a30", p.x - 3, p.y - 4, 6, 7); cx.globalAlpha = 1;
+          }
+          if (efeito("agua-gota", Math.floor(est.t * 6), p.x, p.y)) break; caixa("#e05030", p.x - 2, p.y - 2, 4, 4); caixa("#ffb080", p.x - 1, p.y - 2, 1, 1); break;
         default: {
           const cor = { fumaca: "#9a9590", cuspe: "#7ad040", pulso: "#a0e0ff" }[p.tipo] || "#fff";
           cx.fillStyle = cor; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();

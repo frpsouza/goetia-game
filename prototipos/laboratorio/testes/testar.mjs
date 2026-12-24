@@ -270,7 +270,7 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   const est = novo("C3");
   const e = est.entidades.find(e => e.tipo === "caldeirao" && e.sala === "C3");
   const ciclo = [];
-  for (let i = 0; i < 210; i++) {
+  for (let i = 0; i < 300; i++) {   // a primeira pausa varia por caldeirão (até +1,2 s)
     const q = quadroCaldeirao(e, est.aj.maquinas);
     if (ciclo.at(-1) !== q) ciclo.push(q);
     COMPORTAMENTOS.caldeirao.atualizar(e, est, 1 / 60);

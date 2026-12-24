@@ -91,6 +91,9 @@ export function criarMundo(dadosPlanta, dadosTelas) {
       if (l === 0) b = B.PEDRA;
       grade[pos(c0 + c, l0 + l)] = b;
     }
+    // porta (D, 3 blocos de altura) fica sempre numa parede: do teto até o topo da porta, pedra (pedido do autor)
+    for (let l = 0; l < LINHAS; l++) for (let c = 0; c < COLS; c++) if (mapa[l]?.[c] === "D")
+      for (let lp = 1; lp <= l - 3; lp++) if (!escadaB(grade[pos(c0 + c, l0 + lp)])) grade[pos(c0 + c, l0 + lp)] = B.PEDRA;
     // bordas: parede inteira, ou vão nas linhas VAO quando a planta liga as telas (G1 tem a saída à direita)
     for (const [lado, c] of [["L", 0], ["R", COLS - 1]]) {
       const v = vizinha(id, lado);

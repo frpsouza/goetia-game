@@ -124,7 +124,7 @@ export function criarEntidades(est) {
       case "%": lista.push({ ...base, tipo: "desmorona", y: topo + T, w: T, h: T, solido: true, fase: "firme", casaY: topo + T }); break;
       case "A": lista.push({ ...base, tipo: "alambique", w: 22, h: 30, fase: "repouso", t: 1 + (L.col % 3) * 0.6 }); break;
       case "F": lista.push({ ...base, tipo: "atanor", w: 26, h: 38, fase: "repouso", t: 1.2, olhar: lado }); break;
-      case "K": lista.push({ ...base, tipo: "caldeirao", w: 26, h: 24, fase: "repouso", t: 1.5 }); break;
+      case "K": lista.push({ ...base, tipo: "caldeirao", w: 26, h: 24, fase: "repouso", t: 1.5 + (base.x * 0.37 % 1.2) }); break;   // fases desencontradas entre caldeirões
       case "B": lista.push({ ...base, tipo: "fole", w: 40, h: 20, fase: "repouso", t: 1.0, olhar: lado }); break;
       case "T": lista.push({ ...base, tipo: "tanque", w: 26, h: 34, fase: "repouso", t: 1.5, vida: est.aj.tanque.vida, filhos: 0 }); break;
       case "P": { const teto = tetoAcima(m, L.col, L.lin); lista.push({ ...base, tipo: "prensa", w: 28, h: 16, teto, chao, y: teto + 16, fase: "alto", t: 1 + (L.col % 4) * 0.4 }); break; }
@@ -516,7 +516,7 @@ export const COMPORTAMENTOS = {
       if (e.fase === "repouso" && e.t <= 0) Object.assign(e, { fase: "aviso", t: a.aviso_s });
       else if (e.fase === "aviso" && e.t <= 0) {
         for (const [vx, vy] of [[-70, -230], [10, -260], [80, -220]])
-          tiro(est, { tipo: "gota", x: e.x, y: e.y - e.h, vx, vy, gravidade: G_OBJ, r: 3, dano: 1, respingo: true });
+          tiro(est, { tipo: "gota", x: e.x, y: e.y - e.h - 6, vx, vy, gravidade: G_OBJ, r: 3, dano: 1, respingo: true, fervente: true });   // da boca (30 px), onde a bolha estoura
         som(est, "fogo");
         Object.assign(e, { fase: "efeito", t: 0.4 });
       } else if (e.fase === "efeito" && e.t <= 0) Object.assign(e, { fase: "repouso", t: a.caldeirao_pausa_s });

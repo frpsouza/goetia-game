@@ -116,8 +116,8 @@ export function criarDesenho(cx, rec) {
       const v = vizinha(est.planta, est.sala, lado); if (!ligada(est.planta, est.sala, v)) continue;
       const x = (VX[chave(est.sala, v)] ?? 50) / 100 * W, fechada = motivoFechada(est.planta, est, est.sala, v);
       cx.fillStyle = fechada ? "#8a5a5a" : "#7fb0ff"; cx.font = "bold 11px ui-monospace,monospace"; cx.textAlign = "center";
-      cx.fillText((lado === "U" ? "▲ " : "▼ ") + (fechada ? "fechada" : v), x, lado === "U" ? 14 : H - 4);
-      if (!fechada) { cx.globalAlpha = 0.25; caixa("#7fb0ff", x - 14, lado === "U" ? 0 : H - 30, 28, 30); cx.globalAlpha = 1; }
+      cx.fillText((lado === "U" ? "▲ " : "▼ ") + (fechada ? "fechada" : v), x, lado === "U" ? 38 : H - 4);
+      if (!fechada) { cx.globalAlpha = 0.25; caixa("#7fb0ff", x - 14, lado === "U" ? 24 : H - 30, 28, 30); cx.globalAlpha = 1; }
     }
   }
 

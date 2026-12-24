@@ -18,6 +18,8 @@ async function iniciar() {
   try { const m = await import("./som.js"); som = m.criarSom(); } catch { /* ainda não entregue */ }
 
   let est = criarJogo(planta, ajustes);
+  const salaPedida = new URLSearchParams(location.search).get("sala");
+  if (salaPedida && planta.route.includes(salaPedida)) prepararAte(est, salaPedida);
   ui("fontes").textContent = `Ajustes: ${ajustes ? "dados/ajustes.json" : "provisórios"} · Textos: ${textosExt ? "dados/textos.json" : "provisórios"}`;
   const cv = ui("tela"), cx = cv.getContext("2d"), desenhar = criarDesenho(cx, rec);
 
@@ -26,6 +28,7 @@ async function iniciar() {
     const o = document.createElement("option"); o.value = id;
     o.textContent = `${id} · ${planta.rooms.find(r => r.id === id).title}`; ui("sala").append(o);
   }
+  if (salaPedida) ui("sala").value = salaPedida;
   ui("sala").addEventListener("change", () => { est = criarJogo(planta, ajustes); prepararAte(est, ui("sala").value); ui("sala").blur(); });
 
   const teclas = {};

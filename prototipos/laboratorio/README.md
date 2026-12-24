@@ -2,7 +2,7 @@
 
 Fase do Laboratório jogável no navegador, em JavaScript puro, sem bibliotecas nem compilação. Pedido do autor: percurso das 30 telas, portas e máquina funcionando, garrafas, djinns e venenos simples, ataque e vida, chefes como alvos simples. **Não fixa o motor do jogo final** ([proposta de motor](../../docs/propostas/motor-e-resolucao.md)).
 
-[Jogar](https://frpsouza.github.io/goetia-game/prototipos/laboratorio/) · localmente: `python -m http.server` na raiz do repositório e abrir `http://127.0.0.1:8000/prototipos/laboratorio/`.
+[Jogar](https://frpsouza.github.io/goetia-game/prototipos/laboratorio/) (para abrir numa tela: `?sala=G5`) · localmente: `python -m http.server` na raiz do repositório e abrir `http://127.0.0.1:8000/prototipos/laboratorio/`.
 
 ## Arquivos
 

@@ -986,7 +986,11 @@ function atingirSapo(e, est, dano, tipoTiro, ponto) {
   else if (fracos.includes("garganta") && em(retGarganta(e))) mult = e.fase === "incha" ? 1 : 2;
   else if (fracos.includes("corpo") && em(retCorpo(e))) mult = 1;
   else if (!em(retCorpo(e))) return false;                   // passou por cima da língua recolhida: segue
-  if (!mult) { som(est, "aterrissa"); emitir(est, "ricochete", ponto?.x ?? e.x, ponto?.y ?? e.y - 30); return true; }   // couro duro
+  if (!mult) {   // couro duro: a bola ricocheteia
+    som(est, "aterrissa"); emitir(est, "ricochete", ponto?.x ?? e.x, ponto?.y ?? e.y - 30);
+    if (ponto) { est.faiscas.push({ x: ponto.x, y: ponto.y, t: 0, tipo: "bola-ricochete", espelho: ponto.x > e.x }); est.ricochete = true; }
+    return true;
+  }
   emitir(est, "acerto-fraco", ponto?.x ?? e.x, ponto?.y ?? e.y - 30);
   if (perderVida(est, e, dano * mult)) { emitir(est, "furia", e.x, e.y - 40); vencerChefe(est, e, "materia-negra"); return true; }
   if (e.fase === "incha" && ++e.acertosGarganta >= a.engasgo_acertos) mudarSapo(e, est, "engasgado");

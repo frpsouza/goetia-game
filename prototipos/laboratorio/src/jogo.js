@@ -204,6 +204,7 @@ function atacar(est, ent) {
   const y = h.y + (h.agachado ? h.h * 0.5 : h.h * 0.35);
   est.tiros.push({ tipo: "bola", doHeroi: true, x: h.x + h.w / 2 + h.olhar * 8, y, vx: h.olhar * a.velocidade_tiro, vy: 0,
                    r: 4, dano, percorrido: 0, vida: 2, t: 0 });
+  est.faiscas.push({ x: h.x + h.w / 2 + h.olhar * 8, y, t: 0, tipo: "bola-saida", espelho: h.olhar < 0 });
   som(est, "tiro");
 }
 
@@ -384,14 +385,16 @@ function atualizarTiros(est, dt) {
       if (p.tipo === "bola" && (p.rastro = (p.rastro || 0) + dt) > 1 / 60) { p.rastro = 0; emitir(est, "bola-rastro", p.x - Math.sign(p.vx) * 3, p.y); }
       const chao = p.quebra && p.vy > 0 ? superficie(est.mundo, p.x, p.y - p.vy * dt - 1, est) : null;
       if ((!p.quebra && p.percorrido > est.aj.heroi.alcance_tiro) || bateu || (chao !== null && p.y + p.r >= chao)) {
-        p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0 }); if (p.tipo === "bola") emitir(est, "bola-impacto", p.x, p.y);
+        p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0, tipo: p.tipo === "bola" ? "bola-impacto" : null }); if (p.tipo === "bola") emitir(est, "bola-impacto", p.x, p.y);
         if (p.quebra) quebrarLancada(est, p, chao ?? p.y);
         continue;
       }
+      est.ricochete = false;   // o Sapo marca quando a bola bate no couro duro
       for (const e of est.entidades) {
         if (!COMPORTAMENTOS[e.tipo]?.atingido) continue;
         if (toca(caixa, retAlvo(e, est)) && atingir(est, e, p.dano, p.tipo, { x: p.x, y: p.y })) {
-          p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0 }); if (p.tipo === "bola") emitir(est, "bola-impacto", p.x, p.y);
+          p.morto = true;
+          if (!est.ricochete) { est.faiscas.push({ x: p.x, y: p.y, t: 0, tipo: p.tipo === "bola" ? "bola-impacto" : null }); if (p.tipo === "bola") emitir(est, "bola-impacto", p.x, p.y); }
           if (p.quebra) quebrarLancada(est, p, e.y);
           break;
         }

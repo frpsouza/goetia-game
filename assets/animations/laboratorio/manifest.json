@@ -2557,6 +2557,57 @@
       "note": "ARTE-014. Medidas na referência de 64 px (o jogo reduz à metade): prateleira de 32 px de altura com o meio de 64 de largura; viga de 16 de altura; tampos de 96 de largura; engrenagem de 48; braço da balança de 192 e pratos de 64; piso que desmorona e caixote pequeno de 32; caixote grande de 64; tubo de 32 de altura; escada de 32 de largura; bordas de 32 de largura. 'topo' é a linha onde se pisa, contada do alto da peça; na prateleira vem da tábua (y ≈ 244 na prancha), com livros e frascos acima.",
       "atlas": "atlas/plataformas.png",
       "sourceSheet": "source/plataformas.png"
+    },
+    {
+      "id": "bola-energia",
+      "name": "Bola de energia do herói",
+      "referenceHeroPx": 64,
+      "kind": "effects",
+      "effects": {
+        "bola-voo": {
+          "frames": 4,
+          "frameWidth": 29,
+          "frameHeight": 29,
+          "origin": {
+            "x": 14,
+            "y": 14
+          },
+          "y": 0
+        },
+        "bola-saida": {
+          "frames": 2,
+          "frameWidth": 37,
+          "frameHeight": 28,
+          "origin": {
+            "x": 18,
+            "y": 14
+          },
+          "y": 29
+        },
+        "bola-impacto": {
+          "frames": 3,
+          "frameWidth": 36,
+          "frameHeight": 35,
+          "origin": {
+            "x": 18,
+            "y": 17
+          },
+          "y": 57
+        },
+        "bola-ricochete": {
+          "frames": 2,
+          "frameWidth": 18,
+          "frameHeight": 24,
+          "origin": {
+            "x": 9,
+            "y": 12
+          },
+          "y": 92
+        }
+      },
+      "note": "ARTE-015. Voo em quatro quadros, virado para a direita, alinhado pelo centro do núcleo com escala comum (o maior quadro com 24 px de largura na referência); saída da mão com 24 de altura, impacto com 32 de largura, ricochete com 20 de altura; todos com apoio no centro. O jogo reduz à metade e faz o rastro com partículas.",
+      "atlas": "atlas/bola-energia.png",
+      "sourceSheet": "source/bola-energia.png"
     }
   ]
 }

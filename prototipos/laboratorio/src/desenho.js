@@ -76,7 +76,7 @@ export async function carregarRecursos() {
   }
   const cen = info[ATLAS_LAB].cenario, fundo = info[ATLAS_LAB]["fundo-laboratorio"];
   r.efeitos = {};
-  for (const ef of [info[ATLAS_LAB].efeitos, info[ATLAS_LAB]["efeitos-maquinas"]]) if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
+  for (const ef of [info[ATLAS_LAB].efeitos, info[ATLAS_LAB]["efeitos-maquinas"], info[ATLAS_LAB]["bola-energia"]]) if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
     if (!i) return;
     for (const [n, d] of Object.entries(ef.effects)) {
       const w = Math.round(d.frameWidth * ESC), h = Math.round(d.frameHeight * ESC);
@@ -619,7 +619,8 @@ export function criarDesenho(cx, rec) {
   function tiros(est) {
     for (const p of est.tiros) {
       switch (p.tipo) {
-        case "bola": {   // bola de energia: núcleo claro, halo violeta e rastro
+        case "bola": {   // bola de energia (ARTE-015); sem a arte, núcleo claro e halo desenhados aqui
+          if (efeito("bola-voo", Math.floor(est.t * 14), p.x, p.y, { espelho: p.vx < 0 })) break;
           const fl = Math.sin(est.t * 40) * 0.8;
           cx.globalAlpha = 0.35; caixa("#b080ff", p.x - 6 - fl, p.y - 6 - fl, 12 + 2 * fl, 12 + 2 * fl);
           cx.globalAlpha = 0.5; for (let i = 1; i <= 3; i++) caixa("#c8a0ff", p.x - Math.sign(p.vx) * i * 4 - 1, p.y - 1 + Math.sin(est.t * 30 + i) * 1.5, 2, 2);
@@ -719,7 +720,11 @@ export function criarDesenho(cx, rec) {
     heroi(est);
     tiros(est);
     particulas(est);
-    for (const f of est.faiscas) efeito("acerto", Math.floor(f.t / 0.08), f.x, f.y) || caixa("#fff", f.x - 2, f.y - 2, 4, 4);
+    for (const f of est.faiscas) {   // faíscas, saída da mão, impacto e ricochete da bola: um quadro a cada 0,08 s, sem repetir
+      const n = rec.efeitos?.[f.tipo]?.quadros.length;
+      if (f.tipo && n && efeito(f.tipo, Math.min(n - 1, Math.floor(f.t / 0.08)), f.x, f.y, { espelho: !!f.espelho })) continue;
+      efeito("acerto", Math.floor(f.t / 0.08), f.x, f.y) || caixa("#fff", f.x - 2, f.y - 2, 4, 4);
+    }
     cx.restore();
     hud(est);
   };

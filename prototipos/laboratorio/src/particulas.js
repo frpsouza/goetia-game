@@ -8,8 +8,8 @@ export const MAX_PARTICULAS = 600;
 // gravidade (px/s²), atrito (fração perdida por segundo), tamanho inicial→final, cores (da mais nova à mais velha),
 // brilho (soma de luz) e espalhamento da origem (px).
 export const PRESETS = {
-  "bola-rastro":   { n: 1, vida: [0.12, 0.22], vel: [4, 14], ang: [0, 360], g: 0, atrito: 2, tam: [2, 1], cores: ["#ffffff", "#c8a8ff", "#7a4ad8"], brilho: true, esp: 2 },
-  "bola-impacto":  { n: 10, vida: [0.15, 0.32], vel: [40, 110], ang: [0, 360], g: 120, atrito: 3, tam: [2, 1], cores: ["#ffffff", "#d8c0ff", "#8a5ae8"], brilho: true, esp: 1 },
+  "bola-rastro":   { n: 1, vida: [0.12, 0.22], vel: [4, 14], ang: [0, 360], g: 0, atrito: 2, tam: [2, 1], cores: ["#ffffff", "#9ad0ff", "#2a6da0"], brilho: true, esp: 2 },
+  "bola-impacto":  { n: 10, vida: [0.15, 0.32], vel: [40, 110], ang: [0, 360], g: 120, atrito: 3, tam: [2, 1], cores: ["#ffffff", "#9ad0ff", "#2a6da0"], brilho: true, esp: 1 },
   "ricochete":     { n: 6, vida: [0.10, 0.22], vel: [60, 130], ang: [0, 360], g: 300, atrito: 1, tam: [1, 1], cores: ["#ffffff", "#ffe08a", "#a08050"], brilho: true, esp: 0 },
   "acerto-fraco":  { n: 14, vida: [0.2, 0.45], vel: [50, 140], ang: [-90, 140], g: 260, atrito: 1.5, tam: [2, 1], cores: ["#fff0a0", "#e0a040", "#a04020"], brilho: true, esp: 3 },
   "baba":          { n: 1, vida: [0.4, 0.7], vel: [5, 20], ang: [90, 40], g: 220, atrito: 0.5, tam: [2, 1], cores: ["#c8e070", "#8aa040", "#4a6020"], brilho: false, esp: 4 },

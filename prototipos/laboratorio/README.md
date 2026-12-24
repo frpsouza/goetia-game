@@ -30,7 +30,7 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 - O motor pode ser uma página HTML com JavaScript, como este protótipo.
 - Sem cooperação por enquanto: um jogador.
 - O Sapo é um miniboss com máquina de estados: padrões de ataque e momentos em que fica vulnerável.
-- Efeitos como os da bola de energia podem usar um sistema de partículas; a arte da bola foi pedida ao ChatGPT (ARTE-015).
+- Efeitos como os da bola de energia podem usar um sistema de partículas; a arte da bola veio do ChatGPT (ARTE-015) e já está no jogo.
 
 ## Arquivos
 

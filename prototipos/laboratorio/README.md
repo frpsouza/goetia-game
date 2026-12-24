@@ -28,6 +28,17 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 
 Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 ligadas. Para escolher outras opções, escreva os números: `?debug=24` liga só a 2 e a 4.
 
+**Máquinas grandes e criaturas novas** (`?sala=` leva direto):
+
+- **C3, roda de livros:** as prateleiras levam o herói por cima do poço.
+- **C2, pelicano:** a Ação na fornalha atiça o fogo; o líquido sobe e leva a rolha.
+- **G4, cabeça de vapor:** quatro pilões batem em sequência; dá para subir neles. A Ação na caldeira fecha o vapor por 6 s.
+- **B3, parafuso d'água:** escada rolante até a plataforma do alto.
+- **E4, forno dos quatro ventos:** calor fere, frio deixa lento, vapor levanta, vento empurra. A cara incha antes de soprar.
+- **C4, retorta-mãe:** o homúnculo cresce em 22 s; quebrar cedo solta um pequeno.
+- **E3, golem:** só a letra na testa o desliga (8 s); na terceira vez, para sempre. Com o herói no alto, arremessa barro.
+- **Homúnculo solto** (no lugar do diabo da garrafa): agarra a perna; mexer-se e saltar o solta.
+
 **Outros heróis (ARTE-018):** `?heroi=` troca o herói desenhado: `abramelin`, `maria`, `al-razi`, `dee`, `paracelso`, `agripa`, `flamel` ou `llull` (o padrão é `anselmo`, escolha do autor). Só a aparência muda. Os parâmetros se combinam: `jogar.html?heroi=maria&sala=A5&debug`.
 
 ## Decisões do autor (24/12/2026)
@@ -37,7 +48,7 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 - Herói de 32 px; cada tela da planta tem duas telas de largura (640 × 240).
 - Salto de arco fixo: altura e direção decididas na decolagem, sem controle no ar.
 - Mais variedade de plataformas e mais inimigos por tela, com estratégias diferentes.
-- Máquinas animadas que atacam (gás, fogo, esmagamento...); o sensor de aproximação derruba as garrafas e solta os diabos.
+- Máquinas animadas que atacam (gás, fogo, esmagamento...); o sensor de aproximação derruba as garrafas e solta os homúnculos.
 - Só efeitos sonoros curtos (tiro, salto, ataques); sem música por enquanto.
 - A mão aciona comandos de máquinas, abre portas etc., no **mesmo botão** do ataque.
 - O projétil é uma bola de energia, não um selo.
@@ -56,10 +67,12 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 | `dados/telas.json` | Os 30 mapas, 40 × 15 blocos de 16 px; legenda em `src/mundo.js` | Claude |
 | `src/mundo.js` | Junta a planta e os mapas num mundo contínuo; paredes, vãos, escadas entre andares, portões | Claude |
 | `src/jogo.js` | Estado, herói, física, ação de mão, câmera, progresso, morte e retorno | Claude |
-| `src/entidades.js` | Garrafas, diabos, djinns, máquinas, portas, alavancas, plataformas móveis, inimigos, chefes (o Sapo é uma máquina de estados) | Claude |
+| `src/entidades.js` | Garrafas, djinns, máquinas, portas, alavancas, plataformas móveis, inimigos, chefes (o Sapo é uma máquina de estados) | Claude |
 | `src/depurar.js` | Modo debug: opções, seta do caminho, saídas da sala e cliques do painel (sem DOM) | Claude |
 | `src/particulas.js` | Sistema de partículas: emissores em tabela (rastro e impacto da bola, ricochete, poeira, baba, parasitas, fúria), sorteio com semente | Claude |
 | `src/desenho.js` | Desenho com as artes existentes (atlas reduzidos à metade); blocos e retângulos onde falta arte | Claude |
+| `src/grandes.js` | Máquinas grandes (roda de livros, pelicano, cabeça de vapor e pilões, parafuso d'água, forno dos quatro ventos), retorta-mãe, homúnculo solto e golem | Claude |
+| `src/pintura.js` | Desenho provisório dessas peças e da decoração de manuscritos, até chegarem as ARTE-022 a 029 | Claude |
 | `src/estantes.js` | Estantes, pilhas de livros e enfeites de prateleira montados livro por livro, com sorteio fixo por posição; só desenho | Claude |
 | `src/frascos.js` | Potes de veneno com rolha grande e rótulo de caveira, em 22 × 25 px | Claude |
 | `src/caixotes.js` | Caixotes: junta os blocos vizinhos em pilhas de peças de tamanhos variados, com tábuas pregadas tortas; só desenho | Claude |
@@ -99,7 +112,7 @@ node prototipos/laboratorio/testes/alcance.mjs
 - as telas da rota começam com o herói no chão;
 - a válvula da torre, girada com a mão, liga o albedo e abre C4;
 - longe de tudo, a ação dispara a bola;
-- a garrafa que cai é apanhada, lançada e solta o diabo onde quebra;
+- a garrafa que cai é apanhada, lançada e solta o homúnculo onde quebra;
 - o elixir é bebido;
 - a porta tem fechadura quando a tela guarda uma chave: o herói busca a chave, um pouco fora do caminho, e a mão abre a porta (A5, C4 e G2); a alavanca desliga as máquinas;
 - a arena fecha atrás do herói sem prendê-lo;

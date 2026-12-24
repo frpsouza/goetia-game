@@ -29,7 +29,7 @@ export function ferir(est, dano, deX) {
   const lado = deX === undefined ? -h.olhar : Math.sign(h.x + h.w / 2 - deX) || 1;
   if (!h.escada) { h.vx = lado * 70; h.vy = -130; h.chao = false; h.sobre = null; }
   if (h.carrega) {   // a garrafa escapa da mão e quebra aos pés
-    if (h.carrega.conteudo === "diabo") soltarDiabo(est, h.x + h.w / 2, h.y + h.h, 0.6);
+    if (h.carrega.conteudo === "homunculo") soltarHomunculo(est, h.x + h.w / 2, h.y + h.h, 0.6);
     h.carrega = null; som(est, "garrafa-quebra");
   }
   som(est, "dano");
@@ -57,7 +57,7 @@ export function derramarVeneno(est, sub, x, y) {
   est.perigos.push({ t: 0, tipo: "veneno", sub, x, y: noChao ? chao : y + 12, w: 56, h: 30, dur: est.aj.veneno.lancado_s, dissipa: true, poca: noChao });
   emitir(est, sub === "volatil" ? "veneno-roxo" : "veneno-verde", x, y - 4);
 }
-const VENENO_FERE = new Set(["diabo", "corvo", "larva", "djinn", "tigela", "homunculo"]);   // chefes e máquinas não sentem
+const VENENO_FERE = new Set(["homunculo-solto", "corvo", "larva", "djinn", "tigela", "homunculo"]);   // chefes e máquinas não sentem
 // Fogo de enxofre: explode e fere quem está por perto, chefes inclusive. O alvo do acerto direto já levou o seu dano.
 export function explodir(est, x, y, poder, direto) {
   const a = est.aj.enxofre, caixa = { x: x - a.raio, y: y - a.raio, w: a.raio * 2, h: a.raio * 2 };
@@ -86,7 +86,7 @@ export function atingir(est, e, dano, tipoTiro, ponto) {
   return c.atingido(e, est, dano, tipoTiro, ponto) !== false;
 }
 
-function perderVida(est, e, dano) {
+export function perderVida(est, e, dano) {
   e.vida -= dano; e.piscar = 0.15; som(est, "acerto");
   if (e.vida <= 0) { e.vida = 0; return true; }
   return false;
@@ -95,6 +95,9 @@ function perderVida(est, e, dano) {
 const distX = (est, e) => Math.abs(est.heroi.x + est.heroi.w / 2 - e.x);
 const ladoDoHeroi = (est, e) => Math.sign(est.heroi.x + est.heroi.w / 2 - e.x) || 1;
 const tocaHeroi = (est, e, r = retEnt(e)) => !est.heroi.morto && toca(r, retHeroi(est.heroi));
+
+// Letras dos mapas criadas por outros módulos (grandes.js): letra → (est, base, L) => [entidades]
+export const CRIADORES = {};
 
 // ---------- criação: marcadores da planta + letras dos mapas ----------
 
@@ -163,7 +166,7 @@ export function criarEntidades(est) {
       const y = superficie(m, x, yM - 14, est) ?? o.y + 13 * T;
       const base = { id: k.id, nome: k.name, x, y, t: 0, piscar: 0, sala: id, area };
       switch (k.kind) {
-        case "diabo": lista.push(novaGarrafa(est, base, "diabo", chefeNaSala, k.id === "D01")); break;
+        case "diabo": lista.push(novaGarrafa(est, { ...base, nome: base.nome?.replace("diabo", "homúnculo") }, "homunculo", chefeNaSala, k.id === "D01")); break;
         case "fogo": case "vento": case "fumaca":
           lista.push({ ...base, tipo: "djinn", sub: k.kind, w: 9, h: 10, fase: "selado", vida: est.aj["djinn-" + k.kind].vida, casa: { x, y } }); break;
         case "tigela": lista.push({ ...base, tipo: "tigela", w: 11, h: 7, fase: "contida", vida: est.aj["espirito-tigela"].vida }); break;
@@ -219,11 +222,12 @@ export function criarEntidades(est) {
       case "q": lista.push({ ...base, tipo: "item", item: "quintessencia", nome: "quintessência", w: 10, h: 14, escondido: false }); break;
       case "c": lista.push({ ...base, tipo: "corvo", w: 14, h: 12, fase: "pousado", vida: 1, olhar: -lado, casa: { x: xc, y: chao } }); break;
       case "l": lista.push({ ...base, tipo: "larva", w: 12, h: 8, fase: "rasteja", vida: 1, olhar: -1, vx: 0, vy: 0 }); break;
-      case "g": lista.push(novaGarrafa(est, base, "diabo", false, false)); break;
+      case "g": lista.push(novaGarrafa(est, base, "homunculo", false, false)); break;
       case "e": lista.push(novaGarrafa(est, base, "elixir-solar", false, false)); break;
       case "u": lista.push(novaGarrafa(est, base, "marte", false, false)); break;
       case "x": lista.push({ ...base, tipo: "frasco-veneno", sub: "volatil", w: 16, h: 22, fase: "parado" }); break;
       case "[": case "]": case "^": case "_": (pares[L.sala] ||= []).push(L); break;
+      default: if (CRIADORES[L.ch]) lista.push(...CRIADORES[L.ch](est, base, L));
     }
   }
   // poços de ácido largos: cada um solta uma bolha de tempos em tempos (proposta do ChatGPT, aprovada pelo autor)
@@ -288,9 +292,10 @@ function criarChefe(est, chefe, base) {
   return { ...base, tipo: "astarot", chefe, w: 72, h: 68, vida, vidaMax: vida, fase: "andar", t: 2, ciclo: 0, olhar: 1, montado: true, atordoado: 0 };
 }
 
-function soltarDiabo(est, x, y, pausa) {
-  est.novas.push({ id: "diabo-" + Math.round(est.t * 1000) + "-" + Math.round(x), tipo: "diabo", x, y: y - 2, w: 10, h: 11, t: pausa, fase: "surgindo",
-                   vida: est.aj.diabo.vida, piscar: 0, olhar: -1, area: areaDe(est.sala) });
+// Homúnculo que escapa de um frasco (porte 1) ou da retorta-mãe (1 a 3). Comportamento em grandes.js.
+export function soltarHomunculo(est, x, y, pausa, porte = 1) {
+  est.novas.push({ id: "homunculo-" + Math.round(est.t * 1000) + "-" + Math.round(x), tipo: "homunculo-solto", nome: "homúnculo", x, y: y - 1, w: [9, 14, 20][porte - 1], h: [13, 20, 30][porte - 1],
+                   porte, t: pausa, fase: "surgindo", vida: est.aj["homunculo-solto"].vida * porte, piscar: 0, olhar: -1, vx: 0, vy: 0, sala: est.sala, area: areaDe(est.sala) });
   som(est, "djinn-surge");
 }
 
@@ -298,7 +303,7 @@ function soltarDiabo(est, x, y, pausa) {
 export function beber(est, item) { aplicarItem(est, item); texto(est, "item." + item); som(est, "item"); }
 
 // Ponto barrado: bloco sólido do mapa ou um sólido do estado (porta fechada, portão, bloco que desmorona).
-function barrado(est, x, y) {
+export function barrado(est, x, y) {
   if (solidoB(est.mundo.bloco(Math.floor(x / T), Math.floor(y / T)))) return true;
   return (est.solidos || []).some(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
 }
@@ -324,7 +329,7 @@ export const COMPORTAMENTOS = {
         if (!e.demonstracao && tocaHeroi(est, e)) {
           if (h.tMao > 0 && !h.carrega) {
             e.morta = true; est.resolvidos.add(e.id); h.carrega = { tipo: "garrafa", id: e.id, conteudo: e.conteudo }; som(est, "mao");
-            texto(est, e.conteudo === "diabo" ? "garrafa.apanhada" : "garrafa.elixir"); return;
+            texto(est, e.conteudo === "homunculo" ? "garrafa.apanhada" : "garrafa.elixir"); return;
           }
           ferir(est, a.dano_contato, e.x); quebrarGarrafa(est, e); return;
         }
@@ -333,8 +338,8 @@ export const COMPORTAMENTOS = {
       } else if (e.fase === "quebrada") {
         if ((e.t -= dt) <= 0 && !e.soltou) {
           e.soltou = true;
-          if (e.conteudo === "diabo") {
-            soltarDiabo(est, e.x, e.y, a.pausa_ruptura_s);
+          if (e.conteudo === "homunculo") {
+            soltarHomunculo(est, e.x, e.y, a.pausa_ruptura_s);
             if (e.demonstracao) est.novas[est.novas.length - 1].fugitivo = true;
           }
         }
@@ -349,29 +354,6 @@ export const COMPORTAMENTOS = {
       if (e.fase !== "parada" && e.fase !== "aviso") return false;
       e.fase = "caindo"; e.vy = 0; return true;
     },
-  },
-
-  // Diabo solto: persegue no ar, avisa e cospe fumaça.
-  diabo: {
-    atualizar(e, est, dt) {
-      const a = est.aj.diabo, h = est.heroi, c = centroHeroi(h);
-      e.t -= dt;
-      if (e.fase === "surgindo") { if (e.t <= 0) Object.assign(e, { fase: e.fugitivo ? "fugir" : "perseguir", t: 0.6 }); return; }
-      if (e.fase === "fugir") { e.y -= 60 * dt; e.x += 20 * dt; if (e.y < (e.area?.y0 ?? 0) - 20) e.morta = true; return; }
-      if (e.fase === "perseguir") {
-        const alvoY = h.y - 4, dx = c.x - e.x, dy = alvoY - e.y, d = Math.hypot(dx, dy) || 1;
-        e.x += dx / d * a.velocidade * dt; e.y += dy / d * a.velocidade * dt * 0.8;
-        e.olhar = Math.sign(dx) || e.olhar;
-        if (d < 70 && e.t <= 0) Object.assign(e, { fase: "aviso", t: a.aviso_s });
-      } else if (e.fase === "aviso" && e.t <= 0) {
-        const dx = c.x - e.x, dy = c.y - (e.y - 5), d = Math.hypot(dx, dy) || 1;
-        tiro(est, { tipo: "fumaca", x: e.x, y: e.y - 5, vx: dx / d * 110, vy: dy / d * 110, r: 4, dano: a.dano });
-        som(est, "fumaca");
-        Object.assign(e, { fase: "perseguir", t: a.recarga_s });
-      }
-      if (tocaHeroi(est, e)) ferir(est, a.dano, e.x);
-    },
-    atingido(e, est, dano) { if (perderVida(est, e, dano)) e.morta = true; },
   },
 
   // Djinns: receptáculo selado → aviso → materialização → ciclo de ataque → dissipação.

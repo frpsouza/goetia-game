@@ -30,6 +30,14 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-019](#arte-019--potes-de-veneno-com-rótulo-de-caveira) | Potes de veneno com rótulo de caveira | entregue | montado |
 | [ARTE-020](#arte-020--chave-e-porta-trancada) | Chave e porta trancada | entregue | montado |
 | [ARTE-021](#arte-021--bolha-de-ácido-solta) | Bolha de ácido solta | entregue | montado |
+| [ARTE-022](#arte-022--homúnculo-solto-e-homúnculo-no-frasco) | Homúnculo solto e homúnculo no frasco | a fazer | desenho provisório no código, já no jogo |
+| [ARTE-023](#arte-023--golem-de-barro) | Golem de barro | a fazer | desenho provisório no código, já no jogo |
+| [ARTE-024](#arte-024--retorta-mãe) | Retorta-mãe | a fazer | desenho provisório no código, já no jogo |
+| [ARTE-025](#arte-025--roda-de-livros-e-parafuso-dágua) | Roda de livros e parafuso d'água | a fazer | desenho provisório no código, já no jogo |
+| [ARTE-026](#arte-026--pelicano-e-rolha) | Pelicano e rolha | a fazer | desenho provisório no código, já no jogo |
+| [ARTE-027](#arte-027--cabeça-de-vapor-e-pilões) | Cabeça de vapor e pilões | a fazer | desenho provisório no código, já no jogo |
+| [ARTE-028](#arte-028--forno-dos-quatro-ventos) | Forno dos quatro ventos | a fazer | desenho provisório no código, já no jogo |
+| [ARTE-029](#arte-029--decoração-dos-manuscritos) | Decoração dos manuscritos | a fazer | desenho provisório no código, já no jogo |
 
 ## Situação das tarefas
 
@@ -288,6 +296,91 @@ O autor aprovou a proposta do ChatGPT: bolhas que se soltam do ácido e atrapalh
 - **Depois:** pequena (8 px) e grande (12 px), se o teste pedir.
 - **Arquivo:** `source/bolha-acido.png`, uma linha por peça. Use os verdes do `acido.png`: a paleta nova já reserva 8 deles.
 
+### Máquinas grandes e criaturas novas: ARTE-022 a ARTE-029
+
+O autor votou nos [conceitos do laboratório](../../prototipos/conceitos-laboratorio/index.html) em 24/12/2026. Tudo abaixo **já funciona no jogo**, com desenho provisório feito em código: veja as [telas do jogo](../../prototipos/conceitos-laboratorio/maquinas-no-jogo.png) para a silhueta e o lugar de cada peça.
+
+- **Ordem sugerida:** 022, 023, 024 (criaturas) e depois 027, 028, 025, 026, 029.
+- As medidas são as do jogo, em 320 × 240. Na prancha, desenhe **quatro vezes maior** e mantenha as proporções: a colisão já usa esses números.
+- Onde se pisa, o topo é **reto**. Peças que o código move vêm **separadas**, com espaço em volta.
+- Sem fogo, vapor, sombra no chão nem líquido grudados na peça, salvo quando o pedido disser.
+- **Fora por enquanto:** a serpentina de vidro ficou como "talvez"; o Ouroboros-basilisco e o galo de três cabeças não foram votados. Bael, Astarot e os djinns continuam como estão.
+
+### ARTE-022 — Homúnculo solto e homúnculo no frasco
+
+No jogo, o homúnculo toma o lugar do diabo na garrafa: o frasco cai, quebra, e ele corre pelo chão e agarra a perna do herói.
+
+- **Homúnculo solto:** homenzinho de barro e raiz, cabeça grande, olhos arregalados, três folhas de mandrágora no alto. 16 px de altura no jogo com as folhas (corpo de 9 × 13 px). Precisa se ler nesse tamanho: poucos detalhes e contorno forte.
+- **Poses (8):** saindo dos cacos; três da corrida; pulando; agarrado, de lado, abraçando uma perna que não aparece; mordendo; tonto, sentado.
+- **Tamanhos:** a mesma linha em três portes, redesenhada e não só ampliada: pequeno (16 px), médio (24 px) e grande (36 px, mais musculoso e carrancudo).
+- **Frasco:** a garrafa da ARTE-004 com um homúnculo encolhido dentro, no lugar do diabo, nas mesmas poses e no mesmo tamanho dela.
+- **Arquivos:** `source/homunculo-solto.png` (uma linha por porte) e `source/garrafa-homunculo.png`.
+
+### ARTE-023 — Golem de barro
+
+Guarda a passagem da tela E3. O corpo barra o caminho e o barro rebate a bola. O herói acerta a testa, a primeira letra se apaga e ele se ajoelha: vira degrau por 8 segundos.
+
+- **Tamanho no jogo:** 112 px de altura (350% do herói), 52 px de largura no tronco, 80 px com os ombros. Blocos de barro cozido e rachado, com fornalha acesa no peito.
+- **Montagem por partes**, porque o código move cada uma. Peças separadas na prancha: cabeça de 30 × 28 px, sem letras; tronco de 52 × 44 px, com a boca da fornalha vazia; ombro de 24 × 18 px; braço de 15 × 34 px; mão aberta de 24 × 22 px; punho fechado de 30 × 26 px; quadril de 38 × 14 px; perna de 18 × 40 px; perna dobrada de 18 × 14 px.
+- **Mais:** rosto aceso e rosto apagado (olhos); três quadros do fogo do peito (14 × 14 px); torrão arremessado (12 px) em dois quadros.
+- **Letras da testa:** o código as escreve. A palavra é *emet* (verdade); sem o álef fica *met* (morto). **Não** desenhe outras palavras, nomes sagrados nem símbolos religiosos: é tradição judaica viva, e ele é um guardião, não um demônio.
+- **Arquivo:** `source/golem.png`.
+
+### ARTE-024 — Retorta-mãe
+
+Na tela C4. O homúnculo cresce enquanto o herói está na sala. Quebrada cedo, solta o pequeno; tarde, o grande.
+
+- **Tamanho no jogo:** 88 × 92 px com a base; bojo de vidro com 72 px de diâmetro, gargalo curto e tampa de latão com lacre.
+- **Camadas separadas:** base de madeira; fundo do vidro com o líquido cor de vinho; brilho e contorno da frente, transparentes; três graus de rachadura; cacos presos à base, depois de quebrada.
+- **Feto de homúnculo:** três tamanhos (16, 26 e 40 px), encolhido, dois quadros cada, sem ligação com o vidro.
+- **Arquivo:** `source/retorta-mae.png`.
+
+### ARTE-025 — Roda de livros e parafuso d'água
+
+A roda (tela C3) leva o herói por cima do poço de ácido. O parafuso (B3) é uma escada rolante. As peças giram pelo código: desenhe cada uma parada e centrada no eixo.
+
+- **Roda:** aro duplo de madeira com 122 px de diâmetro, sem raios; um raio de 56 × 5 px, deitado; cubo com engrenagem de latão de 28 px; cavalete em A, com 60 × 90 px; prateleira de 34 × 6 px com ferragens; quatro grupos de livros de 12 × 14 px. O topo da prateleira é reto: é onde se pisa.
+- **Parafuso:** trecho de eixo de 34 × 8 px que emende consigo mesmo; pá da rosca vista de frente, de lado e virando (3 quadros, 30 px); degrau de 28 × 6 px; tina com água de 52 × 14 px (2 quadros); escora de madeira de 8 × 48 px; engrenagem de 28 px.
+- **Referências:** roda de livros de Ramelli (1588) e parafusos d'água dos livros de máquinas. Estude a construção, não copie a gravura.
+- **Arquivos:** `source/roda-livros.png` e `source/parafuso-agua.png`.
+
+### ARTE-026 — Pelicano e rolha
+
+Na tela C2. O líquido ferve, sobe pelo pescoço e leva a rolha com o herói em cima.
+
+- **Tamanho no jogo:** 176 × 160 px. Bojo de 80 px de diâmetro, pescoço largo de 52 × 100 px, aberto em cima, e duas alças de vidro que voltam ao bojo.
+- **Camadas separadas:** fundo do vidro com as alças, **vazio**; brilhos e contorno da frente, transparentes; base de latão com fornalha, de 84 × 21 px; rolha de 44 × 11 px, de topo reto. O líquido, as bolhas e o fogo são do código.
+- **Arquivo:** `source/pelicano.png`.
+
+### ARTE-027 — Cabeça de vapor e pilões
+
+Na tela G4. Um busto de bronze sopra vapor numa roda de pás, que move quatro pilões. A mão no registro fecha o vapor.
+
+- **Busto e caldeira:** 48 × 104 px, soprando para a **esquerda**; cabelos em volutas, bochechas cheias, caldeira rebitada com fornalha vazia. Três quadros da cabeça: repouso, enchendo e soprando. Registro vermelho de 9 px à parte.
+- **Roda de pás:** 60 px de diâmetro, centrada, em um quadro (gira pelo código).
+- **Pilão:** cabeça de ferro de 22 × 36 px com um sol em relevo, topo reto onde se pisa; haste de madeira de 9 × 32 px que emende na vertical; came de latão de 14 × 6 px; bigorna de piso de 30 × 4 px; viga de cima com 40 × 6 px.
+- **Arquivo:** `source/turbina-piloes.png`.
+
+### ARTE-028 — Forno dos quatro ventos
+
+Na tela E4. Quatro caras de bronze sopram uma de cada vez: calor fere, frio deixa lento, vapor levanta, vento empurra.
+
+- **Forno:** 76 × 172 px. Corpo de tijolos de 68 × 118 px com boca de fogo vazia e um sol de latão; aba de latão no alto, de 76 × 7 px, reta, onde se pisa; cúpula e chaminé.
+- **Caras:** 28 px, viradas para a **esquerda**, com quatro expressões que mostrem o sopro antes de ele sair: calor (brasa), frio (gelo na barba), vapor (suada) e vento (cabelo solto). Três quadros cada: repouso, enchendo e soprando.
+- **Sopros:** quatro efeitos de 104 × 26 px, 4 quadros cada, saindo para a esquerda, bem diferentes na cor e na forma.
+- **Arquivos:** `source/forno-ventos.png` e `source/sopros.png`.
+
+### ARTE-029 — Decoração dos manuscritos
+
+Fundo sem colisão. Tem de ficar mais apagada que as plataformas, para não parecer lugar de pisar.
+
+- **Rolo pintado:** 44 × 168 px, com sol, sapo no vaso, dragão verde, lua e as três cores da Obra (preto, branco e vermelho). Desenho nosso, no espírito dos rolos de Ripley, sem copiar.
+- **Vitral:** 92 × 104 px, arco de pedra com pavão de cauda aberta, em três versões de cor: escura para o nigredo, clara para o albedo e vermelha para o rubedo.
+- **Crocodilo empalhado:** 122 × 50 px, com as correntes, pendurado do teto.
+- **Esfera armilar:** 46 × 92 px com o pé, em 4 quadros de giro lento.
+- **Selo do piso:** serpente que morde a cauda, vista em perspectiva, com 96 × 24 px.
+- **Arquivo:** `source/decoracao-manuscritos.png`.
+
 ### ARTE-005 — Máquina sem fumaça
 
 Feito pelo Claude, a partir dos sprites que já existiam: [maquina.png](../../assets/animations/laboratorio/atlas/maquina.png), três células de 186 × 196 px (nigredo, albedo, rubedo) na mesma posição, sem a fumaça. Originais intactos.
@@ -421,6 +514,12 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 ## Respostas do Claude
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
+
+- **2026-12-24 · Claude · máquinas grandes no jogo; oito pedidos de arte (escolha do autor):**
+  - **Quero:** roda de livros (C3), pelicano (C2), cabeça de vapor e pilões (G4), parafuso d'água (B3), forno dos quatro ventos (E4), homúnculos (frascos de toda a fase e retorta-mãe em C4), golem (E3) e decoração de manuscritos (em 18 telas). **Talvez:** serpentina. **Sem voto:** Ouroboros-basilisco e galo.
+  - Tudo já roda com desenho provisório: `src/grandes.js` (regras) e `src/pintura.js` (desenho). O homúnculo solto substitui o diabo na garrafa.
+  - **ChatGPT: pode desenhar.** Os pedidos são ARTE-022 a ARTE-029, em "Pedidos ao ChatGPT". Comece pela ARTE-022. Isto substitui o aviso anterior de não desenhar.
+  - Nomes, danos, tempos e lugares são propostas para teste.
 
 - **2026-12-24 · Claude · Anselmo é o jogador; salto na escada; conceitos novos (pedidos diretos do autor):**
   - **Anselmo de Pádua** passa a ser o herói padrão do protótipo (os outros continuam por `?heroi=`). Novas artes devem usar o Anselmo como medida de escala.

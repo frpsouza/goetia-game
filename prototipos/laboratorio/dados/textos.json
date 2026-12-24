@@ -53,5 +53,14 @@
   "item.chave": "Uma chave de ferro.",
   "alavanca.desliga": "As máquinas param por alguns instantes.",
   "alavanca.nada": "A alavanca range, mas nada para.",
-  "maquina.fria": "A máquina está fria."
+  "maquina.fria": "A máquina está fria.",
+  "homunculo.agarra": "O homúnculo agarrou a perna! Mexa-se e salte para soltá-lo.",
+  "retorta.quebra": "A retorta quebra antes da hora: o homúnculo sai pequeno.",
+  "retorta.grande": "Tarde demais: o homúnculo saiu crescido.",
+  "golem.acorda": "O golem guarda a passagem. A palavra na testa o move.",
+  "golem.apaga": "Sem a primeira letra, o golem adormece. Passe!",
+  "golem.fim": "O barro não acorda mais.",
+  "pelicano.aticado": "O fogo sobe, e o líquido leva a rolha.",
+  "turbina.fechada": "O vapor se fecha: os pilões param por instantes.",
+  "frio": "O sopro frio deixa você lento."
 }

@@ -5,7 +5,12 @@ export const AJUSTES_PADRAO = {
   heroi:             { vida: 6, dano_ataque: 1, recarga_ataque_s: 0.3, velocidade_tiro: 220, alcance_tiro: 180, invencivel_s: 1.0,
                        salto: 60, t_apice: 0.38, corrida: 96, coiote_s: 0.1, buffer_salto_s: 0.1 },
   garrafa:           { aviso_s: 0.7, dano_contato: 1, pausa_ruptura_s: 0.3, dano_lancada: 3 },
-  diabo:             { vida: 2, dano: 1, velocidade: 45, aviso_s: 0.5, recarga_s: 1.5 },
+  "homunculo-solto": { vida: 2, dano: 1, velocidade: 62, morde_s: 1.6, sacudidas: 4, arrasto: 0.5 },   // solto do frasco: agarra a perna
+  retorta:           { vida: 5, cresce_s: 22 },
+  golem:             { letras: 3, dano: 1, aviso_s: 0.8, punho_s: 1.7, pausa_s: 1.0, apagado_s: 8 },
+  grandes:           { roda_vel: 0.5, parafuso_vel: 34, pelicano_sobe_s: 2.6, pelicano_alto_s: 2.5, pelicano_pausa_s: 2.0,
+                       pilao_dano: 2, pilao_sobe_s: 1.1, pilao_alto_s: 0.6, pilao_aviso_s: 0.35, pilao_baixo_s: 0.35,
+                       vento_aviso_s: 0.8, vento_sopro_s: 1.1, vento_pausa_s: 0.7, vento_alcance: 104, frio_s: 2.5, frio_fator: 0.55 },
   "djinn-fogo":      { vida: 3, dano: 1, aviso_s: 0.7, recarga_s: 2.0 },
   "djinn-vento":     { vida: 3, empurrao: 120, aviso_s: 0.7, recarga_s: 2.5, duracao_s: 1.0 },
   "djinn-fumaca":    { vida: 3, dano: 1, aviso_s: 0.6, invisivel_s: 1.2 },
@@ -98,6 +103,15 @@ export const TEXTOS_PADRAO = {
   "alavanca.desliga": "As máquinas param por alguns instantes.",
   "alavanca.nada": "A alavanca range, mas nada para.",
   "maquina.fria": "A máquina está fria.",
+  "homunculo.agarra": "O homúnculo agarrou a perna! Mexa-se e salte para soltá-lo.",
+  "retorta.quebra": "A retorta quebra antes da hora: o homúnculo sai pequeno.",
+  "retorta.grande": "Tarde demais: o homúnculo saiu crescido.",
+  "golem.acorda": "O golem guarda a passagem. A palavra na testa o move.",
+  "golem.apaga": "Sem a primeira letra, o golem adormece. Passe!",
+  "golem.fim": "O barro não acorda mais.",
+  "pelicano.aticado": "O fogo sobe, e o líquido leva a rolha.",
+  "turbina.fechada": "O vapor se fecha: os pilões param por instantes.",
+  "frio": "O sopro frio deixa você lento.",
 };
 
 export function juntarTextos(externos) {

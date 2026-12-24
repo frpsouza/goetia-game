@@ -4,7 +4,8 @@
 
 import { T, TELA_W, TELA_H, SALA_W, SALA_H, B, ARENAS, solidoB, finoB, escadaB, criarMundo, origem, salaEm, motivoFechado, inicioDaSala, superficie } from "./mundo.js";
 import { juntarAjustes } from "./ajustes.js";
-import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber, retSapo, derramarVeneno, venenoNosInimigos, explodir } from "./entidades.js";
+import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber, retSapo, derramarVeneno, venenoNosInimigos, explodir, soltarHomunculo } from "./entidades.js";
+import "./grandes.js";   // máquinas grandes, homúnculos soltos e golem entram nas tabelas de entidades
 import { emitir, atualizarParticulas } from "./particulas.js";
 
 export const PASSO = 1 / 120;
@@ -31,7 +32,7 @@ export function criarJogo(dadosPlanta, ajustesExternos, dadosTelas) {
 function novoHeroi(aj) {
   return { x: 0, y: 0, rx: 0, ry: 0, w: HEROI_W, h: HEROI_H, vx: 0, vy: 0, chao: false, olhar: 1, escada: false, agachado: false,
            vida: aj.heroi.vida, inv: 0, recarga: 0, envenenado: 0, encolhido: 0, mercurio: 0, marte: 0, lunar: 0, arma: null, armaT: 0,
-           anelCarga: 0, empurrao: 0, morto: false, tMorte: 0, tAtaque: 0, tMao: 0, atravessar: 0, seguro: null, sobre: null };
+           anelCarga: 0, empurrao: 0, morto: false, tMorte: 0, tAtaque: 0, tMao: 0, atravessar: 0, seguro: null, sobre: null, frio: 0, agarrado: null, sacode: 0 };
 }
 
 // Põe o herói com os pés em (x centro, yPes).
@@ -132,7 +133,7 @@ export function passo(est, ent, dt = PASSO) {
   if (est.fimDeJogo) return;
   if (h.morto) { if ((h.tMorte -= dt) <= 0) reviver(est); return; }
 
-  for (const k of ["inv", "recarga", "mercurio", "marte", "lunar", "tAtaque", "tMao", "atravessar", "poseMao", "tSaida"]) h[k] = Math.max(0, (h[k] || 0) - dt);
+  for (const k of ["inv", "recarga", "mercurio", "marte", "lunar", "tAtaque", "tMao", "atravessar", "poseMao", "tSaida", "frio"]) h[k] = Math.max(0, (h[k] || 0) - dt);
   if (h.arma && (h.armaT -= dt) <= 0) { h.arma = null; h.armaT = 0; texto(est, "arma.fim"); }
   est.avisoPortao = Math.max(0, est.avisoPortao - dt);
   if (h.envenenado > 0) {
@@ -142,12 +143,14 @@ export function passo(est, ent, dt = PASSO) {
   }
   if (h.encolhido > 0) { h.encolhido = Math.max(0, h.encolhido - dt); }
 
+  if (h.agarrado) { for (const k of ["esq", "dir", "pulo", "ataque"]) if (apertou(k)) h.sacode++; if (h.agarrado.morta) h.agarrado = null; }   // sacudir o homúnculo
+
   // sólidos e plataformas que mudam com o estado (portões, portas, blocos que caem)
   est.solidos = []; est.moveis = [];
   for (const p of est.mundo.portoes) if (motivoFechado(p.k, est)) est.solidos.push(p);
   for (const e of est.entidades) {
     if (e.solido && !e.morta) est.solidos.push(retEnt(e));
-    if (e.movel && !e.morta) est.moveis.push(e);
+    if (e.movel && !e.morta && !e.fora) est.moveis.push(e);
   }
 
   if (apertou("ataque")) { if (!usarMao(est)) atacar(est, ent); }   // um botão: a mão quando há o que pegar ou acionar
@@ -235,7 +238,7 @@ function usarMao(est) {
   const h = est.heroi;
   h.tMao = 0.25;   // a garrafa que tocar o herói neste instante é apanhada (entidades.js)
   if (h.carrega) {
-    if (h.carrega.conteudo === "diabo") lancarGarrafa(est);
+    if (h.carrega.conteudo === "homunculo") lancarGarrafa(est);
     else { const item = h.carrega.conteudo; h.carrega = null; beber(est, item); }
     return true;
   }
@@ -243,7 +246,7 @@ function usarMao(est) {
   const g = est.entidades.find(e => e.tipo === "garrafa" && e.fase === "caindo" && !e.demonstracao && toca(acima, retEnt(e)));
   if (g) {
     g.morta = true; est.resolvidos.add(g.id); h.carrega = { tipo: "garrafa", id: g.id, conteudo: g.conteudo }; som(est, "mao");
-    texto(est, g.conteudo === "diabo" ? "garrafa.apanhada" : "garrafa.elixir"); return true;
+    texto(est, g.conteudo === "homunculo" ? "garrafa.apanhada" : "garrafa.elixir"); return true;
   }
   // frasco de veneno: da prateleira, enquanto treme ou no ar
   const v = est.entidades.find(e => e.tipo === "frasco-veneno" && !e.morta && toca(e.fase === "caindo" ? acima : { x: h.x - 12, y: h.y - 6, w: h.w + 24, h: h.h + 10 }, retEnt(e)));
@@ -264,7 +267,7 @@ function fisica(est, ent, apertou, dt) {
   const alt = a.salto * fator, tA = a.t_apice;
   const g = 2 * alt / (tA * tA), v0 = 2 * alt / tA;
   est.v0 = v0;
-  const corrida = a.corrida * (h.mercurio > 0 ? 1.35 : 1) * (h.encolhido > 0 ? 0.8 : 1);
+  const corrida = a.corrida * (h.mercurio > 0 ? 1.35 : 1) * (h.encolhido > 0 ? 0.8 : 1) * (h.frio > 0 ? est.aj.grandes.frio_fator : 1) * (h.agarrado ? est.aj["homunculo-solto"].arrasto : 1);
   const dir = (ent.dir ? 1 : 0) - (ent.esq ? 1 : 0);
   const meio = h.x + h.w / 2, colMeio = Math.floor(meio / T);
   const escadaEm = (yy) => escadaB(m.bloco(colMeio, Math.floor(yy / T)));
@@ -463,7 +466,7 @@ function atualizarTiros(est, dt) {
   est.tiros = est.tiros.filter(p => !p.morto);
 }
 
-// A garrafa lançada quebra e solta o diabo, atordoado por um instante.
+// A garrafa lançada quebra e solta o homúnculo, tonto por um instante.
 export const areaDe = id => { const o = origem(id); return { x0: o.x, x1: o.x + SALA_W, y0: o.y, y1: o.y + SALA_H }; };
 
 // Arco de energia: cresce na vertical enquanto avança, atravessa os inimigos (fere cada um uma vez) e apaga os tiros deles.
@@ -488,10 +491,9 @@ function quebrarLancada(est, p, y) {
   if (p.tipo === "enxofre") { explodir(est, p.x, y, p.poder, p.direto); return; }
   som(est, "garrafa-quebra");
   if (p.conteudo === "veneno") { derramarVeneno(est, p.sub, p.x - Math.sign(p.vx) * 6, y); return; }
-  if (p.conteudo && p.conteudo !== "diabo") { est.perigos.push({ tipo: "respingo", x: p.x, y, w: 14, h: 6, dur: 0.3, t: 0, inofensivo: true }); return; }
+  if (p.conteudo && p.conteudo !== "homunculo") { est.perigos.push({ tipo: "respingo", x: p.x, y, w: 14, h: 6, dur: 0.3, t: 0, inofensivo: true }); return; }
   est.perigos.push({ tipo: "respingo", x: p.x, y, w: 14, h: 6, dur: 0.3, t: 0, inofensivo: true });
-  est.novas.push({ id: "lancada-" + Math.round(est.t * 1000), tipo: "diabo", x: p.x, y: y - 2, w: 10, h: 11, t: 1.0, fase: "surgindo",
-                   vida: est.aj.diabo.vida, piscar: 0, olhar: -1, sala: est.sala, area: areaDe(est.sala) });
+  soltarHomunculo(est, p.x, y, 1.0);
 }
 
 // Caixa que a bola de energia do herói pode atingir em cada entidade.
@@ -503,6 +505,7 @@ export function retAlvo(e, est) {
   }
   if (e.tipo === "tigela" && e.fase !== "contida") return { x: e.x - 7, y: e.y - 25, w: 14, h: 25 };
   if (e.tipo === "maquina") return { x: e.x - 20, y: e.y - 60, w: 40, h: 60 };
+  if (e.tipo === "golem") return { x: e.x - e.w / 2 - 5, y: e.y - e.h - 2, w: e.w + 10, h: e.h };   // um pouco além do corpo sólido, para a bola chegar
   return retEnt(e);
 }
 
@@ -534,6 +537,11 @@ function atualizarPerigos(est, dt) {
       if (h.lunar > 0) continue;
       if (est.flags.anel && h.anelCarga > 0) { h.anelCarga = Math.max(0, h.anelCarga - dt); h.protegidoAnel = 0.1; continue; }
       ferir(est, p.dano);
+    } else if (p.tipo === "sopro") {   // forno dos quatro ventos
+      if (p.sub === "calor") ferir(est, p.dano, p.x);
+      else if (p.sub === "frio") { if (h.lunar <= 0) { if (h.frio <= 0) texto(est, "frio"); h.frio = est.aj.grandes.frio_s; } }
+      else if (p.sub === "vapor") { if (!h.escada && h.vy > -est.v0 * 0.5) { h.vy = -est.v0; h.chao = false; h.sobre = null; } }
+      else h.empurrao = p.empurrao;
     } else if (p.tipo === "vento") h.empurrao = p.empurrao;
     else ferir(est, p.dano, p.x);
   }

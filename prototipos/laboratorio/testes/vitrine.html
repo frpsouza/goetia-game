@@ -19,7 +19,7 @@ const est = criarJogo(planta, ajustes, telas);
 prepararAte(est, new URLSearchParams(location.search).get("sala") || "C5");
 est.t = 0.5;
 const h = est.heroi, x = h.x, y = h.y + h.h;   // pés do herói
-est.heroi.carrega = { tipo: "garrafa", conteudo: "diabo" };
+est.heroi.carrega = { tipo: "garrafa", conteudo: "homunculo" };
 est.tiros.push({ tipo: "bola", doHeroi: true, x: x + 40, y: y - 20, vx: 220, vy: 0, r: 4, t: 0 });
 est.tiros.push({ tipo: "brasa", x: x + 120, y: y - 60, vx: -150, vy: 0, r: 5, t: 0 });
 est.tiros.push({ tipo: "pulso", x: x + 90, y: y - 80, vx: -100, vy: 0, r: 9, t: 0 });

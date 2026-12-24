@@ -9,6 +9,7 @@ import { BOLHA_SOLTA, SOBRA, pintarPoca, quadroDaPoca } from "./acido.js";
 import { MARGEM, arrumarCaixotes, pintarCaixote } from "./caixotes.js";
 import { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } from "./estantes.js";
 import { chefeAtivo } from "./jogo.js";
+import { ATRAS, pintarGrande, pintarSopro, pintarBarro, pintarDecoracao, pintarSelos } from "./pintura.js";
 import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, mapaDe, retSalaMapa, rotulos } from "./depurar.js";
 
 // Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
@@ -34,7 +35,7 @@ export const HEROI_PADRAO = "anselmo";   // escolha do autor (24/12/2026)
 export const HEROIS = { abramelin: "Abramelin", maria: "Maria a Judia", "al-razi": "Al-Razi", anselmo: "Anselmo de Pádua", dee: "John Dee",
   paracelso: "Paracelso", agripa: "Agripa", flamel: "Nicolas Flamel", llull: "Ramon Llull" };
 const ATLAS = {
-  garrafa: [ATLAS_LAB, "garrafa"], "diabo-solto": [ATLAS_LAB, "diabo-solto"], bael: [ATLAS_LAB, "bael"], "bael-rastro": [ATLAS_LAB, "bael-rastro"],
+  garrafa: [ATLAS_LAB, "garrafa"], bael: [ATLAS_LAB, "bael"], "bael-rastro": [ATLAS_LAB, "bael-rastro"],
   astarot: [ATLAS_LAB, "astarot-montado"], maquina: [ATLAS_LAB, "maquina"], corvo: [ATLAS_LAB, "corvo"], larva: [ATLAS_LAB, "larva"],
   chave: [ATLAS_LAB, "chave"], porta: [ATLAS_LAB, "porta"],   // ARTE-020
   heroi: [ATLAS_LAB, "abramelin"], "heroi-acoes": [ATLAS_LAB, "abramelin-acoes"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], jarro: [ATLAS_LAB, "jarro"],
@@ -614,12 +615,7 @@ export function criarDesenho(cx, rec) {
         const osc = e.fase === "aviso" ? (Math.floor(est.t * 10) % 2 ? "oscila-esq" : "oscila-dir") : null;
         const f = e.fase === "quebrada" ? (e.t > 0.1 ? "ruptura-a" : "ruptura-b") : e.fase === "caindo" ? "tombada" : osc || (Math.floor(est.t * 2) % 2 ? "selo-aceso" : "idle");
         if (!quadro("garrafa", f, e.x, e.y)) caixa("#3a8a4a", e.x - 4, e.y - 14, 8, 14);
-        if (e.conteudo && e.conteudo !== "diabo" && e.fase !== "quebrada") { cx.globalAlpha = 0.5 + 0.3 * Math.sin(est.t * 5); caixa("#ffd860", e.x - 2, e.y - 9, 4, 6); cx.globalAlpha = 1; }
-        break;
-      }
-      case "diabo": {
-        const f = e.fase === "aviso" ? "anticipation" : e.fase === "surgindo" ? "idle" : (Math.floor(est.t * 8) % 2 ? "motion-a" : "motion-b");
-        if (!quadro("diabo-solto", f, e.x, e.y, e.olhar)) caixa("#c0392b", e.x - 5, e.y - 11, 10, 11);
+        if (e.conteudo && e.conteudo !== "homunculo" && e.fase !== "quebrada") { cx.globalAlpha = 0.5 + 0.3 * Math.sin(est.t * 5); caixa("#ffd860", e.x - 2, e.y - 9, 4, 6); cx.globalAlpha = 1; }
         break;
       }
       case "djinn": {
@@ -992,6 +988,7 @@ export function criarDesenho(cx, rec) {
           }
           break;
         }
+        case "sopro": pintarSopro(cx, p, est.t); break;
         case "vento": {
           if (efeito("sopro", Math.floor(est.t * 10), (p.olhar || 1) > 0 ? x : x + p.w, p.y - (p.bico ?? p.h / 2), { espelho: (p.olhar || 1) > 0, larguraAlvo: p.w })) break;
           cx.strokeStyle = "rgba(220,235,255,.6)"; const d = p.olhar || 1;
@@ -1043,6 +1040,7 @@ export function criarDesenho(cx, rec) {
         }
         case "frasco": frascoVeneno(p.sub, p.x, p.y + 11, est.t * 14 * Math.sign(p.vx)); break;
         case "garrafa": quadro("garrafa", "tombada", p.x, p.y + 6) || caixa("#3a8a4a", p.x - 3, p.y - 5, 6, 10); break;
+        case "barro": pintarBarro(cx, p, est.t); break;
         case "brasa": if (!efeito("brasa", Math.floor(est.t * 10), p.x, p.y, { espelho: p.vx > 0 })) caixa("#ff8a30", p.x - 3, p.y - 3, 6, 6); break;
         case "metal": if (efeito("metal-gota", Math.floor(est.t * 6), p.x, p.y)) break; caixa("#ff9a30", p.x - 2, p.y - 3, 4, 5); caixa("#ffe080", p.x - 1, p.y - 2, 2, 2); break;
         case "gota": if (p.fervente) {   // gota do caldeirão: halo quente pulsando, para não se confundir com a espuma
@@ -1080,8 +1078,9 @@ export function criarDesenho(cx, rec) {
     else if (!quadro("heroi", pose, x, y, h.olhar, alpha, escY)) caixa("#f3e6c8", h.x, h.y, h.w, h.h);
     if (h.carrega) {   // garrafa erguida acima da cabeça
       quadro("garrafa", "idle", x, h.y + 2) || caixa("#3a8a4a", x - 3, h.y - 12, 6, 12);
-      if (h.carrega.conteudo !== "diabo") { cx.globalAlpha = 0.6; caixa("#ffd860", x - 2, h.y - 8, 4, 6); cx.globalAlpha = 1; }
+      if (h.carrega.conteudo !== "homunculo") { cx.globalAlpha = 0.6; caixa("#ffd860", x - 2, h.y - 8, 4, 6); cx.globalAlpha = 1; }
     }
+    if (h.frio > 0) { cx.globalAlpha = 0.28; caixa("#a8dcff", h.x - 3, h.y, h.w + 6, h.h); cx.globalAlpha = alpha; }
     if (h.envenenado > 0) { cx.globalAlpha = 0.25 + 0.15 * Math.sin(est.t * 10); caixa("#58d040", h.x - 3, h.y, h.w + 6, h.h); }
     if (h.lunar > 0) { cx.globalAlpha = 0.3; cx.strokeStyle = "#e0f0ff"; cx.beginPath(); cx.ellipse(x, h.y + h.h / 2, 12, h.h / 2 + 3, 0, 0, 7); cx.stroke(); }
     if (h.protegidoAnel > 0) { cx.globalAlpha = 0.5; cx.strokeStyle = "#f0f0f0"; cx.beginPath(); cx.arc(x, h.y + h.h / 2, 15, 0, 7); cx.stroke(); }
@@ -1224,16 +1223,19 @@ export function criarDesenho(cx, rec) {
   return function desenhar(est) {
     VW = est.vistaW || TELA_W;   // largura da visão: 320, ou menos no modo zoom do celular
     fundo(est);
-    blocos(est);
     const c = est.cam;
+    cx.save(); cx.translate(-Math.round(c.x), -Math.round(c.y)); pintarDecoracao(cx, est, c, VW, TELA_H); cx.restore();
+    blocos(est);
     const tr = est.tremor > 0 ? Math.round(Math.sin(est.t * 90) * 3 * Math.min(1, est.tremor / 0.35)) : 0;
     cx.save(); cx.translate(-Math.round(c.x) + tr, -Math.round(c.y));
     const visivel = e => e.tipo === "plataforma"
       ? (e.x1 ?? e.x) + e.w >= c.x && (e.x0 ?? e.x) <= c.x + VW &&
         (e.y1 ?? e.y) + 28 >= c.y && (e.y0 ?? e.y) - 22 <= c.y + TELA_H
-      : e.x > c.x - 120 && e.x < c.x + VW + 120 && e.y > c.y - 40 && e.y < c.y + TELA_H + 140;
+      : e.x > c.x - 120 - (e.largo || 0) && e.x < c.x + VW + 120 + (e.largo || 0) && e.y > c.y - 40 && e.y < c.y + TELA_H + 140;
+    pintarSelos(cx, est, c, VW);
+    for (const n of ATRAS) for (const e of est.entidades) if (e.tipo === n && visivel(e)) pintarGrande(cx, e, est);
     for (const e of est.entidades) if (fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);
-    for (const e of est.entidades) if (!fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);
+    for (const e of est.entidades) if (!fundoPrimeiro.has(e.tipo) && !ATRAS.includes(e.tipo) && visivel(e)) { if (!pintarGrande(cx, e, est)) entidade(e, est); }
     perigos(est);
     heroi(est);
     tiros(est);

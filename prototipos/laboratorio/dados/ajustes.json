@@ -2,7 +2,6 @@
   "_fontes": {
     "_quem": "Claude, por pedido do autor (TAREFA-003), em 24/12/2026. Propostas para teste, não decisões.",
     "garrafa": "aviso 0,6–1,0 s e pausa 0,25–0,4 s antes do primeiro ataque: laboratorio-alquimico.md, Diabo na garrafa; usado o meio da faixa.",
-    "diabo": "perseguição breve e sopro com aviso distinto (mesmo documento); vida 2 por ser inimigo pequeno (45%).",
     "djinns": "fogo: duas brasas em arco e recarga para atacar; vento: redemoinho curto que empurra; fumaça: reaparece em dois pontos e só é vulnerável materializado (djinns-receptaculos.md). Avisos de 0,6–0,7 s, iguais à garrafa.",
     "espirito-tigela": "ondas concêntricas curtas e saltáveis; atacar entre ondas (djinns-receptaculos.md).",
     "homunculo": "pulso que encolhe por alguns segundos (bestiary.md): 3 s.",
@@ -30,13 +29,6 @@
     "dano_contato": 1,
     "pausa_ruptura_s": 0.3,
     "dano_lancada": 3
-  },
-  "diabo": {
-    "vida": 2,
-    "dano": 1,
-    "velocidade": 45,
-    "aviso_s": 0.5,
-    "recarga_s": 1.5
   },
   "djinn-fogo": {
     "vida": 3,

@@ -6,7 +6,7 @@ import { criarJogo, passo, prepararAte } from "../src/jogo.js";
 import { COLS, LINHAS, origem, escadaB, finoB, T as TB } from "../src/mundo.js";
 import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao, retSalaMapa, rotulos } from "../src/depurar.js";
 import { direcoes, leiaute, criarTeclas } from "../src/toque.js";
-import { ferir, envenenar } from "../src/entidades.js";
+import { ferir, envenenar, soltarHomunculo } from "../src/entidades.js";
 import { COMPORTAMENTOS, retEnt, atingir, mudarSapo, retGarganta, retCorpo, retPonta, retDorso, SAPO_PADROES } from "../src/entidades.js";
 
 const ler = p => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
@@ -24,7 +24,7 @@ const por = (est, x, yPes) => { const h = est.heroi; Object.assign(h, { x: Math.
 
 // 1. mapas: 30 telas de 40 × 15, letras conhecidas, plataformas móveis com par
 {
-  const conhecidas = new Set("#.=-%bstHEk~v[]^_AFPKBCTLDcglgeuxiq*");
+  const conhecidas = new Set("#.=-%bstHEk~v[]^_AFPKBCTLDcglgeuxiqWOMmNVRZ*");
   let ruins = [];
   for (const [id, m] of Object.entries(telas.telas)) {
     if (m.length !== LINHAS || m.some(r => r.length !== COLS)) ruins.push(id + " tamanho");
@@ -61,7 +61,7 @@ for (const id of planta.route) {
   ok(est.tiros.some(t => t.tipo === "bola" && t.doHeroi), "A3: a ação longe de comandos dispara a bola");
 }
 
-// 5. garrafa: o sensor a derruba, a mão a apanha, a ação a lança e o diabo sai onde ela quebra
+// 5. garrafa: o sensor a derruba, a mão a apanha, a ação a lança e o homúnculo sai onde ela quebra
 function apanhar(conteudo) {
   for (const id of planta.route) {
     const est = novo(id);
@@ -79,14 +79,14 @@ function apanhar(conteudo) {
   return null;
 }
 {
-  const r = apanhar("diabo");
-  ok(r && r.est.heroi.carrega?.conteudo === "diabo", `garrafa: a mão apanha a garrafa que cai${r ? " (" + r.id + ")" : ""}`);
+  const r = apanhar("homunculo");
+  ok(r && r.est.heroi.carrega?.conteudo === "homunculo", `garrafa: a mão apanha a garrafa que cai${r ? " (" + r.id + ")" : ""}`);
   if (r?.est.heroi.carrega) {
     const est = r.est; est.heroi.recarga = 0;
     rodar(est, {}, 0.1); apertar(est, "ataque");
     ok(!est.heroi.carrega && est.tiros.some(t => t.tipo === "garrafa"), "garrafa: a ação lança a garrafa apanhada");
     rodar(est, {}, 2);
-    ok(est.entidades.some(e => e.tipo === "diabo"), "garrafa: o diabo sai onde a garrafa lançada quebra");
+    ok(est.entidades.some(e => e.tipo === "homunculo-solto"), "garrafa: o homúnculo sai onde a garrafa lançada quebra");
   }
 }
 {
@@ -235,9 +235,9 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
 
 // 12. coyote time e buffer de salto; sem salto duplo (decisão do autor)
 {
-  const naViga = () => {   // G4: viga de 6 blocos na linha 8 (colunas 10 a 15); herói de pé perto da ponta direita
+  const naViga = () => {   // G4: viga de 6 blocos na linha 8 (colunas 7 a 12); herói de pé perto da ponta direita
     const est = novo("G4"), o = origem("G4"), h = est.heroi; h.lunar = 1e9;
-    por(est, o.x + 16 * 16 - 8, o.y + 8 * 16); rodar(est, {}, 0.1);
+    por(est, o.x + 13 * 16 - 8, o.y + 8 * 16); rodar(est, {}, 0.1);
     return { est, h };
   };
   const sairDaPonta = (est, h) => { let n = 0; while (h.chao && n++ < 120) passo(est, { dir: true }); return n; };
@@ -480,6 +480,46 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   }
   ok(vistos.has("lingua") && vistos.has("salto"), "Sapo: com tiro contínuo no papo, ainda ataca com a língua e salta");
   ok(engasgos >= 1 && engasgos <= 3, `Sapo: engasga no máximo uma vez por rodada (${engasgos} em 30 s)`);
+}
+
+// máquinas grandes, homúnculos e golem (conceitos aprovados em 24/12/2026)
+{
+  const so = (est, ...tipos) => { est.entidades = est.entidades.filter(e => tipos.includes(e.tipo)); };
+  const pisar = (est, p) => { const h = est.heroi; por(est, p.x + p.w / 2, Math.round(p.y)); h.sobre = p; h.lunar = 0; h.inv = 0; };
+  { const est = novo("C3"), h = est.heroi; so(est, "roda", "roda-prateleira"); por(est, origem("C3").x + 300, origem("C3").y + 208); rodar(est, {}, 0.1);
+    const p = est.entidades.filter(e => e.tipo === "roda-prateleira").sort((a, b) => a.x - b.x)[0]; pisar(est, p); const x0 = h.x; let topo = h.y;
+    for (let i = 0; i < 120 * 5.5; i++) { passo(est, {}); topo = Math.min(topo, h.y); }
+    ok(h.chao && h.x > x0 + 70 && topo < origem("C3").y + 64 - 30, "roda de livros: a prateleira leva o herói por cima do poço até o outro lado"); }
+  { const est = novo("C2"), h = est.heroi, o = origem("C2"); so(est, "pelicano", "rolha"); const p = est.entidades.find(e => e.tipo === "pelicano"), r = est.entidades.find(e => e.tipo === "rolha");
+    por(est, p.x, o.y + 208); rodar(est, {}, 0.05); apertar(est, "ataque"); ok(p.fase === "sobe", "pelicano: a mão na fornalha atiça o fogo");
+    pisar(est, r); rodar(est, {}, 3); ok(h.sobre === r && h.y + h.h < o.y + 80, "pelicano: a rolha sobe com o herói acima da prateleira alta"); }
+  { const est = novo("G4"), h = est.heroi, o = origem("G4"); so(est, "turbina", "pilao"); const p = est.entidades.find(e => e.tipo === "pilao"), t = est.entidades.find(e => e.tipo === "turbina");
+    por(est, p.x + p.w / 2, o.y + 208); h.lunar = 0; h.inv = 0; const v = h.vida; rodar(est, {}, 3.5); ok(h.vida < v, "pilão: a batida fere quem está embaixo");
+    por(est, t.x + 10, o.y + 208); h.inv = 0; h.tAtaque = 0; rodar(est, {}, 0.1); apertar(est, "ataque"); rodar(est, {}, 2.5);
+    ok(t.desligada > 0 && est.entidades.filter(e => e.tipo === "pilao").every(e => e.fase === "alto"), "pilão: fechar o vapor deixa todos parados no alto");
+    rodar(est, {}, 6); const q = est.entidades.find(e => e.tipo === "pilao"); while (q.fase !== "baixo") passo(est, {}); pisar(est, q); rodar(est, {}, 1.5); ok(h.sobre === q && h.y + h.h <= o.y + 128, "pilão: quem está em cima sobe até a viga"); }
+  { const est = novo("B3"), h = est.heroi, o = origem("B3"); so(est, "parafuso", "parafuso-degrau"); por(est, o.x + 220, o.y + 208); rodar(est, {}, 0.1);
+    const d = est.entidades.filter(e => e.tipo === "parafuso-degrau" && !e.fora).sort((a, b) => a.x - b.x)[0]; pisar(est, d); rodar(est, {}, 10);
+    ok(h.chao && h.y + h.h === o.y + 80, `parafuso d’água: o degrau leva o herói até a plataforma do alto (pés ${h.y + h.h - o.y})`); }
+  { const est = novo("E4"), h = est.heroi, f = est.entidades.find(e => e.tipo === "ventos"); so(est, "ventos"); h.lunar = 0; h.vida = 6;
+    const em = (sub, dx, dy) => { est.perigos = []; por(est, f.x + dx, f.y + dy); h.inv = 0; h.frio = 0; f.cabeca = ["calor", "frio", "vapor", "vento"].indexOf(sub); f.fase = "aviso"; f.t = 0.01; const a = { v: h.vida, x: h.x, y: h.y }; let topo = h.y; for (let i = 0; i < 60; i++) { passo(est, {}); topo = Math.min(topo, h.y); } return { ...a, topo }; };
+    let a = em("frio", -70, 0); ok(h.frio > 0 && h.vida === a.v, "quatro ventos: o frio deixa lento sem ferir");
+    const x0 = h.x; rodar(est, { esq: true }, 0.3); ok(x0 - h.x < 22, "quatro ventos: com frio, a corrida cai quase pela metade");
+    a = em("vento", 70, 0); ok(h.x > a.x + 30, "quatro ventos: o vento empurra"); a = em("vapor", -80, -64); ok(a.topo < a.y - 30, "quatro ventos: o vapor levanta");
+    a = em("calor", 70, -60); ok(h.vida < a.v, "quatro ventos: o calor fere"); }
+  { const est = novo("E1"), h = est.heroi; est.entidades = []; h.lunar = 0; h.vida = 6; const o = origem("E1"); por(est, o.x + 200, o.y + 208); rodar(est, {}, 0.1);
+    soltarHomunculo(est, o.x + 260, o.y + 208, 0.1); rodar(est, {}, 1.6); const e = est.entidades.find(q => q.tipo === "homunculo-solto");
+    ok(h.agarrado === e, "homúnculo solto: corre e agarra a perna"); for (let i = 0; i < 6; i++) { passo(est, { dir: true }); passo(est, {}); } ok(!h.agarrado && e.vida === 1, "homúnculo solto: sacudir solta e o machuca");
+    e.tonto = 0; e.fase = "corre"; h.inv = 0; for (let i = 0; i < 600 && h.vida === 6; i++) passo(est, {}); ok(h.vida === 5 && !h.agarrado, "homúnculo solto: preso por muito tempo, morde"); }
+  { const est = novo("C4"), r = est.entidades.find(e => e.tipo === "retorta"); so(est, "retorta"); est.heroi.lunar = 1e9; const porte = () => est.entidades.find(e => e.tipo === "homunculo-solto")?.porte;
+    atingir(est, r, 9, "bola", { x: r.x, y: r.y - 40 }); rodar(est, {}, 0.1); ok(porte() === 1, "retorta-mãe: quebrada cedo, solta um pequeno");
+    est.entidades = [r]; Object.assign(r, { fase: "gestando", vida: 5, cresce: 0.99 }); est.sala = "C4"; por(est, r.x + 60, r.y); rodar(est, {}, 0.6); ok(porte() === 3, "retorta-mãe: se demora, sai o grande"); }
+  { const est = novo("E3"), h = est.heroi, g = est.entidades.find(e => e.tipo === "golem"), o = origem("E3"); so(est, "golem", "golem-punho", "golem-ombro"); h.lunar = 0; h.vida = 6;
+    por(est, g.x - 60, g.y); rodar(est, { dir: true }, 1); ok(h.x + h.w <= g.x - g.w / 2, "golem: o corpo barra a passagem"); h.lunar = 1e9;
+    const bola = y => { est.tiros.push({ tipo: "bola", doHeroi: true, x: g.x - 60, y, vx: 220, vy: 0, r: 4, dano: 1, percorrido: 0, vida: 2, t: 0 }); rodar(est, {}, 0.4); };
+    por(est, o.x + 200, g.y); rodar(est, {}, 0.5); bola(g.y - 60); ok(g.vida === 3, "golem: no corpo, a bola ricocheteia"); bola(g.y - 102); ok(g.vida === 2 && g.fase === "apagado" && !g.solido, "golem: apagar a letra da testa o desliga e abre a passagem");
+    rodar(est, {}, 1); const om = est.entidades.find(e => e.tipo === "golem-ombro"); ok(!om.fora, "golem: ajoelhado, serve de degrau"); rodar(est, {}, 9.5); ok(g.solido && !["apagado", "acorda"].includes(g.fase), "golem: a letra volta e ele se ergue");
+    for (let n = 0; n < 2; n++) { bola(g.y - 102); if (n === 0) rodar(est, {}, 10.5); } ok(g.fase === "desfeito", "golem: na terceira letra, não acorda mais"); }
 }
 
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");

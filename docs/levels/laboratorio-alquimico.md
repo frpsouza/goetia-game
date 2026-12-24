@@ -3,7 +3,7 @@
 
 ![Estudo de cenário](../../assets/levels/laboratorio-alquimico-v1.png)
 
-**Em revisão (24/12/2026):** o autor quer trocar os demônios da Goétia por criaturas de bestiário medieval e renascentista e acrescentar máquinas gigantes ao cenário. As [prévias animadas](../../prototipos/conceitos-laboratorio/index.html) aguardam a escolha dele; até lá, o texto abaixo descreve a versão atual.
+**Em revisão (24/12/2026):** o autor quer trocar os demônios da Goétia por criaturas de bestiário medieval e renascentista e acrescentar máquinas gigantes ao cenário. Das [prévias animadas](../../prototipos/conceitos-laboratorio/index.html), ele escolheu roda de livros, pelicano, cabeça de vapor e pilões, parafuso d’água, forno dos quatro ventos, homúnculos, golem e a decoração de manuscritos: já estão no [protótipo](../../prototipos/laboratorio/README.md), com desenho provisório. O diabo na garrafa deu lugar ao homúnculo. Os djinns, Bael e Astarot continuam até nova decisão; onde o texto abaixo cita o diabo na garrafa, vale a versão anterior.
 
 ## Identidade visual
 Oficina erudita abandonada, inspirada em laboratórios medievais e renascentistas: pedra escura, vigas e estantes de madeira, atanores, alambiques, retortas, recipientes de vidro e cerâmica, balanças, almofarizes, astrolábios, esferas armilares, manuscritos, diagramas astrais, quadrados mágicos e selos de cera. Paleta de âmbar dos fornos, cobre envelhecido, verde-oliva dos frascos e sombras arroxeadas. A simbologia e o aprisionamento de espíritos são composição ficcional, não reconstrução de um laboratório específico. Manter a pixel art de arcade 16 bits original e a direção histórica.

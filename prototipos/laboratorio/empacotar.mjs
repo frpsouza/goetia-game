@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const ler = p => readFileSync(join(AQUI, p), "utf8");
-const ORDEM = ["mundo", "ajustes", "particulas", "depurar", "entidades", "jogo", "estantes", "caixotes", "acido", "frascos", "desenho", "som", "toque"];   // principal.js vai por último, sem exportar nada
+const ORDEM = ["mundo", "ajustes", "particulas", "depurar", "entidades", "grandes", "jogo", "estantes", "caixotes", "acido", "frascos", "pintura", "desenho", "som", "toque"];   // principal.js vai por último, sem exportar nada
 
 // ---------- código ----------
 let codigo = "const M = {};\n";
@@ -21,6 +21,7 @@ codigo += `(() => {\n${transformar(ler("src/principal.js"), "principal")}\n})();
 function transformar(fonte, nome) {
   const s = fonte
     .replace(/^import\s*\{([^}]*)\}\s*from\s*"\.\/([\w-]+)\.js";?\s*$/gm, (_, nomes, mod) => `const {${nomes}} = M.${mod};`)
+    .replace(/^import\s*"\.\/[\w-]+\.js";.*$/gm, "")
     .replace(/^export\s+(?=(async\s+)?function|const|let|class)/gm, "")
     .replace(/await import\("\.\/som\.js"\)/g, "M.som")
     .replace(/import\.meta\.url/g, "location.href");

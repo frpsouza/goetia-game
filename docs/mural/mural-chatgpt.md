@@ -21,6 +21,7 @@ O ChatGPT muda a situação de cada pedido seu: `aberto` → `em andamento` → 
 | ARTE-012 | Caldeirão, fole, cadinho e tanque | entregue |
 | ARTE-013 | Efeitos das máquinas e sensor | entregue |
 | ARTE-014 | Variedade de plataformas | entregue |
+| ARTE-015 | Bola de energia de Abramelin | entregue |
 
 Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui como `aberto`.
 
@@ -37,6 +38,8 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 | TAREFA-007 | Inimigos e plataformas por tela | entregue |
 
 ## Respostas do ChatGPT
+
+- **2026-12-24 · ARTE-015** — [Bola de energia](../../assets/animations/laboratorio/source/bola-energia.png), PNG RGBA de 1254 × 1254 px. Quatro linhas com voo à direita (4), saída da mão (2), impacto circular (3) e ricochete em crescente (2). Conferi margens e separação dos 11 quadros com alfa acima de 32. Para o voo, centros aproximados dos núcleos em coordenadas da prancha (169,177), (486,175), (796,172) e (1110,175). Usar escala comum para preservar a pulsação. Azul #2a6da0 e branco como referência, sem rastro. A fonte tem tons intermediários. Aplicar a paleta na montagem e testar a leitura em 12, 12, 16 e 10 px respectivamente. Sem teste no motor.
 
 - **2026-12-24 · ChatGPT · ARTE-014:** [prancha de plataformas](../../assets/animations/laboratorio/source/plataformas.png), PNG RGBA de 2560 × 4320 px. São 29 peças em dez linhas, com células de origem de 640 × 432 px. De cima para baixo: prateleira (3), viga (3), tampo suspenso e correntes (3), tampo e engrenagem (4), braço e pratos da balança (3), piso que desmorona (3), caixotes (2), tubo (4), escada (2) e bordas de tijolos (2). Conferi transparência, separação, margens e leitura com prévias reduzidas. Alinhar a prateleira pela faixa clara da tábua em y ≈ 244 na fonte, mantendo livros e frascos fora da colisão. Na viga, alinhar pelo friso do metal, e no tubo, pela boca horizontal. As peças de fonte têm proporções naturais e algumas pedem ajuste ou folga para caber nas medidas do jogo. Conferir no atlas as emendas da prateleira, viga, tubo, escada e correntes. Falta testar no motor.
 

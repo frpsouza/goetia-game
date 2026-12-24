@@ -7,7 +7,7 @@ import { aparencia } from "./particulas.js";
 import { pintarVeneno, VENENO_W, VENENO_H } from "./frascos.js";
 import { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } from "./estantes.js";
 import { chefeAtivo } from "./jogo.js";
-import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, MAPA, retSalaMapa, rotulos } from "./depurar.js";
+import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, mapaDe, retSalaMapa, rotulos } from "./depurar.js";
 
 // Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
 const EMB = globalThis.LAB_ARQUIVOS;
@@ -1075,9 +1075,10 @@ export function criarDesenho(cx, rec) {
     cx.textAlign = "right"; cx.fillStyle = "#c9b99f"; cx.fillText(`${est.sala} ${s?.title || ""}`, TELA_W - 3, 9);
     const c = chefeAtivo(est);
     if (c) {
-      caixa("rgba(0,0,0,.6)", 60, TELA_H - 10, 200, 7); caixa("#a02a3a", 61, TELA_H - 9, 198 * c.vida / c.vidaMax, 5);
+      const base = TELA_H - (est.debug?.ativo && est.debug.folga || 0);   // acima dos botões do debug no celular deitado
+      caixa("rgba(0,0,0,.6)", 60, base - 10, 200, 7); caixa("#a02a3a", 61, base - 9, 198 * c.vida / c.vidaMax, 5);
       cx.textAlign = "center"; cx.fillStyle = "#fff";
-      cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.fase === "atordoado" || c.atordoado > 0 ? " · atordoado" : ""), TELA_W / 2, TELA_H - 12);
+      cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.fase === "atordoado" || c.atordoado > 0 ? " · atordoado" : ""), TELA_W / 2, base - 12);
     }
     if (est.fimDeJogo) {
       caixa("rgba(0,0,0,.7)", 0, 0, TELA_W, TELA_H);
@@ -1129,7 +1130,7 @@ export function criarDesenho(cx, rec) {
     if (d.telas) {
       const ang = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };
       for (const s of saidas(est)) {
-        const r = retSeta(s.lado), mx = r.x + r.w / 2, my = r.y + r.h / 2;
+        const r = retSeta(s.lado, d.folga), mx = r.x + r.w / 2, my = r.y + r.h / 2;
         caixa("rgba(0,0,0,.55)", r.x, r.y, r.w, r.h);
         triangulo(mx, my, ang[s.lado], 8, "#ffd75a");
         cx.fillStyle = "#fff"; cx.textAlign = "center";
@@ -1137,29 +1138,31 @@ export function criarDesenho(cx, rec) {
         else cx.fillText(s.destino, mx, s.lado === "D" ? r.y - 3 : r.y + r.h + 9);
       }
       // minimapa: salas da planta, ligações (vermelhas se o portão está fechado), rota percorrida e a sala atual piscando
-      const mm = est.mundo, rota = mm.rota, iAqui = rota.indexOf(est.sala);
+      const MAPA = mapaDe(d), mm = est.mundo, rota = mm.rota, iAqui = rota.indexOf(est.sala);
       caixa("rgba(10,10,20,.78)", MAPA.x - 3, MAPA.y - 3, 7 * MAPA.cw + 4, 5 * MAPA.ch + 4);
       for (const k of mm.ligacoes) {
-        const [a, b] = k.split("|"), ra = retSalaMapa(a), rb = retSalaMapa(b);
+        const [a, b] = k.split("|"), ra = retSalaMapa(a, d), rb = retSalaMapa(b, d);
         const fechado = motivoFechado(k, est) && k !== "saida";
         cx.fillStyle = fechado ? "#ff4040" : "#e0d0a0";
         if (a[0] === b[0]) caixa(cx.fillStyle, ra.x + ra.w / 2 - 0.5, Math.min(ra.y, rb.y) + ra.h, 1, MAPA.ch - ra.h);
         else caixa(cx.fillStyle, Math.min(ra.x, rb.x) + ra.w, ra.y + ra.h / 2 - 0.5, MAPA.cw - ra.w, 1);
       }
       for (const id of Object.keys(mm.salas)) {
-        const q = retSalaMapa(id), i = rota.indexOf(id), s = mm.salas[id];
+        const q = retSalaMapa(id, d), i = rota.indexOf(id), s = mm.salas[id];
         const cor = id === est.sala ? (Math.floor(est.t * 4) % 2 ? "#ffd75a" : "#fff4c0")
           : s.arena && !est.flags[s.arena] ? "#7a2a3a" : i < 0 ? "#3a3a48" : i < iAqui ? "#4a6a8a" : "#5a5a6a";
         caixa(cor, q.x, q.y, q.w, q.h);
       }
       // em qual sala o herói está
       const titulo = est.mundo.salas[est.sala]?.title || "";
+      const mx = d.toque ? 226 : TELA_W / 2;   // no celular, à direita do mapa grande
       const w = Math.max(64, cx.measureText(titulo).width + 12);
       cx.font = "bold 12px ui-monospace,Consolas,monospace"; cx.textAlign = "center";
-      caixa("rgba(0,0,0,.6)", TELA_W / 2 - w / 2, 40, w, 26);
-      cx.fillStyle = "#ffd75a"; cx.fillText("sala " + est.sala, TELA_W / 2, 52);
-      cx.font = "8px ui-monospace,Consolas,monospace"; cx.fillStyle = "#efe6d6"; cx.fillText(titulo, TELA_W / 2, 62);
+      caixa("rgba(0,0,0,.6)", mx - w / 2, 40, w, 26);
+      cx.fillStyle = "#ffd75a"; cx.fillText("sala " + est.sala, mx, 52);
+      cx.font = "8px ui-monospace,Consolas,monospace"; cx.fillStyle = "#efe6d6"; cx.fillText(titulo, mx, 62);
     }
+    if (d.toque) return;   // no celular, as opções são os botões de baixo
     const p = PAINEL;
     caixa("rgba(10,10,20,.78)", p.x, p.y, p.w, 12 + OPCOES.length * p.linha + 2);
     cx.textAlign = "left"; cx.fillStyle = "#ff8a5a"; cx.fillText("DEBUG (0)", p.x + 3, p.y + 9);

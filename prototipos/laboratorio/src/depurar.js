@@ -19,15 +19,19 @@ export const invulneravel = est => !!(est.debug?.ativo && est.debug.invulneravel
 export const PAINEL = { x: 4, y: 16, w: 92, linha: 11 };
 export const linhaOpcao = i => ({ x: PAINEL.x, y: PAINEL.y + 12 + i * PAINEL.linha, w: PAINEL.w, h: PAINEL.linha - 1 });
 const SETA = 22;
-export function retSeta(lado) {
+// folga: quanto os botões do celular cobrem a parte de baixo do jogo; a seta sobe para não ficar atrás deles
+export function retSeta(lado, folga = 0) {
   if (lado === "L") return { x: 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
   if (lado === "R") return { x: TELA_W - SETA - 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
   if (lado === "U") return { x: TELA_W / 2 - SETA / 2, y: 14, w: SETA, h: SETA };
-  return { x: TELA_W / 2 - SETA / 2, y: TELA_H - SETA - 14, w: SETA, h: SETA };
+  return { x: TELA_W / 2 - SETA / 2, y: TELA_H - SETA - Math.max(14, folga + 2), w: SETA, h: SETA };
 }
 // minimapa da opção 3: 7 × 5 salas no canto de baixo à esquerda; clicar numa sala também pula para ela
 export const MAPA = { x: 6, y: TELA_H - 6 - 5 * 9, cw: 12, ch: 9 };
-export const retSalaMapa = id => ({ x: MAPA.x + LETRAS.indexOf(id[0]) * MAPA.cw, y: MAPA.y + (+id.slice(1) - 1) * MAPA.ch, w: MAPA.cw - 3, h: MAPA.ch - 3 });
+// no celular as opções são botões fora do jogo: o mapa ocupa o lugar do painel e cresce, para caber o dedo
+const MAPA_TOQUE = { x: 6, y: 18, cw: 18, ch: 14 };
+export const mapaDe = d => (d?.toque ? MAPA_TOQUE : MAPA);
+export const retSalaMapa = (id, d) => { const m = mapaDe(d); return { x: m.x + LETRAS.indexOf(id[0]) * m.cw, y: m.y + (+id.slice(1) - 1) * m.ch, w: m.cw - 3, h: m.ch - 3 }; };
 const dentro = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 
 // saídas da sala atual que a planta liga (portões fechados contam: o debug passa por eles)
@@ -145,10 +149,10 @@ export function irParaSala(est, destino, prepararAte) {
 export function cliqueDebug(est, x, y, prepararAte) {
   const d = est.debug;
   if (!d?.ativo) return false;
-  for (let i = 0; i < OPCOES.length; i++) if (dentro(linhaOpcao(i), x, y)) { alternar(est, i); return true; }
+  if (!d.toque) for (let i = 0; i < OPCOES.length; i++) if (dentro(linhaOpcao(i), x, y)) { alternar(est, i); return true; }
   if (d.telas) {
-    for (const s of saidas(est)) if (dentro(retSeta(s.lado), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
-    for (const id of Object.keys(est.mundo.salas)) if (id !== est.sala && dentro(retSalaMapa(id), x, y)) { prepararAte(est, id); return true; }
+    for (const s of saidas(est)) if (dentro(retSeta(s.lado, d.folga), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
+    for (const id of Object.keys(est.mundo.salas)) if (id !== est.sala && dentro(retSalaMapa(id, d), x, y)) { prepararAte(est, id); return true; }
   }
   return false;
 }

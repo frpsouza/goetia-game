@@ -42,6 +42,11 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 #b-debug svg{width:24px;height:24px}
 #b-debug[aria-pressed=true]{background:#9cff9c;color:#10240f;border-color:#fff}
 .toque.pausado #menu{display:grid;place-items:center;position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.72)}
+#opcoes{display:none;position:absolute;transform:translate(-50%,-50%);gap:6px}
+.depurando #opcoes{display:flex}
+.op{width:var(--lb,80px);height:46px;padding:0;display:grid;place-items:center;align-content:center;gap:2px;border:2px solid rgba(233,183,92,.6);border-radius:23px;background:rgba(42,32,24,.72);color:#f3dfb3;font:700 10px/1 Georgia,serif;letter-spacing:-.01em;touch-action:manipulation}
+.op svg{width:19px;height:19px}
+.op[aria-pressed=true]{background:#9cff9c;color:#10240f;border-color:#fff}
 #menu div{display:grid;gap:10px;width:min(280px,80vw)}
 #menu h2{margin:0;text-align:center;color:#ffe7a0;font:700 20px Georgia,serif}
 #menu button{min-height:48px;border:1px solid #8a6a3a;border-radius:8px;background:#2a2018;color:#efe6d6;font:700 16px Georgia,serif;touch-action:manipulation}
@@ -55,6 +60,12 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 <div id="mensagem" aria-live="polite">Carregando…</div>
 <div id="controles" aria-hidden="true">
 <div id="base"><div id="bola"></div></div>
+<div id="opcoes" role="group" aria-label="Opções do modo debug">
+<button class="op" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h15M12 5l7 7-7 7"/></svg>Caminho</button>
+<button class="op" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Invulnerável</button>
+<button class="op" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg>Salas</button>
+<button class="op" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h10l8 7-8 7H3zM7 12h.01"/></svg>Nomes</button>
+</div>
 <div class="bt" id="b-ataque"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.4 7.2L22 12l-7.6 3.8L12 23l-2.4-7.2L2 12l7.6-3.8z"/></svg>Ação</div>
 <div class="bt" id="b-pulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V4M6 10l6-6 6 6M5 21h14"/></svg>Salto</div>
 <button class="mini" id="b-debug" type="button" aria-label="Modo debug" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 7a4 4 0 0 1 8 0M7 10h10v5a5 5 0 0 1-10 0zM12 10v10M7 12H3M21 12h-4M7 16l-3 3M17 16l3 3M7 10L4 7M17 10l3-3"/></svg></button>

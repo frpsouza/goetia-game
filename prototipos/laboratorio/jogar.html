@@ -43,6 +43,11 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 #b-debug svg{width:24px;height:24px}
 #b-debug[aria-pressed=true]{background:#9cff9c;color:#10240f;border-color:#fff}
 .toque.pausado #menu{display:grid;place-items:center;position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.72)}
+#opcoes{display:none;position:absolute;transform:translate(-50%,-50%);gap:6px}
+.depurando #opcoes{display:flex}
+.op{width:var(--lb,80px);height:46px;padding:0;display:grid;place-items:center;align-content:center;gap:2px;border:2px solid rgba(233,183,92,.6);border-radius:23px;background:rgba(42,32,24,.72);color:#f3dfb3;font:700 10px/1 Georgia,serif;letter-spacing:-.01em;touch-action:manipulation}
+.op svg{width:19px;height:19px}
+.op[aria-pressed=true]{background:#9cff9c;color:#10240f;border-color:#fff}
 #menu div{display:grid;gap:10px;width:min(280px,80vw)}
 #menu h2{margin:0;text-align:center;color:#ffe7a0;font:700 20px Georgia,serif}
 #menu button{min-height:48px;border:1px solid #8a6a3a;border-radius:8px;background:#2a2018;color:#efe6d6;font:700 16px Georgia,serif;touch-action:manipulation}
@@ -56,6 +61,12 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 <div id="mensagem" aria-live="polite">Carregando…</div>
 <div id="controles" aria-hidden="true">
 <div id="base"><div id="bola"></div></div>
+<div id="opcoes" role="group" aria-label="Opções do modo debug">
+<button class="op" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h15M12 5l7 7-7 7"/></svg>Caminho</button>
+<button class="op" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Invulnerável</button>
+<button class="op" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg>Salas</button>
+<button class="op" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h10l8 7-8 7H3zM7 12h.01"/></svg>Nomes</button>
+</div>
 <div class="bt" id="b-ataque"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.4 7.2L22 12l-7.6 3.8L12 23l-2.4-7.2L2 12l7.6-3.8z"/></svg>Ação</div>
 <div class="bt" id="b-pulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V4M6 10l6-6 6 6M5 21h14"/></svg>Salto</div>
 <button class="mini" id="b-debug" type="button" aria-label="Modo debug" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 7a4 4 0 0 1 8 0M7 10h10v5a5 5 0 0 1-10 0zM12 10v10M7 12H3M21 12h-4M7 16l-3 3M17 16l3 3M7 10L4 7M17 10l3-3"/></svg></button>
@@ -447,15 +458,19 @@ const invulneravel = est => !!(est.debug?.ativo && est.debug.invulneravel);
 const PAINEL = { x: 4, y: 16, w: 92, linha: 11 };
 const linhaOpcao = i => ({ x: PAINEL.x, y: PAINEL.y + 12 + i * PAINEL.linha, w: PAINEL.w, h: PAINEL.linha - 1 });
 const SETA = 22;
-function retSeta(lado) {
+// folga: quanto os botões do celular cobrem a parte de baixo do jogo; a seta sobe para não ficar atrás deles
+function retSeta(lado, folga = 0) {
   if (lado === "L") return { x: 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
   if (lado === "R") return { x: TELA_W - SETA - 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
   if (lado === "U") return { x: TELA_W / 2 - SETA / 2, y: 14, w: SETA, h: SETA };
-  return { x: TELA_W / 2 - SETA / 2, y: TELA_H - SETA - 14, w: SETA, h: SETA };
+  return { x: TELA_W / 2 - SETA / 2, y: TELA_H - SETA - Math.max(14, folga + 2), w: SETA, h: SETA };
 }
 // minimapa da opção 3: 7 × 5 salas no canto de baixo à esquerda; clicar numa sala também pula para ela
 const MAPA = { x: 6, y: TELA_H - 6 - 5 * 9, cw: 12, ch: 9 };
-const retSalaMapa = id => ({ x: MAPA.x + LETRAS.indexOf(id[0]) * MAPA.cw, y: MAPA.y + (+id.slice(1) - 1) * MAPA.ch, w: MAPA.cw - 3, h: MAPA.ch - 3 });
+// no celular as opções são botões fora do jogo: o mapa ocupa o lugar do painel e cresce, para caber o dedo
+const MAPA_TOQUE = { x: 6, y: 18, cw: 18, ch: 14 };
+const mapaDe = d => (d?.toque ? MAPA_TOQUE : MAPA);
+const retSalaMapa = (id, d) => { const m = mapaDe(d); return { x: m.x + LETRAS.indexOf(id[0]) * m.cw, y: m.y + (+id.slice(1) - 1) * m.ch, w: m.cw - 3, h: m.ch - 3 }; };
 const dentro = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 
 // saídas da sala atual que a planta liga (portões fechados contam: o debug passa por eles)
@@ -573,10 +588,10 @@ function irParaSala(est, destino, prepararAte) {
 function cliqueDebug(est, x, y, prepararAte) {
   const d = est.debug;
   if (!d?.ativo) return false;
-  for (let i = 0; i < OPCOES.length; i++) if (dentro(linhaOpcao(i), x, y)) { alternar(est, i); return true; }
+  if (!d.toque) for (let i = 0; i < OPCOES.length; i++) if (dentro(linhaOpcao(i), x, y)) { alternar(est, i); return true; }
   if (d.telas) {
-    for (const s of saidas(est)) if (dentro(retSeta(s.lado), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
-    for (const id of Object.keys(est.mundo.salas)) if (id !== est.sala && dentro(retSalaMapa(id), x, y)) { prepararAte(est, id); return true; }
+    for (const s of saidas(est)) if (dentro(retSeta(s.lado, d.folga), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
+    for (const id of Object.keys(est.mundo.salas)) if (id !== est.sala && dentro(retSalaMapa(id, d), x, y)) { prepararAte(est, id); return true; }
   }
   return false;
 }
@@ -587,7 +602,7 @@ function alternar(est, i) {
   if (o.k === "invulneravel" && est.debug.invulneravel) est.heroi.envenenado = 0;
 }
 
-return { MAPA, OPCOES, PAINEL, alternar, alvoDoCaminho, cliqueDebug, invulneravel, irParaSala, linhaOpcao, novoDebug, retSalaMapa, retSeta, rotulos, rotulosCenario, saidas };
+return { MAPA, OPCOES, PAINEL, alternar, alvoDoCaminho, cliqueDebug, invulneravel, irParaSala, linhaOpcao, mapaDe, novoDebug, retSalaMapa, retSeta, rotulos, rotulosCenario, saidas };
 })();
 M.entidades = (() => {
 // Inimigos, máquinas, receptáculos, frascos, itens e chefes do Laboratório, no mundo contínuo.
@@ -2445,7 +2460,7 @@ const { aparencia } = M.particulas;
 const { pintarVeneno, VENENO_W, VENENO_H } = M.frascos;
 const { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } = M.estantes;
 const { chefeAtivo } = M.jogo;
-const { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, MAPA, retSalaMapa, rotulos } = M.depurar;
+const { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, mapaDe, retSalaMapa, rotulos } = M.depurar;
 // Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
 const EMB = globalThis.LAB_ARQUIVOS;
 const A = EMB ? "../../assets/" : new URL("../../../assets/", location.href).href;
@@ -3512,9 +3527,10 @@ function criarDesenho(cx, rec) {
     cx.textAlign = "right"; cx.fillStyle = "#c9b99f"; cx.fillText(`${est.sala} ${s?.title || ""}`, TELA_W - 3, 9);
     const c = chefeAtivo(est);
     if (c) {
-      caixa("rgba(0,0,0,.6)", 60, TELA_H - 10, 200, 7); caixa("#a02a3a", 61, TELA_H - 9, 198 * c.vida / c.vidaMax, 5);
+      const base = TELA_H - (est.debug?.ativo && est.debug.folga || 0);   // acima dos botões do debug no celular deitado
+      caixa("rgba(0,0,0,.6)", 60, base - 10, 200, 7); caixa("#a02a3a", 61, base - 9, 198 * c.vida / c.vidaMax, 5);
       cx.textAlign = "center"; cx.fillStyle = "#fff";
-      cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.fase === "atordoado" || c.atordoado > 0 ? " · atordoado" : ""), TELA_W / 2, TELA_H - 12);
+      cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.fase === "atordoado" || c.atordoado > 0 ? " · atordoado" : ""), TELA_W / 2, base - 12);
     }
     if (est.fimDeJogo) {
       caixa("rgba(0,0,0,.7)", 0, 0, TELA_W, TELA_H);
@@ -3566,7 +3582,7 @@ function criarDesenho(cx, rec) {
     if (d.telas) {
       const ang = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };
       for (const s of saidas(est)) {
-        const r = retSeta(s.lado), mx = r.x + r.w / 2, my = r.y + r.h / 2;
+        const r = retSeta(s.lado, d.folga), mx = r.x + r.w / 2, my = r.y + r.h / 2;
         caixa("rgba(0,0,0,.55)", r.x, r.y, r.w, r.h);
         triangulo(mx, my, ang[s.lado], 8, "#ffd75a");
         cx.fillStyle = "#fff"; cx.textAlign = "center";
@@ -3574,29 +3590,31 @@ function criarDesenho(cx, rec) {
         else cx.fillText(s.destino, mx, s.lado === "D" ? r.y - 3 : r.y + r.h + 9);
       }
       // minimapa: salas da planta, ligações (vermelhas se o portão está fechado), rota percorrida e a sala atual piscando
-      const mm = est.mundo, rota = mm.rota, iAqui = rota.indexOf(est.sala);
+      const MAPA = mapaDe(d), mm = est.mundo, rota = mm.rota, iAqui = rota.indexOf(est.sala);
       caixa("rgba(10,10,20,.78)", MAPA.x - 3, MAPA.y - 3, 7 * MAPA.cw + 4, 5 * MAPA.ch + 4);
       for (const k of mm.ligacoes) {
-        const [a, b] = k.split("|"), ra = retSalaMapa(a), rb = retSalaMapa(b);
+        const [a, b] = k.split("|"), ra = retSalaMapa(a, d), rb = retSalaMapa(b, d);
         const fechado = motivoFechado(k, est) && k !== "saida";
         cx.fillStyle = fechado ? "#ff4040" : "#e0d0a0";
         if (a[0] === b[0]) caixa(cx.fillStyle, ra.x + ra.w / 2 - 0.5, Math.min(ra.y, rb.y) + ra.h, 1, MAPA.ch - ra.h);
         else caixa(cx.fillStyle, Math.min(ra.x, rb.x) + ra.w, ra.y + ra.h / 2 - 0.5, MAPA.cw - ra.w, 1);
       }
       for (const id of Object.keys(mm.salas)) {
-        const q = retSalaMapa(id), i = rota.indexOf(id), s = mm.salas[id];
+        const q = retSalaMapa(id, d), i = rota.indexOf(id), s = mm.salas[id];
         const cor = id === est.sala ? (Math.floor(est.t * 4) % 2 ? "#ffd75a" : "#fff4c0")
           : s.arena && !est.flags[s.arena] ? "#7a2a3a" : i < 0 ? "#3a3a48" : i < iAqui ? "#4a6a8a" : "#5a5a6a";
         caixa(cor, q.x, q.y, q.w, q.h);
       }
       // em qual sala o herói está
       const titulo = est.mundo.salas[est.sala]?.title || "";
+      const mx = d.toque ? 226 : TELA_W / 2;   // no celular, à direita do mapa grande
       const w = Math.max(64, cx.measureText(titulo).width + 12);
       cx.font = "bold 12px ui-monospace,Consolas,monospace"; cx.textAlign = "center";
-      caixa("rgba(0,0,0,.6)", TELA_W / 2 - w / 2, 40, w, 26);
-      cx.fillStyle = "#ffd75a"; cx.fillText("sala " + est.sala, TELA_W / 2, 52);
-      cx.font = "8px ui-monospace,Consolas,monospace"; cx.fillStyle = "#efe6d6"; cx.fillText(titulo, TELA_W / 2, 62);
+      caixa("rgba(0,0,0,.6)", mx - w / 2, 40, w, 26);
+      cx.fillStyle = "#ffd75a"; cx.fillText("sala " + est.sala, mx, 52);
+      cx.font = "8px ui-monospace,Consolas,monospace"; cx.fillStyle = "#efe6d6"; cx.fillText(titulo, mx, 62);
     }
+    if (d.toque) return;   // no celular, as opções são os botões de baixo
     const p = PAINEL;
     caixa("rgba(10,10,20,.78)", p.x, p.y, p.w, 12 + OPCOES.length * p.linha + 2);
     cx.textAlign = "left"; cx.fillStyle = "#ff8a5a"; cx.fillText("DEBUG (0)", p.x + 3, p.y + 9);
@@ -3808,7 +3826,12 @@ function leiaute(w, h, dpr = 1) {
   const x = Math.round((w - jw) / 2 * dpr) / dpr;
   const y = emPe ? Math.max(0, Math.round((h - 250 - jh) / 2 * dpr) / dpr) : Math.round((h - jh) / 2 * dpr) / dpr;
   const pe = emPe ? 26 : 8, yMini = emPe ? Math.min(y + jh + 32, h - 236) : 32;
+  // opções do debug: uma fileira logo acima dos controles (em pé) ou entre o joystick e os botões, no rodapé (deitado)
+  const topoControles = h - pe - 136;
+  const opcoes = emPe ? { x0: 8, x1: w - 8, y: Math.max(yMini + 52, topoControles - 37) } : { x0: Math.max(74, Math.min(96, x / 2)) + 66, x1: w - 180, y: h - 29 };
+  opcoes.h = 46; opcoes.w = Math.min(92, (opcoes.x1 - opcoes.x0 - 18) / 4);
   return {
+    opcoes, folga: Math.max(0, Math.ceil((y + jh - (opcoes.y - 25)) / k)),
     emPe, k, jogo: { x, y, w: jw, h: jh },
     base: { x: emPe ? Math.min(92, w * 0.24 - 6) : Math.max(74, Math.min(96, x / 2)), y: h - pe - 72 },
     ataque: { x: w - 136, y: h - pe - 50 },
@@ -3818,10 +3841,10 @@ function leiaute(w, h, dpr = 1) {
 }
 
 // ---------- página ----------
-// opcoes: { entrada, gesto(), clicar(clientX, clientY) → true se o modo debug usou o toque, pausar(), debug() }
-function ligarToque({ entrada, gesto, clicar, pausar, debug }) {
+// opcoes: { entrada, gesto(), clicar(clientX, clientY) → true se o modo debug usou o toque, pausar(), debug(), opcao(i) }
+function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao }) {
   const ui = id => document.getElementById(id);
-  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug");
+  const area = ui("controles"), base = ui("base"), bola = ui("bola"), bPausa = ui("pausar"), bDebug = ui("b-debug"), fila = ui("opcoes");
   const botoes = { ataque: ui("b-ataque"), pulo: ui("b-pulo") };
   let lei = null, joy = null, dirs = {};
   const dedos = new Map();   // pointerId → botão que ele segura
@@ -3882,6 +3905,7 @@ function ligarToque({ entrada, gesto, clicar, pausar, debug }) {
   document.addEventListener("contextmenu", e => { if (document.body.classList.contains("toque")) e.preventDefault(); });
   bPausa.addEventListener("click", () => { gesto(); pausar(); });
   bDebug.addEventListener("click", () => { gesto(); debug(); });
+  [...fila.children].forEach((b, i) => b.addEventListener("click", () => { gesto(); opcao(i); }));
 
   return {
     // calcula o leiaute e devolve o retângulo do jogo, em px dentro de #controles
@@ -3890,7 +3914,8 @@ function ligarToque({ entrada, gesto, clicar, pausar, debug }) {
       lei = leiaute(r.width, r.height, devicePixelRatio || 1);
       if (!joy) por(base, lei.base);
       por(botoes.ataque, lei.ataque); por(botoes.pulo, lei.pulo); por(bPausa, lei.pausa); por(bDebug, lei.debug);
-      return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k };
+      const o = lei.opcoes; Object.assign(fila.style, { left: (o.x0 + o.x1) / 2 + "px", top: o.y + "px" }); fila.style.setProperty("--lb", o.w + "px");
+      return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k, folga: lei.folga };
     },
     largar() { soltarJoy(); for (const id of [...dedos.keys()]) segurar(id, null); entrada.limpar(); },
   };
@@ -3973,10 +3998,12 @@ async function iniciar() {
   function ajustarEscala() {
     if (noToque()) {
       const j = controles.arrumar(), msg = ui("mensagem").style;
+      debug.toque = true; debug.folga = j.folga;
       Object.assign(cv.style, { left: j.x + "px", top: j.y + "px", width: j.w + "px", height: j.h + "px" });
       Object.assign(msg, { left: j.x + 8 + "px", right: "auto", width: j.w - 16 + "px", top: (j.y >= 48 ? j.y - 42 : j.y + 14 * j.k) + "px" });   // com espaço, acima do jogo: não cobre o painel do debug
       return;
     }
+    debug.toque = false; debug.folga = 0;
     cv.style.left = cv.style.top = ""; ui("mensagem").removeAttribute("style");
     const cheia = document.fullscreenElement === moldura;
     const w = cheia ? innerWidth : moldura.clientWidth, h = cheia ? innerHeight : moldura.clientHeight;
@@ -4003,12 +4030,17 @@ async function iniciar() {
   // clique ou toque no painel e nas setas do modo debug, convertido para a tela de 320 × 240
   const clicarNaTela = (px, py) => {
     const r = cv.getBoundingClientRect();
-    return !!cliqueDebug(est, (px - r.left) * TELA_W / r.width, (py - r.top) * TELA_H / r.height, prepararAte);
+    const usou = !!cliqueDebug(est, (px - r.left) * TELA_W / r.width, (py - r.top) * TELA_H / r.height, prepararAte);
+    if (usou) mostrarDebug();
+    return usou;
   };
-  const mostrarDebug = () => ui("b-debug").setAttribute("aria-pressed", debug.ativo);
+  const mostrarDebug = () => {
+    ui("b-debug").setAttribute("aria-pressed", debug.ativo); document.body.classList.toggle("depurando", debug.ativo);
+    [...ui("opcoes").children].forEach((b, i) => b.setAttribute("aria-pressed", !!debug[OPCOES[i].k]));
+  };
   const alternarDebug = () => { debug.ativo = !debug.ativo; mostrarDebug(); };   // tecla 0 ou o botão do celular
   mostrarDebug();
-  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug });
+  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug, opcao: i => { alternar(est, i); mostrarDebug(); } });
   ui("m-continuar").addEventListener("click", () => pausar(false));
   ui("m-recomecar").addEventListener("click", e => {   // pede um segundo toque, para não perder a fase sem querer
     const b = e.currentTarget;
@@ -4032,7 +4064,7 @@ async function iniciar() {
     if (e.code === "KeyQ" && paleta) { usarPaleta = !usarPaleta; return; }
     if (e.code === "Digit0" || e.code === "Numpad0") { alternarDebug(); return; }
     const op = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
-    if (debug.ativo && op !== undefined) { alternar(est, op); return; }
+    if (debug.ativo && op !== undefined) { alternar(est, op); mostrarDebug(); return; }
     const k = mapa[e.code]; if (!k) return;
     e.preventDefault(); if (!soToque) modoToque(false); primeiroGesto(); entrada.apertar(k);
   });

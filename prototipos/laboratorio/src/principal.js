@@ -73,10 +73,12 @@ async function iniciar() {
   function ajustarEscala() {
     if (noToque()) {
       const j = controles.arrumar(), msg = ui("mensagem").style;
+      debug.toque = true; debug.folga = j.folga;
       Object.assign(cv.style, { left: j.x + "px", top: j.y + "px", width: j.w + "px", height: j.h + "px" });
       Object.assign(msg, { left: j.x + 8 + "px", right: "auto", width: j.w - 16 + "px", top: (j.y >= 48 ? j.y - 42 : j.y + 14 * j.k) + "px" });   // com espaço, acima do jogo: não cobre o painel do debug
       return;
     }
+    debug.toque = false; debug.folga = 0;
     cv.style.left = cv.style.top = ""; ui("mensagem").removeAttribute("style");
     const cheia = document.fullscreenElement === moldura;
     const w = cheia ? innerWidth : moldura.clientWidth, h = cheia ? innerHeight : moldura.clientHeight;
@@ -103,12 +105,17 @@ async function iniciar() {
   // clique ou toque no painel e nas setas do modo debug, convertido para a tela de 320 × 240
   const clicarNaTela = (px, py) => {
     const r = cv.getBoundingClientRect();
-    return !!cliqueDebug(est, (px - r.left) * TELA_W / r.width, (py - r.top) * TELA_H / r.height, prepararAte);
+    const usou = !!cliqueDebug(est, (px - r.left) * TELA_W / r.width, (py - r.top) * TELA_H / r.height, prepararAte);
+    if (usou) mostrarDebug();
+    return usou;
   };
-  const mostrarDebug = () => ui("b-debug").setAttribute("aria-pressed", debug.ativo);
+  const mostrarDebug = () => {
+    ui("b-debug").setAttribute("aria-pressed", debug.ativo); document.body.classList.toggle("depurando", debug.ativo);
+    [...ui("opcoes").children].forEach((b, i) => b.setAttribute("aria-pressed", !!debug[OPCOES[i].k]));
+  };
   const alternarDebug = () => { debug.ativo = !debug.ativo; mostrarDebug(); };   // tecla 0 ou o botão do celular
   mostrarDebug();
-  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug });
+  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug, opcao: i => { alternar(est, i); mostrarDebug(); } });
   ui("m-continuar").addEventListener("click", () => pausar(false));
   ui("m-recomecar").addEventListener("click", e => {   // pede um segundo toque, para não perder a fase sem querer
     const b = e.currentTarget;
@@ -132,7 +139,7 @@ async function iniciar() {
     if (e.code === "KeyQ" && paleta) { usarPaleta = !usarPaleta; return; }
     if (e.code === "Digit0" || e.code === "Numpad0") { alternarDebug(); return; }
     const op = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
-    if (debug.ativo && op !== undefined) { alternar(est, op); return; }
+    if (debug.ativo && op !== undefined) { alternar(est, op); mostrarDebug(); return; }
     const k = mapa[e.code]; if (!k) return;
     e.preventDefault(); if (!soToque) modoToque(false); primeiroGesto(); entrada.apertar(k);
   });

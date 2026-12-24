@@ -11,9 +11,78 @@ Três níveis de circulação, com acesso por escadas e plataformas intermediár
 - **Depósito de frascos:** corredor baixo sob estantes e plataformas superiores. Primeiro frasco demoníaco isolado ensina a reconhecer o aviso e desviar da queda.
 - **Sala de destilação:** bancadas elevadas, passarelas, fornos e retortas. Gêiseres de vapor saem de uma válvula após borbulhamento e pausa legíveis. Rota baixa curta, rota superior alternativa com frascos esparsos.
 - **Galeria dos experimentos:** homúnculo numa bancada elevada dispara pulsos de encolhimento; frascos de demônios em diferentes alturas exigem mudança de rota. Reservar espaço de aterrissagem e não sobrepor avisos de modo a eliminar saídas.
-- **Câmara dos selos:** círculo e diagramas planetários ao fundo, acesso à saída; possibilidade de desafio ou encontro posterior, sem chefe obrigatório definido.
+- **Câmara dos selos:** círculo e diagramas planetários ao fundo, acesso à saída; arena de Astarot, chefe final da fase (ver Sequência da fase).
 
 O fundo é passivo, escurecido e menos contrastado. Somente superfícies de colisão recebem borda iluminada consistente; estantes de fundo não são plataformas, exceto trechos explicitamente desenhados como tal.
+
+## Sequência da fase e chefes
+**Decidido:** a ordem dos chefes é Sapo do nigredo, Bael e Astarot, e a fase tem uma máquina de destilação. Astarot é o chefe final. **Proposta a testar:** mecânicas, tamanhos, tempos e a distribuição abaixo.
+
+| Trecho | O que acontece | O que o jogador aprende |
+|---|---|---|
+| 1. Entrada | Abramelin entra na oficina. Uma garrafa cai longe dele, quebra e solta um diabo. | A sequência de aviso, queda e ruptura, sem risco. |
+| 2. Depósito de frascos | Primeira garrafa no caminho, com um Elixir solar ao lado. Um candil com djinn do fogo, isolado. | Diferença entre inimigo, recompensa e receptáculo. |
+| 3. Máquina de destilação, apagada | Sala central. A máquina está fria e bloqueia a subida. | Há algo a religar. |
+| 4. **Sapo do nigredo** (miniboss) | Arena baixa, com prateleiras dos dois lados. Deixa a matéria negra. | Usar as garrafas que caem contra o inimigo. |
+| 5. Máquina, primeiro estágio | O forno acende. Jatos de vapor passam a mover plataformas. | Ler o ritmo do vapor. |
+| 6. Galeria dos experimentos | Homúnculo, venenos, jarro com djinn do vento e incensário com djinn da fumaça. | Combinar altura, vento e nuvens. |
+| 7. **Bael** (segundo miniboss) | Passarelas em três alturas, com válvulas de vapor. Deixa a prata. | Usar o vapor para revelar o invisível. |
+| 8. Máquina, segundo estágio | Matéria negra e prata são destiladas. Sai o anel de prata. | O anel protege de nuvens tóxicas por pouco tempo. |
+| 9. Câmara dos selos | Trecho curto com tigelas de encantamento nas soleiras, antídoto e ponto de retorno. | Praticar o anel antes do chefe. |
+| 10. **Astarot** (chefe final) | Círculo dos selos. A máquina, ao fundo, chega ao último estágio. | Tudo junto. |
+
+Pontos de retorno sugeridos: depois do Sapo, depois de Bael e antes de Astarot. Com três chefes, manter os trechos 5 a 9 curtos. Se a fase ficar longa no playtest, dividi-la em duas partes depois de Bael.
+
+### Máquina de destilação
+Atanor, alambique de cobre, serpentina e receptáculo, em uma torre visível ao fundo de vários trechos. É o marcador de progresso da fase: cada chefe vencido libera um estágio e muda a cor do líquido e da luz da sala.
+
+| Estágio | Cor | Quando | Efeito no cenário |
+|---|---|---|---|
+| Nigredo | negro | até vencer o Sapo | Máquina fria, tubos entupidos, rota de cima fechada. |
+| Albedo | branco | depois do Sapo | Vapor nas válvulas: ergue plataformas e revela Bael. |
+| Rubedo | vermelho | depois de Bael | Destila o anel de prata; na luta final, os tubos soltam jatos na arena. |
+
+- Interação simples: atingir uma válvula ou alavanca com qualquer ataque. Nenhuma receita a decorar.
+- O jato borbulha e faz uma pausa antes de sair. O vapor branco move e revela; não causa dano no primeiro contato do jogador com ele.
+- Diferenciar por forma, além da cor: vapor da máquina sai em coluna vertical; nuvem venenosa é baixa e delimitada; fumaça de djinn tem silhueta.
+
+### Sapo do nigredo — miniboss (250%)
+Imóvel, no fundo da arena. Usa o [atlas existente](../../assets/animations/novas-criaturas/README.md).
+- **Língua:** incha a garganta e varre o piso. Saltar ou subir na prateleira.
+- **Impacto:** o golpe da língua sacode as prateleiras e derruba garrafas, com o aviso normal.
+- **Vapores:** cobrem o piso baixo por alguns segundos. Usar as prateleiras.
+- **Como vencer:** fazer uma garrafa cair sobre ele o deixa atordoado; subir então ao dorso e destruir os parasitas.
+
+### Bael — segundo miniboss (175%)
+Rei de três cabeças: sapo, homem coroado e gato, sobre patas de aranha. A cabeça de sapo liga esta luta à anterior. Anda pelas paredes e passarelas.
+- **Sapo:** cospe veneno em arco, que forma uma poça curta.
+- **Homem:** ordem rouca, em onda horizontal que exige salto; em seguida, Bael fica invisível.
+- **Gato:** bote rápido entre passarelas, com os olhos acesos como aviso.
+- **Como vencer:** a cabeça que vai agir se ilumina e fica vulnerável logo depois do ataque. Invisível, ele deixa marcas das patas no pó; acionar uma válvula de vapor o revela e o derruba.
+
+### Astarot — chefe final (150% a pé; cerca de 240% montado)
+Grande duque: anjo decaído e coroado, montado em um dragão, com uma víbora na mão. O hálito é a arma principal.
+- **Montado:** o dragão cruza a câmara e derruba garrafas. Alcançar Astarot pelas plataformas altas.
+- **Hálito:** ele inspira, a luz escurece e uma nuvem toma a câmara. O anel de prata protege por poucos segundos; a Essência lunar também protege. Sempre deixar um ponto alto livre da nuvem.
+- **A pé:** com o dragão derrotado, ataca com a víbora, que envenena. Fica vulnerável logo depois do bote.
+- **Final:** os jatos da máquina dissipam a nuvem quando o jogador atinge as válvulas. Vencido, ele é selado no círculo, e a máquina produz a Pedra filosofal.
+
+### Regras comuns
+- Qualquer herói deve conseguir vencer. O anel é um item da fase, igual para todos. Abramelin pode selar de novo um diabo ou djinn (habilidade proposta), mas nenhuma luta depende disso.
+- Os power-ups ajudam, sem serem indispensáveis. Repor um antídoto antes de Bael e outro antes de Astarot.
+- Durante os chefes, no máximo uma garrafa em aviso por vez, e nenhum djinn.
+- Astaroth também é chefe em um jogo comercial conhecido do gênero. Desenhar a partir dos grimórios (dragão, víbora, hálito e anel) e não reproduzir aquele personagem.
+
+### Referências
+- Bael com cabeças de sapo, homem e gato, e o poder da invisibilidade: [Bael](https://en.wikipedia.org/wiki/Bael_(demon)).
+- Astarot sobre o dragão, a víbora, o hálito e o anel mágico: [Goetia de Mathers](https://www.fromoldbooks.org/Mathers-Goetia/pages/029-Seal-of-Astaroth) e [Astaroth](https://en.wikipedia.org/wiki/Astaroth). A origem do anel na máquina e o uso das garrafas são criação do jogo.
+
+### Arte que falta
+- **Astarot:** tudo (montado, a pé, dragão, víbora, hálito).
+- **Bael:** a arte atual tem só a cabeça humana coroada; criar versão nova com as três cabeças, sem alterar a original.
+- **Máquina:** torre, válvulas, jatos e os três estágios de cor.
+- **Sapo:** parasitas separados e pose de atordoado.
+- **Itens:** matéria negra, prata e anel.
 
 ## Diabo na garrafa: armadilha ambiental + inimigo
 O conceito de criatura original é o pequeno diabo vermelho, com chifres e asas, preso numa garrafa de vidro verde com selo vermelho. Meta anterior: 45% da altura do herói; validar também a escala do recipiente. Usar o [atlas já criado](../../assets/animations/novas-criaturas/README.md) como ponto de partida; é preciso desenhar poses adicionais de inclinação/queda e locomoção.

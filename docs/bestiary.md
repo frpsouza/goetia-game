@@ -48,7 +48,7 @@ As pranchas anteriores são estudos de pose única, com fundo marrom e legendas.
 | Al-Hilhal | 150% | Miniboss | arena plana | Rosna, investe e deixa poças de sangue que retardam o passo. | Saltar a investida; mantê-lo longe das poças antigas. |
 | Zawba'a | 180% | Chefe de outra fase | arena aberta, no ar | Cada cabeça acende antes do seu ataque: touro investe, águia mergulha, leão ruge, rei puxa o herói com o vento. | Ler a cabeça acesa; atacar quando o redemoinho perde força. |
 | Ouroboros | anel 95%; 300% de comprimento | Chefe de outra fase | arena com plataformas | Rola em anel ou se abre e serpenteia; oito segmentos quebráveis. Ao morder a cauda, regenera um deles. | Quebrar segmentos e golpear a cabeça antes da mordida. |
-| Sapo do nigredo | 250% | Chefe imóvel de outra fase | ocupa o fundo da arena | Incha antes de soltar vapores; língua varre o piso; corvos e caveiras do dorso atacam em separado. | Subir no dorso pelas plataformas e destruir os parasitas. |
+| Sapo do nigredo | 250% | Miniboss imóvel do Laboratório | ocupa o fundo da arena | Incha antes de soltar vapores; língua varre o piso; corvos e caveiras do dorso atacam em separado. | Subir no dorso pelas plataformas e destruir os parasitas. |
 
 O Sapo fica abaixo de Paimon, que continua a maior figura do combate da sua fase.
 
@@ -71,7 +71,8 @@ Referência de função em jogos arcade de ação e plataforma, sem copiar visua
 - **Dison:** um projétil para cada rosto voltado ao herói.
 - **Ugola:** atiradora fixa de baixa resistência.
 - **Agares:** invulnerável de asas fechadas (chefe de outra fase).
-- **Bael:** cabeça que se separa do manto e ataca sozinha (chefe de outra fase).
+- **Bael:** segundo miniboss do Laboratório, com três cabeças (sapo, homem e gato) sobre patas de aranha. Ver [sequência da fase](levels/laboratorio-alquimico.md#sequência-da-fase-e-chefes).
+- **Astarot:** chefe final do Laboratório, montado em um dragão. Ainda sem arte.
 - **Marbas:** saltos de esmagamento e investidas (chefe de outra fase).
 
 ## Djinns e espíritos de receptáculos (proposta)

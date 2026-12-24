@@ -30,6 +30,7 @@ export function ferir(est, dano, deX) {
   if (!h.escada) { h.vx = lado * 70; h.vy = -130; h.chao = false; h.sobre = null; }
   if (h.carrega) {   // a garrafa escapa da mão e quebra aos pés
     if (h.carrega.conteudo === "diabo") soltarDiabo(est, h.x + h.w / 2, h.y + h.h, 0.6);
+    if (h.carrega.conteudo === "veneno") derramarVeneno(est, h.carrega.sub, h.x + h.w / 2, h.y + h.h);
     h.carrega = null; som(est, "garrafa-quebra");
   }
   som(est, "dano");
@@ -42,6 +43,22 @@ export function envenenar(est) {
   if (h.morto || h.lunar > 0 || invulneravel(est)) return;
   if (h.envenenado <= 0) { texto(est, "envenenado"); som(est, "veneno"); }
   h.envenenado = est.aj.veneno.envenenado_s;
+}
+
+// Frasco de veneno que o herói joga: quebra, forma uma nuvem que fere quem estiver nela e vai se dissipando até sumir.
+export function derramarVeneno(est, sub, x, y) {
+  const chao = superficie(est.mundo, x, y - 2, est), noChao = chao !== null && chao - y < 40;
+  est.perigos.push({ t: 0, tipo: "veneno", sub, x, y: noChao ? chao : y + 12, w: 56, h: 30, dur: est.aj.veneno.lancado_s, dissipa: true, poca: noChao });
+  emitir(est, sub === "volatil" ? "veneno-azul" : "veneno-verde", x, y - 4);
+}
+const VENENO_FERE = new Set(["diabo", "corvo", "larva", "djinn", "tigela", "homunculo"]);   // chefes e máquinas não sentem
+// Quem está dentro da nuvem perde vida de tempos em tempos; recipientes ainda fechados não acordam.
+export function venenoNosInimigos(est, caixa) {
+  for (const e of est.entidades) {
+    if (!VENENO_FERE.has(e.tipo) || e.morta || ["selado", "aviso-receptaculo", "contida"].includes(e.fase)) continue;
+    const r = e.tipo === "djinn" ? retDjinn(e) : e.tipo === "tigela" ? retEspirito(e) : retEnt(e);
+    if (toca(caixa, r)) atingir(est, e, est.aj.veneno.dano_inimigo, "veneno", { x: e.x, y: e.y - 6 });
+  }
 }
 
 const perigo = (est, p) => est.perigos.push({ t: 0, ...p });
@@ -88,7 +105,7 @@ export function criarEntidades(est) {
         case "homunculo": lista.push({ ...base, tipo: "homunculo", w: 9, h: 12, fase: "repouso", vida: est.aj.homunculo.vida }); break;
         case "veneno": case "volatil":
           if (k.y >= 88) lista.push({ ...base, tipo: "poca-fixa", w: 30, h: 4 });
-          else lista.push({ ...base, tipo: "frasco-veneno", sub: k.kind, w: 6, h: 10, fase: "parado" });
+          else lista.push({ ...base, tipo: "frasco-veneno", sub: k.kind, w: 12, h: 16, fase: "parado" });
           break;
         case "item": {
           const item = ITENS[k.name] || "elixir-solar";
@@ -138,7 +155,7 @@ export function criarEntidades(est) {
       case "g": lista.push(novaGarrafa(est, base, "diabo", false, false)); break;
       case "e": lista.push(novaGarrafa(est, base, "elixir-solar", false, false)); break;
       case "u": lista.push(novaGarrafa(est, base, "marte", false, false)); break;
-      case "x": lista.push({ ...base, tipo: "frasco-veneno", sub: "volatil", w: 6, h: 10, fase: "parado" }); break;
+      case "x": lista.push({ ...base, tipo: "frasco-veneno", sub: "volatil", w: 12, h: 16, fase: "parado" }); break;
       case "[": case "]": case "^": case "_": (pares[L.sala] ||= []).push(L); break;
     }
   }
@@ -342,7 +359,7 @@ export const COMPORTAMENTOS = {
       const a = est.aj.veneno, h = est.heroi;
       if (e.fase === "parado") {
         const perto = e.sub === "volatil" ? distX(est, e) < 36 && Math.abs(h.y + h.h - e.y) < 40 : distX(est, e) < 40 && h.y > e.y - 4;
-        if (perto) { Object.assign(e, { fase: "aviso", t: 0.6 }); som(est, "garrafa-aviso"); }
+        if (perto) { Object.assign(e, { fase: "aviso", t: a.aviso_s }); som(est, "garrafa-aviso"); }
       } else if (e.fase === "aviso") {
         if ((e.t -= dt) <= 0) quebrarVeneno(est, e);
       } else if (e.fase === "caindo") {
@@ -350,7 +367,7 @@ export const COMPORTAMENTOS = {
         if (e.alvoY === null || e.y > e.area.y1 + 40) { e.morta = true; return; }
         if (e.y >= e.alvoY) {
           e.y = e.alvoY; e.morta = true; som(est, "garrafa-quebra");
-          perigo(est, { tipo: "poca", x: e.x, y: e.y, w: 28, h: 4, dur: a.poca_s });
+          perigo(est, { tipo: "poca", x: e.x, y: e.y, w: 28, h: 4, dur: a.poca_s, dissipa: true });
         }
       }
     },
@@ -767,7 +784,7 @@ function quebrarVeneno(est, e) {
   est.resolvidos.add(e.id);
   if (e.sub === "volatil") {
     e.morta = true; som(est, "garrafa-quebra");
-    perigo(est, { tipo: "nuvem", x: e.x, y: e.y + 4, w: 56, h: 36, dur: a.nuvem_s });
+    perigo(est, { tipo: "nuvem", x: e.x, y: e.y + 4, w: 56, h: 36, dur: a.nuvem_s, dissipa: true });
   } else { e.fase = "caindo"; e.vy = 0; e.alvoY = superficie(est.mundo, e.x, e.y + 2, est); som(est, "garrafa-aviso"); }
 }
 

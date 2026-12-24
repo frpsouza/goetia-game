@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const ler = p => readFileSync(join(AQUI, p), "utf8");
-const ORDEM = ["mundo", "ajustes", "particulas", "depurar", "entidades", "jogo", "desenho", "som", "toque"];   // principal.js vai por último, sem exportar nada
+const ORDEM = ["mundo", "ajustes", "particulas", "depurar", "entidades", "jogo", "estantes", "frascos", "desenho", "som", "toque"];   // principal.js vai por último, sem exportar nada
 
 // ---------- código ----------
 let codigo = "const M = {};\n";

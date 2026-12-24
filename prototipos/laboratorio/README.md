@@ -16,7 +16,7 @@ Depois de mudar código, dados ou artes, gerar de novo o `jogar.html` com `node 
 
 O **salto** tem arco fixo. Não há salto duplo. Logo depois de sair da ponta de uma plataforma ainda dá para saltar do chão (coyote time, 0,1 s), e o salto apertado pouco antes de pousar sai no pouso. Valores em `dados/ajustes.json` (`heroi`).
 
-A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máquina da torre, a mão a aciona. Uma porta com fechadura só abre depois de pegar a chave da mesma tela. Quando uma garrafa cai sobre o herói, a ação a apanha. Com uma garrafa na mão, a ação lança a de diabo ou bebe a de elixir. Fora desses casos, dispara a bola de energia.
+A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máquina da torre, a mão a aciona. Uma porta com fechadura só abre depois de pegar a chave da mesma tela. Quando uma garrafa cai sobre o herói, a ação a apanha. Com uma garrafa na mão, a ação lança a de diabo ou bebe a de elixir. Um **frasco de veneno** (rótulo de caveira) também se apanha, da prateleira, enquanto treme ou no ar; com ele na mão, a ação o joga longe. Ele quebra e solta uma nuvem que fere os inimigos comuns, envenena o herói se ele entrar nela, encolhe e some em 6 s. Se o herói for ferido com o frasco na mão, ele quebra aos pés. Fora desses casos, a ação dispara a bola de energia.
 
 **Modo debug** (pedido do autor): a tecla **0** liga e desliga o modo e mostra um painel de opções. Cada opção liga e desliga com um clique ou com a tecla do número.
 - **1 caminho:** uma seta verde perto do herói aponta para a próxima sala da rota. Se a passagem estiver fechada, aponta para o que a abre: o chefe, o item ou a válvula. Um anel marca o destino quando ele está na tela.
@@ -58,6 +58,8 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 | `src/depurar.js` | Modo debug: opções, seta do caminho, saídas da sala e cliques do painel (sem DOM) | Claude |
 | `src/particulas.js` | Sistema de partículas: emissores em tabela (rastro e impacto da bola, ricochete, poeira, baba, parasitas, fúria), sorteio com semente | Claude |
 | `src/desenho.js` | Desenho com as artes existentes (atlas reduzidos à metade); blocos e retângulos onde falta arte | Claude |
+| `src/estantes.js` | Estantes, pilhas de livros e enfeites de prateleira montados livro por livro, com sorteio fixo por posição; só desenho | Claude |
+| `src/frascos.js` | Frasco de veneno com rótulo de caveira; provisório até a ARTE-019 | Claude |
 | `src/toque.js` | Controles do celular: direções do joystick, botões, leiaute em pé e deitado | Claude |
 | `src/principal.js` | Carrega tudo, teclado e toque, paleta, escala inteira, tela cheia, laço | Claude |
 | `empacotar.mjs` | Gera `jogar.html`: junta os módulos num script comum e embute mapas, ajustes e artes | Claude |

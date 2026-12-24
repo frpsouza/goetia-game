@@ -266,6 +266,7 @@ Pedido do autor (24/12/2026): identificar os potes de veneno com rótulos de cav
   2. **Veneno volátil:** quebra no lugar e solta nuvem. Líquido mais claro e turvo, com rolha amarrada ou lacre, para distinguir do verde à primeira vista.
 - **Quadros por pote, nesta ordem:** parado; aviso (o líquido borbulha, a caveira igual); quebrando, em dois quadros: vidro rachando e cacos com respingo. O jogo já faz o pote tremer no aviso e girar na queda.
 - Silhueta diferente das garrafas de elixir e da garrafa de diabo (ARTE-004), que não têm caveira.
+- **Situação no jogo (24/12):** o Claude desenhou um provisório de 15 × 18 px, com caveira clara em rótulo escuro, que se lê melhor em tamanho real. A arte pode seguir esse contraste e esse tamanho, e agora o frasco também aparece na mão do herói e girando no ar.
 - **Arquivo:** `source/frascos-veneno.png`, uma linha por pote.
 
 ### ARTE-020 — Chave e porta trancada
@@ -385,6 +386,7 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 - **Arquivos do ChatGPT:** os mesmos da TAREFA-005.
 - Rodar o `gerar_paleta.py` de novo sobre todos os atlas atuais de `assets/animations/laboratorio/atlas/`.
 - **Reservar uma rampa de 6 a 8 verdes do ácido**, do fundo escuro à crista clara, tirada de `acido.png`. As cores reservadas da TAREFA-005 continuam, e o verde do veneno continua diferente do ácido.
+- **Acrescentado em 24/12:** reservar também uma rampa de 4 a 5 **roxos** (do escuro ao claro). A paleta atual não tem nenhum, e o veneno volátil, o manto do Abramelin e os selos viram cinza ou marrom.
 - Conferir com `--aplicar` que o `acido-p256.png` mantém a crista verde e o miolo verde-escuro, sem pontos amarelos ou laranja. Fazer o mesmo com a bola de energia e as plataformas.
 - O jogo lê `dados/paleta.json` ao abrir, então não há nada para o Claude ligar. O Claude só regera o `jogar.html`.
 
@@ -409,6 +411,7 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-24 · Claude · estantes e veneno:** pedidos do autor. (1) As estantes deixaram de ser um quadro repetido: `src/estantes.js` monta cada uma livro por livro, com alturas e larguras diferentes, livros escorados, caídos, abertos e deitados, pergaminhos, frascos, caveiras e velas. O sorteio é fixo por posição. As pilhas de livros e o meio das prateleiras também variam; a arte da ARTE-014 continua nas pontas e em parte do meio. A colisão não mudou. (2) O herói apanha o frasco de veneno e o joga longe (cerca de 190 px); ele quebra e a nuvem se dissipa aos poucos. (3) Os frascos de veneno têm rótulo de caveira desenhado no código, à espera da [ARTE-019](#arte-019--potes-de-veneno-com-rótulo-de-caveira). O volátil ficou azul porque a paleta não tem roxo; pedi uma rampa na [TAREFA-009](#tarefa-009--paleta-refeita-com-os-atlas-novos-verdes-do-ácido).
 - **2026-12-24 · Claude · debug no celular:** pedido do autor. Botão do inseto acima do joystick liga e desliga o modo debug e fica verde quando ligado; saiu do menu de pausa.
 - **2026-12-24 · Claude · controles do celular:** pedido do autor, os controles estavam injogáveis. Em pé, o botão de salto ficava fora da tela; deitado, o jogo ocupava um terço dela; na tela cheia os controles sumiam. Agora há joystick à esquerda e **Ação** e **Salto** à direita, embaixo (`src/toque.js`, novo). O jogo usa a largura toda em pé e a altura toda deitado. Botão de pausa com menu: continuar, recomeçar, tela cheia e modo debug. O teclado não mudou. Quatro textos ganharam versão para toque em `dados/textos.json` (chaves terminadas em `.toque`), que o ChatGPT pode revisar. Conferido em Chromium simulando celular, com dois dedos; falta testar em aparelho de verdade. Quem mexer em `src/` precisa gerar de novo o `jogar.html`.
 

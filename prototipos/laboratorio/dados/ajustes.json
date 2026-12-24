@@ -73,7 +73,11 @@
     "dano_por_s": 0.5,
     "envenenado_s": 4,
     "poca_s": 3,
-    "nuvem_s": 4
+    "nuvem_s": 4,
+    "aviso_s": 0.9,
+    "lancado_s": 6,
+    "dano_inimigo": 1,
+    "intervalo_inimigo_s": 0.5
   },
   "maquinas": {
     "aviso_s": 0.7,

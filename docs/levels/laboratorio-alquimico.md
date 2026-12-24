@@ -7,7 +7,7 @@
 Oficina erudita abandonada, inspirada em laboratórios medievais e renascentistas: pedra escura, vigas e estantes de madeira, atanores, alambiques, retortas, recipientes de vidro e cerâmica, balanças, almofarizes, astrolábios, esferas armilares, manuscritos, diagramas astrais, quadrados mágicos e selos de cera. Paleta de âmbar dos fornos, cobre envelhecido, verde-oliva dos frascos e sombras arroxeadas. A simbologia e o aprisionamento de espíritos são composição ficcional, não reconstrução de um laboratório específico. Manter a pixel art de arcade 16 bits original e a direção histórica.
 
 ## Layout jogável (proposta)
-Três níveis de circulação, com acesso por escadas e plataformas intermediárias; distâncias dependem da física a definir.
+**Planta v1.1 (pedido direto do autor):** seis pisos (dois subterrâneos, térreo e três andares superiores) dentro de 7 × 5 telas. Térreo e primeiro andar compartilham a terceira faixa de câmera. Entrada no térreo, descida ao Sapo e subida por outra ala até Astarot. Ver [planta, distribuição dos inimigos e dados de layout](laboratorio-layout.md). Distâncias dependem da física a definir.
 - **Depósito de frascos:** corredor baixo sob estantes e plataformas superiores. Primeiro frasco demoníaco isolado ensina a reconhecer o aviso e desviar da queda.
 - **Sala de destilação:** bancadas elevadas, passarelas, fornos e retortas. Gêiseres de vapor saem de uma válvula após borbulhamento e pausa legíveis. Rota baixa curta, rota superior alternativa com frascos esparsos.
 - **Galeria dos experimentos:** homúnculo numa bancada elevada dispara pulsos de encolhimento; frascos de demônios em diferentes alturas exigem mudança de rota. Reservar espaço de aterrissagem e não sobrepor avisos de modo a eliminar saídas.

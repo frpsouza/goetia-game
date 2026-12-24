@@ -1,0 +1,1383 @@
+{
+  "version": "1.1",
+  "status": "proposta de level design — seis pisos físicos, cinco faixas de tela",
+  "grid": {
+    "width": 7,
+    "height": 5,
+    "coordinate": "colunas A–G da esquerda à direita; linhas 1–5 de cima para baixo; coordenadas locais x e y em percentuais, y=0 no topo",
+    "floors": [
+      {
+        "row": 1,
+        "levels": [
+          "3º andar"
+        ],
+        "purpose": "Câmara de invocação"
+      },
+      {
+        "row": 2,
+        "levels": [
+          "2º andar"
+        ],
+        "purpose": "Metalurgia e Rubedo"
+      },
+      {
+        "row": 3,
+        "levels": [
+          "1º andar",
+          "Térreo"
+        ],
+        "purpose": "Mezanino sobre o térreo; arena de Bael em F3–G3"
+      },
+      {
+        "row": 4,
+        "levels": [
+          "Subsolo 1"
+        ],
+        "purpose": "Condensação e Albedo"
+      },
+      {
+        "row": 5,
+        "levels": [
+          "Subsolo 2"
+        ],
+        "purpose": "Depósito e Nigredo"
+      }
+    ],
+    "note": "Térreo e 1º andar compartilham a faixa 3. O 1º andar usa mezaninos e uma arena de pé-direito suficiente; escadas e plataformas ligam os níveis. A3 contém entrada externa; F3–G3 são fechadas por paredes e portões. Não há comunicação entre salas adjacentes que não esteja listada nas arestas."
+  },
+  "rooms": [
+    {
+      "id": "D1",
+      "title": "Câmara dos selos",
+      "desc": "Tigelas e círculo ritual",
+      "stage": "r",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          12,
+          42,
+          60
+        ],
+        [
+          65,
+          94,
+          34
+        ]
+      ],
+      "markers": [
+        {
+          "id": "J04",
+          "kind": "tigela",
+          "name": "Espírito da tigela",
+          "x": 35,
+          "y": 91,
+          "behavior": "Só emerge se selo protetor for perturbado; ondas saltáveis."
+        },
+        {
+          "id": "L04b",
+          "kind": "lift",
+          "name": "Elevador",
+          "x": 92,
+          "y": 91,
+          "behavior": "Desembarque a partir de D2."
+        }
+      ]
+    },
+    {
+      "id": "E1",
+      "title": "Anteporta real",
+      "desc": "Antídoto e retorno",
+      "stage": "r",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          28,
+          66,
+          55
+        ]
+      ],
+      "markers": [
+        {
+          "id": "C03",
+          "kind": "checkpoint",
+          "name": "Retorno antes de Astarot",
+          "x": 18,
+          "y": 91,
+          "behavior": "Garante restauração da progressão."
+        },
+        {
+          "id": "P13",
+          "kind": "item",
+          "name": "Antídoto",
+          "x": 53,
+          "y": 55,
+          "behavior": "Recuperação antes do chefe final."
+        }
+      ]
+    },
+    {
+      "id": "F1",
+      "title": "Arena de Astarot",
+      "desc": "Válvulas e refúgio alto",
+      "stage": "r",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          7,
+          43,
+          60
+        ],
+        [
+          56,
+          95,
+          33
+        ]
+      ],
+      "markers": [
+        {
+          "id": "TV6",
+          "kind": "lift",
+          "name": "Válvula de vapor",
+          "x": 26,
+          "y": 60,
+          "behavior": "Dissipa nuvem durante chefe."
+        },
+        {
+          "id": "D08",
+          "kind": "diabo",
+          "name": "Frasco derrubável",
+          "x": 79,
+          "y": 33,
+          "behavior": "Dragão derruba; um frasco em aviso por vez."
+        },
+        {
+          "id": "S3",
+          "kind": "arena",
+          "name": "Arena compartilhada",
+          "x": 95,
+          "y": 91,
+          "behavior": "Sem parede entre F1 e G1."
+        }
+      ],
+      "arena": "astarot"
+    },
+    {
+      "id": "G1",
+      "title": "Astarot",
+      "desc": "Círculo e dragão",
+      "stage": "r",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          8,
+          45,
+          32
+        ],
+        [
+          59,
+          92,
+          55
+        ]
+      ],
+      "markers": [
+        {
+          "id": "B03",
+          "kind": "boss",
+          "name": "Astarot montado",
+          "x": 38,
+          "y": 91,
+          "behavior": "Dragão, hálito, víbora; forma a pé; círculo sela após vitória"
+        },
+        {
+          "id": "TV7",
+          "kind": "lift",
+          "name": "Válvula de vapor",
+          "x": 76,
+          "y": 55,
+          "behavior": "Dissipação da nuvem; ponto alto seguro."
+        },
+        {
+          "id": "P14",
+          "kind": "item",
+          "name": "Pedra filosofal",
+          "x": 89,
+          "y": 89,
+          "behavior": "Aparece após vitória; saída final."
+        }
+      ],
+      "arena": "astarot"
+    },
+    {
+      "id": "C2",
+      "title": "Câmara lunar",
+      "desc": "Desvio opcional · escudo",
+      "stage": "r",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          10,
+          48,
+          56
+        ],
+        [
+          55,
+          91,
+          34
+        ]
+      ],
+      "markers": [
+        {
+          "id": "P12",
+          "kind": "item",
+          "name": "Essência lunar",
+          "x": 72,
+          "y": 34,
+          "behavior": "Rota opcional; alternativa de proteção."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "D2",
+      "title": "Torre · Rubedo",
+      "desc": "Destilação de prata",
+      "stage": "r",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          10,
+          39,
+          57
+        ],
+        [
+          63,
+          94,
+          32
+        ]
+      ],
+      "markers": [
+        {
+          "id": "M2",
+          "kind": "maquina",
+          "name": "Máquina Rubedo",
+          "x": 50,
+          "y": 91,
+          "behavior": "Ativar com prata e matéria negra; produz o anel e abre subida."
+        },
+        {
+          "id": "P11",
+          "kind": "item",
+          "name": "Anel de prata",
+          "x": 78,
+          "y": 91,
+          "behavior": "Item de fase obrigatório, proteção breve."
+        },
+        {
+          "id": "L04",
+          "kind": "lift",
+          "name": "Elevador superior",
+          "x": 92,
+          "y": 32,
+          "behavior": "Só abre com o anel."
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "title": "Passagem dos tubos",
+      "desc": "Passarela superior",
+      "stage": "r",
+      "platforms": [
+        [
+          0,
+          43,
+          91
+        ],
+        [
+          51,
+          100,
+          91
+        ],
+        [
+          18,
+          54,
+          55
+        ],
+        [
+          65,
+          92,
+          35
+        ]
+      ],
+      "markers": [
+        {
+          "id": "TV5",
+          "kind": "lift",
+          "name": "Jato de vapor",
+          "x": 47,
+          "y": 91,
+          "behavior": "Impulsiona plataforma curta; seguro com aviso."
+        },
+        {
+          "id": "D06",
+          "kind": "diabo",
+          "name": "Garrafa de diabo",
+          "x": 77,
+          "y": 35,
+          "behavior": "Cai sobre a plataforma, diabo procura o jogador por baixo."
+        },
+        {
+          "id": "V05",
+          "kind": "veneno",
+          "name": "Veneno",
+          "x": 68,
+          "y": 91,
+          "behavior": "Poça no caminho baixo; rota alta permite evitar."
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "title": "Galeria dos metais",
+      "desc": "Lingotes e balanças",
+      "stage": "r",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          14,
+          47,
+          57
+        ],
+        [
+          60,
+          92,
+          34
+        ]
+      ],
+      "markers": [
+        {
+          "id": "P10",
+          "kind": "item",
+          "name": "Elixir solar",
+          "x": 35,
+          "y": 57,
+          "behavior": "Recompensa depois do miniboss."
+        },
+        {
+          "id": "J05",
+          "kind": "fogo",
+          "name": "Djinn do fogo",
+          "x": 78,
+          "y": 34,
+          "behavior": "Atira em arco do nicho alto. A galeria de baixo oferece cobertura."
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "title": "Saída da prata",
+      "desc": "Retorno e escada",
+      "stage": "r",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          55,
+          100,
+          58
+        ]
+      ],
+      "markers": [
+        {
+          "id": "C02",
+          "kind": "checkpoint",
+          "name": "Retorno após Bael",
+          "x": 79,
+          "y": 58,
+          "behavior": "Prata obtida; rota segura."
+        },
+        {
+          "id": "L03b",
+          "kind": "lift",
+          "name": "Escada",
+          "x": 91,
+          "y": 91,
+          "behavior": "Conecta G3 a G2."
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "title": "Entrada · térreo",
+      "desc": "Pórtico, livros e lacres",
+      "stage": "n",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          10,
+          35,
+          53
+        ],
+        [
+          64,
+          94,
+          53
+        ]
+      ],
+      "markers": [
+        {
+          "id": "EN",
+          "kind": "entrada",
+          "name": "Entrada externa",
+          "x": 9,
+          "y": 91,
+          "behavior": "Início no térreo. A ala oriental está selada; descida à esquerda."
+        },
+        {
+          "id": "P06",
+          "kind": "item",
+          "name": "Essência lunar",
+          "x": 81,
+          "y": 53,
+          "behavior": "Desvio de salto curto na entrada; proteção opcional."
+        }
+      ],
+      "floor": "Térreo"
+    },
+    {
+      "id": "B3",
+      "title": "Astrolábios · térreo",
+      "desc": "Elevador sobe do subsolo",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          0,
+          40,
+          55
+        ],
+        [
+          66,
+          100,
+          36
+        ]
+      ],
+      "markers": [
+        {
+          "id": "L02b",
+          "kind": "lift",
+          "name": "Elevador de vapor",
+          "x": 52,
+          "y": 91,
+          "behavior": "Desembarque em B3."
+        },
+        {
+          "id": "P07",
+          "kind": "item",
+          "name": "Mercúrio",
+          "x": 83,
+          "y": 36,
+          "behavior": "Rota lateral de salto."
+        }
+      ],
+      "floor": "Térreo"
+    },
+    {
+      "id": "C3",
+      "title": "Incensários · térreo",
+      "desc": "Fumaça sobre mezanino",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          5,
+          47,
+          58
+        ],
+        [
+          53,
+          95,
+          34
+        ]
+      ],
+      "markers": [
+        {
+          "id": "J03",
+          "kind": "fumaca",
+          "name": "Djinn da fumaça",
+          "x": 76,
+          "y": 34,
+          "behavior": "Incensário na sacada; reaparece em dois pontos sinalizados."
+        },
+        {
+          "id": "V04",
+          "kind": "volatil",
+          "name": "Veneno volátil",
+          "x": 25,
+          "y": 58,
+          "behavior": "Nuvem baixa, separada da fumaça do djinn."
+        }
+      ],
+      "floor": "Térreo"
+    },
+    {
+      "id": "D3",
+      "title": "Torre · escadaria",
+      "desc": "Subida ao 1º andar",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          31,
+          91
+        ],
+        [
+          68,
+          100,
+          91
+        ],
+        [
+          10,
+          44,
+          69
+        ],
+        [
+          58,
+          100,
+          55
+        ]
+      ],
+      "markers": [
+        {
+          "id": "D07",
+          "kind": "diabo",
+          "name": "Garrafa de diabo",
+          "x": 80,
+          "y": 55,
+          "behavior": "Único frasco em rota elevada; espaço de fuga."
+        },
+        {
+          "id": "TV2",
+          "kind": "lift",
+          "name": "Jato de vapor",
+          "x": 50,
+          "y": 91,
+          "behavior": "Elevador de plataforma, atravessa o vão."
+        }
+      ],
+      "floor": "Térreo → 1º andar"
+    },
+    {
+      "id": "E3",
+      "title": "Vestíbulo · 1º andar",
+      "desc": "Acesso pela galeria alta",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          100,
+          55
+        ],
+        [
+          58,
+          97,
+          29
+        ]
+      ],
+      "markers": [
+        {
+          "id": "P08",
+          "kind": "item",
+          "name": "Antídoto",
+          "x": 29,
+          "y": 55,
+          "behavior": "Antes do miniboss."
+        },
+        {
+          "id": "P09",
+          "kind": "item",
+          "name": "Elixir solar",
+          "x": 82,
+          "y": 29,
+          "behavior": "Opcional; não obrigatório."
+        }
+      ],
+      "floor": "1º andar"
+    },
+    {
+      "id": "F3",
+      "title": "Arena de Bael",
+      "desc": "1º andar · vapor",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          100,
+          55
+        ],
+        [
+          7,
+          37,
+          33
+        ],
+        [
+          61,
+          100,
+          24
+        ]
+      ],
+      "markers": [
+        {
+          "id": "TV3",
+          "kind": "lift",
+          "name": "Válvula de vapor",
+          "x": 22,
+          "y": 33,
+          "behavior": "Revela Bael invisível."
+        },
+        {
+          "id": "S2",
+          "kind": "arena",
+          "name": "Arena compartilhada",
+          "x": 95,
+          "y": 55,
+          "behavior": "Sem parede entre F3 e G3."
+        }
+      ],
+      "arena": "bael",
+      "floor": "1º andar"
+    },
+    {
+      "id": "G3",
+      "title": "Bael",
+      "desc": "1º andar · três cabeças",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          100,
+          55
+        ],
+        [
+          8,
+          35,
+          24
+        ],
+        [
+          63,
+          94,
+          34
+        ]
+      ],
+      "markers": [
+        {
+          "id": "B02",
+          "kind": "boss",
+          "name": "Bael",
+          "x": 45,
+          "y": 55,
+          "behavior": "Três cabeças, ataques alternados; invisibilidade e rastro; deixa prata."
+        },
+        {
+          "id": "TV4",
+          "kind": "lift",
+          "name": "Válvula de vapor",
+          "x": 69,
+          "y": 34,
+          "behavior": "Revela Bael."
+        },
+        {
+          "id": "L03",
+          "kind": "lift",
+          "name": "Escada pós-Bael",
+          "x": 91,
+          "y": 34,
+          "behavior": "Só abre após derrota."
+        }
+      ],
+      "arena": "bael",
+      "floor": "1º andar"
+    },
+    {
+      "id": "A4",
+      "title": "Escadaria dos reagentes",
+      "desc": "Desce ao segundo subsolo",
+      "stage": "n",
+      "platforms": [
+        [
+          0,
+          46,
+          38
+        ],
+        [
+          52,
+          100,
+          64
+        ],
+        [
+          0,
+          36,
+          91
+        ],
+        [
+          75,
+          100,
+          91
+        ]
+      ],
+      "markers": [
+        {
+          "id": "V03",
+          "kind": "volatil",
+          "name": "Veneno volátil",
+          "x": 28,
+          "y": 38,
+          "behavior": "Frasco volátil em plataforma alta, evita-se pelo poço."
+        },
+        {
+          "id": "P05",
+          "kind": "item",
+          "name": "Essência de Marte",
+          "x": 75,
+          "y": 64,
+          "behavior": "Prêmio por explorar."
+        }
+      ]
+    },
+    {
+      "id": "B4",
+      "title": "Poço de condensação",
+      "desc": "Jarro, plataforma móvel",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          38,
+          91
+        ],
+        [
+          65,
+          100,
+          91
+        ],
+        [
+          10,
+          40,
+          57
+        ],
+        [
+          62,
+          93,
+          35
+        ]
+      ],
+      "markers": [
+        {
+          "id": "J02",
+          "kind": "vento",
+          "name": "Djinn do vento",
+          "x": 76,
+          "y": 91,
+          "behavior": "Jarro lacrado no patamar baixo; empurra sobre o vão telegrafado."
+        },
+        {
+          "id": "L02",
+          "kind": "lift",
+          "name": "Elevador de vapor",
+          "x": 52,
+          "y": 65,
+          "behavior": "Sobe a B3 depois de Albedo."
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "title": "Galeria dos frascos",
+      "desc": "Bancadas em dois níveis",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          10,
+          48,
+          56
+        ],
+        [
+          53,
+          86,
+          30
+        ]
+      ],
+      "markers": [
+        {
+          "id": "H01",
+          "kind": "homunculo",
+          "name": "Homúnculo",
+          "x": 70,
+          "y": 30,
+          "behavior": "Pulso de encolhimento disparado de cima."
+        },
+        {
+          "id": "V02",
+          "kind": "veneno",
+          "name": "Veneno verde",
+          "x": 33,
+          "y": 56,
+          "behavior": "Poça se o recipiente quebrar; rota alta alternativa."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "title": "Torre · Albedo",
+      "desc": "Entrada da matéria negra",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          25,
+          91
+        ],
+        [
+          76,
+          100,
+          91
+        ],
+        [
+          5,
+          38,
+          58
+        ],
+        [
+          62,
+          95,
+          58
+        ]
+      ],
+      "markers": [
+        {
+          "id": "M1",
+          "kind": "maquina",
+          "name": "Máquina Albedo",
+          "x": 50,
+          "y": 91,
+          "behavior": "Ativar válvula com matéria negra; libera vapor e porta para C4."
+        },
+        {
+          "id": "TV1",
+          "kind": "lift",
+          "name": "Válvula",
+          "x": 82,
+          "y": 58,
+          "behavior": "Liga as plataformas de vapor."
+        }
+      ]
+    },
+    {
+      "id": "E4",
+      "title": "Retorno à máquina",
+      "desc": "Bancadas e tubos",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          8,
+          45,
+          56
+        ],
+        [
+          53,
+          87,
+          35
+        ]
+      ],
+      "markers": [
+        {
+          "id": "D05",
+          "kind": "diabo",
+          "name": "Garrafa de diabo",
+          "x": 70,
+          "y": 35,
+          "behavior": "Ameaça isolada durante retorno; sem outro ataque simultâneo."
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "title": "Passarela de cobre",
+      "desc": "Tubulação fria",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          43,
+          91
+        ],
+        [
+          48,
+          100,
+          91
+        ],
+        [
+          20,
+          55,
+          57
+        ],
+        [
+          63,
+          91,
+          35
+        ]
+      ],
+      "markers": [
+        {
+          "id": "P04",
+          "kind": "item",
+          "name": "Essência de Júpiter",
+          "x": 78,
+          "y": 35,
+          "behavior": "Desvio curto por plataformas."
+        }
+      ]
+    },
+    {
+      "id": "G4",
+      "title": "Saída do Nigredo",
+      "desc": "Escada e ponto de retorno",
+      "stage": "a",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          68,
+          100,
+          58
+        ],
+        [
+          12,
+          45,
+          34
+        ]
+      ],
+      "markers": [
+        {
+          "id": "C01",
+          "kind": "checkpoint",
+          "name": "Retorno após Sapo",
+          "x": 82,
+          "y": 58,
+          "behavior": "Matéria negra obtida; rota segura."
+        },
+        {
+          "id": "L01b",
+          "kind": "lift",
+          "name": "Escada",
+          "x": 92,
+          "y": 89,
+          "behavior": "Conecta G5 a G4."
+        }
+      ]
+    },
+    {
+      "id": "A5",
+      "title": "Depósito inferior",
+      "desc": "Primeira garrafa cai",
+      "stage": "n",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          54,
+          90,
+          37
+        ],
+        [
+          35,
+          63,
+          63
+        ]
+      ],
+      "markers": [
+        {
+          "id": "D01",
+          "kind": "diabo",
+          "name": "Garrafa de diabo",
+          "x": 72,
+          "y": 37,
+          "behavior": "Cai longe do jogador; demonstração sem risco."
+        }
+      ]
+    },
+    {
+      "id": "B5",
+      "title": "Depósito de frascos",
+      "desc": "Estantes transitáveis",
+      "stage": "n",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          13,
+          60,
+          32
+        ],
+        [
+          58,
+          100,
+          55
+        ]
+      ],
+      "markers": [
+        {
+          "id": "D02",
+          "kind": "diabo",
+          "name": "Garrafa de diabo",
+          "x": 43,
+          "y": 32,
+          "behavior": "Oscila e cai sobre o corredor baixo."
+        },
+        {
+          "id": "P01",
+          "kind": "item",
+          "name": "Elixir solar",
+          "x": 76,
+          "y": 55,
+          "behavior": "Recompensa na rota alta."
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "title": "Nicho dos candis",
+      "desc": "Bancadas e lâmpadas",
+      "stage": "n",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          32,
+          61,
+          65
+        ],
+        [
+          65,
+          100,
+          46
+        ]
+      ],
+      "markers": [
+        {
+          "id": "J01",
+          "kind": "fogo",
+          "name": "Djinn do fogo",
+          "x": 75,
+          "y": 91,
+          "behavior": "Candil sobre pedestal baixo; bolas em arco; rota superior evita."
+        },
+        {
+          "id": "P02",
+          "kind": "item",
+          "name": "Mercúrio",
+          "x": 86,
+          "y": 46,
+          "behavior": "Recompensa opcional."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "title": "Torre · Nigredo",
+      "desc": "Forno apagado; subida fechada",
+      "stage": "n",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          0,
+          28,
+          60
+        ],
+        [
+          75,
+          100,
+          63
+        ]
+      ],
+      "markers": [
+        {
+          "id": "M0",
+          "kind": "maquina",
+          "name": "Máquina fria",
+          "x": 50,
+          "y": 91,
+          "behavior": "Elevador interno desativado; porta lateral para E5 aberta."
+        }
+      ]
+    },
+    {
+      "id": "E5",
+      "title": "Antecâmara negra",
+      "desc": "Degraus e cerâmica",
+      "stage": "n",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          12,
+          43,
+          62
+        ],
+        [
+          53,
+          88,
+          36
+        ]
+      ],
+      "markers": [
+        {
+          "id": "V01",
+          "kind": "veneno",
+          "name": "Veneno verde",
+          "x": 66,
+          "y": 36,
+          "behavior": "Pode cair ao ser atingido; poça no piso inferior."
+        },
+        {
+          "id": "P03",
+          "kind": "item",
+          "name": "Elixir solar",
+          "x": 26,
+          "y": 62,
+          "behavior": "Recuperação antes do Sapo."
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "title": "Arena do Sapo",
+      "desc": "Prateleiras à esquerda",
+      "stage": "n",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          10,
+          49,
+          57
+        ],
+        [
+          52,
+          100,
+          30
+        ]
+      ],
+      "markers": [
+        {
+          "id": "D03",
+          "kind": "diabo",
+          "name": "Garrafa que cai",
+          "x": 77,
+          "y": 30,
+          "behavior": "Sacode com a língua do Sapo; aviso único e efeito de atordoamento se cair sobre o chefe."
+        },
+        {
+          "id": "S1",
+          "kind": "arena",
+          "name": "Arena compartilhada",
+          "x": 95,
+          "y": 91,
+          "behavior": "Sem parede entre F5 e G5."
+        }
+      ],
+      "arena": "sapo"
+    },
+    {
+      "id": "G5",
+      "title": "Sapo do Nigredo",
+      "desc": "Prateleira e dorso",
+      "stage": "n",
+      "platforms": [
+        [
+          0,
+          100,
+          91
+        ],
+        [
+          9,
+          49,
+          35
+        ],
+        [
+          64,
+          100,
+          57
+        ]
+      ],
+      "markers": [
+        {
+          "id": "B01",
+          "kind": "boss",
+          "name": "Sapo do Nigredo",
+          "x": 38,
+          "y": 91,
+          "behavior": "Língua, vapores, impacto; parasitas no dorso; larga matéria negra."
+        },
+        {
+          "id": "D04",
+          "kind": "diabo",
+          "name": "Garrafa que cai",
+          "x": 28,
+          "y": 35,
+          "behavior": "Alternada com D03; nunca dois avisos simultâneos."
+        },
+        {
+          "id": "L01",
+          "kind": "lift",
+          "name": "Escada de retorno",
+          "x": 92,
+          "y": 57,
+          "behavior": "Destrava após a vitória; subida para G4."
+        }
+      ],
+      "arena": "sapo"
+    }
+  ],
+  "route": [
+    "A3",
+    "A4",
+    "A5",
+    "B5",
+    "C5",
+    "D5",
+    "E5",
+    "F5",
+    "G5",
+    "G4",
+    "F4",
+    "E4",
+    "D4",
+    "C4",
+    "B4",
+    "B3",
+    "C3",
+    "D3",
+    "E3",
+    "F3",
+    "G3",
+    "G2",
+    "F2",
+    "E2",
+    "D2",
+    "D1",
+    "E1",
+    "F1",
+    "G1"
+  ],
+  "optionalEdges": [
+    [
+      "D2",
+      "C2"
+    ]
+  ],
+  "gates": {
+    "D4:C4": "M1 ativada",
+    "G5:G4": "Sapo vencido",
+    "G3:G2": "Bael vencido",
+    "D2:D1": "M2 e anel",
+    "E5:F5": "arena Sapo",
+    "E3:F3": "arena Bael",
+    "E1:F1": "arena Astarot",
+    "G1:EXIT": "Astarot vencido",
+    "A3:B3": "parede fixa — entrada não dá acesso ao retorno",
+    "A4:B4": "parede fixa — os setores de descida e retorno são separados"
+  },
+  "legend": {
+    "diabo": "garrafa demoníaca",
+    "fogo": "djinn do fogo",
+    "vento": "djinn do vento",
+    "fumaca": "djinn da fumaça",
+    "tigela": "espírito da tigela",
+    "homunculo": "homúnculo",
+    "veneno": "poça tóxica",
+    "volatil": "nuvem tóxica",
+    "boss": "chefe",
+    "item": "recompensa",
+    "lift": "escada/elevador/válvula",
+    "checkpoint": "ponto de retorno",
+    "maquina": "máquina",
+    "arena": "junção da arena",
+    "entrada": "entrada"
+  }
+}

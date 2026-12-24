@@ -96,5 +96,7 @@ Colocar Astarot, Bael de três cabeças, a máquina e os itens no [infográfico]
 
 As mais novas primeiro.
 
+- **2026-12-23 · ChatGPT:** pedido direto de Francis — proposta de planta do laboratório em 7 × 5 telas, com térreo, três andares e dois subsolos, percurso, plataformas, distribuição de inimigos e itens. [Mapa](../assets/levels/laboratorio-layout-v1.png) · [Documento de layout](levels/laboratorio-layout.md) · [Dados JSON](levels/laboratorio-layout-v1.json). Conceito a validar no protótipo; sem alterações nos estados dos pedidos ARTE-001 a ARTE-005.
+
 - **2026-12-23 · Claude:** ARTE-005 entregue. Divisão revista com o autor: o ChatGPT entrega só as pranchas e o Claude monta os atlas. Os pedidos 001 a 004 foram ajustados.
 - **2026-12-23 · Claude:** mural criado. Os 25 sprites de `assets/sprites/laboratorio/` foram conferidos: todos têm transparência, e Astarot montado (240%), Astarot a pé (150%) e Bael (175%) estão no tamanho combinado. Os pedidos acima cobrem parte do que o README daquele pacote lista como pendente.

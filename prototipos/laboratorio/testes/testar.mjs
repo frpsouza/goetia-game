@@ -201,7 +201,7 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     ok(est.perigos.some(p => p.tipo === "onda") || est.entidades.some(g => g.tipo === "garrafa" && g.porChefe && g.fase !== "parada"), "Sapo: o pouso solta ondas e derruba a garrafa da prateleira"); }
 }
 
-// 12. coyote time, salto duplo e buffer de salto
+// 12. coyote time e buffer de salto; sem salto duplo (decisão do autor)
 {
   const naViga = () => {   // G4: viga de 6 blocos na linha 8 (colunas 10 a 15); herói de pé perto da ponta direita
     const est = novo("G4"), o = origem("G4"), h = est.heroi; h.lunar = 1e9;
@@ -210,25 +210,14 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   };
   const sairDaPonta = (est, h) => { let n = 0; while (h.chao && n++ < 120) passo(est, { dir: true }); return n; };
   { const { est, h } = naViga(); sairDaPonta(est, h); rodar(est, { dir: true }, 0.05); apertar(est, "pulo");
-    ok(h.vy < 0 && h.saltosAr === 1, "coyote: logo depois de sair da ponta ainda é o salto do chão (e o duplo continua disponível)"); }
+    ok(h.vy < 0, "coyote: logo depois de sair da ponta ainda dá para saltar"); }
   { const { est, h } = naViga(); sairDaPonta(est, h); rodar(est, { dir: true }, 0.2); apertar(est, "pulo");
-    ok(h.vy < 0 && h.saltosAr === 0 && h.duplo > 0, "coyote: passada a folga, o salto no ar é o duplo"); }
-  { // salto duplo sobe mais que o simples; o terceiro aperto não faz nada
-    const altura = duplo => {
-      const est = novo("A3"), h = est.heroi; rodar(est, {}, 0.2); const y0 = h.y; let menor = h.y, terceiro = true;
-      apertar(est, "pulo");
-      for (let i = 0; i < 240; i++) {
-        if (duplo && i === 40) apertar(est, "pulo");
-        if (duplo && i === 70) { const v = h.vy; apertar(est, "pulo"); terceiro = h.vy >= v; }
-        passo(est, {}); menor = Math.min(menor, h.y); if (h.chao && i > 10) break;
-      }
-      return { alt: y0 - menor, terceiro };
-    };
-    const s = altura(false), d = altura(true);
-    ok(d.alt > s.alt + 20 && d.terceiro, `salto duplo: ${s.alt.toFixed(0)} px no simples, ${d.alt.toFixed(0)} px com o duplo; sem terceiro impulso`); }
-  { // buffer: salto apertado pouco antes de pousar vale no pouso (duplo já gasto)
+    ok(h.vy > 0, "coyote: passada a folga, apertar o salto no ar não faz nada"); }
+  { const est = novo("A3"), h = est.heroi; rodar(est, {}, 0.2); apertar(est, "pulo"); rodar(est, {}, 0.3); const v = h.vy; apertar(est, "pulo");
+    ok(h.vy >= v, "sem salto duplo: no meio do salto, o segundo aperto não dá impulso"); }
+  { // buffer: salto apertado pouco antes de pousar vale no pouso
     const est = novo("A3"), h = est.heroi; rodar(est, {}, 0.2);
-    apertar(est, "pulo"); rodar(est, {}, 0.2); apertar(est, "pulo");
+    apertar(est, "pulo");
     let i = 0; while (!(h.vy > 0 && h.y + h.h > est.heroi.seguro.y - 6) && i++ < 400) passo(est, {});
     apertar(est, "pulo"); rodar(est, {}, 0.15);
     ok(h.vy < 0 || h.y + h.h < est.heroi.seguro.y - 4, "buffer: o salto apertado pouco antes do pouso sai no pouso"); }

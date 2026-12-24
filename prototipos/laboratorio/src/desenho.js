@@ -27,7 +27,7 @@ const REDUZIR = {
 const ATLAS = {
   garrafa: [ATLAS_LAB, "garrafa"], "diabo-solto": [ATLAS_LAB, "diabo-solto"], bael: [ATLAS_LAB, "bael"], "bael-rastro": [ATLAS_LAB, "bael-rastro"],
   astarot: [ATLAS_LAB, "astarot-montado"], maquina: [ATLAS_LAB, "maquina"], corvo: [ATLAS_LAB, "corvo"], larva: [ATLAS_LAB, "larva"],
-  heroi: [ATLAS_LAB, "abramelin"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], jarro: [ATLAS_LAB, "jarro"],
+  heroi: [ATLAS_LAB, "abramelin"], "heroi-acoes": [ATLAS_LAB, "abramelin-acoes"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], jarro: [ATLAS_LAB, "jarro"],
   "djinn-vento": [ATLAS_LAB, "djinn-vento"], incensario: [ATLAS_LAB, "incensario"], "djinn-fumaca": [ATLAS_LAB, "djinn-fumaca"],
   tigela: [ATLAS_LAB, "tigela"], "espirito-tigela": [ATLAS_LAB, "espirito-tigela"], sapo: [ATLAS_NOVAS, "sapo-do-nigredo"], homunculo: [ATLAS_NOVAS, "homunculo"],
   alambique: [ATLAS_LAB, "alambique"], atanor: [ATLAS_LAB, "atanor"], prensa: [ATLAS_LAB, "prensa"], caldeirao: [ATLAS_LAB, "caldeirao"],
@@ -677,10 +677,17 @@ export function criarDesenho(cx, rec) {
     const corre = ["run-a", "run-b", "run-c", "run-b"][Math.floor(est.t * 10) % 4];
     const pose = h.inv > est.aj.heroi.invencivel_s - 0.35 ? "hurt" : h.tAtaque > 0 ? "attack"
       : h.escada ? (Math.floor(h.y / 6) % 2 ? "jump" : "fall") : !h.chao ? (h.vy < 0 ? "jump" : "fall") : Math.abs(h.vx) > 10 ? corre : "idle";
-    const escY = h.encolhido > 0 ? 0.56 : h.agachado ? 0.66 : 1;
-    // salto duplo: cambalhota provisória girando o quadro de salto (a ARTE-016 traz a cambalhota desenhada)
-    const giro = h.duplo > 0 && !h.chao && pose !== "hurt" && pose !== "attack" ? -(1 - h.duplo / 0.45) * Math.PI * 2 : 0;
-    if (!quadro("heroi", giro ? "jump" : pose, x, y, h.olhar, alpha, escY, giro)) caixa("#f3e6c8", h.x, h.y, h.w, h.h);
+    const acoes = rec.atlas["heroi-acoes"];
+    // ARTE-016: escada de costas (o quadro anda com a posição: parado fica parado, descendo inverte), saída pelo topo, agachado
+    let acao = null;
+    if (acoes && pose !== "hurt") {
+      if (h.tSaida > 0) acao = h.tSaida > 0.09 ? "saida-a" : "saida-b";
+      else if (h.escada) acao = ["escada-a", "escada-b", "escada-c", "escada-d"][Math.floor(h.y / 5) % 4];
+      else if (h.agachado && h.chao) acao = h.tAtaque > 0 ? "agachado-ataque" : "agachado";
+    }
+    const escY = h.encolhido > 0 ? 0.56 : h.agachado && !acao ? 0.66 : 1;
+    if (acao) quadro("heroi-acoes", acao, x, y, h.escada ? -1 : h.olhar, alpha, h.encolhido > 0 ? 0.56 : 1);
+    else if (!quadro("heroi", pose, x, y, h.olhar, alpha, escY)) caixa("#f3e6c8", h.x, h.y, h.w, h.h);
     if (h.carrega) {   // garrafa erguida acima da cabeça
       quadro("garrafa", "idle", x, h.y + 2) || caixa("#3a8a4a", x - 3, h.y - 12, 6, 12);
       if (h.carrega.conteudo !== "diabo") { cx.globalAlpha = 0.6; caixa("#ffd860", x - 2, h.y - 8, 4, 6); cx.globalAlpha = 1; }

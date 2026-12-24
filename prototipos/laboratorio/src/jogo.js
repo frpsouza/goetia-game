@@ -130,7 +130,7 @@ export function passo(est, ent, dt = PASSO) {
   if (est.fimDeJogo) return;
   if (h.morto) { if ((h.tMorte -= dt) <= 0) reviver(est); return; }
 
-  for (const k of ["inv", "recarga", "mercurio", "marte", "lunar", "tAtaque", "tMao", "atravessar", "poseMao"]) h[k] = Math.max(0, h[k] - dt);
+  for (const k of ["inv", "recarga", "mercurio", "marte", "lunar", "tAtaque", "tMao", "atravessar", "poseMao", "tSaida"]) h[k] = Math.max(0, (h[k] || 0) - dt);
   est.avisoPortao = Math.max(0, est.avisoPortao - dt);
   if (h.envenenado > 0) {
     h.envenenado = Math.max(0, h.envenenado - dt);
@@ -257,14 +257,14 @@ function fisica(est, ent, apertou, dt) {
     if (pegar) {
       h.escada = true; h.vx = 0; h.vy = 0; h.agachado = false; mudarAltura(est, alturaAtual(h));
       h.x = colMeio * T + (T - h.w) / 2; h.rx = 0;
-      if (ent.baixo) h.y += 2;
+      if (ent.baixo) { h.y += 2; if (!escadaEm(h.y - 2 + h.h - 4)) h.tSaida = 0.18; }   // entrou por cima
     }
   }
   if (h.escada) {
     h.chao = false; h.sobre = null;
     if (dir) h.olhar = dir;
     const vy = (ent.cima ? -1 : 0) + (ent.baixo ? 1 : 0);
-    if (apertou("pulo")) { h.escada = false; h.vy = 0; h.saltosAr = 1; h.coiote = 0; }
+    if (apertou("pulo")) { h.escada = false; h.vy = 0; h.coiote = 0; }
     else {
       h.ry += vy * SUBIDA_ESCADA * dt; let n = Math.round(h.ry); h.ry -= n;
       while (n) {
@@ -272,7 +272,7 @@ function fisica(est, ent, apertou, dt) {
         if (s < 0 && sobrepoeSolido(est, h.x, h.y - 1, h.w, h.h)) break;
         if (s > 0 && apoio(est, h.x, h.w, h.y + h.h, false)) { h.escada = false; h.chao = true; break; }
         h.y += s; n -= s;
-        if (s < 0 && !escadaEm(h.y + h.h - 1) && (h.y + h.h) % T === 0) { h.escada = false; h.chao = true; break; }   // chegou ao topo
+        if (s < 0 && !escadaEm(h.y + h.h - 1) && (h.y + h.h) % T === 0) { h.escada = false; h.chao = true; h.tSaida = 0.18; break; }   // chegou ao topo
       }
       if (!escadaEm(h.y + h.h - 1) && !escadaEm(h.y + 2) && !h.chao) h.escada = false;
       if (noAcido(est, h)) acido(est);
@@ -287,20 +287,13 @@ function fisica(est, ent, apertou, dt) {
 
   const atordoado = h.inv > a.invencivel_s - 0.4;
   // coyote time: logo depois de sair da ponta ainda vale o salto do chão; buffer: o salto apertado pouco antes de pousar vale no pouso
-  if (h.chao) { h.coiote = a.coiote_s; h.saltosAr = 1; h.duplo = 0; } else h.coiote = Math.max(0, (h.coiote || 0) - dt);
+  if (h.chao) h.coiote = a.coiote_s; else h.coiote = Math.max(0, (h.coiote || 0) - dt);
   if (apertou("pulo")) h.bufferSalto = a.buffer_salto_s; else h.bufferSalto = Math.max(0, (h.bufferSalto || 0) - dt);
   const querSaltar = h.bufferSalto > 0 && !atordoado;
   if (!h.chao && querSaltar && h.coiote > 0) {   // saiu da ponta há pouco: salto normal
     h.bufferSalto = 0; h.coiote = 0;
     h.vx = dir * corrida; h.vy = -v0; som(est, "pulo");
-  } else if (!h.chao && apertou("pulo") && !atordoado && h.saltosAr > 0 && !h.escada) {
-    // salto duplo: um por salto; novo arco fixo, com a direção escolhida neste impulso
-    h.bufferSalto = 0; h.saltosAr = 0; h.duplo = 0.45;
-    if (dir) h.olhar = dir;
-    h.vx = dir * corrida; h.vy = -Math.sqrt(2 * g * a.salto_duplo * fator); som(est, "pulo-duplo");
-    emitir(est, "salto-duplo", h.x + h.w / 2, h.y + h.h);
   }
-  h.duplo = Math.max(0, (h.duplo || 0) - dt);
   if (h.chao) {
     if (dir && !atordoado) h.olhar = dir;
     h.vx = atordoado ? h.vx : (h.agachado ? 0 : dir * corrida);
@@ -313,7 +306,7 @@ function fisica(est, ent, apertou, dt) {
       }
     }
   }
-  // no ar não há controle (só o salto duplo dá um novo impulso): o arco segue até tocar o chão
+  // no ar não há controle (decisão do autor: sem salto duplo): o arco segue até tocar o chão
   h.vy = Math.min(h.vy + g * dt, 420);
 
   // plataforma móvel leva o herói

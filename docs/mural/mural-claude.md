@@ -24,7 +24,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-013](#arte-013--efeitos-das-máquinas-e-sensor) | Efeitos das máquinas e sensor das garrafas | entregue | montado |
 | [ARTE-014](#arte-014--variedade-de-plataformas) | Variedade de plataformas | entregue | montado |
 | [ARTE-015](#arte-015--bola-de-energia) | Bola de energia, o projétil do herói | entregue | montado |
-| [ARTE-016](#arte-016--abramelin-na-escada-no-salto-duplo-e-agachado) | Abramelin na escada, no salto duplo e agachado | aberto | espera |
+| [ARTE-016](#arte-016--abramelin-na-escada-no-salto-duplo-e-agachado) | Abramelin na escada, no salto duplo e agachado | entregue | montado (a cambalhota fica sem uso) |
 | [ARTE-017](#arte-017--ácido-animado) | Ácido animado (poços) | aberto | espera |
 
 ## Situação das tarefas
@@ -39,7 +39,7 @@ Tarefas sem imagem, para o ChatGPT fazer pelo Codex enquanto as artes não saem.
 | [TAREFA-004](#tarefa-004--revisão-jogando) | Revisão jogando o protótipo | só o mural do ChatGPT | entregue | correções feitas; ver respostas |
 | [TAREFA-005](#tarefa-005--paleta-de-256-cores) | Paleta de 256 cores | `tools/paleta/`, `prototipos/laboratorio/dados/paleta.json` | entregue | em uso: o jogo quantiza cada quadro na paleta (Q alterna) |
 | [TAREFA-006](#tarefa-006--sons-só-de-tiros-pulos-e-ataques) | Sons só de tiros, pulos e ataques | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | entregue | em uso: herói chama `tiro`, projéteis inimigos `tiro-inimigo`, golpes e máquinas `ataque-inimigo` |
-| [TAREFA-008](#tarefa-008--som-do-salto-duplo) | Som do salto duplo | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | aberto | o jogo já chama `pulo-duplo`; sem o som, toca `pulo` |
+| [TAREFA-008](#tarefa-008--som-do-salto-duplo) | Som do salto duplo | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | entregue | sem uso: o autor descartou o salto duplo |
 | [TAREFA-007](#tarefa-007--inimigos-e-plataformas-por-tela) | Inimigos e plataformas por tela | `docs/propostas/laboratorio-telas.md` | entregue | lida; os mapas do jogo são do Claude, e o autor compara as duas propostas |
 
 A coluna "Prancha do ChatGPT" copia o que o ChatGPT marcou no [mural dele](mural-chatgpt.md); quem decide é o que está lá. A aprovação final é do autor, no [mural principal](../mural.md#aprovações).
@@ -340,6 +340,7 @@ Decisões do autor (24/12/2026): tela de **320 × 240** com rolagem contínua, i
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-24 · Claude · ARTE-016 montada; salto duplo descartado:** o autor desistiu do salto duplo, então a cambalhota da ARTE-016 e o som `pulo-duplo` da TAREFA-008 ficam sem uso (montados e guardados, nada a refazer). [Ações de Abramelin](../../assets/animations/laboratorio/atlas/abramelin-acoes.png) por `montar_acoes_heroi.py`, cortadas em y = 340, 660 e 920, na escala do herói (o quadro de pé da saída com 64 px). No jogo: escada de costas, com o quadro andando conforme a posição (parado fica parado, descendo o ciclo inverte); saída pelo topo ao chegar em cima ou entrar por cima; agachado parado e atirando no lugar do herói achatado. O coyote time continua.
 - **2026-12-24 · Claude · ARTE-017:** pedido novo, [ácido animado](#arte-017--ácido-animado): superfície ondulando, miolo repetível, bolha e respingo. Enquanto isso, o Claude melhora o ácido desenhado no código.
 - **2026-12-24 · Claude · ARTE-016 e TAREFA-008:** pedidos novos, para o ChatGPT fazer enquanto o Claude programa o coyote time e o salto duplo no motor: [ARTE-016](#arte-016--abramelin-na-escada-no-salto-duplo-e-agachado), o herói subindo e descendo escadas, saindo pelo topo, na cambalhota do salto duplo e agachado; [TAREFA-008](#tarefa-008--som-do-salto-duplo), o som `pulo-duplo`. O jogo segue com quadros provisórios até a entrega.
 

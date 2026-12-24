@@ -12,7 +12,7 @@ Depois de mudar código, dados ou artes, gerar de novo o `jogar.html` com `node 
 
 ← → andar · ↓ abaixar · Espaço ou Z saltar · X, J, C, E ou Ctrl: **ação** · ↑ ↓ escadas e estantes · ↓ + salto desce da plataforma fina · Alt+Enter tela cheia · P pausa · Q liga e desliga a paleta · R recomeça.
 
-O **salto** tem arco fixo. No ar, apertar de novo dá o **salto duplo**: um segundo impulso, uma vez por salto, com a direção escolhida nesse momento. Logo depois de sair da ponta de uma plataforma ainda dá para saltar do chão (coyote time, 0,1 s), e o salto apertado pouco antes de pousar sai no pouso. Valores em `dados/ajustes.json` (`heroi`).
+O **salto** tem arco fixo. Não há salto duplo. Logo depois de sair da ponta de uma plataforma ainda dá para saltar do chão (coyote time, 0,1 s), e o salto apertado pouco antes de pousar sai no pouso. Valores em `dados/ajustes.json` (`heroi`).
 
 A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máquina da torre, a mão a aciona. Quando uma garrafa cai sobre o herói, a ação a apanha. Com uma garrafa na mão, a ação lança a de diabo ou bebe a de elixir. Fora desses casos, dispara a bola de energia.
 
@@ -32,7 +32,7 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 - O motor pode ser uma página HTML com JavaScript, como este protótipo.
 - Sem cooperação por enquanto: um jogador.
 - O Sapo é um miniboss com máquina de estados: padrões de ataque e momentos em que fica vulnerável.
-- Coyote time na ponta das plataformas e salto duplo.
+- Coyote time na ponta das plataformas. Sem salto duplo (pedido e depois descartado pelo autor).
 - Efeitos como os da bola de energia podem usar um sistema de partículas; a arte da bola veio do ChatGPT (ARTE-015) e já está no jogo.
 
 ## Arquivos

@@ -2608,6 +2608,98 @@
       "note": "ARTE-015. Voo em quatro quadros, virado para a direita, alinhado pelo centro do núcleo com escala comum (o maior quadro com 24 px de largura na referência); saída da mão com 24 de altura, impacto com 32 de largura, ricochete com 20 de altura; todos com apoio no centro. O jogo reduz à metade e faz o rastro com partículas.",
       "atlas": "atlas/bola-energia.png",
       "sourceSheet": "source/bola-energia.png"
+    },
+    {
+      "id": "abramelin-acoes",
+      "name": "Abramelin: escada, saída, cambalhota e agachado",
+      "referenceHeroPx": 64,
+      "frameWidth": 65,
+      "frameHeight": 70,
+      "origin": {
+        "x": 32,
+        "y": 68
+      },
+      "facing": "left",
+      "frames": [
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "giro-a",
+        "giro-b",
+        "giro-c",
+        "giro-d",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "escada": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            4,
+            5
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "giro": {
+          "frames": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "durationsMs": [
+            80,
+            80,
+            80,
+            80
+          ],
+          "loop": true
+        },
+        "agachado": {
+          "frames": [
+            10
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            11,
+            10
+          ],
+          "durationsMs": [
+            200,
+            150
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-016. Mesma escala do herói da ARTE-006 (o quadro de pé da saída mede 64 px). Escada de costas, tocada ao contrário para descer; saída e agachado com os pés na origem; cambalhota centrada a meia altura do herói (sem uso: o autor descartou o salto duplo).",
+      "atlas": "atlas/abramelin-acoes.png",
+      "sourceSheet": "source/abramelin-acoes.png"
     }
   ]
 }

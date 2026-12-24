@@ -11,7 +11,7 @@ const json = url => EMB ? Promise.resolve(EMB[url] ?? null) : fetch(url).then(r 
 
 // Decisão do autor: só efeitos de tiros, pulos e ataques. Cada evento do jogo vira um dos sete sons (TAREFA-006).
 const SOM = {
-  tiro: "tiro", pulo: "pulo", "pulo-duplo": "pulo-duplo", aterrissa: "aterrissa", acerto: "acerto", dano: "dano",
+  tiro: "tiro", pulo: "pulo", aterrissa: "aterrissa", acerto: "acerto", dano: "dano",
   fogo: "tiro-inimigo", fumaca: "tiro-inimigo", onda: "tiro-inimigo", veneno: "tiro-inimigo",
   ataque: "ataque-inimigo",
 };
@@ -43,10 +43,7 @@ async function iniciar() {
   if (!planta || !telas) { ui("mensagem").textContent = "Não consegui ler os mapas. Abra jogar.html (funciona com dois cliques) ou a página do GitHub."; return; }
   const textos = juntarTextos(textosExt);
   let som = { ligar() {}, tocar() {}, ambiente() {}, volume() {} };
-  try {
-    const m = await import("./som.js"); som = m.criarSom();
-    if (!m.nomes?.includes("pulo-duplo")) SOM["pulo-duplo"] = "pulo";   // até a TAREFA-008 chegar
-  } catch { /* sem som */ }
+  try { const m = await import("./som.js"); som = m.criarSom(); } catch { /* sem som */ }
   const paleta = criarPaleta(paletaDados);
   let usarPaleta = !!paleta;
 

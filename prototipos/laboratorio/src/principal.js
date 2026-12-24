@@ -76,7 +76,7 @@ async function iniciar() {
 
   const teclas = {};
   const mapa = { ArrowLeft: "esq", KeyA: "esq", ArrowRight: "dir", KeyD: "dir", ArrowUp: "cima", KeyW: "cima", ArrowDown: "baixo", KeyS: "baixo",
-                 Space: "pulo", KeyZ: "pulo", KeyK: "pulo", KeyX: "ataque", KeyJ: "ataque", KeyC: "ataque", KeyE: "ataque" };
+                 KeyZ: "pulo", KeyX: "ataque" };   // pedido do autor: botões só em Z (salto) e X (ação)
   let somLigado = false, pausado = false;
   const primeiroGesto = () => { if (!somLigado) { somLigado = true; som.ligar(); som.ambiente(null); } };
   addEventListener("keydown", e => {

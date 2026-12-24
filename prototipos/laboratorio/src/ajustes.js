@@ -39,8 +39,8 @@ export function juntarAjustes(externos) {
 // Textos provisórios. O ChatGPT escreve os definitivos em dados/textos.json (TAREFA-002).
 export const TEXTOS_PADRAO = {
   "dica.mover": "Setas ou A e D para andar; ↓ abaixa.",
-  "dica.saltar": "Espaço ou Z salta. O salto não muda no ar.",
-  "dica.atacar": "X ou J: bola de energia, ou a mão quando há algo perto.",
+  "dica.saltar": "Z salta. O salto não muda no ar.",
+  "dica.atacar": "X: bola de energia, ou a mão quando há algo perto.",
   "dica.subir": "↑ e ↓ sobem e descem escadas e estantes.",
   "porta.D4-C4": "A máquina está fria. Falta a matéria negra.",
   "porta.G5-G4": "A escada só se solta com o Sapo vencido.",

@@ -10,7 +10,7 @@ Depois de mudar código, dados ou artes, gerar de novo o `jogar.html` com `node 
 
 ## Controles
 
-← → andar · ↓ abaixar · Espaço ou Z saltar · X, J, C, E: **ação** · ↑ ↓ escadas e estantes · ↓ + salto desce da plataforma fina · F ou Alt+Enter tela cheia · P pausa · Q liga e desliga a paleta · R recomeça. Ctrl, Shift e Alt não fazem nada no jogo (com eles apertados, as teclas ficam para o navegador).
+← → andar · ↓ abaixar · Z saltar · X **ação** · ↑ ↓ escadas e estantes · ↓ + salto desce da plataforma fina · F ou Alt+Enter tela cheia · P pausa · Q liga e desliga a paleta · R recomeça. Ctrl, Shift e Alt não fazem nada no jogo (com eles apertados, as teclas ficam para o navegador).
 
 O **salto** tem arco fixo. Não há salto duplo. Logo depois de sair da ponta de uma plataforma ainda dá para saltar do chão (coyote time, 0,1 s), e o salto apertado pouco antes de pousar sai no pouso. Valores em `dados/ajustes.json` (`heroi`).
 

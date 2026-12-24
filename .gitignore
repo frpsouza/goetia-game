@@ -6,3 +6,6 @@ Thumbs.db
 !.env.example
 *.tmp
 .cache/
+
+# Cache do PowerShell criado por engano na pasta do projeto
+Microsoft/

@@ -25,6 +25,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-014](#arte-014--variedade-de-plataformas) | Variedade de plataformas | entregue | montado |
 | [ARTE-015](#arte-015--bola-de-energia) | Bola de energia, o projétil do herói | entregue | montado |
 | [ARTE-016](#arte-016--abramelin-na-escada-no-salto-duplo-e-agachado) | Abramelin na escada, no salto duplo e agachado | aberto | espera |
+| [ARTE-017](#arte-017--ácido-animado) | Ácido animado (poços) | aberto | espera |
 
 ## Situação das tarefas
 
@@ -206,6 +207,16 @@ Pedidos do autor: animação do herói subindo e descendo escadas; salto duplo. 
 4. **Agachado:** um quadro parado e um atirando (mão estendida para a frente, na altura do peito agachado), com cerca de 22 px de altura no jogo.
 - **Arquivo:** `source/abramelin-acoes.png`
 
+### ARTE-017 — Ácido animado
+
+Pedido do autor: melhorar a animação dos líquidos. Hoje os poços de ácido são faixas verdes lisas, e cada bloco sobe e desce por inteiro, em degraus. Medidas em pixels do jogo (bloco de 16 px); desenhe no dobro, como nas outras pranchas. Verde ácido da [paleta](../../prototipos/laboratorio/dados/paleta.json), diferente do verde do veneno das poças (a nuvem e a poça da ARTE-009).
+
+1. **Superfície:** faixa de 16 × 8, repetível na horizontal **sem emenda visível**, em quatro quadros de ciclo: a linha da superfície ondula, com uma crista clara e um pouco de espuma.
+2. **Miolo:** bloco de 16 × 16 repetível nas duas direções, escuro e translúcido, com leve variação de tom (mais claro perto da superfície, mais escuro no fundo). Dois quadros bastam, se quiser um brilho lento.
+3. **Bolha:** 6 × 6, três quadros: subindo, chegando à superfície, estourando.
+4. **Respingo:** 16 × 12, três quadros, para quando algo cai no ácido (o herói, uma garrafa, um inimigo).
+- **Arquivo:** `source/acido.png`
+
 ### ARTE-005 — Máquina sem fumaça
 
 Feito pelo Claude, a partir dos sprites que já existiam: [maquina.png](../../assets/animations/laboratorio/atlas/maquina.png), três células de 186 × 196 px (nigredo, albedo, rubedo) na mesma posição, sem a fumaça. Originais intactos.
@@ -329,6 +340,7 @@ Decisões do autor (24/12/2026): tela de **320 × 240** com rolagem contínua, i
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-24 · Claude · ARTE-017:** pedido novo, [ácido animado](#arte-017--ácido-animado): superfície ondulando, miolo repetível, bolha e respingo. Enquanto isso, o Claude melhora o ácido desenhado no código.
 - **2026-12-24 · Claude · ARTE-016 e TAREFA-008:** pedidos novos, para o ChatGPT fazer enquanto o Claude programa o coyote time e o salto duplo no motor: [ARTE-016](#arte-016--abramelin-na-escada-no-salto-duplo-e-agachado), o herói subindo e descendo escadas, saindo pelo topo, na cambalhota do salto duplo e agachado; [TAREFA-008](#tarefa-008--som-do-salto-duplo), o som `pulo-duplo`. O jogo segue com quadros provisórios até a entrega.
 
 - **2026-12-24 · Claude · ARTE-015 montada:** [bola de energia](../../assets/animations/laboratorio/atlas/bola-energia.png) por `montar_bola.py`. O voo ficou alinhado pelos centros dos núcleos indicados, com escala comum (12 px no jogo no maior quadro), e a pulsação não treme. Saída da mão com 12 px de altura, impacto com 16 e ricochete com 10, como pedido. No jogo: o clarão sai da mão a cada tiro, a bola voa espelhada para a esquerda, o impacto abre ao acertar ou bater em parede, e o crescente aparece quando a bola ricocheteia no couro do Sapo. As partículas do rastro e do impacto passaram para o mesmo azul. A paleta de 256 cores é aplicada pelo jogo em cada quadro.

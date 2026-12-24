@@ -81,10 +81,11 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 
 Máquina de estados em `src/entidades.js` (`SAPO`, `SAPO_PADROES`); tempos e vida em `dados/ajustes.json`, todos provisórios. Fica no fundo da arena G5, virado para o herói.
 
-- **Ataques:** língua baixa, que varre o piso (saltar); língua alta, na altura das prateleiras (ficar no chão); salto com pouso que solta duas ondas no piso e derruba a garrafa da prateleira; cuspe de três gotas que deixam poça; vapores que cobrem o piso.
+- **Ataques:** língua baixa, que varre o piso (saltar); língua alta, na altura das prateleiras (ficar no chão); salto com pouso que solta duas ondas no piso e derruba a garrafa da prateleira (só o pouso derruba garrafa); cuspe de três gotas que deixam poça; vapores que cobrem o piso.
 - **Avisos:** o papo incha e uma faixa amarela pisca por onde a língua vai passar; ele se agacha antes do salto; enche o peito antes dos vapores.
+- **Equilíbrio (24/12/2026):** 40 de vida. Atirando sem parar, invulnerável, o robô vence em 50 s; parado, sem desviar, levaria cerca de 13 de dano, o dobro da vida do herói. É preciso desviar da língua, das ondas e do cuspe.
 - **Padrões por fase:** a ordem dos ataques é fixa em cada fase. A fase muda com a vida (2/3 e 1/3), com um rugido de fúria; a fase 3 encurta os avisos e as pausas.
-- **Pontos fracos** (no resto do corpo a bola ricocheteia): o papo enquanto incha (três acertos o engasgam e cancelam a língua) e enquanto ofega depois dos vapores; a ponta da língua estendida depois de varrer (agachado para a baixa, no salto para a alta); atordoado por uma garrafa que cai ou é lançada nele, o corpo todo, e os parasitas do dorso valem o triplo (no salto).
+- **Pontos fracos** (no resto do corpo a bola ricocheteia): o papo enquanto incha (três acertos o engasgam e cancelam a língua, só uma vez por rodada do padrão, para o tiro contínuo não travar o chefe) e enquanto ofega depois dos vapores; a ponta da língua estendida depois de varrer (agachado para a baixa, no salto para a alta); atordoado por uma garrafa que cai ou é lançada nele, o corpo todo, e os parasitas do dorso valem o triplo (no salto).
 
 ## Testes
 

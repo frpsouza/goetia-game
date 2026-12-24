@@ -101,7 +101,7 @@
   },
   "sapo": {
     "_nota": "24/12/2026: o autor pediu o Sapo como miniboss com máquina de estados (padrões de ataque e pontos fracos). Valores do Claude, provisórios.",
-    "vida": 24,
+    "vida": 40,
     "dano": 1,
     "recuo_s": 1.4,
     "recuo_rapido_s": 0.7,
@@ -111,8 +111,8 @@
     "lingua_estendida_s": 0.9,
     "alcance_lingua": 280,
     "engasgo_acertos": 3,
-    "engasgado_s": 1.6,
-    "atordoado_s": 3.5,
+    "engasgado_s": 1.2,
+    "atordoado_s": 2.5,
     "vapores_s": 3,
     "onda_vel": 150
   },

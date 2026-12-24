@@ -1044,14 +1044,14 @@ export const SAPO_PADROES = {
 const SAPO = {
   entrada:  { dur: () => 1.4, entrar: (e, est) => { som(est, "chefe-aviso"); emitir(est, "furia", e.x, e.y - 40); }, fim: () => "respira" },
   respira:  { dur: (e, a) => (e.faseLuta === 3 ? a.recuo_rapido_s : a.recuo_s), fim: proximoAtaque },
-  furia:    { dur: () => 1.1, entrar: (e, est) => { som(est, "chefe-aviso"); emitir(est, "furia", e.x, e.y - 40); e.passoPadrao = 0; }, fim: () => "respira" },
+  furia:    { dur: () => 1.1, entrar: (e, est) => { som(est, "chefe-aviso"); emitir(est, "furia", e.x, e.y - 40); e.passoPadrao = 0; e.engasgou = false; }, fim: () => "respira" },
   incha:    { dur: (e, a) => (e.faseLuta === 3 ? a.incha_rapido_s : a.incha_s), vulneravel: ["garganta"],
               entrar: e => { e.acertosGarganta = 0; },
               passo: (e, est) => { if (sorteioSapo(e) < 0.08) emitir(est, "baba", e.x + e.olhar * (e.w / 2 - 6), e.y - 18); },
               fim: () => "lingua" },
   lingua:   { dur: (e, a) => a.lingua_s, entrar: (e, est) => { som(est, "ataque"); e.lingua = 0; },
               passo: (e, est, dt, a) => { e.lingua = Math.min(1, e.lingua + dt / (a.lingua_s * 0.4)); if (tocaHeroi(est, e, retLingua(e, a))) ferir(est, a.dano, e.x); },
-              fim: (e, est) => { sacudirPrateleiras(est, e); return "lingua-estendida"; } },
+              fim: () => "lingua-estendida" },   // só o pouso do salto sacode as prateleiras (garrafa uma vez por rodada)
   "lingua-estendida": { dur: (e, a) => a.lingua_estendida_s, vulneravel: ["ponta"], fim: () => "recolhe" },
   recolhe:  { dur: () => 0.3, passo: (e, est, dt) => { e.lingua = Math.max(0, e.lingua - dt / 0.3); }, sair: e => { e.lingua = 0; }, fim: () => "respira" },
   agacha:   { dur: () => 0.7, fim: () => "salto" },
@@ -1084,6 +1084,7 @@ export function mudarSapo(e, est, fase) {
 
 function proximoAtaque(e) {
   const seq = SAPO_PADROES[e.faseLuta];
+  if ((e.passoPadrao || 0) % seq.length === 0) e.engasgou = false;   // rodada nova do padrão: pode engasgar de novo
   const ataque = seq[(e.passoPadrao || 0) % seq.length];
   e.passoPadrao = (e.passoPadrao || 0) + 1;
   e.alta = ataque === "linguaAlta";
@@ -1136,7 +1137,7 @@ function atingirSapo(e, est, dano, tipoTiro, ponto) {
   let mult = 0;
   if (fracos.includes("ponta") && em(retPonta(e, a))) mult = 1;
   else if (fracos.includes("dorso") && em(retDorso(e))) mult = 3;
-  else if (fracos.includes("garganta") && em(retGarganta(e))) mult = e.fase === "incha" ? 1 : 2;
+  else if (fracos.includes("garganta") && em(retGarganta(e))) mult = 1;
   else if (fracos.includes("corpo") && em(retCorpo(e))) mult = 1;
   else if (!em(retCorpo(e))) return false;                   // passou por cima da língua recolhida: segue
   if (!mult) {   // couro duro: a bola ricocheteia
@@ -1146,7 +1147,7 @@ function atingirSapo(e, est, dano, tipoTiro, ponto) {
   }
   emitir(est, "acerto-fraco", ponto?.x ?? e.x, ponto?.y ?? e.y - 30);
   if (perderVida(est, e, dano * mult)) { emitir(est, "furia", e.x, e.y - 40); vencerChefe(est, e, "materia-negra"); return true; }
-  if (e.fase === "incha" && ++e.acertosGarganta >= a.engasgo_acertos) mudarSapo(e, est, "engasgado");
+  if (e.fase === "incha" && !e.engasgou && ++e.acertosGarganta >= a.engasgo_acertos) { e.engasgou = true; mudarSapo(e, est, "engasgado"); }   // uma vez por rodada: sem travar o chefe
   return true;
 }
 

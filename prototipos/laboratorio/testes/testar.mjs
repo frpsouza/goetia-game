@@ -173,13 +173,13 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   const h = est.heroi; h.lunar = 1e9;
   let t = 0;
   while (!est.flags[chefe] && t < 240) {
-    const c = est.entidades.find(e => e.chefe);
+    const c = est.entidades.find(e => e.chefe === chefe)   // o chefe desta arena, não o primeiro do mundo;
     if (!c) break;
     if (c.invisivel > 0) { const v = est.entidades.find(e => e.tipo === "valvula" && e.sala === c.sala); if (v) COMPORTAMENTOS.valvula.mao(v, est); }
     const lado = c.x > h.x ? -1 : 1;
     if (h.chao) { h.x = Math.round(c.x + lado * 90 - h.w / 2); h.olhar = -lado; }
     h.vida = ajustes.heroi?.vida ?? 6;
-    rodar(est, i => ({ ataque: i % 40 < 20 }), 0.5); t += 0.5;
+    const q0 = Math.round(t * 120); rodar(est, i => ({ ataque: (q0 + i) % 40 < 20 }), 0.5); t += 0.5;   // ritmo contínuo entre as rodadas
   }
   ok(est.flags[chefe], `${chefe}: vencido em ${t.toFixed(1)} s de bolas de energia`);
 }
@@ -459,6 +459,20 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   ok(tAviso[1].length >= 3 && atrasos.every(d => Math.abs(d - a.par_atraso_s) < 0.05), "bolha: o segundo emissor avisa " + a.par_atraso_s + " s depois do primeiro");
   ok(maiorLivre >= 0.8, `bolha: sobra janela livre para atravessar (${maiorLivre.toFixed(2)} s)`);
   ok(tamanhos.has("pequena") && tamanhos.has("grande") && tamanhos.get("pequena") < a.vida_s && tamanhos.get("grande") > a.vida_s, "bolha: pequenas estouram cedo e grandes ficam mais no ar");
+}
+
+{   // Sapo não fica travado: tiro contínuo no papo engasga uma vez por rodada, e ele ainda ataca com a língua
+  const est = novo("G5"), s = est.entidades.find(e => e.tipo === "sapo"), h = est.heroi; h.lunar = 1e9;
+  const vistos = new Set(); let engasgos = 0, antes = s.fase;
+  for (let i = 0; i < 30 * 120 && !est.flags.sapo; i++) {
+    const lado = s.x > h.x ? -1 : 1;
+    if (h.chao) { h.x = Math.round(s.x + lado * 90 - h.w / 2); h.olhar = -lado; }
+    passo(est, { ataque: i % 40 < 20 }); vistos.add(s.fase);
+    if (s.fase === "engasgado" && antes !== "engasgado") engasgos++;
+    antes = s.fase;
+  }
+  ok(vistos.has("lingua") && vistos.has("salto"), "Sapo: com tiro contínuo no papo, ainda ataca com a língua e salta");
+  ok(engasgos >= 1 && engasgos <= 3, `Sapo: engasga no máximo uma vez por rodada (${engasgos} em 30 s)`);
 }
 
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");

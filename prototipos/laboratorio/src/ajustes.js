@@ -21,8 +21,8 @@ export const AJUSTES_PADRAO = {
   quintessencia:     { dura_s: 15, recarga_s: 0.38, dano: 2, velocidade: 250, alcance: 250, altura_min: 14, altura_max: 42, cresce_s: 0.6 },
   bolha:             { largura_min: 4, aviso_s: 0.6, intervalo_s: 1.6, subida: 45, altura: 44, oscila: 6, vida_s: 3.4, dano: 2, vapor_cada: 3, vapor_aviso_s: 0.9, vapor_s: 2, vapor_altura: 46,
                        duas_largura_min: 7, par_atraso_s: 1.2, variar_tamanho: 1 },
-  sapo:              { vida: 24, dano: 1, recuo_s: 1.4, recuo_rapido_s: 0.7, incha_s: 0.9, incha_rapido_s: 0.6, lingua_s: 0.45,
-                       lingua_estendida_s: 0.9, alcance_lingua: 280, engasgo_acertos: 3, engasgado_s: 1.6, atordoado_s: 3.5, vapores_s: 3, onda_vel: 150 },
+  sapo:              { vida: 40, dano: 1, recuo_s: 1.4, recuo_rapido_s: 0.7, incha_s: 0.9, incha_rapido_s: 0.6, lingua_s: 0.45,
+                       lingua_estendida_s: 0.9, alcance_lingua: 280, engasgo_acertos: 3, engasgado_s: 1.2, atordoado_s: 2.5, vapores_s: 3, onda_vel: 150 },
   bael:              { vida: 16, dano: 1 },
   astarot:           { vida: 24, dano: 2 },
 };

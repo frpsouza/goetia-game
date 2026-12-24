@@ -1,17 +1,21 @@
-// Valores provisórios do Claude. O ChatGPT propõe os seus em dados/ajustes.json (TAREFA-003);
-// o que vier de lá substitui estes, chave por chave. Medidas em pixels de uma tela de 640 × 360; tempos em segundos.
+// Valores provisórios do Claude; dados/ajustes.json substitui estes, chave por chave.
+// Medidas em pixels do mundo (tela de 320 × 240, herói de 32 px, blocos de 16 px); tempos em segundos.
 
 export const AJUSTES_PADRAO = {
-  heroi:             { vida: 6, dano_ataque: 1, recarga_ataque_s: 0.35, velocidade_selo: 360, alcance_selo: 260, invencivel_s: 1.0,
-                       salto: 148, corrida: 170 },
-  garrafa:           { raio_gatilho: 90, aviso_s: 0.8, dano_contato: 1, pausa_ruptura_s: 0.3 },
-  diabo:             { vida: 2, dano: 1, velocidade: 70, aviso_s: 0.5, recarga_s: 1.5 },
-  "djinn-fogo":      { vida: 3, dano: 1, aviso_s: 0.7, recarga_s: 2.0, velocidade_brasa: 200 },
-  "djinn-vento":     { vida: 3, empurrao: 260, aviso_s: 0.7, recarga_s: 2.5, duracao_s: 1.0 },
+  heroi:             { vida: 6, dano_ataque: 1, recarga_ataque_s: 0.3, velocidade_tiro: 220, alcance_tiro: 180, invencivel_s: 1.0,
+                       salto: 60, t_apice: 0.38, corrida: 96 },
+  garrafa:           { aviso_s: 0.7, dano_contato: 1, pausa_ruptura_s: 0.3, dano_lancada: 3 },
+  diabo:             { vida: 2, dano: 1, velocidade: 45, aviso_s: 0.5, recarga_s: 1.5 },
+  "djinn-fogo":      { vida: 3, dano: 1, aviso_s: 0.7, recarga_s: 2.0 },
+  "djinn-vento":     { vida: 3, empurrao: 120, aviso_s: 0.7, recarga_s: 2.5, duracao_s: 1.0 },
   "djinn-fumaca":    { vida: 3, dano: 1, aviso_s: 0.6, invisivel_s: 1.2 },
   "espirito-tigela": { vida: 2, dano: 1, intervalo_ondas_s: 1.6 },
   homunculo:         { vida: 2, dano: 1, aviso_s: 0.7, recarga_s: 2.5, encolhido_s: 3 },
   veneno:            { dano_por_s: 0.5, envenenado_s: 4, poca_s: 3, nuvem_s: 4 },
+  maquinas:          { aviso_s: 0.7, desligada_s: 6, gas_s: 1.8, alambique_pausa_s: 2.4, fogo_s: 1.0, atanor_pausa_s: 2.0,
+                       prensa_dano: 2, prensa_subida: 50, prensa_pausa_s: 1.4, caldeirao_pausa_s: 2.4, sopro_s: 1.4,
+                       fole_empurrao: 90, fole_pausa_s: 2.0, cadinho_pausa_s: 1.6 },
+  tanque:            { vida: 5, intervalo_s: 3.5 },
   sapo:              { vida: 12, dano: 1 },
   bael:              { vida: 16, dano: 1 },
   astarot:           { vida: 24, dano: 2 },
@@ -33,10 +37,10 @@ export function juntarAjustes(externos) {
 
 // Textos provisórios. O ChatGPT escreve os definitivos em dados/textos.json (TAREFA-002).
 export const TEXTOS_PADRAO = {
-  "dica.mover": "Setas ou A e D para andar.",
-  "dica.saltar": "Espaço ou Z para saltar; segure para ir mais alto.",
-  "dica.atacar": "X ou J lança um selo.",
-  "dica.subir": "Seta para cima ou para baixo na passagem troca de andar.",
+  "dica.mover": "Setas ou A e D para andar; ↓ abaixa.",
+  "dica.saltar": "Espaço ou Z salta. O salto não muda no ar.",
+  "dica.atacar": "X ou J: bola de energia, ou a mão quando há algo perto.",
+  "dica.subir": "↑ e ↓ sobem e descem escadas e estantes.",
   "porta.D4-C4": "A máquina está fria. Falta a matéria negra.",
   "porta.G5-G4": "A escada só se solta com o Sapo vencido.",
   "porta.G3-G2": "A escada só se solta com Bael vencido.",
@@ -70,6 +74,13 @@ export const TEXTOS_PADRAO = {
   "curado": "O veneno passou.",
   "encolhido": "O pulso do homúnculo encolheu você!",
   "fim": "Fim do protótipo do Laboratório.",
+  "dica.mao": "Perto de alavanca, válvula ou porta, o mesmo botão usa a mão.",
+  "garrafa.apanhada": "Garrafa na mão! O botão de ação a lança.",
+  "garrafa.elixir": "Elixir na mão! O botão de ação o bebe.",
+  "porta.aberta": "A porta se abre.",
+  "alavanca.desliga": "As máquinas param por alguns instantes.",
+  "alavanca.nada": "A alavanca range, mas nada para.",
+  "maquina.fria": "A máquina está fria.",
 };
 
 export function juntarTextos(externos) {

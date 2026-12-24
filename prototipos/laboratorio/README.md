@@ -1,44 +1,76 @@
 # Protótipo: o Laboratório
 
-Fase do Laboratório jogável no navegador, em JavaScript puro, sem bibliotecas nem compilação. Pedido do autor: percurso das 30 telas, portas e máquina funcionando, garrafas, djinns e venenos simples, ataque e vida, chefes como alvos simples. **Não fixa o motor do jogo final** ([proposta de motor](../../docs/propostas/motor-e-resolucao.md)).
+Fase do Laboratório jogável no navegador, em JavaScript puro, sem bibliotecas nem compilação. As 30 telas da planta formam **um mapa só, que rola** (não é troca de tela), em 320 × 240 com paleta de 256 cores. **Não fixa o motor do jogo final** ([proposta de motor](../../docs/propostas/motor-e-resolucao.md)).
 
-[Jogar](https://frpsouza.github.io/goetia-game/prototipos/laboratorio/) (para abrir numa tela: `?sala=G5`) · localmente: `python -m http.server` na raiz do repositório e abrir `http://127.0.0.1:8000/prototipos/laboratorio/`.
+[Jogar](https://frpsouza.github.io/goetia-game/prototipos/laboratorio/) (para começar numa tela: `?sala=G5`) · localmente: `python -m http.server` na raiz do repositório e abrir `http://127.0.0.1:8000/prototipos/laboratorio/`.
+
+## Controles
+
+← → andar · ↓ abaixar · Espaço ou Z saltar · X, J, C, E ou Ctrl: **ação** · ↑ ↓ escadas e estantes · ↓ + salto desce da plataforma fina · Alt+Enter tela cheia · P pausa · Q liga e desliga a paleta · R recomeça.
+
+A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máquina da torre, a mão a aciona. Quando uma garrafa cai sobre o herói, a ação a apanha. Com uma garrafa na mão, a ação lança a de diabo ou bebe a de elixir. Fora desses casos, dispara a bola de energia.
+
+## Decisões do autor (24/12/2026)
+
+- Rolagem contínua; a divisão em telas serve só para desenhar o mapa. Inspiração de ritmo: os plataformas de ação dos fliperamas dos anos 80 (só inspiração, sem copiar personagens, arte ou fases).
+- 320 × 240, paleta de 256 cores; Alt+Enter alterna a tela cheia.
+- Herói de 32 px; cada tela da planta tem duas telas de largura (640 × 240).
+- Salto de arco fixo: altura e direção decididas na decolagem, sem controle no ar.
+- Mais variedade de plataformas e mais inimigos por tela, com estratégias diferentes.
+- Máquinas animadas que atacam (gás, fogo, esmagamento...); o sensor de aproximação derruba as garrafas e solta os diabos.
+- Só efeitos sonoros curtos (tiro, salto, ataques); sem música por enquanto.
+- A mão aciona comandos de máquinas, abre portas etc., no **mesmo botão** do ataque.
+- O projétil é uma bola de energia, não um selo.
+- O herói apanha a garrafa que cai sobre ele e pode lançá-la; se for elixir, pode bebê-la.
+- O cenário faz parte do jogo: estantes servem de escada, pilhas de livros e caixotes são obstáculos e degraus, prateleiras são plataformas.
 
 ## Arquivos
 
 | Arquivo | O que faz | Dono |
 |---|---|---|
-| `src/planta.js` | Lê `docs/levels/laboratorio-layout-v1.json`; geometria das telas, passagens e portas | Claude |
-| `src/jogo.js` | Estado, herói, física, troca de tela, progresso, morte e retorno | Claude |
-| `src/entidades.js` | Garrafas, diabos, djinns, tigela, homúnculo, venenos, itens, válvulas, jatos, chefes | Claude |
-| `src/desenho.js` | Desenho com as artes existentes; retângulos onde falta arte | Claude |
-| `src/principal.js` | Carrega tudo, teclado e toque, laço | Claude |
-| `src/ajustes.js` | Valores e textos provisórios | Claude |
-| `src/som.js`, `sons.html` | Sons sintetizados ([TAREFA-001](../../docs/mural/mural-claude.md#tarefa-001--sons-sintetizados)) | ver mural |
-| `dados/textos.json` | Textos ([TAREFA-002](../../docs/mural/mural-claude.md#tarefa-002--textos-do-protótipo)) | ver mural |
-| `dados/ajustes.json` | Vida, dano e tempos ([TAREFA-003](../../docs/mural/mural-claude.md#tarefa-003--tabela-de-ajustes-dos-inimigos)) | ver mural |
-| `testes/testar.mjs`, `testes/robo.mjs` | Testes sem tela e robô da rota | Claude |
-| `testes/vitrine.html` | Todos os efeitos numa tela, para conferir o desenho sem jogar (`?sala=` muda o fundo) | Claude |
-
-Sem `som.js`, `textos.json` ou `ajustes.json`, o jogo roda mudo e com os valores de `src/ajustes.js`.
+| `dados/telas.json` | Os 30 mapas, 40 × 15 blocos de 16 px; legenda em `src/mundo.js` | Claude |
+| `src/mundo.js` | Junta a planta e os mapas num mundo contínuo; paredes, vãos, escadas entre andares, portões | Claude |
+| `src/jogo.js` | Estado, herói, física, ação de mão, câmera, progresso, morte e retorno | Claude |
+| `src/entidades.js` | Garrafas, diabos, djinns, máquinas, portas, alavancas, plataformas móveis, inimigos, chefes | Claude |
+| `src/desenho.js` | Desenho com as artes existentes (atlas reduzidos à metade); blocos e retângulos onde falta arte | Claude |
+| `src/principal.js` | Carrega tudo, teclado e toque, paleta, escala inteira, tela cheia, laço | Claude |
+| `src/ajustes.js` | Valores e textos padrão, usados quando falta `dados/` | Claude |
+| `src/som.js`, `sons.html` | Sete efeitos sintetizados ([TAREFA-006](../../docs/mural/mural-claude.md)) | ver mural |
+| `dados/textos.json` | Textos | Claude e ChatGPT |
+| `dados/ajustes.json` | Vida, dano e tempos (escala de 32 px) | Claude |
+| `dados/paleta.json` | Paleta de 256 cores ([TAREFA-005](../../docs/mural/mural-claude.md)) | ver mural |
+| `testes/testar.mjs` | Testes sem tela | Claude |
+| `testes/alcance.mjs` | Robô de alcance da rota | Claude |
+| `testes/vitrine.html` | Vários efeitos numa tela, para conferir o desenho sem jogar (`?sala=`) | Claude |
 
 ## Testes
 
 ```
 node prototipos/laboratorio/testes/testar.mjs
-node prototipos/laboratorio/testes/robo.mjs
+node prototipos/laboratorio/testes/alcance.mjs
 ```
 
-Conferem: as 30 telas começam com o herói no chão; a porta D4→C4 só abre com a válvula e a matéria negra; a garrafa de demonstração de A5 cai e quebra; os três chefes morrem com selos (Bael com a válvula que o revela); a poça envenena; o poço de A4 leva a A5.
+**testar.mjs** confere:
+- os mapas estão bem formados;
+- as telas da rota começam com o herói no chão;
+- a válvula da torre, girada com a mão, liga o albedo e abre C4;
+- longe de tudo, a ação dispara a bola;
+- a garrafa que cai é apanhada, lançada e solta o diabo onde quebra;
+- o elixir é bebido;
+- a mão abre a porta, e a alavanca desliga as máquinas;
+- a arena fecha atrás do herói sem prendê-lo;
+- o ácido tira um de vida e devolve ao chão firme;
+- os três chefes morrem com a bola de energia.
 
-O **robô** percorre a rota inteira, de A3 à saída, só com teclas e pela física do jogo, invulnerável e com os chefes vencidos à força: confere que cada passagem é alcançável com o salto e a corrida atuais. Calcula o alcance de cada salto pela mesma gravidade do herói. Foi ele que achou os dois trechos impossíveis (D4 → C4 e B4 → B3), resolvidos com as plataformas de vapor do albedo (`VAPOR` em `src/planta.js`). Mudou o salto, a corrida ou a planta? Rode o robô.
+**alcance.mjs** explora o mapa pela física real do herói, em seis etapas da rota (entrada → Sapo → válvula → Bael → máquina → Astarot → saída). Em cada etapa, tenta todos os movimentos a partir de cada ponto de apoio: andar, saltar parado ou para os lados, subir e descer escadas, descer de plataforma. Não há inimigos; plataformas móveis ficam paradas no começo do trajeto, e as portas contam como abertas. Mudou o salto, a corrida ou um mapa? Rode o robô. Foi ele que achou:
+- o portão da arena que fechava em cima do herói;
+- as plataformas móveis de F2 e B3, que não existiam por erro de letra.
 
-## Regras que o protótipo supõe (propostas, não decisões)
+## Ainda são propostas (o autor decide)
 
-- Tela de 640 × 360, herói de 64 px, salto de 148 px, corrida de 170 px/s.
-- Vida em seis corações; o veneno tira aos poucos, mas não mata.
-- Ataque único de Abramelin: um selo lançado na horizontal.
-- Plataformas de vapor: a planta diz que a máquina liga plataformas de vapor em D4 e um elevador de vapor em B4, mas não dá a posição. O protótipo põe uma plataforma em cada, só depois do albedo, onde o salto alcança.
-- Arenas: ao entrar na primeira tela da arena, a grade de trás fecha até o chefe cair. O chefe fica na segunda tela.
-- Sapo: língua no piso e vapores; garrafa que cai sobre ele o atordoa (golpes valem o triplo). Bael: veneno em arco, onda e invisibilidade, bote; invisível, só a válvula o revela. Astarot: hálito que cobre o piso (o ponto alto fica livre; anel, Essência lunar e válvulas protegem); com metade da vida desce do dragão.
-- Ao morrer, volta ao último ponto de retorno com a vida cheia; itens e inimigos vencidos continuam resolvidos.
+- Os mapas de cada tela ([TAREFA-007](../../docs/propostas/laboratorio-telas.md) é a proposta do ChatGPT para comparar).
+- As máquinas e seus ataques ([proposta](../../docs/propostas/maquinas-laboratorio.md)).
+- Vida em seis corações; o veneno tira aos poucos, mas não mata. Todos os valores de dano, vida e tempo.
+- Arenas: o portão de trás fecha até o chefe cair.
+- Sapo: língua no piso e vapores; garrafa lançada nele o atordoa (golpes valem o triplo). Bael: invisível, só o vapor das válvulas o revela. Astarot: hálito que cobre o piso; com metade da vida desce do dragão.
+- Ao morrer, volta ao último ponto de retorno com a vida cheia, e os inimigos voltam.

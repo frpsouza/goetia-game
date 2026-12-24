@@ -1,102 +1,165 @@
-// Núcleo do protótipo: estado, herói, telas, passagens e progresso. Sem DOM.
+// Núcleo do protótipo: estado, herói, câmera e progresso no mundo contínuo. Sem DOM.
+// Decisões do autor (24/12/2026): rolagem contínua em 320 × 240, herói de 32 px, salto de arco fixo
+// (altura e direção decididas na decolagem), ação de mão para alavancas, válvulas, máquinas e portas.
 
-import { W, H, VX, ARENAS, chave, criarPlanta, vizinha, ligada, motivoFechada, geometria, superficieSob, inicioDaSala } from "./planta.js";
+import { T, TELA_W, TELA_H, SALA_W, SALA_H, B, ARENAS, solidoB, finoB, escadaB, criarMundo, origem, salaEm, motivoFechado, inicioDaSala, superficie } from "./mundo.js";
 import { juntarAjustes } from "./ajustes.js";
-import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca } from "./entidades.js";
+import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber } from "./entidades.js";
 
 export const PASSO = 1 / 120;
-const HEROI_W = 24, HEROI_H = 64, HEROI_H_ENCOLHIDO = 34, T_APICE = 0.38;
+const HEROI_W = 12, HEROI_H = 32, H_AGACHADO = 20, H_ENCOLHIDO = 18, SUBIDA_ESCADA = 70;
 
-export function criarJogo(dadosPlanta, ajustesExternos) {
-  const planta = criarPlanta(dadosPlanta);
+export function criarJogo(dadosPlanta, ajustesExternos, dadosTelas) {
+  const mundo = criarMundo(dadosPlanta, dadosTelas);
   const aj = juntarAjustes(ajustesExternos);
   const est = {
-    planta, aj, sala: "A3", t: 0, eventos: [], entidades: [], novas: [], tiros: [], perigos: [], faiscas: [],
-    flags: {}, resolvidos: new Set(), vistos: new Set(), geoSuja: false, fimDeJogo: false,
-    heroi: { x: 0, y: 0, w: HEROI_W, h: HEROI_H, vx: 0, vy: 0, chao: false, coyote: 0, buffer: 0, olhar: 1,
-             vida: aj.heroi.vida, inv: 0, recarga: 0, envenenado: 0, encolhido: 0, mercurio: 0, marte: 0, lunar: 0,
-             anelCarga: 0, empurrao: 0, morto: false, tMorte: 0, tAtaque: 0 },
-    entrada: { x: 0, y: 0 }, anterior: {},
+    mundo, aj, sala: "A3", t: 0, eventos: [], entidades: [], novas: [], tiros: [], perigos: [], faiscas: [],
+    flags: {}, resolvidos: new Set(), vistos: new Set(), fimDeJogo: false, avisoPortao: 0,
+    heroi: novoHeroi(aj), cam: { x: 0, y: 0 }, anterior: {}, dados: { planta: dadosPlanta, telas: dadosTelas, ajustes: ajustesExternos },
   };
-  const p = inicioDaSala(planta, est, "A3");
+  est.portaoFechado = k => !!motivoFechado(k, est);
+  const p = inicioDaSala(mundo, est, "A3");
   est.retorno = { sala: "A3", x: p.x, y: p.y, id: "EN" };
-  entrar(est, "A3", p.x, p.y);
+  colocar(est, p.x, p.y);
+  est.entidades = criarEntidades(est);
+  centrarCamera(est, true);
   texto(est, "dica.mover"); texto(est, "dica.saltar");
   return est;
 }
 
-// Põe o herói numa tela com os pés em (x, yPes).
-export function entrar(est, id, x, yPes) {
-  const anterior = est.sala;
-  est.sala = id;
-  est.geo = geometria(est.planta, est, id);
-  const h = est.heroi;
-  h.x = x; h.y = yPes - h.h; h.vx = 0; h.vy = Math.min(h.vy, 0) * 0; h.empurrao = 0;
-  est.entrada = { x, y: yPes };
-  est.entidades = criarEntidades(est, id);
-  est.tiros = []; est.perigos = []; est.novas = []; est.faiscas = [];
-  const s = est.planta.salas[id];
-  if (s.arena) {
-    if (!est.flags[s.arena] && ARENAS[s.arena].telas[0] === id && anterior !== ARENAS[s.arena].telas[1]) texto(est, "porta.arena");
-    if (!est.flags[s.arena] && s.markers.some(m => m.kind === "boss")) { texto(est, "chefe." + s.arena); som(est, "chefe-aviso"); }
-  }
-  dicaUmaVez(est, id === "A5" ? "dica.atacar" : null);
+function novoHeroi(aj) {
+  return { x: 0, y: 0, rx: 0, ry: 0, w: HEROI_W, h: HEROI_H, vx: 0, vy: 0, chao: false, olhar: 1, escada: false, agachado: false,
+           vida: aj.heroi.vida, inv: 0, recarga: 0, envenenado: 0, encolhido: 0, mercurio: 0, marte: 0, lunar: 0,
+           anelCarga: 0, empurrao: 0, morto: false, tMorte: 0, tAtaque: 0, tMao: 0, atravessar: 0, seguro: null, sobre: null };
 }
 
-function dicaUmaVez(est, k) { if (k && !est.vistos.has(k)) { est.vistos.add(k); texto(est, k); } }
+// Põe o herói com os pés em (x centro, yPes).
+function colocar(est, x, yPes) {
+  const h = est.heroi;
+  h.x = Math.round(x - h.w / 2); h.y = Math.round(yPes - h.h); h.rx = h.ry = 0; h.vx = h.vy = 0; h.escada = false; h.sobre = null;
+  h.seguro = { x: h.x, y: h.y };
+  est.sala = salaEm(h.x + h.w / 2, h.y + h.h / 2) || est.sala;
+}
 
-// Pula direto para uma tela, dando o progresso de quem chegou ali pela rota (para testar e revisar).
+// Pula direto para uma tela, com o progresso de quem chegou ali pela rota (para testar e revisar).
 export function prepararAte(est, id) {
-  const rota = est.planta.rota, i = rota.indexOf(id) >= 0 ? rota.indexOf(id) : rota.indexOf("D2");
+  const rota = est.mundo.rota, i = rota.indexOf(id) >= 0 ? rota.indexOf(id) : 0;
   const passou = t => i > rota.indexOf(t);
   const f = est.flags;
   if (passou("G5")) { f.sapo = true; f.materia = true; }
   if (passou("D4")) f.albedo = true;
   if (passou("G3")) { f.bael = true; f.prata = true; }
   if (passou("D2")) { f.rubedo = true; f.anel = true; est.heroi.anelCarga = 3; }
-  const p = inicioDaSala(est.planta, est, id);
+  const p = inicioDaSala(est.mundo, est, id);
   est.retorno = { sala: id, x: p.x, y: p.y, id: "salto" };
-  Object.assign(est.heroi, { vida: est.aj.heroi.vida, envenenado: 0, encolhido: 0, morto: false, inv: 0 });
-  entrar(est, id, p.x, p.y);
+  Object.assign(est.heroi, novoHeroi(est.aj), { anelCarga: f.anel ? 3 : 0 });
+  colocar(est, p.x, p.y);
+  est.entidades = criarEntidades(est);
+  est.tiros = []; est.perigos = [];
+  centrarCamera(est, true);
 }
 
-// Um passo fixo da simulação. `ent` = { esq, dir, cima, baixo, pulo, ataque } (teclas seguradas).
+// ---------- colisão com blocos e objetos ----------
+
+const rects = est => est.solidos;   // portões fechados, blocos que desmoronam, portas, caixas móveis
+
+function sobrepoeSolido(est, x, y, w, h) {
+  const m = est.mundo;
+  for (let cy = Math.floor(y / T); cy <= Math.floor((y + h - 1) / T); cy++)
+    for (let cx = Math.floor(x / T); cx <= Math.floor((x + w - 1) / T); cx++) if (solidoB(m.bloco(cx, cy))) return true;
+  for (const r of rects(est)) if (x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y) return true;
+  return false;
+}
+
+// Há apoio sob a linha dos pés (y inteiro)? Devolve a plataforma móvel, true ou false.
+function apoio(est, x, w, pes, finos = true) {
+  const m = est.mundo;
+  if (pes % T === 0) {
+    const cy = pes / T;
+    for (let cx = Math.floor(x / T); cx <= Math.floor((x + w - 1) / T); cx++) {
+      const b = m.bloco(cx, cy);
+      if (solidoB(b)) return true;
+      if (!finos) continue;
+      if (finoB(b) || (b === B.VAPOR && est.flags.albedo) || (escadaB(b) && !escadaB(m.bloco(cx, cy - 1)))) return true;
+    }
+  }
+  for (const r of rects(est)) if (Math.round(r.y) === pes && x < r.x + r.w && x + w > r.x) return true;
+  if (finos) for (const p of est.moveis) if (Math.round(p.y) === pes && x < p.x + p.w && x + w > p.x) return p;
+  return false;
+}
+
+export function noAcido(est, r) {
+  const m = est.mundo;
+  for (let cy = Math.floor((r.y + r.h / 2) / T); cy <= Math.floor((r.y + r.h - 2) / T); cy++)
+    for (let cx = Math.floor((r.x + 2) / T); cx <= Math.floor((r.x + r.w - 3) / T); cx++) if (m.bloco(cx, cy) === B.ACIDO) return true;
+  return false;
+}
+
+function moverX(est, dx) {
+  const h = est.heroi;
+  h.rx += dx; let n = Math.round(h.rx); h.rx -= n;
+  const s = Math.sign(n);
+  while (n) {
+    if (sobrepoeSolido(est, h.x + s, h.y, h.w, h.h)) { h.vx = 0; h.rx = 0; return false; }
+    h.x += s; n -= s;
+  }
+  return true;
+}
+
+function moverY(est, dy, finos) {
+  const h = est.heroi;
+  h.ry += dy; let n = Math.round(h.ry); h.ry -= n;
+  const s = Math.sign(n);
+  while (n) {
+    if (s > 0) { const a = apoio(est, h.x, h.w, h.y + h.h, finos); if (a) { h.chao = true; h.sobre = a === true ? null : a; h.vy = 0; h.ry = 0; return false; } }
+    else if (sobrepoeSolido(est, h.x, h.y - 1, h.w, h.h)) { h.vy = 0; h.ry = 0; return false; }
+    h.y += s; n -= s;
+  }
+  return true;
+}
+
+// ---------- um passo fixo ----------
+
+// `ent` = { esq, dir, cima, baixo, pulo, ataque, mao } (teclas seguradas).
 export function passo(est, ent, dt = PASSO) {
   const ant = est.anterior, apertou = k => ent[k] && !ant[k];
   est.anterior = { ...ent };
   est.t += dt;
   const h = est.heroi;
   if (est.fimDeJogo) return;
-  if (h.morto) {
-    if ((h.tMorte -= dt) <= 0) reviver(est);
-    return;
-  }
-  if (est.geoSuja) { est.geoSuja = false; est.geo = geometria(est.planta, est, est.sala); }
+  if (h.morto) { if ((h.tMorte -= dt) <= 0) reviver(est); return; }
 
-  // estados
-  for (const k of ["inv", "recarga", "mercurio", "marte", "lunar", "tAtaque"]) h[k] = Math.max(0, h[k] - dt);
+  for (const k of ["inv", "recarga", "mercurio", "marte", "lunar", "tAtaque", "tMao", "atravessar", "poseMao"]) h[k] = Math.max(0, h[k] - dt);
+  est.avisoPortao = Math.max(0, est.avisoPortao - dt);
   if (h.envenenado > 0) {
     h.envenenado = Math.max(0, h.envenenado - dt);
     h.vida = Math.max(0.5, h.vida - est.aj.veneno.dano_por_s * dt);
     if (h.envenenado === 0) texto(est, "curado");
   }
-  if (h.encolhido > 0) { h.encolhido = Math.max(0, h.encolhido - dt); if (h.encolhido === 0) mudarAltura(est, HEROI_H); }
+  if (h.encolhido > 0) { h.encolhido = Math.max(0, h.encolhido - dt); }
 
-  // entradas de um toque
-  if (apertou("pulo")) h.buffer = 0.1;
-  if (apertou("cima") && !trocarAndar(est, "U")) h.buffer = 0.1;
-  if (apertou("baixo")) trocarAndar(est, "D");
-  if (apertou("ataque")) atacar(est);
-  if (est.sala !== est._salaAntes) { est._salaAntes = est.sala; }
+  // sólidos e plataformas que mudam com o estado (portões, portas, blocos que caem)
+  est.solidos = []; est.moveis = [];
+  for (const p of est.mundo.portoes) if (motivoFechado(p.k, est)) est.solidos.push(p);
+  for (const e of est.entidades) {
+    if (e.solido && !e.morta) est.solidos.push(retEnt(e));
+    if (e.movel && !e.morta) est.moveis.push(e);
+  }
 
-  fisica(est, ent, dt);
+  if (apertou("ataque")) { if (!usarMao(est)) atacar(est, ent); }   // um botão: a mão quando há o que pegar ou acionar
+  fisica(est, ent, apertou, dt);
   if (h.morto) return;
-  transicoes(est);
+  avisarPortao(est);
+  est.sala = salaEm(h.x + h.w / 2, h.y + h.h / 2) || est.sala;
+  entrouNaSala(est);
+  if (h.x + h.w > est.mundo.w - 2 && est.flags.astarot) { est.fimDeJogo = true; texto(est, "fim"); return; }
 
-  // entidades, tiros e perigos
+  // entidades perto da câmera, tiros e perigos
+  const c = est.cam, cx = c.x + TELA_W / 2, cy = c.y + TELA_H / 2;
   for (const e of est.entidades) {
     e.piscar = Math.max(0, (e.piscar || 0) - dt);
-    COMPORTAMENTOS[e.tipo]?.atualizar(e, est, dt);
+    const perto = e.sempre || (Math.abs(e.x - cx) < TELA_W && Math.abs(e.y - cy) < TELA_H);
+    if (perto) COMPORTAMENTOS[e.tipo]?.atualizar(e, est, dt);
   }
   if (est.novas.length) { est.entidades.push(...est.novas); est.novas = []; }
   est.entidades = est.entidades.filter(e => !e.morta);
@@ -105,147 +168,265 @@ export function passo(est, ent, dt = PASSO) {
   for (const f of est.faiscas) f.t += dt;
   est.faiscas = est.faiscas.filter(f => f.t < 0.24);
   if (h.vida <= 0 && !h.morto) { h.morto = true; h.tMorte = 1.5; }
+  centrarCamera(est, false, dt);
 }
+
+function entrouNaSala(est) {
+  if (est.sala === est._salaAntes) return;
+  const antes = est._salaAntes; est._salaAntes = est.sala;
+  const s = est.mundo.salas[est.sala]; if (!s) return;
+  if (s.arena && !est.flags[s.arena]) {
+    if (ARENAS[s.arena].telas[0] === est.sala && antes !== ARENAS[s.arena].telas[1]) texto(est, "porta.arena");
+    if (s.markers.some(m => m.kind === "boss")) { texto(est, "chefe." + s.arena); som(est, "chefe-aviso"); }
+  }
+  if (est.sala === "A5" && !est.vistos.has("dica.atacar")) { est.vistos.add("dica.atacar"); texto(est, "dica.atacar"); texto(est, "dica.mao"); }
+}
+
+function alturaAtual(h) { return h.encolhido > 0 ? H_ENCOLHIDO : h.agachado ? H_AGACHADO : HEROI_H; }
 
 function mudarAltura(est, alt) {
-  const h = est.heroi, pes = h.y + h.h;
-  h.h = alt; h.y = pes - alt;
+  const h = est.heroi; if (h.h === alt) return true;
+  const pes = h.y + h.h;
+  if (alt > h.h && sobrepoeSolido(est, h.x, pes - alt, h.w, alt)) return false;
+  h.h = alt; h.y = pes - alt; return true;
 }
 
-function atacar(est) {
+// Bola de energia: segue reto até o alcance, uma parede ou um alvo.
+function atacar(est, ent) {
   const h = est.heroi, a = est.aj.heroi;
   if (h.recarga > 0) return;
+  if (h.carrega) return lancarGarrafa(est);
   h.recarga = a.recarga_ataque_s; h.tAtaque = 0.2;
-  let dano = a.dano_ataque * (h.marte > 0 ? 2 : 1) * (h.encolhido > 0 ? 0.5 : 1);
-  est.tiros.push({ tipo: "selo", doHeroi: true, x: h.x + h.w / 2 + h.olhar * 14, y: h.y + h.h * 0.38, vx: h.olhar * a.velocidade_selo, vy: 0,
-                   r: 7, dano, percorrido: 0, vida: 2, t: 0 });
-  som(est, "ataque");
+  const dano = a.dano_ataque * (h.marte > 0 ? 2 : 1) * (h.encolhido > 0 ? 0.5 : 1);
+  const y = h.y + (h.agachado ? h.h * 0.5 : h.h * 0.35);
+  est.tiros.push({ tipo: "bola", doHeroi: true, x: h.x + h.w / 2 + h.olhar * 8, y, vx: h.olhar * a.velocidade_tiro, vy: 0,
+                   r: 4, dano, percorrido: 0, vida: 2, t: 0 });
+  som(est, "tiro");
 }
 
-function fisica(est, ent, dt) {
-  const h = est.heroi, a = est.aj.heroi;
+// Garrafa apanhada no ar: sai em arco para a frente e quebra onde bater.
+function lancarGarrafa(est) {
+  const h = est.heroi;
+  h.recarga = 0.4; h.tAtaque = 0.2;
+  est.tiros.push({ tipo: "garrafa", doHeroi: true, x: h.x + h.w / 2 + h.olhar * 6, y: h.y + 4, vx: h.olhar * 150, vy: -170, gravidade: 600,
+                   r: 5, dano: est.aj.garrafa.dano_lancada, percorrido: 0, vida: 3, t: 0, quebra: true, conteudo: h.carrega.conteudo });
+  h.carrega = null;
+  som(est, "tiro");
+}
+
+// Mão: apanhar a garrafa que cai; alavancas, válvulas, a máquina e portas ao alcance do braço.
+function usarMao(est) {
+  const h = est.heroi;
+  h.tMao = 0.25;   // a garrafa que tocar o herói neste instante é apanhada (entidades.js)
+  if (h.carrega) {
+    if (h.carrega.conteudo === "diabo") lancarGarrafa(est);
+    else { const item = h.carrega.conteudo; h.carrega = null; beber(est, item); }
+    return true;
+  }
+  const acima = { x: h.x - 6, y: h.y - 26, w: h.w + 12, h: 34 };
+  const g = est.entidades.find(e => e.tipo === "garrafa" && e.fase === "caindo" && !e.demonstracao && toca(acima, retEnt(e)));
+  if (g) {
+    g.morta = true; est.resolvidos.add(g.id); h.carrega = { tipo: "garrafa", id: g.id, conteudo: g.conteudo }; som(est, "mao");
+    texto(est, g.conteudo === "diabo" ? "garrafa.apanhada" : "garrafa.elixir"); return true;
+  }
+  const alcance = { x: h.x - 10, y: h.y - 4, w: h.w + 20, h: h.h + 8 };
+  const perto = est.entidades.filter(e => COMPORTAMENTOS[e.tipo]?.mao && toca(alcance, e.tipo === "maquina" ? { x: e.x - 30, y: e.y - 70, w: 60, h: 70 } : retEnt(e)))
+    .sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x));
+  for (const e of perto) if (COMPORTAMENTOS[e.tipo].mao(e, est)) { h.tAtaque = 0.2; h.poseMao = 0.3; som(est, "mao"); return true; }
+  return false;
+}
+
+function fisica(est, ent, apertou, dt) {
+  const h = est.heroi, a = est.aj.heroi, m = est.mundo;
   const fator = h.encolhido > 0 ? 0.65 : 1;
-  const hSalto = a.salto * fator;
-  const g = 2 * hSalto / (T_APICE * T_APICE), v0 = 2 * hSalto / T_APICE;
+  const alt = a.salto * fator, tA = a.t_apice;
+  const g = 2 * alt / (tA * tA), v0 = 2 * alt / tA;
   est.v0 = v0;
-  const corrida = a.corrida * (h.mercurio > 0 ? 1.4 : 1) * (h.encolhido > 0 ? 0.75 : 1);
+  const corrida = a.corrida * (h.mercurio > 0 ? 1.35 : 1) * (h.encolhido > 0 ? 0.8 : 1);
   const dir = (ent.dir ? 1 : 0) - (ent.esq ? 1 : 0);
-  if (dir) h.olhar = dir;
-  const acel = h.chao ? 1600 : 1100, alvo = dir * corrida;
-  if (h.inv < est.aj.heroi.invencivel_s - 0.25 || h.chao) {
-    if (h.vx < alvo) h.vx = Math.min(alvo, h.vx + acel * dt);
-    if (h.vx > alvo) h.vx = Math.max(alvo, h.vx - acel * dt);
-  }
-  h.coyote = h.chao ? 0.08 : Math.max(0, h.coyote - dt);
-  h.buffer = Math.max(0, h.buffer - dt);
-  if (h.buffer > 0 && h.coyote > 0) { h.vy = -v0; h.buffer = 0; h.coyote = 0; h.chao = false; som(est, "pulo"); }
-  if (!ent.pulo && !ent.cima && h.vy < 0 && h.vy > -v0 * 1.06) h.vy *= 0.5 ** (dt * 30);
-  h.vy = Math.min(h.vy + g * dt, 900);
+  const meio = h.x + h.w / 2, colMeio = Math.floor(meio / T);
+  const escadaEm = (yy) => escadaB(m.bloco(colMeio, Math.floor(yy / T)));
 
-  const geo = est.geo;
-  h.x += (h.vx + h.empurrao) * dt;
+  // escada: ↑ ou ↓ com o meio do corpo sobre ela
+  if (!h.escada && (ent.cima || ent.baixo) && h.inv < a.invencivel_s - 0.3) {
+    const pegar = ent.cima ? escadaEm(h.y + h.h - 4) || escadaEm(h.y + 4) : h.chao && escadaEm(h.y + h.h + 2);
+    if (pegar) {
+      h.escada = true; h.vx = 0; h.vy = 0; h.agachado = false; mudarAltura(est, alturaAtual(h));
+      h.x = colMeio * T + (T - h.w) / 2; h.rx = 0;
+      if (ent.baixo) h.y += 2;
+    }
+  }
+  if (h.escada) {
+    h.chao = false; h.sobre = null;
+    if (dir) h.olhar = dir;
+    const vy = (ent.cima ? -1 : 0) + (ent.baixo ? 1 : 0);
+    if (apertou("pulo")) { h.escada = false; h.vy = 0; }
+    else {
+      h.ry += vy * SUBIDA_ESCADA * dt; let n = Math.round(h.ry); h.ry -= n;
+      while (n) {
+        const s = Math.sign(n);
+        if (s < 0 && sobrepoeSolido(est, h.x, h.y - 1, h.w, h.h)) break;
+        if (s > 0 && apoio(est, h.x, h.w, h.y + h.h, false)) { h.escada = false; h.chao = true; break; }
+        h.y += s; n -= s;
+        if (s < 0 && !escadaEm(h.y + h.h - 1) && (h.y + h.h) % T === 0) { h.escada = false; h.chao = true; break; }   // chegou ao topo
+      }
+      if (!escadaEm(h.y + h.h - 1) && !escadaEm(h.y + 2) && !h.chao) h.escada = false;
+      if (noAcido(est, h)) acido(est);
+      return;
+    }
+  }
+
+  // agachar (↓ no chão); ↓ + salto desce de uma plataforma fina
+  const querAgachar = ent.baixo && h.chao && !h.escada;
+  if (querAgachar !== h.agachado) { h.agachado = querAgachar; if (!mudarAltura(est, alturaAtual(h))) h.agachado = true; }
+  else mudarAltura(est, alturaAtual(h));
+
+  const atordoado = h.inv > a.invencivel_s - 0.4;
+  if (h.chao) {
+    if (dir && !atordoado) h.olhar = dir;
+    h.vx = atordoado ? h.vx : (h.agachado ? 0 : dir * corrida);
+    if (apertou("pulo") && !atordoado) {
+      if (h.agachado && apoioFino(est)) { h.atravessar = 0.2; h.agachado = false; mudarAltura(est, alturaAtual(h)); h.chao = false; h.y += 1; }
+      else {
+        h.agachado = false; mudarAltura(est, alturaAtual(h));
+        h.vx = dir * corrida; h.vy = -v0; h.chao = false; h.sobre = null; som(est, "pulo");   // arco fixo: direção decidida aqui
+      }
+    }
+  }
+  // no ar não há controle: o arco do salto (ou da queda) segue até tocar o chão
+  h.vy = Math.min(h.vy + g * dt, 420);
+
+  // plataforma móvel leva o herói
+  if (h.chao && h.sobre) { moverX(est, h.sobre.dx || 0); h.y = Math.round(h.sobre.y) - h.h; }
+  moverX(est, (h.vx + h.empurrao) * dt);
   h.empurrao = 0;
-  for (const r of geo.sol) if (toca(h, r)) { h.x = (h.x + h.w / 2 < r.x + r.w / 2) ? r.x - h.w : r.x + r.w; h.vx = 0; }
-
-  const yAntes = h.y, noChaoAntes = h.chao;
-  h.y += h.vy * dt;
+  const estavaNoChao = h.chao;
   h.chao = false;
-  for (const r of geo.sol) if (toca(h, r)) {
-    if (h.vy > 0) { h.y = r.y - h.h; h.chao = true; } else h.y = r.y + r.h;
-    h.vy = 0;
+  if (h.vy >= 0) {
+    const a2 = apoio(est, h.x, h.w, h.y + h.h, h.atravessar <= 0);
+    if (a2 && h.vy * dt < 1) { h.chao = true; h.sobre = a2 === true ? null : a2; h.vy = 0; }
   }
-  for (const r of geo.plat) if (toca(h, r)) {
-    const pesAntes = yAntes + h.h;
-    if (h.vy >= 0 && pesAntes <= r.y + 1 && !ent.baixo) { h.y = r.y - h.h; h.vy = 0; h.chao = true; }
-  }
-  if (h.chao && !noChaoAntes) som(est, "aterrissa");
+  if (!h.chao) { h.sobre = null; moverY(est, h.vy * dt, h.atravessar <= 0); }
+  if (h.chao && !estavaNoChao) { som(est, "aterrissa"); if (atordoado) h.vx = 0; }
+  if (h.chao && !h.sobre && apoioFirme(est)) h.seguro = { x: h.x, y: h.y + h.h };
+
+  if (noAcido(est, h) || h.y > est.mundo.h) acido(est);
 }
 
-function trocarAndar(est, lado) {
-  const h = est.heroi, v = vizinha(est.planta, est.sala, lado);
-  if (!ligada(est.planta, est.sala, v)) return false;
-  const xPct = VX[chave(est.sala, v)] ?? 50;
-  if (Math.abs(h.x + h.w / 2 - xPct / 100 * W) > 0.1 * W) return false;
-  const motivo = motivoFechada(est.planta, est, est.sala, v);
-  if (motivo) { texto(est, motivo); return true; }
-  dicaUmaVez(est, "dica.subir");
-  const x = xPct / 100 * W - h.w / 2;
-  const geoV = geometria(est.planta, est, v);
-  const y = superficieSob(geoV, xPct / 100 * W) ?? H * 0.9;
-  h.vy = 0;
-  entrar(est, v, x, y);
-  som(est, "porta-abre");
+function apoioFino(est) {
+  const h = est.heroi, m = est.mundo, pes = h.y + h.h;
+  if (pes % T) return !!apoio(est, h.x, h.w, pes, true) && !apoio(est, h.x, h.w, pes, false);
+  for (let cx = Math.floor(h.x / T); cx <= Math.floor((h.x + h.w - 1) / T); cx++) if (solidoB(m.bloco(cx, pes / T))) return false;
   return true;
 }
 
-function transicoes(est) {
-  const h = est.heroi, meio = h.x + h.w / 2;
-  if (meio < 0) { const v = vizinha(est.planta, est.sala, "L"); if (v) return entrar(est, v, W - h.w - 6, h.y + h.h); }
-  if (meio > W) {
-    if (est.sala === "G1") { est.fimDeJogo = true; texto(est, "fim"); som(est, "chefe-vence"); return; }
-    const v = vizinha(est.planta, est.sala, "R"); if (v) return entrar(est, v, 6, h.y + h.h);
-  }
-  if (h.y > H + 20) {
-    const v = vizinha(est.planta, est.sala, "D");
-    if (ligada(est.planta, est.sala, v) && !motivoFechada(est.planta, est, est.sala, v)) { const vy = h.vy; entrar(est, v, h.x, 0); h.vy = vy; return; }
-    const vivo = ferir(est, 1);
-    if (!h.morto) { h.inv = Math.max(h.inv, 1); entrar(est, est.sala, est.entrada.x, est.entrada.y); }
-    if (!vivo && !h.morto) entrar(est, est.sala, est.entrada.x, est.entrada.y);
-  }
-  if (h.y < -h.h - 10) { h.y = -h.h - 10; h.vy = 0; }
+function apoioFirme(est) {
+  const h = est.heroi, m = est.mundo, pes = h.y + h.h;
+  if (pes % T) return false;
+  for (let cx = Math.floor(h.x / T); cx <= Math.floor((h.x + h.w - 1) / T); cx++) if (m.bloco(cx, pes / T) !== B.PEDRA && m.bloco(cx, pes / T) !== B.CAIXOTE && !finoB(m.bloco(cx, pes / T))) return false;
+  return true;
+}
+
+// Ácido ou queda: um de dano e volta ao último chão firme.
+function acido(est) {
+  const h = est.heroi;
+  h.inv = 0; ferir(est, 1);
+  if (h.morto) return;
+  const s = h.seguro || est.retorno;
+  colocar(est, s.x + h.w / 2, s.y);
+  h.inv = 1.2;
 }
 
 function reviver(est) {
   const h = est.heroi, r = est.retorno;
-  Object.assign(h, { vida: est.aj.heroi.vida, morto: false, inv: 1.5, envenenado: 0, encolhido: 0, mercurio: 0, marte: 0, lunar: 0, vx: 0, vy: 0 });
-  if (h.h !== HEROI_H) mudarAltura(est, HEROI_H);
-  if (est.flags.anel) h.anelCarga = 3;
-  entrar(est, r.sala, r.x, r.y);
+  Object.assign(h, novoHeroi(est.aj), { inv: 1.5, anelCarga: est.flags.anel ? 3 : 0 });
+  colocar(est, r.x, r.y);
+  est.entidades = criarEntidades(est);   // como nos arcades: os inimigos voltam
+  est.tiros = []; est.perigos = [];
+  centrarCamera(est, true);
 }
 
+// ---------- câmera ----------
+
+export function centrarCamera(est, ja, dt = PASSO) {
+  const h = est.heroi, m = est.mundo, c = est.cam;
+  const sala = est.sala, s = m.salas[sala];
+  let fx = m.faixa[sala] || { x0: 0, x1: m.w };
+  if (s?.arena && !est.flags[s.arena]) { const [a, b] = ARENAS[s.arena].telas; fx = { x0: origem(a).x, x1: origem(b).x + SALA_W }; }
+  const alvoX = Math.max(fx.x0, Math.min(fx.x1 - TELA_W, h.x + h.w / 2 - TELA_W / 2 + h.olhar * 24));
+  const alvoY = origem(sala).y;
+  if (ja) { c.x = alvoX; c.y = alvoY; return; }
+  c.x += (alvoX - c.x) * Math.min(1, dt * 6);
+  const dy = alvoY - c.y; c.y += Math.sign(dy) * Math.min(Math.abs(dy), 480 * dt);
+  c.x = Math.max(fx.x0, Math.min(fx.x1 - TELA_W, c.x));
+}
+
+// ---------- tiros e perigos ----------
+
 function atualizarTiros(est, dt) {
-  const h = est.heroi;
+  const h = est.heroi, c = est.cam;
   for (const p of est.tiros) {
     p.t += dt;
     if (p.gravidade) p.vy += p.gravidade * dt;
     p.x += p.vx * dt; p.y += p.vy * dt;
     const caixa = { x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 };
-    if (p.t > p.vida || p.x < -20 || p.x > W + 20 || p.y > H + 20) { p.morto = true; continue; }
+    if (p.t > p.vida || p.x < c.x - 40 || p.x > c.x + TELA_W + 40 || p.y > c.y + TELA_H + 40 || p.y < c.y - 80) { p.morto = true; continue; }
+    const bateu = sobrepoeSolido(est, caixa.x, caixa.y, caixa.w, caixa.h);
     if (p.doHeroi) {
       p.percorrido += Math.abs(p.vx * dt);
-      if (p.percorrido > est.aj.heroi.alcance_selo) { p.morto = true; continue; }
-      if (est.geo.sol.some(r => toca(caixa, r) && (r.parede || r.piso))) { p.morto = true; continue; }
+      const chao = p.quebra && p.vy > 0 ? superficie(est.mundo, p.x, p.y - p.vy * dt - 1, est) : null;
+      if ((!p.quebra && p.percorrido > est.aj.heroi.alcance_tiro) || bateu || (chao !== null && p.y + p.r >= chao)) {
+        p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0 });
+        if (p.quebra) quebrarLancada(est, p, chao ?? p.y);
+        continue;
+      }
       for (const e of est.entidades) {
         if (!COMPORTAMENTOS[e.tipo]?.atingido) continue;
-        if (toca(caixa, retAlvo(e)) && atingir(est, e, p.dano)) { p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0 }); break; }
+        if (toca(caixa, retAlvo(e)) && atingir(est, e, p.dano, p.tipo)) {
+          p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0 });
+          if (p.quebra) quebrarLancada(est, p, e.y);
+          break;
+        }
       }
       continue;
     }
-    // tiros inimigos
-    const pousou = est.geo.sol.concat(est.geo.plat).find(r => !r.parede && p.vy > 0 && toca(caixa, r));
-    if (pousou) {
+    // tiros inimigos: param no chão ou em paredes
+    const yChao = p.vy > 0 ? superficie(est.mundo, p.x, p.y - p.vy * dt - 1, est) : null;
+    if (bateu || (yChao !== null && p.y + p.r >= yChao)) {
       p.morto = true;
-      if (p.poca) est.perigos.push({ tipo: "poca", x: p.x, y: pousou.y, w: 56, h: 8, dur: est.aj.veneno.poca_s, t: 0 });
+      if (p.poca && yChao !== null) est.perigos.push({ tipo: "poca", x: p.x, y: yChao, w: 28, h: 4, dur: est.aj.veneno.poca_s, t: 0 });
+      if (p.respingo && yChao !== null) est.perigos.push({ tipo: "respingo", x: p.x, y: yChao, w: 12, h: 6, dur: 0.25, t: 0, inofensivo: true });
       continue;
     }
     if (toca(caixa, retHeroi(h))) {
       p.morto = true;
       if (p.encolhe) {
-        if (h.lunar <= 0) { if (h.encolhido <= 0) { mudarAltura(est, HEROI_H_ENCOLHIDO); texto(est, "encolhido"); } h.encolhido = est.aj.homunculo.encolhido_s; }
+        if (h.lunar <= 0) { if (h.encolhido <= 0) texto(est, "encolhido"); h.encolhido = est.aj.homunculo.encolhido_s; }
       } else ferir(est, p.dano, p.x);
     }
   }
   est.tiros = est.tiros.filter(p => !p.morto);
 }
 
-// Caixa que o selo do herói pode atingir em cada entidade.
+// A garrafa lançada quebra e solta o diabo, atordoado por um instante.
+export const areaDe = id => { const o = origem(id); return { x0: o.x, x1: o.x + SALA_W, y0: o.y, y1: o.y + SALA_H }; };
+
+function quebrarLancada(est, p, y) {
+  som(est, "garrafa-quebra");
+  if (p.conteudo && p.conteudo !== "diabo") { est.perigos.push({ tipo: "respingo", x: p.x, y, w: 14, h: 6, dur: 0.3, t: 0, inofensivo: true }); return; }
+  est.perigos.push({ tipo: "respingo", x: p.x, y, w: 14, h: 6, dur: 0.3, t: 0, inofensivo: true });
+  est.novas.push({ id: "lancada-" + Math.round(est.t * 1000), tipo: "diabo", x: p.x, y: y - 2, w: 10, h: 11, t: 1.0, fase: "surgindo",
+                   vida: est.aj.diabo.vida, piscar: 0, olhar: -1, sala: est.sala, area: areaDe(est.sala) });
+}
+
+// Caixa que a bola de energia do herói pode atingir em cada entidade.
 export function retAlvo(e) {
   if (e.tipo === "djinn" && !["selado", "aviso-receptaculo"].includes(e.fase)) {
-    const alt = { fogo: 54, vento: 64, fumaca: 48 }[e.sub];
-    return { x: e.x - 16, y: e.y - 16 - alt, w: 32, h: alt + 16 };
+    const alt = { fogo: 27, vento: 32, fumaca: 24 }[e.sub];
+    return { x: e.x - 8, y: e.y - 8 - alt, w: 16, h: alt + 8 };
   }
-  if (e.tipo === "tigela" && e.fase !== "contida") return { x: e.x - 14, y: e.y - 50, w: 28, h: 50 };
-  if (e.tipo === "maquina") return { x: e.x - 40, y: e.y - 120, w: 80, h: 120 };
+  if (e.tipo === "tigela" && e.fase !== "contida") return { x: e.x - 7, y: e.y - 25, w: 14, h: 25 };
+  if (e.tipo === "maquina") return { x: e.x - 20, y: e.y - 60, w: 40, h: 60 };
   return retEnt(e);
 }
 
@@ -254,23 +435,34 @@ function atualizarPerigos(est, dt) {
   for (const p of est.perigos) {
     p.t += dt;
     if (p.vx) p.x += p.vx * dt;
-    if (p.t >= p.dur || p.x < -40 || p.x > W + 40) { p.morto = true; continue; }
+    if (p.vy) p.y += p.vy * dt;
+    if (p.t >= p.dur || (p.area && (p.x < p.area.x0 - 20 || p.x > p.area.x1 + 20))) { p.morto = true; continue; }
     if (p.inofensivo) continue;
     const caixa = { x: p.x - p.w / 2, y: p.y - p.h, w: p.w, h: p.h };
     if (!toca(caixa, hr)) continue;
-    if (p.tipo === "poca" || p.tipo === "nuvem" || p.tipo === "vapores") envenenar(est);
+    if (p.tipo === "poca" || p.tipo === "nuvem" || p.tipo === "vapores" || p.tipo === "gas") envenenar(est);
     else if (p.tipo === "halito") {
       if (h.lunar > 0) continue;
       if (est.flags.anel && h.anelCarga > 0) { h.anelCarga = Math.max(0, h.anelCarga - dt); h.protegidoAnel = 0.1; continue; }
       ferir(est, p.dano);
-    } else ferir(est, p.dano, p.x);
+    } else if (p.tipo === "vento") h.empurrao = p.empurrao;
+    else ferir(est, p.dano, p.x);
   }
   est.perigos = est.perigos.filter(p => !p.morto);
-  // o anel recarrega fora da nuvem
   h.protegidoAnel = Math.max(0, (h.protegidoAnel || 0) - dt);
   if (est.flags.anel && h.protegidoAnel <= 0) h.anelCarga = Math.min(3, h.anelCarga + dt * 0.5);
 }
 
-export function chefeDaSala(est) {
-  return est.entidades.find(e => e.chefe) || null;
+export function chefeAtivo(est) {
+  return est.entidades.find(e => e.chefe && est.mundo.salas[est.sala]?.arena === e.chefe) || null;
+}
+
+// Para o desenho e os testes: texto de aviso de um portão fechado que o herói empurra.
+export function avisarPortao(est) {
+  const h = est.heroi;
+  for (const p of est.mundo.portoes) {
+    const motivo = motivoFechado(p.k, est);
+    if (!motivo) continue;
+    if (toca({ x: h.x - 2, y: h.y - 2, w: h.w + 4, h: h.h + 4 }, p) && est.avisoPortao <= 0) { texto(est, motivo); est.avisoPortao = 3; }
+  }
 }

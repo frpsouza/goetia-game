@@ -1,51 +1,52 @@
-// Desenho no canvas, com as artes que já existem; retângulos onde a arte ainda não chegou.
+// Desenho em 320 × 240 com câmera que acompanha o herói. Artes montadas reduzidas à metade (herói de 32 px);
+// blocos e efeitos sem arte ainda são desenhados no código. Máquinas usam o atlas quando existe.
 
-import { W, H, VX, chave, vizinha, ligada, motivoFechada } from "./planta.js";
-import { retDjinn, retEspirito } from "./entidades.js";
-import { chefeDaSala } from "./jogo.js";
+import { T, TELA_W, TELA_H, B, origem } from "./mundo.js";
+import { retDjinn } from "./entidades.js";
+import { chefeAtivo } from "./jogo.js";
 
-const A = new URL("../../../assets/", import.meta.url).href;   // relativo a este módulo, vale para qualquer página
+const A = new URL("../../../assets/", import.meta.url).href;
 const ATLAS_LAB = A + "animations/laboratorio/";
 const ATLAS_NOVAS = A + "animations/novas-criaturas/";
 const IMG = A + "posters/img/";
 const SPR = A + "sprites/laboratorio/sprites/";
+const ESC = 0.5;   // artes feitas para herói de 64 px
 
-// Imagens grandes reduzidas uma vez para a altura no jogo.
 const REDUZIR = {
-  heroi: [IMG + "abramelin.webp", 64], candil: [IMG + "candil.webp", 20], fogo: [IMG + "fogo.webp", 54],
-  jarro: [IMG + "jarro.webp", 22], vento: [IMG + "vento.webp", 64], incensario: [IMG + "incensario.webp", 22],
-  fumaca: [IMG + "fumaca.webp", 48], tigela: [IMG + "tigela.webp", 14], aprisionado: [IMG + "aprisionado.webp", 42],
-  "elixir-solar": [IMG + "frasco-solar.webp", 18], mercurio: [IMG + "frasco-mercurio.webp", 18], marte: [IMG + "frasco-marte.webp", 18],
-  lunar: [IMG + "frasco-lunar.webp", 18], jupiter: [IMG + "frasco-jupiter.webp", 18], antidoto: [IMG + "frasco-antidoto.webp", 18],
-  pedra: [IMG + "frasco-filosofal.webp", 20], verde: [IMG + "frasco-verde.webp", 20], volatil: [IMG + "frasco-volatil.webp", 22],
-};
-const SOLTAS = {
-  "materia-negra": SPR + "materia-negra.png", prata: SPR + "prata.png", anel: SPR + "anel-prata.png", valvula: SPR + "valvula-bronze.png",
-  vapor: SPR + "vapor-albedo.png", vaporR: SPR + "vapor-rubedo.png", halito: SPR + "halito-astarot.png",
-  "astarot-pe": SPR + "astarot-a-pe-idle.png", "astarot-bote": SPR + "astarot-a-pe-bote.png", "sapo-atordoado": SPR + "sapo-atordoado.png",
+  "elixir-solar": [IMG + "frasco-solar.webp", 10], mercurio: [IMG + "frasco-mercurio.webp", 10], marte: [IMG + "frasco-marte.webp", 10],
+  lunar: [IMG + "frasco-lunar.webp", 10], jupiter: [IMG + "frasco-jupiter.webp", 10], antidoto: [IMG + "frasco-antidoto.webp", 10],
+  pedra: [IMG + "frasco-filosofal.webp", 11], verde: [IMG + "frasco-verde.webp", 11], volatil: [IMG + "frasco-volatil.webp", 11],
+  "materia-negra": [SPR + "materia-negra.png", 10], prata: [SPR + "prata.png", 10], anel: [SPR + "anel-prata.png", 9],
+  valvula: [SPR + "valvula-bronze.png", 12], "astarot-pe": [SPR + "astarot-a-pe-idle.png", 48], "astarot-bote": [SPR + "astarot-a-pe-bote.png", 48],
+  "sapo-atordoado": [SPR + "sapo-atordoado.png", 56], vapor: [SPR + "vapor-albedo.png", 40], vaporR: [SPR + "vapor-rubedo.png", 40],
+  halito: [SPR + "halito-astarot.png", 30],
 };
 const ATLAS = {
   garrafa: [ATLAS_LAB, "garrafa"], "diabo-solto": [ATLAS_LAB, "diabo-solto"], bael: [ATLAS_LAB, "bael"], "bael-rastro": [ATLAS_LAB, "bael-rastro"],
-  astarot: [ATLAS_LAB, "astarot-montado"], maquina: [ATLAS_LAB, "maquina"], corvo: [ATLAS_LAB, "corvo"],
-  heroi: [ATLAS_LAB, "abramelin"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], jarro: [ATLAS_LAB, "jarro"], "djinn-vento": [ATLAS_LAB, "djinn-vento"],
-  incensario: [ATLAS_LAB, "incensario"], "djinn-fumaca": [ATLAS_LAB, "djinn-fumaca"], tigela: [ATLAS_LAB, "tigela"], "espirito-tigela": [ATLAS_LAB, "espirito-tigela"], sapo: [ATLAS_NOVAS, "sapo-do-nigredo"], homunculo: [ATLAS_NOVAS, "homunculo"],
+  astarot: [ATLAS_LAB, "astarot-montado"], maquina: [ATLAS_LAB, "maquina"], corvo: [ATLAS_LAB, "corvo"], larva: [ATLAS_LAB, "larva"],
+  heroi: [ATLAS_LAB, "abramelin"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], jarro: [ATLAS_LAB, "jarro"],
+  "djinn-vento": [ATLAS_LAB, "djinn-vento"], incensario: [ATLAS_LAB, "incensario"], "djinn-fumaca": [ATLAS_LAB, "djinn-fumaca"],
+  tigela: [ATLAS_LAB, "tigela"], "espirito-tigela": [ATLAS_LAB, "espirito-tigela"], sapo: [ATLAS_NOVAS, "sapo-do-nigredo"], homunculo: [ATLAS_NOVAS, "homunculo"],
+  alambique: [ATLAS_LAB, "alambique"], atanor: [ATLAS_LAB, "atanor"], prensa: [ATLAS_LAB, "prensa"], caldeirao: [ATLAS_LAB, "caldeirao"],
+  fole: [ATLAS_LAB, "fole"], cadinho: [ATLAS_LAB, "cadinho"], tanque: [ATLAS_LAB, "tanque-larvas"],
 };
 
-function carregar(url) {
-  return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
-}
+const carregar = url => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
+const tela = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
 
-function reduzir(img, alt) {
-  const esc = alt / img.height, w = Math.max(1, Math.round(img.width * esc));
-  // reduções sucessivas pela metade deixam a arte limpa
-  let src = img, sw = img.width, sh = img.height;
-  while (sh / 2 > alt) {
-    const c = document.createElement("canvas"); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2);
-    const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, sw, sh, 0, 0, c.width, c.height);
-    src = c; sw = c.width; sh = c.height;
+// Reduz por metades sucessivas e limpa a transparência (pixel art sem franja).
+function reduzir(src, sx, sy, sw, sh, w, h) {
+  let fonte = src, fx = sx, fy = sy, fw = sw, fh = sh;
+  while (fw / 2 >= w * 1.5 && fh / 2 >= h * 1.5) {
+    const c = tela(Math.round(fw / 2), Math.round(fh / 2)), x = c.getContext("2d");
+    x.imageSmoothingQuality = "high"; x.drawImage(fonte, fx, fy, fw, fh, 0, 0, c.width, c.height);
+    fonte = c; fx = 0; fy = 0; fw = c.width; fh = c.height;
   }
-  const c = document.createElement("canvas"); c.width = w; c.height = alt;
-  const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, sw, sh, 0, 0, w, alt);
+  const c = tela(w, h), x = c.getContext("2d");
+  x.imageSmoothingQuality = "high"; x.drawImage(fonte, fx, fy, fw, fh, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h), p = d.data;
+  for (let i = 3; i < p.length; i += 4) p[i] = p[i] < 90 ? 0 : 255;
+  x.putImageData(d, 0, 0);
   return c;
 }
 
@@ -58,35 +59,99 @@ export async function carregarRecursos() {
   const info = { [ATLAS_LAB]: Object.fromEntries((mLab.items || []).map(i => [i.id, i])),
                  [ATLAS_NOVAS]: Object.fromEntries((mNovas.creatures || []).map(i => [i.id, i])) };
   const tarefas = [];
-  for (const [k, [url, alt]] of Object.entries(REDUZIR)) tarefas.push(carregar(url).then(i => { if (i) r.img[k] = reduzir(i, alt); }));
-  for (const [k, url] of Object.entries(SOLTAS)) tarefas.push(carregar(url).then(i => { if (i) r.img[k] = i; }));
+  for (const [k, [url, alt]] of Object.entries(REDUZIR))
+    tarefas.push(carregar(url).then(i => { if (i) r.img[k] = reduzir(i, 0, 0, i.width, i.height, Math.max(1, Math.round(i.width * alt / i.height)), alt); }));
   for (const [k, [base, id]] of Object.entries(ATLAS)) {
     const m = info[base][id]; if (!m) continue;
-    tarefas.push(carregar(base + m.atlas).then(i => { if (i) r.atlas[k] = { img: i, fw: m.frameWidth, fh: m.frameHeight, ox: m.origin.x, oy: m.origin.y, frames: m.frames }; }));
+    tarefas.push(carregar(base + m.atlas).then(i => {
+      if (!i) return;
+      const w = Math.round(m.frameWidth * ESC), h = Math.round(m.frameHeight * ESC);
+      const quadros = m.frames.map((_, n) => reduzir(i, n * m.frameWidth, 0, m.frameWidth, m.frameHeight, w, h));
+      r.atlas[k] = { quadros, ox: Math.round(m.origin.x * ESC), oy: Math.round(m.origin.y * ESC), frames: m.frames, w, h };
+    }));
   }
   const cen = info[ATLAS_LAB].cenario, fundo = info[ATLAS_LAB]["fundo-laboratorio"], ef = info[ATLAS_LAB].efeitos;
-  if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => { if (i) r.efeitos = { img: i, e: ef.effects }; }));
-  if (cen) tarefas.push(carregar(ATLAS_LAB + cen.atlas).then(i => { if (i) r.cenario = { img: i, p: cen.pieces }; }));
-  if (fundo) tarefas.push(carregar(ATLAS_LAB + fundo.atlas).then(i => { if (i) r.fundo = i; }));
+  if (ef) tarefas.push(carregar(ATLAS_LAB + ef.atlas).then(i => {
+    if (!i) return;
+    r.efeitos = {};
+    for (const [n, d] of Object.entries(ef.effects)) {
+      const w = Math.round(d.frameWidth * ESC), h = Math.round(d.frameHeight * ESC);
+      r.efeitos[n] = { quadros: Array.from({ length: d.frames }, (_, k) => reduzir(i, k * d.frameWidth, d.y, d.frameWidth, d.frameHeight, w, h)),
+                       ox: Math.round(d.origin.x * ESC), oy: Math.round(d.origin.y * ESC), w, h };
+    }
+  }));
+  if (cen) tarefas.push(carregar(ATLAS_LAB + cen.atlas).then(i => {
+    if (!i) return;
+    const p = cen.pieces, pc = n => p[n] && reduzir(i, p[n].x, p[n].y, p[n].w, p[n].h, Math.round(p[n].w * ESC), Math.round(p[n].h * ESC));
+    r.pecas = { bloco: p.bloco && reduzir(i, p.bloco.x, p.bloco.y, p.bloco.w, p.bloco.h, T, T), "alavanca-desligada": pc("alavanca-desligada"),
+                "alavanca-ligada": pc("alavanca-ligada"), "retorno-apagado": pc("retorno-apagado"), "retorno-aceso": pc("retorno-aceso") };
+  }));
+  if (fundo) tarefas.push(carregar(ATLAS_LAB + fundo.atlas).then(i => { if (i) r.fundo = reduzir(i, 0, 0, i.width, i.height, Math.round(i.width * TELA_H / i.height), TELA_H); }));
   await Promise.all(tarefas);
+  r.blocos = desenharBlocos(r);
   return r;
 }
 
-const COR_ESTAGIO = { n: ["#2c2620", "#3b342c"], a: ["#45423c", "#5e5a52"], r: ["#3f2b26", "#5a3f37"] };
+// ---------- blocos (16 × 16), feitos uma vez ----------
+
+function desenharBlocos(r) {
+  const tipos = ["pedra", "pedra-topo", "caixote", "tabua", "viga", "prateleira", "tubo", "escada", "estante", "estante-topo", "livros"];
+  const c = tela(T * tipos.length, T), x = c.getContext("2d");
+  const at = n => tipos.indexOf(n) * T;
+  const f = (cor, px, py, w, h) => { x.fillStyle = cor; x.fillRect(px, py, w, h); };
+  for (const [n, topo] of [["pedra", false], ["pedra-topo", true]]) {
+    const o = at(n);
+    if (r.pecas?.bloco) { x.drawImage(r.pecas.bloco, o, 0); if (!topo) f("rgba(12,8,10,.42)", o, 0, T, T); }
+    else { f("#4a4038", o, 0, T, T); f("#5a5046", o + 1, 1, 7, 6); f("#3a322b", o, 8, T, 1); f("#3a322b", o + 8, 0, 1, 8); if (topo) f("#b89a6a", o, 0, T, 2); }
+  }
+  { const o = at("caixote"); f("#6e4a28", o, 0, T, T); f("#8a6036", o + 1, 1, 14, 14); f("#5a3a1e", o + 1, 7, 14, 2);
+    x.strokeStyle = "#5a3a1e"; x.beginPath(); x.moveTo(o + 2, 2); x.lineTo(o + 14, 14); x.moveTo(o + 14, 2); x.lineTo(o + 2, 14); x.stroke(); f("#b08850", o + 1, 1, 14, 1); }
+  { const o = at("tabua"); f("#6a4826", o, 0, T, 5); f("#c49a5c", o, 0, T, 1); f("#4a3018", o, 4, T, 1); f("#4a3018", o + 7, 1, 1, 3); }
+  { const o = at("viga"); f("#3c3e44", o, 0, T, 5); f("#8a8e96", o, 0, T, 1); f("#24262a", o, 4, T, 1); f("#b0b4bc", o + 3, 2, 1, 1); f("#b0b4bc", o + 12, 2, 1, 1); }
+  { const o = at("prateleira"); f("#5a3c20", o, 0, T, 4); f("#b88c50", o, 0, T, 1); f("#3a2612", o, 3, T, 1); f("#3a2612", o + 1, 4, 2, 4); f("#3a2612", o + 13, 4, 2, 4); }
+  { const o = at("tubo"); f("#7a4424", o, 0, T, 8); f("#d08850", o, 1, T, 2); f("#f0b880", o, 1, T, 1); f("#4a2410", o, 7, T, 1); f("#5a3018", o + 14, 0, 2, 8); }
+  { const o = at("escada"); f("#7a5a34", o + 2, 0, 2, T); f("#7a5a34", o + 12, 0, 2, T); f("#a07a48", o + 2, 3, 12, 2); f("#a07a48", o + 2, 11, 12, 2); }
+  for (const [n, topo] of [["estante", false], ["estante-topo", true]]) {
+    const o = at(n); f("#3a2616", o, 0, T, T); f("#2a1a0e", o + 1, 1, 14, 14);
+    const cores = ["#7a2a24", "#2a4a6a", "#5a6a2a", "#8a6a2a", "#4a2a5a"];
+    for (let i = 0; i < 6; i++) f(cores[(i + (topo ? 2 : 0)) % 5], o + 2 + i * 2, 4 + (i % 2), 2, 9 - (i % 2));
+    f("#6a4a2a", o, 13, T, 3); f("#a07848", o, 13, T, 1);
+    if (topo) { f("#6a4a2a", o, 0, T, 3); f("#b88c50", o, 0, T, 1); }
+  }
+  { const o = at("livros"); const cores = ["#6a2a22", "#2a3e5a", "#5a5a24", "#7a5a2a", "#3e2a4e"];
+    for (let i = 0; i < 5; i++) { f(cores[i], o + (i % 2), i * 3 + 1, 15 - (i % 2), 3); f("#e0d0a8", o + 13 - (i % 2), i * 3 + 2, 1, 1); }
+    f("#d8c8a0", o, 0, T, 1); }
+  return { img: c, at };
+}
+
+const COR_ESTAGIO = { n: "rgba(20,14,10,.55)", a: "rgba(40,44,52,.45)", r: "rgba(56,18,14,.5)" };
+
+// Quadro do atlas de máquina para cada fase (ordem das pranchas ARTE-011 e 012).
+const POSE_MAQUINA = {
+  alambique: { repouso: 0, aviso: [1, 2], efeito: 3, recarga: 4 },
+  atanor: { repouso: 0, aviso: [1, 2], efeito: 3, recarga: 4 },
+  prensa: { alto: 0, aviso: 1, desce: 2, embaixo: 2, sobe: 3 },
+  caldeirao: { repouso: 0, aviso: 1, efeito: 2, recarga: 3 },
+  fole: { repouso: 0, aviso: [1, 2], efeito: 3 },
+  cadinho: { repouso: 0, aviso: 1, efeito: 2 },
+  tanque: { repouso: 0, aviso: 1, efeito: 2, quebrado: 3 },
+};
 
 export function criarDesenho(cx, rec) {
   cx.imageSmoothingEnabled = false;
+  const caixa = (cor, x, y, w, h) => { cx.fillStyle = cor; cx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
-  // quadro de atlas; atlas olham para a esquerda: olhar > 0 espelha
-  function quadro(nome, i, x, y, olhar = -1, alpha = 1) {
+  function quadro(nome, i, x, y, olhar = -1, alpha = 1, escY = 1) {
     const a = rec.atlas[nome]; if (!a) return false;
     i = typeof i === "string" ? Math.max(0, a.frames.indexOf(i)) : i;
+    const q = a.quadros[Math.max(0, Math.min(a.quadros.length - 1, i))];
     cx.save(); cx.globalAlpha *= alpha; cx.translate(Math.round(x), Math.round(y));
     if (olhar > 0) cx.scale(-1, 1);
-    cx.drawImage(a.img, i * a.fw, 0, a.fw, a.fh, -a.ox, -a.oy, a.fw, a.fh);
+    if (escY !== 1) cx.scale(1, escY);
+    cx.drawImage(q, -a.ox, -a.oy);
     cx.restore(); return true;
   }
-  function imagem(nome, x, y, { olhar = 0, alpha = 1, giro = 0 } = {}) {   // x centro, y base
+  function imagem(nome, x, y, { olhar = 0, alpha = 1, giro = 0 } = {}) {
     const im = rec.img[nome]; if (!im) return false;
     cx.save(); cx.globalAlpha *= alpha; cx.translate(Math.round(x), Math.round(y));
     if (giro) cx.rotate(giro);
@@ -94,341 +159,443 @@ export function criarDesenho(cx, rec) {
     cx.drawImage(im, -Math.round(im.width / 2), -im.height);
     cx.restore(); return true;
   }
-  // quadro i do efeito `nome`, com o apoio em (x, y); larguraAlvo estica na horizontal (nuvem, poça)
   function efeito(nome, i, x, y, { espelho = false, larguraAlvo = 0, alpha = 1 } = {}) {
-    const E = rec.efeitos; if (!E || !E.e[nome]) return false;
-    const d = E.e[nome], k = ((i % d.frames) + d.frames) % d.frames;
-    const esc = larguraAlvo ? larguraAlvo / d.frameWidth : 1;
+    const d = rec.efeitos?.[nome]; if (!d) return false;
+    const q = d.quadros[((i % d.quadros.length) + d.quadros.length) % d.quadros.length];
+    const esc = larguraAlvo ? larguraAlvo / d.w : 1;
     cx.save(); cx.globalAlpha *= alpha; cx.translate(Math.round(x), Math.round(y)); cx.scale(espelho ? -esc : esc, 1);
-    cx.drawImage(E.img, k * d.frameWidth, d.y, d.frameWidth, d.frameHeight, -d.origin.x, -d.origin.y, d.frameWidth, d.frameHeight);
+    cx.drawImage(q, -d.ox, -d.oy);
     cx.restore(); return true;
   }
-  const caixa = (cor, x, y, w, h) => { cx.fillStyle = cor; cx.fillRect(Math.round(x), Math.round(y), w, h); };
+  // máquina com atlas: quadro pela fase (avisos alternam dois quadros)
+  function maquina(nome, e, est, x = e.x, y = e.y) {
+    const tab = POSE_MAQUINA[e.tipo], a = rec.atlas[nome]; if (!a || !tab) return false;
+    let i = e.desligada > 0 ? tab.repouso ?? 0 : tab[e.fase] ?? tab.repouso ?? 0;
+    if (Array.isArray(i)) i = i[Math.floor(est.t * 8) % i.length];
+    if (e.fase === "repouso" && tab.recarga !== undefined && e.t > (e.pausa || 99)) i = tab.recarga;
+    return quadro(nome, Math.min(i, a.quadros.length - 1), x, y, (e.olhar || -1) > 0 ? 1 : -1);
+  }
 
-  function cenario(est) {
-    const s = est.planta.salas[est.sala], [c1, c2] = COR_ESTAGIO[s.stage];
-    const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c1); g.addColorStop(1, c2);
-    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-    if (rec.fundo) {   // fundo passivo, escurecido, com a luz do estágio por cima
-      cx.globalAlpha = 0.75; cx.drawImage(rec.fundo, 0, 0); cx.globalAlpha = 0.35; cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1;
-    } else {
-      cx.fillStyle = "rgba(0,0,0,.16)";
-      for (let x = 20; x < W; x += 110) { cx.fillRect(x, 40, 70, H - 80); }
-    }
-    const C = rec.cenario;
-    const peca = (n, x, y, w, h, sx = 0, sy = 0, sw, sh) => { const q = C.p[n]; cx.drawImage(C.img, q.x + sx, q.y + sy, sw ?? q.w, sh ?? q.h, Math.round(x), Math.round(y), w ?? (sw ?? q.w), h ?? (sh ?? q.h)); };
-    for (const r of est.geo.sol) {
-      if (C && !r.parede) {   // piso de blocos: a primeira fileira com a borda iluminada, as de baixo sem ela
-        cx.save(); cx.beginPath(); cx.rect(r.x, r.y, r.w, H - r.y); cx.clip();
-        for (let x = r.x; x < r.x + r.w; x += 32) {
-          peca("bloco", x, r.y);
-          for (let y = r.y + 32; y < H; y += 22) peca("bloco", x, y, 32, 22, 0, 10, 32, 22);
-        }
-        const sombra = cx.createLinearGradient(0, r.y + 20, 0, r.y + 120);
-        sombra.addColorStop(0, "rgba(10,6,12,.25)"); sombra.addColorStop(1, "rgba(10,6,12,.75)");
-        cx.fillStyle = sombra; cx.fillRect(r.x, r.y + 20, r.w, H - r.y);
-        cx.restore(); continue;
-      }
-      if (r.parede) { caixa("#14110d", r.x, r.y, r.w, r.h); continue; }
-      caixa("#5f5242", r.x, r.y, r.w, r.h);
-      cx.fillStyle = "#4f4436"; for (let x = r.x; x < r.x + r.w; x += 32) for (let y = r.y + 10; y < H; y += 16) cx.fillRect(x + ((y / 16) % 2) * 16, y, 1, 15);
-      caixa("#c9a56a", r.x, r.y, r.w, 3);
-    }
-    for (const r of est.geo.plat) if (r.vapor) {
-      cx.globalAlpha = 0.85; caixa("#dfe6ea", r.x, r.y, r.w, r.h); caixa("#ffffff", r.x, r.y, r.w, 2);
-      cx.globalAlpha = 0.35; for (let i = 0; i < 4; i++) caixa("#ffffff", r.x + 6 + i * (r.w - 12) / 3, r.y + r.h + ((est.t * 30 + i * 11) % 40), 3, 6);
+  // ---------- cenário ----------
+
+  function fundo(est) {
+    const c = est.cam, s = est.mundo.salas[est.sala];
+    caixa("#16110d", 0, 0, TELA_W, TELA_H);
+    if (rec.fundo) {
+      const w = rec.fundo.width, px = -Math.floor(c.x * 0.4) % w, py = Math.round((origem(est.sala).y - c.y) * 0.6);
+      cx.globalAlpha = 0.6;
+      for (let x = px - w; x < TELA_W; x += w) cx.drawImage(rec.fundo, x, py);
       cx.globalAlpha = 1;
     }
-    for (const r of est.geo.plat) if (!r.vapor && C) {
-      const e = C.p["plataforma-esq"], d = C.p["plataforma-dir"], m = C.p["plataforma-meio"];
-      cx.save(); cx.beginPath(); cx.rect(r.x, r.y, r.w, 20); cx.clip();
-      for (let x = r.x + e.w; x < r.x + r.w - d.w; x += m.w) peca("plataforma-meio", x, r.y);
-      peca("plataforma-esq", r.x, r.y); peca("plataforma-dir", r.x + r.w - d.w, r.y);
-      cx.restore();
+    caixa(COR_ESTAGIO[s?.stage] || COR_ESTAGIO.n, 0, 0, TELA_W, TELA_H);
+  }
+
+  function blocos(est) {
+    const m = est.mundo, c = est.cam, Bk = rec.blocos;
+    const c0 = Math.floor(c.x / T), c1 = Math.floor((c.x + TELA_W) / T), l0 = Math.floor(c.y / T), l1 = Math.floor((c.y + TELA_H) / T);
+    const ox = -Math.round(c.x), oy = -Math.round(c.y);
+    const peca = (n, x, y) => cx.drawImage(Bk.img, Bk.at(n), 0, T, T, x, y, T, T);
+    for (let l = l0; l <= l1; l++) for (let k = c0; k <= c1; k++) {
+      const b = m.bloco(k, l), x = k * T + ox, y = l * T + oy;
+      switch (b) {
+        case B.PEDRA: { const cima = m.bloco(k, l - 1); peca(cima === B.PEDRA || cima === B.LIVROS || cima === B.CAIXOTE ? "pedra" : "pedra-topo", x, y); break; }
+        case B.CAIXOTE: peca("caixote", x, y); break;
+        case B.LIVROS: peca("livros", x, y); break;
+        case B.TABUA: peca("tabua", x, y); break;
+        case B.VIGA: peca("viga", x, y); break;
+        case B.PRATELEIRA: {
+          peca("prateleira", x, y);
+          const n = (k * 7 + l * 3) % 5;   // frascos e livros sobre a tábua (enfeite: não se pisa neles)
+          if (n < 3) { caixa(["#4a7a6a", "#7a3a5a", "#8a7a3a"][n], x + 3 + n * 3, y - 6, 3, 6); caixa("#d8e8e0", x + 3 + n * 3, y - 6, 1, 2); }
+          else { caixa("#5a2a22", x + 5, y - 7, 2, 7); caixa("#2a3a5a", x + 7, y - 6, 2, 6); }
+          break;
+        }
+        case B.TUBO: peca("tubo", x, y); break;
+        case B.ESCADA: peca("escada", x, y); break;
+        case B.ESTANTE: peca(m.bloco(k, l - 1) === B.ESTANTE ? "estante" : "estante-topo", x, y); break;
+        case B.ACIDO: {
+          const onda = Math.round(Math.sin(est.t * 3 + k) * 1.5);
+          caixa("#2e5a18", x, y + 3 + onda, T, T - 3 - onda); caixa("#7ad040", x, y + 2 + onda, T, 2);
+          if ((k * 13 + Math.floor(est.t * 2)) % 7 === 0) caixa("#b0f070", x + 6, y + 6 - ((est.t * 10) % 5), 2, 2);
+          break;
+        }
+        case B.VAPOR:
+          if (est.flags.albedo) { cx.globalAlpha = 0.8; caixa("#e8eef0", x, y, T, 5); caixa("#ffffff", x, y, T, 1); cx.globalAlpha = 0.3; caixa("#ffffff", x + 4, y + 6 + ((est.t * 20 + k * 5) % 10), 2, 3); cx.globalAlpha = 1; }
+          else { cx.globalAlpha = 0.25; for (let i = 0; i < 4; i++) caixa("#c8d0d4", x + i * 4, y + 2, 2, 1); cx.globalAlpha = 1; }
+          break;
+      }
     }
-    for (const r of est.geo.plat) if (!r.vapor && !C) { caixa("#7a5a36", r.x, r.y, r.w, r.h); caixa("#d8b47a", r.x, r.y, r.w, 2); caixa("#4a3420", r.x, r.y + r.h - 2, r.w, 2); }
-    for (const gr of est.geo.grades) if (C) {
-      const q = C.p["grade-fechada"];
-      peca("grade-fechada", gr.lado === "L" ? -12 : W - q.w + 12, gr.y + gr.h - q.h);
-    } else {
-      cx.fillStyle = "#6d6a66"; for (let i = 0; i < 3; i++) cx.fillRect(gr.x + i * 4, gr.y, 2, gr.h);
-      cx.fillRect(gr.x, gr.y, 10, 2); cx.fillRect(gr.x, gr.y + gr.h / 2, 10, 2);
-    }
-    // passagens verticais
-    for (const lado of ["U", "D"]) {
-      const v = vizinha(est.planta, est.sala, lado); if (!ligada(est.planta, est.sala, v)) continue;
-      const x = (VX[chave(est.sala, v)] ?? 50) / 100 * W, fechada = motivoFechada(est.planta, est, est.sala, v);
-      cx.fillStyle = fechada ? "#8a5a5a" : "#7fb0ff"; cx.font = "bold 11px ui-monospace,monospace"; cx.textAlign = "center";
-      cx.fillText((lado === "U" ? "▲ " : "▼ ") + (fechada ? "fechada" : v), x, lado === "U" ? 38 : H - 4);
-      if (!fechada) { cx.globalAlpha = 0.25; caixa("#7fb0ff", x - 14, lado === "U" ? 24 : H - 30, 28, 30); cx.globalAlpha = 1; }
+    for (const p of m.portoes) {   // portões fechados
+      if (!est.portaoFechado?.(p.k)) continue;
+      const x = p.x + ox, y = p.y + oy;
+      if (x > TELA_W || x + p.w < 0 || y > TELA_H || y + p.h < 0) continue;
+      if (p.vertical) { caixa("#3a3a3e", x, y, p.w, 6); for (let i = 0; i < 4; i++) caixa("#8a8a90", x + 1 + i * 4, y, 2, 6); continue; }
+      caixa("rgba(20,20,22,.6)", x, y, p.w, p.h);
+      for (let i = 0; i < 3; i++) caixa("#7a7a80", x + 1 + i * 4, y, 2, p.h);
+      caixa("#9a9aa0", x, y + 4, p.w, 2); caixa("#9a9aa0", x, y + p.h / 2, p.w, 2);
     }
   }
+
+  // ---------- entidades ----------
 
   function entidade(e, est) {
     const pisca = e.piscar > 0 && Math.floor(est.t * 30) % 2 === 0;
+    const dl = e.desligada > 0;
     if (pisca) cx.globalAlpha = 0.4;
+    const treme = e.fase === "aviso" && !dl ? Math.round(Math.sin(est.t * 50)) : 0;
     switch (e.tipo) {
       case "garrafa": {
         if (e.fase === "reposta") break;
+        if (e.fase === "parada" && !e.porChefe && !e.demonstracao && e.alvoY) {   // sensor: lente e feixe tracejado até o piso
+          caixa("#b08a40", e.x - 2, e.y - 17, 4, 3); caixa(Math.floor(est.t * 3) % 2 ? "#ff6050" : "#a03028", e.x - 1, e.y - 16, 2, 1);
+          cx.globalAlpha = 0.35; for (let y = e.y + 2; y < e.alvoY; y += 6) caixa("#ff8070", e.x, y + ((est.t * 12) % 6), 1, 3); cx.globalAlpha = 1;
+        }
         const osc = e.fase === "aviso" ? (Math.floor(est.t * 10) % 2 ? "oscila-esq" : "oscila-dir") : null;
         const f = e.fase === "quebrada" ? (e.t > 0.1 ? "ruptura-a" : "ruptura-b") : e.fase === "caindo" ? "tombada" : osc || (Math.floor(est.t * 2) % 2 ? "selo-aceso" : "idle");
-        if (!quadro("garrafa", f, e.x, e.y)) caixa("#3a8a4a", e.x - 7, e.y - 26, 14, 26);
+        if (!quadro("garrafa", f, e.x, e.y)) caixa("#3a8a4a", e.x - 4, e.y - 14, 8, 14);
+        if (e.conteudo && e.conteudo !== "diabo" && e.fase !== "quebrada") { cx.globalAlpha = 0.5 + 0.3 * Math.sin(est.t * 5); caixa("#ffd860", e.x - 2, e.y - 9, 4, 6); cx.globalAlpha = 1; }
         break;
       }
       case "diabo": {
         const f = e.fase === "aviso" ? "anticipation" : e.fase === "surgindo" ? "idle" : (Math.floor(est.t * 8) % 2 ? "motion-a" : "motion-b");
-        if (!quadro("diabo-solto", f, e.x, e.y, e.olhar)) caixa("#c0392b", e.x - 10, e.y - 22, 20, 22);
+        if (!quadro("diabo-solto", f, e.x, e.y, e.olhar)) caixa("#c0392b", e.x - 5, e.y - 11, 10, 11);
         break;
       }
       case "djinn": {
         const recip = { fogo: "candil", vento: "jarro", fumaca: "incensario" }[e.sub], casa = e.casa;
-        const aviso = e.fase === "aviso-receptaculo";
-        const dxA = aviso ? Math.sin(est.t * 40) : 0;
-        if (rec.atlas[recip]) quadro(recip, e.fase === "selado" ? "selado" : aviso ? "aviso" : "aberto", casa.x + dxA, casa.y);
-        else imagem(recip, casa.x + dxA, casa.y) || caixa("#b07a40", casa.x - 9, casa.y - 20, 18, 20);
-        if (aviso) { cx.globalAlpha = 0.5; caixa(e.sub === "fogo" ? "#ffb040" : "#d0d0ff", casa.x - 3, casa.y - 30, 6, 8); cx.globalAlpha = 1; }
-        if (["selado", "aviso-receptaculo", "dissipando"].includes(e.fase) && e.fase !== "dissipando") break;
-        if (e.fase === "some" && e.proximo) { cx.globalAlpha = 0.25 + 0.2 * Math.sin(est.t * 12); caixa("#b8a0d8", e.proximo.x - 16, e.proximo.y - 8, 32, 6); cx.globalAlpha = 1; break; }
+        const aviso = e.fase === "aviso-receptaculo", dxA = aviso ? Math.round(Math.sin(est.t * 40)) : 0;
+        quadro(recip, e.fase === "selado" ? "selado" : aviso ? "aviso" : "aberto", casa.x + dxA, casa.y) || caixa("#b07a40", casa.x - 5, casa.y - 10, 10, 10);
+        if (e.fase === "selado" || aviso) break;
+        if (e.fase === "some" && e.proximo) { cx.globalAlpha = 0.25 + 0.2 * Math.sin(est.t * 12); caixa("#b8a0d8", e.proximo.x - 8, e.proximo.y - 4, 16, 3); cx.globalAlpha = 1; break; }
         const alpha = e.fase === "surgindo" ? 1 - e.t / 0.6 : e.fase === "dissipando" ? e.t / 0.6 : 1;
-        const r = retDjinn(e), bob = Math.sin(est.t * 3) * 2;
-        const pronto = e.fase === "mira" ? 1 : 0;
-        if (rec.atlas["djinn-" + e.sub]) {
-          // pose pela fase: avisos em anticipation; golpe em attack logo depois de agir
-          let f = "idle";
-          if (e.fase === "surgindo" || e.fase === "dissipando") f = e.fase;
-          else if (e.fase === "mira") f = "anticipation";
-          else if (e.sub === "fogo") f = e.t > est.aj["djinn-fogo"].recarga_s - 0.3 ? "attack" : "idle";
-          else if (e.sub === "vento") f = e.fase === "sopro" ? "attack" : "idle";
-          else if (e.sub === "fumaca") f = e.garra > 0 ? "anticipation" : e.garra === false && e.recargaGarra > 0.9 ? "attack" : "idle";
-          quadro("djinn-" + e.sub, f, e.x, r.y + r.h + bob, e.olhar, alpha * (pisca ? .4 : 1));
-        } else if (!imagem(e.sub, e.x, r.y + r.h + bob, { olhar: e.olhar > 0 ? -1 : 1, alpha: alpha * (pisca ? .4 : 1) })) caixa("#e67e22", r.x, r.y, r.w, r.h);
-        if (pronto) { cx.globalAlpha = 0.5 + 0.5 * Math.sin(est.t * 30); caixa("#fff1a0", e.x - 3, r.y - 8, 6, 6); cx.globalAlpha = 1; }
-        if (e.sub === "vento" && e.fase === "sopro" && rec.efeitos) {
+        const r = retDjinn(e), bob = Math.round(Math.sin(est.t * 3));
+        let f = "idle";
+        if (e.fase === "surgindo" || e.fase === "dissipando") f = e.fase;
+        else if (e.fase === "mira") f = "anticipation";
+        else if (e.sub === "fogo") f = e.t > est.aj["djinn-fogo"].recarga_s - 0.3 ? "attack" : "idle";
+        else if (e.sub === "vento") f = e.fase === "sopro" ? "attack" : "idle";
+        else if (e.sub === "fumaca") f = e.garra > 0 ? "anticipation" : e.recargaGarra > 0.9 ? "attack" : "idle";
+        quadro("djinn-" + e.sub, f, e.x, r.y + r.h + bob, e.olhar, alpha * (pisca ? .4 : 1)) || caixa("#e67e22", r.x, r.y, r.w, r.h);
+        if (e.sub === "vento" && e.fase === "sopro") {
           const prog = 1 - e.t / est.aj["djinn-vento"].duracao_s;
-          efeito("redemoinho", Math.floor(est.t * 12), e.x + e.sentido * (30 + prog * 230), e.y, { espelho: e.sentido > 0 });
-        } else if (e.sub === "vento" && (e.fase === "mira" || e.fase === "sopro")) {
-          cx.strokeStyle = e.fase === "sopro" ? "rgba(200,240,255,.7)" : "rgba(200,240,255,.35)";
-          for (let i = 0; i < 6; i++) { const x = e.x + e.sentido * ((est.t * 300 + i * 47) % 280); cx.beginPath(); cx.moveTo(x, e.y - 20 - i * 16); cx.lineTo(x + e.sentido * 18, e.y - 20 - i * 16); cx.stroke(); }
+          efeito("redemoinho", Math.floor(est.t * 12), e.x + e.sentido * (15 + prog * 120), e.y, { espelho: e.sentido > 0 });
         }
         break;
       }
       case "tigela": {
-        const perto = Math.abs(est.heroi.x + est.heroi.w / 2 - e.x) < 120;
-        if (rec.atlas.tigela) quadro("tigela", e.fase === "contida" ? (perto && Math.floor(est.t * 6) % 2 ? "aviso" : "selado") : "partida", e.x, e.y);
-        else imagem("tigela", e.x, e.y, { alpha: e.fase === "contida" ? 1 : 0.5 }) || caixa("#a06a40", e.x - 11, e.y - 14, 22, 14);
-        if (e.fase === "contida") { cx.globalAlpha = 0.25 + 0.15 * Math.sin(est.t * 3); cx.strokeStyle = "#d9c8ff"; cx.beginPath(); cx.arc(e.x, e.y - 8, 16, 0, 7); cx.stroke(); cx.globalAlpha = 1; break; }
+        const perto = Math.abs(est.heroi.x + est.heroi.w / 2 - e.x) < 70;
+        quadro("tigela", e.fase === "contida" ? (perto && Math.floor(est.t * 6) % 2 ? "aviso" : "selado") : "partida", e.x, e.y) || caixa("#a06a40", e.x - 6, e.y - 7, 12, 7);
+        if (e.fase === "contida") break;
         const alpha = e.fase === "surgindo" ? 1 - e.t / 0.8 : e.fase === "dissipando" ? e.t / 0.6 : 1;
-        const yEsp = e.y - 6 + Math.sin(est.t * 3) * 2, olharEsp = est.heroi.x + est.heroi.w / 2 > e.x ? 1 : -1;
-        if (rec.atlas["espirito-tigela"]) {
-          const intervalo = est.aj["espirito-tigela"].intervalo_ondas_s;
-          const f = e.fase === "surgindo" || e.fase === "dissipando" ? e.fase : e.t < 0.4 ? "anticipation" : e.t > intervalo - 0.25 ? "attack" : "idle";
-          quadro("espirito-tigela", f, e.x, yEsp, olharEsp, alpha);
-        } else imagem("aprisionado", e.x, yEsp, { alpha }) || caixa("#9b6fd6", e.x - 12, e.y - 48, 24, 42);
+        const inter = est.aj["espirito-tigela"].intervalo_ondas_s;
+        const f = e.fase === "surgindo" || e.fase === "dissipando" ? e.fase : e.t < 0.4 ? "anticipation" : e.t > inter - 0.25 ? "attack" : "idle";
+        quadro("espirito-tigela", f, e.x, e.y - 3 + Math.round(Math.sin(est.t * 3)), est.heroi.x > e.x ? 1 : -1, alpha);
         break;
       }
       case "homunculo": {
-        const f = e.fase === "aviso" ? "anticipation" : (Math.floor(est.t * 3) % 2 ? "idle" : "motion-a");
-        if (!quadro("homunculo", f, e.x, e.y)) caixa("#d07aae", e.x - 9, e.y - 24, 18, 24);
-        if (e.fase === "aviso") { cx.globalAlpha = 0.4; caixa("#a0e0ff", e.x - 10, e.y - 26, 20, 26); cx.globalAlpha = 1; }
+        quadro("homunculo", e.fase === "aviso" ? "anticipation" : (Math.floor(est.t * 3) % 2 ? "idle" : "motion-a"), e.x, e.y) || caixa("#d07aae", e.x - 5, e.y - 12, 9, 12);
+        if (e.fase === "aviso") { cx.globalAlpha = 0.4; caixa("#a0e0ff", e.x - 6, e.y - 14, 12, 14); cx.globalAlpha = 1; }
         break;
       }
       case "frasco-veneno": {
-        const dx = e.fase === "aviso" ? Math.sin(est.t * 50) * 2 : 0, giro = e.fase === "caindo" ? est.t * 8 : 0;
-        imagem(e.sub === "volatil" ? "volatil" : "verde", e.x + dx, e.y, { giro }) || caixa("#58b040", e.x - 6, e.y - 20, 12, 20);
+        const dx = e.fase === "aviso" ? Math.round(Math.sin(est.t * 50)) : 0, giro = e.fase === "caindo" ? est.t * 8 : 0;
+        imagem(e.sub === "volatil" ? "volatil" : "verde", e.x + dx, e.y, { giro }) || caixa("#58b040", e.x - 3, e.y - 10, 6, 10);
         break;
       }
-      case "poca-fixa": {
-        if (efeito("poca", Math.floor(est.t * 3), e.x, e.y, { larguraAlvo: e.w, alpha: e.ativa ? 0.95 : 0.3 })) break;
-        cx.globalAlpha = e.ativa ? 0.85 : 0.3; caixa("#5fae3a", e.x - e.w / 2, e.y - 5, e.w, 5); caixa("#8ee05a", e.x - e.w / 2 + 6, e.y - 6, e.w - 12, 2); cx.globalAlpha = 1;
-        if (e.ativa) for (let i = 0; i < 3; i++) caixa("#9ef06a", e.x - 20 + i * 18, e.y - 8 - ((est.t * 20 + i * 7) % 14), 3, 3);
+      case "poca-fixa":
+        if (!efeito("poca", Math.floor(est.t * 3), e.x, e.y, { larguraAlvo: e.w, alpha: e.ativa ? 0.95 : 0.3 })) { cx.globalAlpha = e.ativa ? 0.85 : 0.3; caixa("#5fae3a", e.x - e.w / 2, e.y - 3, e.w, 3); }
         break;
-      }
       case "item": {
         if (e.escondido) break;
-        const y = e.y - 2 + Math.sin(est.t * 4 + e.x) * 2;
-        const halo = cx.createRadialGradient(e.x, y - 9, 1, e.x, y - 9, 16);
-        halo.addColorStop(0, "rgba(255,233,160,.45)"); halo.addColorStop(1, "rgba(255,233,160,0)");
-        cx.fillStyle = halo; cx.fillRect(e.x - 16, y - 25, 32, 32); cx.globalAlpha = pisca ? .4 : 1;
-        imagem(e.item, e.x, y) || (rec.img[e.item] ? cx.drawImage(rec.img[e.item], Math.round(e.x - rec.img[e.item].width / 2), Math.round(y - rec.img[e.item].height)) : caixa("#e2b53a", e.x - 7, y - 16, 14, 16));
+        const y = e.y - 1 + Math.round(Math.sin(est.t * 4 + e.x));
+        cx.globalAlpha = 0.25 + 0.1 * Math.sin(est.t * 6); caixa("#ffe9a0", e.x - 6, y - 12, 12, 12); cx.globalAlpha = pisca ? .4 : 1;
+        imagem(e.item, e.x, y) || caixa("#e2b53a", e.x - 4, y - 9, 8, 9);
         break;
       }
       case "retorno": {
-        const aceso = est.retorno.id === e.id && est.retorno.sala === est.sala;
-        if (rec.cenario) { const q = rec.cenario.p[aceso ? "retorno-aceso" : "retorno-apagado"]; cx.drawImage(rec.cenario.img, q.x, q.y, q.w, q.h, Math.round(e.x - q.w / 2), Math.round(e.y - q.h + 3), q.w, q.h); if (aceso) { cx.globalAlpha = 0.15; caixa("#ffe9a0", e.x - 12, e.y - 40, 24, 37); cx.globalAlpha = 1; } break; }
-        cx.strokeStyle = aceso ? "#9ff0ff" : "#8a9a9a"; cx.lineWidth = 2; cx.beginPath(); cx.ellipse(e.x, e.y - 3, 16, 4, 0, 0, 7); cx.stroke(); cx.lineWidth = 1;
-        if (aceso) { cx.globalAlpha = 0.2; caixa("#9ff0ff", e.x - 12, e.y - 40, 24, 37); cx.globalAlpha = 1; }
+        const aceso = est.retorno.id === e.id, q = rec.pecas?.[aceso ? "retorno-aceso" : "retorno-apagado"];
+        if (q) cx.drawImage(q, Math.round(e.x - q.width / 2), Math.round(e.y - q.height + 2));
+        else caixa(aceso ? "#9ff0ff" : "#8a9a9a", e.x - 8, e.y - 2, 16, 2);
+        if (aceso) { cx.globalAlpha = 0.15; caixa("#ffe9a0", e.x - 6, e.y - 20, 12, 18); }
         break;
       }
       case "maquina": {
         const i = est.flags.rubedo || est.flags.astarot ? 2 : (est.flags.albedo && !e.fria ? 1 : 0);
-        cx.globalAlpha = 0.9;
-        if (!quadro("maquina", i, e.x, e.y)) caixa("#7a5530", e.x - 60, e.y - 190, 120, 190);
-        cx.globalAlpha = 1;
-        if (i > 0 && !e.fria) imagem(i === 2 ? "vaporR" : "vapor", e.x - 30, e.y - 170, { alpha: 0.5 + 0.2 * Math.sin(est.t * 2) });
+        quadro("maquina", i, e.x, e.y) || caixa("#7a5530", e.x - 30, e.y - 95, 60, 95);
+        if (i > 0 && !e.fria) imagem(i === 2 ? "vaporR" : "vapor", e.x - 15, e.y - 85, { alpha: 0.5 + 0.2 * Math.sin(est.t * 2) });
         break;
       }
-      case "valvula": {
-        if (e.id === "TV1" && rec.cenario) {
-          const q = rec.cenario.p[est.flags.albedo || e.ligada ? "alavanca-ligada" : "alavanca-desligada"];
-          cx.drawImage(rec.cenario.img, q.x, q.y, q.w, q.h, Math.round(e.x - q.w / 2), Math.round(e.y - q.h - 10), q.w, q.h);
-        } else if (!imagem("valvula", e.x, e.y)) caixa("#b08040", e.x - 10, e.y - 20, 20, 20);
-        if (e.ligada) { cx.globalAlpha = 0.5; caixa("#fff", e.x - 12, e.y - 24, 24, 24); cx.globalAlpha = 1; }
+      case "valvula":
+        if (e.id === "TV1" && rec.pecas?.["alavanca-desligada"]) {
+          const q = rec.pecas[est.flags.albedo || e.ligada ? "alavanca-ligada" : "alavanca-desligada"];
+          cx.drawImage(q, Math.round(e.x - q.width / 2), Math.round(e.y - q.height - 6));
+        } else imagem("valvula", e.x, e.y, { giro: e.ligada ? est.t * 6 : 0 }) || caixa("#b08040", e.x - 6, e.y - 12, 12, 12);
         break;
-      }
       case "jato": {
-        const x0 = e.x - e.w / 2;
-        caixa("#3a3a3a", x0 + 8, H - 10, e.w - 16, 10);
-        if (e.fase === "aviso") for (let i = 0; i < 4; i++) caixa("#e8e8e8", x0 + 10 + i * 6, H - 14 - ((est.t * 60 + i * 9) % 18), 3, 3);
-        if (e.fase === "sopro") { cx.globalAlpha = 0.55; const g = cx.createLinearGradient(0, H, 0, H - e.h); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = g; cx.fillRect(x0, H - e.h, e.w, e.h); cx.globalAlpha = 1; }
+        caixa("#3a3a3a", e.x - 6, e.y - 5, 12, 5);
+        if (e.fase === "aviso") for (let i = 0; i < 3; i++) caixa("#e8e8e8", e.x - 5 + i * 4, e.y - 8 - ((est.t * 40 + i * 6) % 10), 2, 2);
+        if (e.fase === "sopro") { cx.globalAlpha = 0.5; const g = cx.createLinearGradient(0, e.y, 0, e.y - e.h); g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = g; cx.fillRect(e.x - e.w / 2, e.y - e.h, e.w, e.h); }
         break;
       }
-      case "passagem": break;
-      case "sapo": {
-        if (e.atordoado > 0) { imagem("sapo-atordoado", e.x, e.y) || quadro("sapo", "idle", e.x, e.y, e.olhar); }
-        else {
-          const f = e.fase === "aviso" || e.fase === "vapores" ? "anticipation" : (Math.floor(est.t * 1.5) % 2 ? "idle" : "motion-a");
-          if (!quadro("sapo", f, e.x, e.y, e.olhar)) caixa("#5a7a3a", e.x - 75, e.y - 120, 150, 120);
+      case "desmorona": {
+        const dx = e.fase === "treme" ? Math.round(Math.sin(est.t * 60)) : 0, y = e.y - e.h;
+        cx.drawImage(rec.blocos.img, rec.blocos.at("pedra-topo"), 0, T, T, Math.round(e.x - 8 + dx), Math.round(y), T, T);
+        caixa("#1a1410", e.x - 4 + dx, y + 3, 1, 6); caixa("#1a1410", e.x - 3 + dx, y + 8, 5, 1); caixa("#1a1410", e.x + 3 + dx, y + 9, 1, 5);
+        break;
+      }
+      case "porta": {
+        const x = e.x - e.w / 2, y = e.y - e.h;
+        if (e.fase === "aberta") { caixa("#3a2414", x - 2, y, 3, e.h); caixa("#3a2414", x + e.w - 1, y, 3, e.h); caixa("#3a2414", x - 2, y, e.w + 4, 3); break; }
+        caixa("#5a3a1e", x, y, e.w, e.h); caixa("#7a5230", x + 1, y + 1, e.w - 2, e.h - 2);
+        for (const yy of [8, 24, 40]) caixa("#3a3a40", x, y + yy, e.w, 2);
+        caixa("#d8b060", x + e.w - 3, y + 26, 2, 3);
+        break;
+      }
+      case "alavanca": {
+        const q = rec.pecas?.[e.ligada ? "alavanca-ligada" : "alavanca-desligada"];
+        if (q) cx.drawImage(q, Math.round(e.x - q.width / 2), Math.round(e.y - q.height - 4));
+        else { caixa("#4a4a50", e.x - 4, e.y - 4, 8, 4); caixa("#c0a060", e.x + (e.ligada ? 1 : -3), e.y - 12, 2, 8); }
+        if (e.ligada) { cx.globalAlpha = 0.5; caixa("#a0e0ff", e.x - 1, e.y - 18, 2, 2); }
+        break;
+      }
+      case "plataforma": {
+        caixa("#4a4c52", e.x, e.y, e.w, e.h); caixa("#9a9ea6", e.x, e.y, e.w, 1); caixa("#2a2c30", e.x, e.y + e.h - 1, e.w, 1);
+        const g = est.t * 4 * (e.dir || 1);
+        for (const gx of [8, e.w - 8]) { caixa("#7a6040", e.x + gx - 3, e.y + 2, 6, 6); caixa("#3a2a1a", e.x + gx - 1 + Math.round(Math.cos(g) * 2), e.y + 4 + Math.round(Math.sin(g) * 2), 2, 2); }
+        if (e.vertical) { cx.globalAlpha = 0.5; caixa("#5a5a60", e.x + e.w / 2 - 1, e.y0 - 16, 2, e.y - e.y0 + 16); }
+        break;
+      }
+      case "alambique": {
+        if (maquina("alambique", e, est, e.x + treme)) break;
+        const y = e.y, x = e.x + treme;
+        caixa("#3a2a1a", x - 10, y - 4, 20, 4);
+        cx.fillStyle = dl ? "#6a4a30" : "#a0603a"; cx.beginPath(); cx.ellipse(x, y - 12, 10, 9, 0, 0, 7); cx.fill();
+        caixa(dl ? "#5a4030" : "#8a5030", x - 3, y - 26, 6, 6); caixa("#8a5030", x + 3, y - 25, 10, 2); caixa("#8a5030", x + 11, y - 25, 2, 12);
+        if (e.fase === "aviso") for (let i = 0; i < 3; i++) caixa("#9ef06a", x - 6 + i * 5, y - 20 - ((est.t * 30 + i * 4) % 8), 2, 2);
+        break;
+      }
+      case "atanor": {
+        if (!maquina("atanor", e, est)) {
+          const x = e.x - e.w / 2, y = e.y - e.h;
+          caixa("#5a3022", x, y, e.w, e.h); caixa("#7a4430", x + 2, y + 2, e.w - 4, 4);
+          for (let r = 0; r < 6; r++) for (let k = 0; k < 3; k++) caixa("#4a2618", x + k * 9 + (r % 2) * 4, y + 6 + r * 6, 1, 5);
+          const bx = e.olhar > 0 ? x + e.w - 9 : x + 1;
+          caixa("#1a0c08", bx, e.y - 14, 8, 10);
         }
-        // parasitas no dorso
-        quadro("corvo", Math.floor(est.t * 6) % 2 ? 1 : 2, e.x + 10, e.y - 120, e.olhar);
+        const brilho = dl ? 0 : e.fase === "aviso" ? 0.3 + 0.5 * (1 - e.t / est.aj.maquinas.aviso_s) : e.fase === "efeito" ? 0.6 : 0;
+        if (brilho) { cx.globalAlpha = brilho; caixa("#ff9a30", e.x + e.olhar * (e.w / 2 - 4) - 4, e.y - 14, 8, 8); cx.globalAlpha = 1; }
+        break;
+      }
+      case "prensa": {
+        const topo = e.teto, y = e.y - e.h, x = e.x + (e.fase === "aviso" ? treme : 0);
+        caixa("#5a5a60", e.x - 2, topo, 4, Math.max(0, y - topo)); for (let yy = topo; yy < y; yy += 4) caixa("#8a8a90", e.x - 2, yy, 4, 1);
+        if (maquina("prensa", e, est, x, e.y)) break;
+        caixa("#3a3a40", x - e.w / 2, y, e.w, e.h); caixa("#7a7a84", x - e.w / 2, y, e.w, 2);
+        for (let k = 0; k < 6; k++) caixa("#2a2a2e", x - e.w / 2 + 2 + k * 4, y + e.h - 3, 2, 3);
+        break;
+      }
+      case "caldeirao": {
+        if (maquina("caldeirao", e, est, e.x + treme)) break;
+        const x = e.x + treme, y = e.y;
+        caixa("#3a2a1a", x - 12, y - 4, 24, 4);
+        cx.globalAlpha = dl ? 0.3 : 0.9; caixa("#ff8a30", x - 8, y - 6, 16, 3); cx.globalAlpha = 1;
+        cx.fillStyle = "#26262a"; cx.beginPath(); cx.ellipse(x, y - 14, 12, 9, 0, 0, Math.PI); cx.fill(); caixa("#26262a", x - 12, y - 20, 24, 6);
+        caixa("#c05030", x - 10, y - 20, 20, 2);
+        break;
+      }
+      case "fole": {
+        if (maquina("fole", e, est)) break;
+        const abre = e.fase === "aviso" ? 1 - e.t / est.aj.maquinas.aviso_s : e.fase === "efeito" ? 0 : 0.3;
+        const x = e.x, y = e.y - 10, d = e.olhar;
+        cx.fillStyle = "#6a4426"; cx.beginPath();
+        cx.moveTo(x - d * 20, y - 2 - abre * 8); cx.lineTo(x + d * 12, y - 1); cx.lineTo(x + d * 12, y + 1); cx.lineTo(x - d * 20, y + 2 + abre * 8); cx.closePath(); cx.fill();
+        caixa("#3a2a1a", x - 14, e.y - 3, 28, 3);
+        break;
+      }
+      case "cadinho": {
+        caixa("#5a5a60", e.x - 1, e.teto, 2, Math.max(0, e.y - e.h - e.teto));
+        if (!maquina("cadinho", e, est)) { caixa("#4a3a30", e.x - 6, e.y - e.h, 12, e.h - 2); caixa("#ff8a30", e.x - 4, e.y - e.h + 1, 8, 2); }
+        if (e.fase === "aviso") { const r = 1 + Math.round((1 - e.t / 0.5) * 2); caixa("#ffb040", e.x - r / 2, e.y - 1, r, r + 1); }
+        break;
+      }
+      case "tanque": {
+        if (maquina("tanque", e, est)) break;
+        const x = e.x - e.w / 2, y = e.y - e.h;
+        if (e.fase === "quebrado") { caixa("#3a2a1a", x, e.y - 10, e.w, 10); break; }
+        caixa("#4a3420", x, y, e.w, e.h); for (const yy of [4, e.h / 2, e.h - 6]) caixa("#2a2a2e", x, y + yy, e.w, 2);
+        if (e.fase === "aviso") for (let i = 0; i < 3; i++) caixa("#6a7a3a", x + 5 + i * 7, y - 4 - ((est.t * 20 + i * 5) % 6), 3, 3);
+        break;
+      }
+      case "corvo": {
+        const f = e.fase === "pousado" ? "idle" : e.fase === "aviso" ? "anticipation" : e.fase === "mergulho" ? "attack" : (Math.floor(est.t * 10) % 2 ? "motion-a" : "motion-b");
+        quadro("corvo", f, e.x, e.y, e.olhar) || caixa("#202024", e.x - 7, e.y - 12, 14, 12);
+        break;
+      }
+      case "larva": {
+        const f = e.fase === "aviso" ? "anticipation" : e.fase === "salto" ? "attack" : (Math.floor(est.t * 6) % 2 ? "motion-a" : "motion-b");
+        quadro("larva", f, e.x, e.y, e.olhar) || caixa("#8a7a4a", e.x - 6, e.y - 8, 12, 8);
+        break;
+      }
+      case "sapo": {
+        if (e.atordoado > 0) imagem("sapo-atordoado", e.x, e.y) || quadro("sapo", "idle", e.x, e.y, e.olhar);
+        else quadro("sapo", e.fase === "aviso" || e.fase === "vapores" ? "anticipation" : (Math.floor(est.t * 1.5) % 2 ? "idle" : "motion-a"), e.x, e.y, e.olhar) || caixa("#5a7a3a", e.x - 36, e.y - 56, 72, 56);
+        quadro("corvo", Math.floor(est.t * 6) % 2 ? 1 : 2, e.x + 5, e.y - 58, e.olhar);
         break;
       }
       case "bael": {
         const inv = e.invisivel > 0;
         const f = e.fase === "aviso" ? "anticipation" : e.fase === "bote" ? "attack" : (Math.floor(est.t * 6) % 2 ? "motion-a" : "motion-b");
-        if (inv) { for (let i = 0; i < 3; i++) quadro("bael-rastro", 0, e.x - 40 - i * 30 * e.olhar, e.y, e.olhar, 0.6); }
-        if (!quadro("bael", f, e.x, e.y, e.olhar, inv ? 0.08 : 1)) caixa("#7a4a8a", e.x - 50, e.y - 100, 100, 100);
-        if (e.fase === "aviso" && !inv) { cx.globalAlpha = 0.6 + 0.4 * Math.sin(est.t * 30); const dx = { sapo: -30, homem: 0, gato: 30 }[e.cabeca] * -e.olhar; caixa("#ffe060", e.x + dx - 6, e.y - 110, 12, 6); cx.globalAlpha = 1; }
+        if (inv) for (let i = 0; i < 3; i++) quadro("bael-rastro", 0, e.x - 20 - i * 15 * e.olhar, e.y, e.olhar, 0.6);
+        quadro("bael", f, e.x, e.y, e.olhar, inv ? 0.08 : 1) || caixa("#7a4a8a", e.x - 24, e.y - 50, 48, 50);
+        if (e.fase === "aviso" && !inv) { cx.globalAlpha = 0.6 + 0.4 * Math.sin(est.t * 30); const dx = { sapo: -15, homem: 0, gato: 15 }[e.cabeca] * -e.olhar; caixa("#ffe060", e.x + dx - 3, e.y - 56, 6, 3); }
         break;
       }
       case "astarot": {
-        if (e.montado) {
-          const f = e.fase === "inspira" ? "anticipation" : (Math.floor(est.t * 3) % 2 ? "motion-a" : "motion-b");
-          if (!quadro("astarot", f, e.x, e.y, e.olhar)) caixa("#6a3a3a", e.x - 75, e.y - 140, 150, 140);
-        } else {
-          const nome = e.fase === "aviso-bote" ? "astarot-bote" : "astarot-pe";
-          if (!imagem(nome, e.x, e.y, { olhar: e.olhar > 0 ? -1 : 1 })) caixa("#6a3a3a", e.x - 25, e.y - 96, 50, 96);
-        }
-        if (e.fase === "inspira") { cx.globalAlpha = 0.35 * (1 - e.t); caixa("#000", 0, 0, W, H); cx.globalAlpha = 1; }
+        if (e.montado) quadro("astarot", e.fase === "inspira" ? "anticipation" : (Math.floor(est.t * 3) % 2 ? "motion-a" : "motion-b"), e.x, e.y, e.olhar) || caixa("#6a3a3a", e.x - 36, e.y - 68, 72, 68);
+        else imagem(e.fase === "aviso-bote" ? "astarot-bote" : "astarot-pe", e.x, e.y, { olhar: e.olhar > 0 ? -1 : 1 }) || caixa("#6a3a3a", e.x - 12, e.y - 48, 24, 48);
         break;
       }
     }
+    if (dl && e.tipo !== "alavanca") { cx.globalAlpha = 0.6; caixa("#a0e0ff", e.x - 1, e.y - (e.h || 20) - 6 - (Math.floor(est.t * 4) % 2), 2, 2); }
     cx.globalAlpha = 1;
   }
 
   function perigos(est) {
     for (const p of est.perigos) {
-      const x = p.x - p.w / 2, y = p.y - p.h, f = Math.min(1, p.t / 0.3), fim = Math.min(1, (p.dur - p.t) / 0.4);
+      const x = p.x - p.w / 2, y = p.y - p.h, f = Math.min(1, p.t / 0.25), fim = Math.min(1, (p.dur - p.t) / 0.35);
       cx.globalAlpha = f * fim;
-      if (p.tipo === "poca" && efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w })) { /* desenhado */ }
-      else if (p.tipo === "nuvem" && rec.efeitos) {
-        const n = Math.min(2, Math.floor(p.t / 0.25));
-        efeito("nuvem", n === 2 ? 2 - (Math.floor(est.t * 4) % 2) : n, p.x, p.y, { larguraAlvo: p.w });
-      } else if (p.tipo === "vapores" && rec.efeitos) {
-        for (let k = 0; k < 10; k++) efeito("nuvem", k + Math.floor(est.t * 3), x + (k + 0.5) * p.w / 10, p.y, { larguraAlvo: p.w / 8, alpha: 0.85 });
-      } else if (p.tipo === "poca") { caixa("#5fae3a", x, p.y - 5, p.w, 5); caixa("#9ef06a", x + 8, p.y - 6, p.w - 16, 2); }
-      else if (p.tipo === "nuvem" || p.tipo === "vapores") {
-        cx.fillStyle = "rgba(150,90,200,.45)";
-        for (let i = 0; i < 7; i++) { cx.beginPath(); cx.ellipse(x + (i + .5) * p.w / 7, y + p.h * (0.5 + 0.2 * Math.sin(est.t * 3 + i)), p.w / 9, p.h / 2.2, 0, 0, 7); cx.fill(); }
-      } else if (p.tipo === "halito") {
-        cx.fillStyle = "rgba(70,90,40,.55)"; cx.fillRect(x, y, p.w, p.h);
-        for (let i = 0; i < 6; i++) { const im = rec.img.halito; if (im) cx.drawImage(im, (i * 120 + est.t * 40) % (W + 100) - 100, y - 10 + (i % 2) * 20); }
-        caixa("rgba(200,230,140,.5)", 0, y, W, 2);
-      } else if (p.tipo === "lingua") { caixa("#c0506a", x, y + 6, p.w, 10); caixa("#f08aa0", x, y + 8, p.w, 3); }
-      else if (p.tipo === "onda") { cx.strokeStyle = "#d9c8ff"; cx.lineWidth = 3; cx.beginPath(); cx.arc(p.x, p.y, p.h, Math.PI, 0); cx.stroke(); cx.lineWidth = 1; }
-      else if (p.tipo === "vapor") { const g = cx.createLinearGradient(0, p.y, 0, y); g.addColorStop(0, "rgba(255,255,255,.7)"); g.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = g; cx.fillRect(x, y, p.w, p.h); }
-      else if (p.tipo === "garra" || p.tipo === "vibora") { caixa("rgba(255,255,255,.6)", x, y, p.w, p.h); }
+      switch (p.tipo) {
+        case "poca": efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w }) || caixa("#5fae3a", x, p.y - 3, p.w, 3); break;
+        case "nuvem": case "gas":
+          for (let i = 0; i < 5; i++) {
+            cx.fillStyle = p.tipo === "gas" ? "rgba(120,170,60,.55)" : "rgba(150,90,200,.5)";
+            cx.beginPath(); cx.ellipse(x + (i + .5) * p.w / 5, y + p.h * (0.55 + 0.15 * Math.sin(est.t * 3 + i)) - (p.tipo === "gas" ? p.t * 6 : 0), p.w / 6, p.h / 2.6, 0, 0, 7); cx.fill();
+          }
+          break;
+        case "vapores": for (let k = 0; k < 16; k++) efeito("nuvem", k + Math.floor(est.t * 3), x + (k + 0.5) * p.w / 16, p.y, { larguraAlvo: p.w / 12, alpha: 0.85 }) || caixa("rgba(150,90,200,.4)", x + k * p.w / 16, y, p.w / 16, p.h); break;
+        case "halito": {
+          caixa("rgba(70,90,40,.5)", x, y, p.w, p.h);
+          const im = rec.img.halito; if (im) for (let i = 0; i < 12; i++) cx.drawImage(im, x + ((i * 110 + est.t * 30) % p.w), y - 6 + (i % 2) * 10);
+          caixa("rgba(200,230,140,.6)", x, y, p.w, 1);
+          break;
+        }
+        case "lingua": { const de = p.olhar > 0 ? x : x + p.w, l = p.w * Math.min(1, p.t / 0.12); caixa("#c0506a", p.olhar > 0 ? de : de - l, y + 3, l, 5); caixa("#f08aa0", p.olhar > 0 ? de : de - l, y + 4, l, 1); break; }
+        case "onda": cx.strokeStyle = "#d9c8ff"; cx.lineWidth = 2; cx.beginPath(); cx.arc(p.x, p.y, p.h, Math.PI, 0); cx.stroke(); cx.lineWidth = 1; break;
+        case "vapor": { const g = cx.createLinearGradient(0, p.y, 0, y); g.addColorStop(0, "rgba(255,255,255,.7)"); g.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = g; cx.fillRect(x, y, p.w, p.h); break; }
+        case "fogo": {
+          const d = p.olhar || 1, base = d > 0 ? x : x + p.w;
+          for (let i = 0; i < 9; i++) {
+            const k = i / 8, len = p.w * Math.min(1, p.t / 0.15), px = base + d * k * len;
+            const r = 3 + Math.sin(est.t * 30 + i) * 1.5 + k * 3;
+            caixa(i % 3 ? "#ff7a20" : "#ffd060", px - r / 2, p.y - p.h / 2 - r / 2 + Math.sin(est.t * 20 + i * 2) * 2, r, r);
+          }
+          break;
+        }
+        case "vento": {
+          cx.strokeStyle = "rgba(220,235,255,.6)"; const d = p.olhar || 1;
+          for (let i = 0; i < 6; i++) { const xx = x + ((est.t * 160 * d + i * 23) % p.w + p.w) % p.w; cx.beginPath(); cx.moveTo(xx, y + 6 + i * 7); cx.lineTo(xx + d * 10, y + 6 + i * 7); cx.stroke(); }
+          break;
+        }
+        case "poeira": for (let i = 0; i < 5; i++) caixa("rgba(200,180,150,.7)", x + i * 7 + p.t * 20 * (i - 2), p.y - 3 - p.t * 10, 3, 3); break;
+        case "respingo": for (let i = 0; i < 4; i++) caixa("#ffb060", p.x - 6 + i * 4, p.y - 2 - Math.sin(p.t * 10 + i) * 3, 2, 2); break;
+        case "garra": case "vibora": caixa("rgba(255,255,255,.55)", x, y, p.w, p.h); break;
+      }
       cx.globalAlpha = 1;
     }
   }
 
   function tiros(est) {
     for (const p of est.tiros) {
-      if (p.tipo === "selo" && efeito("selo", Math.floor(est.t * 15), p.x, p.y)) continue;
-      if (p.tipo === "brasa" && efeito("brasa", Math.floor(est.t * 10), p.x, p.y, { espelho: p.vx > 0 })) continue;
-      if (p.tipo === "selo") {
-        cx.save(); cx.translate(p.x, p.y); cx.rotate(est.t * 12);
-        cx.strokeStyle = "#ffe7a0"; cx.lineWidth = 2; cx.strokeRect(-5, -5, 10, 10); cx.rotate(Math.PI / 4); cx.strokeRect(-5, -5, 10, 10);
-        cx.restore(); cx.lineWidth = 1;
-      } else {
-        const cor = { brasa: "#ff8a30", fumaca: "#9a9590", cuspe: "#7ad040", pulso: "#a0e0ff" }[p.tipo] || "#fff";
-        cx.fillStyle = cor; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
-        if (p.tipo === "pulso") { cx.strokeStyle = "#e0f8ff"; cx.beginPath(); cx.arc(p.x, p.y, p.r + 3 + Math.sin(est.t * 20) * 2, 0, 7); cx.stroke(); }
+      switch (p.tipo) {
+        case "bola": {   // bola de energia: núcleo claro, halo violeta e rastro
+          const fl = Math.sin(est.t * 40) * 0.8;
+          cx.globalAlpha = 0.35; caixa("#b080ff", p.x - 6 - fl, p.y - 6 - fl, 12 + 2 * fl, 12 + 2 * fl);
+          cx.globalAlpha = 0.5; for (let i = 1; i <= 3; i++) caixa("#c8a0ff", p.x - Math.sign(p.vx) * i * 4 - 1, p.y - 1 + Math.sin(est.t * 30 + i) * 1.5, 2, 2);
+          cx.globalAlpha = 1; caixa("#e0c8ff", p.x - 4, p.y - 3, 8, 6); caixa("#e0c8ff", p.x - 3, p.y - 4, 6, 8); caixa("#ffffff", p.x - 2, p.y - 2, 4, 4);
+          break;
+        }
+        case "garrafa": quadro("garrafa", "tombada", p.x, p.y + 6) || caixa("#3a8a4a", p.x - 3, p.y - 5, 6, 10); break;
+        case "brasa": if (!efeito("brasa", Math.floor(est.t * 10), p.x, p.y, { espelho: p.vx > 0 })) caixa("#ff8a30", p.x - 3, p.y - 3, 6, 6); break;
+        case "metal": caixa("#ff9a30", p.x - 2, p.y - 3, 4, 5); caixa("#ffe080", p.x - 1, p.y - 2, 2, 2); break;
+        case "gota": caixa("#e05030", p.x - 2, p.y - 2, 4, 4); caixa("#ffb080", p.x - 1, p.y - 2, 1, 1); break;
+        default: {
+          const cor = { fumaca: "#9a9590", cuspe: "#7ad040", pulso: "#a0e0ff" }[p.tipo] || "#fff";
+          cx.fillStyle = cor; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
+          if (p.tipo === "pulso") { cx.strokeStyle = "#e0f8ff"; cx.beginPath(); cx.arc(p.x, p.y, p.r + 2 + Math.sin(est.t * 20), 0, 7); cx.stroke(); }
+        }
       }
     }
   }
 
   function heroi(est) {
     const h = est.heroi;
-    if (h.morto) { cx.globalAlpha = Math.max(0, h.tMorte / 1.5); }
-    else if (h.inv > 0 && Math.floor(est.t * 20) % 2) cx.globalAlpha = 0.35;
-    const x = h.x + h.w / 2, y = h.y + h.h, esc = h.h / 64;
+    let alpha = 1;
+    if (h.morto) alpha = Math.max(0, h.tMorte / 1.5);
+    else if (h.inv > 0 && Math.floor(est.t * 20) % 2) alpha = 0.35;
+    const x = h.x + h.w / 2, y = h.y + h.h;
     const corre = ["run-a", "run-b", "run-c", "run-b"][Math.floor(est.t * 10) % 4];
     const pose = h.inv > est.aj.heroi.invencivel_s - 0.35 ? "hurt" : h.tAtaque > 0 ? "attack"
-      : !h.chao ? (h.vy < 0 ? "jump" : "fall") : Math.abs(h.vx) > 20 ? corre : "idle";
-    const a = rec.atlas.heroi, im = rec.img.heroi;
-    if (a) {
-      cx.save(); cx.translate(Math.round(x), Math.round(y));
-      cx.scale(h.olhar > 0 ? -esc : esc, esc);
-      const i = Math.max(0, a.frames.indexOf(pose));
-      cx.drawImage(a.img, i * a.fw, 0, a.fw, a.fh, -a.ox, -a.oy, a.fw, a.fh);
-      cx.restore();
-    } else if (im) {
-      cx.save(); cx.translate(Math.round(x), Math.round(y));
-      cx.scale(h.olhar * esc, esc);
-      cx.drawImage(im, -Math.round(im.width / 2), -im.height);
-      cx.restore();
-    } else caixa("#f3e6c8", h.x, h.y, h.w, h.h);
-    if (h.envenenado > 0) { cx.globalAlpha = 0.25 + 0.15 * Math.sin(est.t * 10); caixa("#58d040", h.x - 6, h.y, h.w + 12, h.h); }
-    if (h.lunar > 0) { cx.globalAlpha = 0.3; cx.strokeStyle = "#e0f0ff"; cx.beginPath(); cx.ellipse(x, h.y + h.h / 2, 24, h.h / 2 + 6, 0, 0, 7); cx.stroke(); }
-    if (h.protegidoAnel > 0) { cx.globalAlpha = 0.5; cx.strokeStyle = "#f0f0f0"; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, h.y + h.h / 2, 30, 0, 7); cx.stroke(); cx.lineWidth = 1; }
+      : h.escada ? (Math.floor(h.y / 6) % 2 ? "jump" : "fall") : !h.chao ? (h.vy < 0 ? "jump" : "fall") : Math.abs(h.vx) > 10 ? corre : "idle";
+    const escY = h.encolhido > 0 ? 0.56 : h.agachado ? 0.66 : 1;
+    if (!quadro("heroi", pose, x, y, h.olhar, alpha, escY)) caixa("#f3e6c8", h.x, h.y, h.w, h.h);
+    if (h.carrega) {   // garrafa erguida acima da cabeça
+      quadro("garrafa", "idle", x, h.y + 2) || caixa("#3a8a4a", x - 3, h.y - 12, 6, 12);
+      if (h.carrega.conteudo !== "diabo") { cx.globalAlpha = 0.6; caixa("#ffd860", x - 2, h.y - 8, 4, 6); cx.globalAlpha = 1; }
+    }
+    if (h.envenenado > 0) { cx.globalAlpha = 0.25 + 0.15 * Math.sin(est.t * 10); caixa("#58d040", h.x - 3, h.y, h.w + 6, h.h); }
+    if (h.lunar > 0) { cx.globalAlpha = 0.3; cx.strokeStyle = "#e0f0ff"; cx.beginPath(); cx.ellipse(x, h.y + h.h / 2, 12, h.h / 2 + 3, 0, 0, 7); cx.stroke(); }
+    if (h.protegidoAnel > 0) { cx.globalAlpha = 0.5; cx.strokeStyle = "#f0f0f0"; cx.beginPath(); cx.arc(x, h.y + h.h / 2, 15, 0, 7); cx.stroke(); }
     cx.globalAlpha = 1;
   }
 
   function hud(est) {
-    const h = est.heroi, max = est.aj.heroi.vida, s = est.planta.salas[est.sala];
-    caixa("rgba(0,0,0,.45)", 0, 0, W, 24);
+    const h = est.heroi, max = est.aj.heroi.vida, s = est.mundo.salas[est.sala];
+    caixa("rgba(0,0,0,.5)", 0, 0, TELA_W, 12);
     for (let i = 0; i < max; i++) {
       const cheio = Math.max(0, Math.min(1, h.vida - i));
-      caixa("#3a1e1e", 8 + i * 16, 6, 12, 12);
-      if (cheio > 0) caixa(h.envenenado > 0 ? "#6ad040" : "#e04848", 8 + i * 16, 6 + 12 * (1 - cheio), 12, 12 * cheio);
+      caixa("#3a1e1e", 3 + i * 9, 2, 7, 7);
+      if (cheio > 0) caixa(h.envenenado > 0 ? "#6ad040" : "#e04848", 3 + i * 9, 2 + 7 * (1 - cheio), 7, 7 * cheio);
     }
-    cx.font = "bold 12px ui-monospace,monospace"; cx.textAlign = "left"; cx.fillStyle = "#efe6d6";
-    let x = 16 + max * 16;
+    let x = 8 + max * 9;
+    cx.font = "8px ui-monospace,Consolas,monospace"; cx.textAlign = "left"; cx.fillStyle = "#efe6d6";
     const icone = (nome, ativo, rotulo) => {
       if (!ativo) return;
       const im = rec.img[nome];
-      if (im) cx.drawImage(im, x, 4, Math.round(im.width * 16 / im.height), 16); else caixa("#e2b53a", x, 4, 12, 16);
-      x += 22; if (rotulo) { cx.fillText(rotulo, x - 2, 16); x += cx.measureText(rotulo).width + 6; }
+      if (im) cx.drawImage(im, x, 1, Math.round(im.width * 10 / im.height), 10); else caixa("#e2b53a", x, 2, 6, 8);
+      x += 11; if (rotulo) { cx.fillText(rotulo, x, 9); x += cx.measureText(rotulo).width + 3; }
     };
-    icone("materia-negra", est.flags.materia); icone("prata", est.flags.prata); icone("anel", est.flags.anel, est.flags.anel ? "" : "");
-    if (est.flags.anel) { caixa("#555", x - 2, 9, 30, 6); caixa("#f0f0f0", x - 2, 9, 30 * h.anelCarga / 3, 6); x += 34; }
-    const tempos = [["mercurio", h.mercurio], ["marte", h.marte], ["lunar", h.lunar]];
-    for (const [n, t] of tempos) icone(n, t > 0, Math.ceil(t) + "s");
-    if (h.encolhido > 0) { cx.fillText("encolhido " + Math.ceil(h.encolhido) + "s", x, 16); x += 110; }
-    cx.textAlign = "right"; cx.fillStyle = "#c9b99f"; cx.fillText(`${est.sala} · ${s.title}`, W - 8, 16);
-    const c = chefeDaSala(est);
+    icone("materia-negra", est.flags.materia); icone("prata", est.flags.prata); icone("anel", est.flags.anel);
+    if (est.flags.anel) { caixa("#555", x, 4, 16, 3); caixa("#f0f0f0", x, 4, 16 * h.anelCarga / 3, 3); x += 20; }
+    for (const [n, t] of [["mercurio", h.mercurio], ["marte", h.marte], ["lunar", h.lunar]]) icone(n, t > 0, Math.ceil(t) + "");
+    cx.textAlign = "right"; cx.fillStyle = "#c9b99f"; cx.fillText(`${est.sala} ${s?.title || ""}`, TELA_W - 3, 9);
+    const c = chefeAtivo(est);
     if (c) {
-      caixa("rgba(0,0,0,.55)", 120, H - 22, 400, 14); caixa("#7a1e2e", 122, H - 20, 396 * c.vida / c.vidaMax, 10);
-      cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "bold 11px ui-monospace,monospace";
-      cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.atordoado > 0 ? " · atordoado" : ""), W / 2, H - 26);
+      caixa("rgba(0,0,0,.6)", 60, TELA_H - 10, 200, 7); caixa("#a02a3a", 61, TELA_H - 9, 198 * c.vida / c.vidaMax, 5);
+      cx.textAlign = "center"; cx.fillStyle = "#fff";
+      cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.atordoado > 0 ? " · atordoado" : ""), TELA_W / 2, TELA_H - 12);
     }
     if (est.fimDeJogo) {
-      caixa("rgba(0,0,0,.7)", 0, 0, W, H);
-      cx.textAlign = "center"; cx.fillStyle = "#ffe7a0"; cx.font = "bold 22px Georgia,serif";
-      cx.fillText("Fim do protótipo do Laboratório", W / 2, H / 2 - 8);
-      cx.font = "14px Georgia,serif"; cx.fillStyle = "#efe6d6"; cx.fillText("Aperte R para recomeçar.", W / 2, H / 2 + 18);
+      caixa("rgba(0,0,0,.7)", 0, 0, TELA_W, TELA_H);
+      cx.textAlign = "center"; cx.fillStyle = "#ffe7a0"; cx.font = "bold 12px Georgia,serif";
+      cx.fillText("Fim do protótipo do Laboratório", TELA_W / 2, TELA_H / 2 - 4);
+      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; cx.fillText("Aperte R para recomeçar.", TELA_W / 2, TELA_H / 2 + 12);
     }
   }
 
+  const fundoPrimeiro = new Set(["maquina", "jato", "retorno", "alavanca", "porta", "tanque", "atanor", "alambique", "caldeirao", "fole", "plataforma", "desmorona"]);
   return function desenhar(est) {
-    cenario(est);
-    for (const e of est.entidades) if (e.tipo === "maquina" || e.tipo === "jato" || e.tipo === "retorno") entidade(e, est);
-    for (const e of est.entidades) if (!(e.tipo === "maquina" || e.tipo === "jato" || e.tipo === "retorno")) entidade(e, est);
+    fundo(est);
+    blocos(est);
+    const c = est.cam;
+    cx.save(); cx.translate(-Math.round(c.x), -Math.round(c.y));
+    const visivel = e => e.x > c.x - 120 && e.x < c.x + TELA_W + 120 && e.y > c.y - 40 && e.y < c.y + TELA_H + 140;
+    for (const e of est.entidades) if (fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);
+    for (const e of est.entidades) if (!fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);
     perigos(est);
     heroi(est);
     tiros(est);
-    for (const f of est.faiscas || []) efeito("acerto", Math.floor(f.t / 0.08), f.x, f.y);
+    for (const f of est.faiscas) efeito("acerto", Math.floor(f.t / 0.08), f.x, f.y) || caixa("#fff", f.x - 2, f.y - 2, 4, 4);
+    cx.restore();
     hud(est);
   };
 }

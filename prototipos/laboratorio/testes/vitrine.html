@@ -3,32 +3,30 @@
 <head>
 <meta charset="utf-8">
 <title>Vitrine dos efeitos do protótipo</title>
-<style>body{margin:0;background:#111}canvas{width:1280px;image-rendering:pixelated}</style>
+<style>body{margin:0;background:#111}canvas{width:960px;image-rendering:pixelated}</style>
 </head>
 <body>
-<canvas id="tela" width="640" height="360"></canvas>
+<canvas id="tela" width="320" height="240"></canvas>
 <script type="module">
-// Monta um estado com todos os efeitos de uma vez, para conferir o desenho sem jogar.
+// Monta um estado com vários efeitos de uma vez, para conferir o desenho sem jogar. ?sala= muda a tela.
 import { criarJogo, prepararAte } from "../src/jogo.js";
 import { carregarRecursos, criarDesenho } from "../src/desenho.js";
 
-const planta = await fetch("../../../docs/levels/laboratorio-layout-v1.json").then(r => r.json());
+const ler = p => fetch(p).then(r => r.json());
+const [planta, telas, ajustes] = await Promise.all([ler("../../../docs/levels/laboratorio-layout-v1.json"), ler("../dados/telas.json"), ler("../dados/ajustes.json")]);
 const rec = await carregarRecursos();
-const est = criarJogo(planta);
+const est = criarJogo(planta, ajustes, telas);
 prepararAte(est, new URLSearchParams(location.search).get("sala") || "C5");
 est.t = 0.5;
-est.tiros.push({ tipo: "selo", doHeroi: true, x: 200, y: 290, vx: 360, vy: 0, r: 7, t: 0 });
-est.tiros.push({ tipo: "brasa", x: 330, y: 200, vx: -150, vy: 0, r: 5, t: 0 });
-est.tiros.push({ tipo: "pulso", x: 420, y: 180, vx: -100, vy: 0, r: 9, t: 0 });
-est.faiscas.push({ x: 250, y: 280, t: 0.1 });
-est.perigos.push({ tipo: "nuvem", x: 470, y: 327, w: 110, h: 70, dur: 4, t: 1, envenena: true });
-est.perigos.push({ tipo: "poca", x: 120, y: 327, w: 56, h: 8, dur: 3, t: 1 });
-est.perigos.push({ tipo: "onda", x: 560, y: 327, w: 14, h: 18, dur: 2, t: 0.5 });
-est.entidades.push({ id: "v", tipo: "djinn", sub: "vento", x: 560, y: 228, w: 18, h: 20, fase: "sopro", t: 0.5, sentido: -1, olhar: -1, casa: { x: 560, y: 228 }, piscar: 0, vida: 3 });
-est.entidades.push({ id: "f", tipo: "djinn", sub: "fumaca", x: 330, y: 327, w: 18, h: 20, fase: "repouso", t: 1, olhar: -1, casa: { x: 330, y: 327 }, piscar: 0, vida: 3, solido: true });
-est.entidades.push({ id: "g", tipo: "djinn", sub: "fogo", x: 60, y: 170, w: 18, h: 20, fase: "mira", t: 0.3, olhar: 1, casa: { x: 60, y: 170 }, piscar: 0, vida: 3 });
-est.entidades.push({ id: "t", tipo: "tigela", x: 610, y: 327, w: 22, h: 14, fase: "ativo", t: 1, piscar: 0, vida: 2 });
-est.entidades.push({ id: "t2", tipo: "tigela", x: 160, y: 327, w: 22, h: 14, fase: "contida", t: 1, piscar: 0, vida: 2 });
+const h = est.heroi, x = h.x, y = h.y + h.h;   // pés do herói
+est.heroi.carrega = { tipo: "garrafa", conteudo: "diabo" };
+est.tiros.push({ tipo: "bola", doHeroi: true, x: x + 40, y: y - 20, vx: 220, vy: 0, r: 4, t: 0 });
+est.tiros.push({ tipo: "brasa", x: x + 120, y: y - 60, vx: -150, vy: 0, r: 5, t: 0 });
+est.tiros.push({ tipo: "pulso", x: x + 90, y: y - 80, vx: -100, vy: 0, r: 9, t: 0 });
+est.faiscas.push({ x: x + 70, y: y - 16, t: 0.1 });
+est.perigos.push({ tipo: "nuvem", x: x + 140, y, w: 60, h: 36, dur: 4, t: 1, envenena: true });
+est.perigos.push({ tipo: "poca", x: x - 40, y, w: 28, h: 4, dur: 3, t: 1 });
+est.perigos.push({ tipo: "onda", x: x + 60, y, w: 8, h: 10, dur: 2, t: 0.5 });
 const desenhar = criarDesenho(document.getElementById("tela").getContext("2d"), rec);
 desenhar(est);
 document.title = "pronto";

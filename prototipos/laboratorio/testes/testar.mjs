@@ -1,65 +1,156 @@
-// Testes sem tela: node prototipos/laboratorio/testes/testar.mjs
+// Testes sem tela do mundo contínuo: node prototipos/laboratorio/testes/testar.mjs
+// O percurso da rota inteira fica no robô de alcance (testes/alcance.mjs).
 import { readFileSync } from "node:fs";
-import { criarJogo, passo, prepararAte, entrar } from "../src/jogo.js";
-import { inicioDaSala, H } from "../src/planta.js";
-const planta = JSON.parse(readFileSync(new URL("../../../docs/levels/laboratorio-layout-v1.json", import.meta.url), "utf8"));
+import { criarJogo, passo, prepararAte } from "../src/jogo.js";
+import { COLS, LINHAS, origem } from "../src/mundo.js";
+import { COMPORTAMENTOS, retEnt } from "../src/entidades.js";
+
+const ler = p => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
+const planta = ler("../../../docs/levels/laboratorio-layout-v1.json");
+const telas = ler("../dados/telas.json");
+const ajustes = ler("../dados/ajustes.json");
+const novo = sala => { const est = criarJogo(planta, ajustes, telas); if (sala) prepararAte(est, sala); return est; };
+
 let falhas = 0;
 const ok = (c, msg) => { console.log((c ? "ok  " : "FALHA ") + msg); if (!c) falhas++; };
-const rodar = (est, ent, s) => { for (let i = 0; i < s * 120; i++) passo(est, ent); };
-const nada = {};
+const rodar = (est, ent, s) => { for (let i = 0; i < s * 120; i++) passo(est, typeof ent === "function" ? ent(i) : ent); };
+const apertar = (est, tecla) => { passo(est, { [tecla]: true }); passo(est, {}); };
+// põe o herói de pé com o centro em x e os pés em yPes
+const por = (est, x, yPes) => { const h = est.heroi; Object.assign(h, { x: Math.round(x - h.w / 2), y: yPes - h.h, rx: 0, ry: 0, vx: 0, vy: 0, chao: true, escada: false }); };
 
-// 1. todas as telas começam com o herói no chão e sem erro por 3 s parado
+// 1. mapas: 30 telas de 40 × 15, letras conhecidas, plataformas móveis com par
 {
+  const conhecidas = new Set("#.=-%bstHEk~v[]^_AFPKBCTLDcglgeux");
+  let ruins = [];
+  for (const [id, m] of Object.entries(telas.telas)) {
+    if (m.length !== LINHAS || m.some(r => r.length !== COLS)) ruins.push(id + " tamanho");
+    const letras = m.flatMap((r, l) => [...r].map((ch, c) => ({ ch, l, c })));
+    for (const x of letras) if (!conhecidas.has(x.ch)) ruins.push(`${id} letra ${x.ch} em ${x.c},${x.l}`);
+    for (const a of letras.filter(x => x.ch === "[")) if (!letras.some(b => b.ch === "]" && b.l === a.l && b.c > a.c)) ruins.push(`${id} [ sem ]`);
+    for (const a of letras.filter(x => x.ch === "^")) if (!letras.some(b => b.ch === "_" && b.c === a.c && b.l > a.l)) ruins.push(`${id} ^ sem _ na mesma coluna`);
+  }
+  ok(Object.keys(telas.telas).length === 30 && !ruins.length, "mapas: 30 telas bem formadas" + (ruins.length ? " — " + ruins.join("; ") : ""));
+}
+
+// 2. todas as telas da rota começam com o herói no chão e rodam sem erro
+for (const id of planta.route) {
+  const est = novo(id);
+  let erro = null; try { rodar(est, {}, 0.5); } catch (e) { erro = e; }
+  ok(!erro && est.heroi.chao && est.sala === id, `${id}: começa no chão${erro ? " — " + erro.stack : ""}`);
+}
+
+// 3. a válvula da torre, girada com a mão, liga o albedo e abre C4|D4
+{
+  const est = novo("D4");
+  const v = est.entidades.find(e => e.id === "TV1");
+  ok(!!v && !est.flags.albedo && est.portaoFechado("C4|D4"), "D4: passagem para C4 fechada antes do albedo");
+  por(est, v.x - 14, v.y); est.heroi.olhar = 1;
+  apertar(est, "ataque");
+  ok(est.flags.albedo && !est.portaoFechado("C4|D4"), "D4: a mão na válvula com matéria negra liga o albedo e abre C4");
+  ok(!est.tiros.some(t => t.doHeroi), "D4: usar a mão não dispara a bola");
+}
+
+// 4. longe de tudo, a ação dispara a bola de energia
+{
+  const est = novo("A3");
+  apertar(est, "ataque");
+  ok(est.tiros.some(t => t.tipo === "bola" && t.doHeroi), "A3: a ação longe de comandos dispara a bola");
+}
+
+// 5. garrafa: o sensor a derruba, a mão a apanha, a ação a lança e o diabo sai onde ela quebra
+function apanhar(conteudo) {
   for (const id of planta.route) {
-    const est = criarJogo(planta); prepararAte(est, id);
-    let erro = null; try { rodar(est, nada, 0.5); } catch (e) { erro = e; }
-    ok(!erro && est.heroi.chao, `${id}: começa no chão${erro ? " — " + erro.stack : ""}`);
+    const est = novo(id);
+    const g = est.entidades.find(e => e.tipo === "garrafa" && e.conteudo === conteudo && !e.porChefe && !e.demonstracao && e.alvoY && e.sala === id);
+    if (!g) continue;
+    est.heroi.lunar = 0; est.heroi.inv = 0;
+    por(est, g.x, g.alvoY);
+    let pegou = false;
+    for (let i = 0; i < 400 && !est.heroi.carrega; i++) {
+      const perto = g.fase === "caindo" && g.y > est.heroi.y - 30;
+      passo(est, { ataque: perto && !pegou }); if (perto) pegou = true;
+    }
+    return { est, g, id };
+  }
+  return null;
+}
+{
+  const r = apanhar("diabo");
+  ok(r && r.est.heroi.carrega?.conteudo === "diabo", `garrafa: a mão apanha a garrafa que cai${r ? " (" + r.id + ")" : ""}`);
+  if (r?.est.heroi.carrega) {
+    const est = r.est; est.heroi.recarga = 0;
+    rodar(est, {}, 0.1); apertar(est, "ataque");
+    ok(!est.heroi.carrega && est.tiros.some(t => t.tipo === "garrafa"), "garrafa: a ação lança a garrafa apanhada");
+    rodar(est, {}, 2);
+    ok(est.entidades.some(e => e.tipo === "diabo"), "garrafa: o diabo sai onde a garrafa lançada quebra");
   }
 }
-// 2. passagem D4→C4 fechada sem albedo; válvula com matéria negra abre
 {
-  const est = criarJogo(planta); prepararAte(est, "D4");
-  est.flags.albedo = false; est.flags.materia = false; entrar(est, "D4", 300, 327);
-  ok(est.geo.sol.some(r => r.parede && r.x < 0 && r.h > 500), "D4: parede esquerda inteira sem albedo");
-  est.flags.materia = true;
-  const v = est.entidades.find(e => e.id === "TV1");
-  est.tiros.push({ tipo: "selo", doHeroi: true, x: v.x - 30, y: v.y - 10, vx: 360, vy: 0, r: 7, dano: 1, percorrido: 0, vida: 2, t: 0 });
-  rodar(est, nada, 0.3);
-  ok(est.flags.albedo, "D4: selo na válvula com matéria negra liga o albedo");
-  ok(!est.geo.sol.some(r => r.parede && r.x < 0 && r.h > 500), "D4: passagem para C4 aberta");
+  const r = apanhar("elixir-solar");
+  ok(r && r.est.heroi.carrega, `elixir: a mão apanha a garrafa de elixir${r ? " (" + r.id + ")" : ""}`);
+  if (r?.est.heroi.carrega) {
+    const est = r.est; est.heroi.vida = 2; rodar(est, {}, 0.1); apertar(est, "ataque");
+    ok(!est.heroi.carrega && est.heroi.vida === 4 && !est.tiros.some(t => t.tipo === "garrafa"), "elixir: a ação bebe o elixir (+2 de vida), não o lança");
+  }
 }
-// 3. garrafa em A5 cai, quebra e solta o diabo que foge
+
+// 6. porta: a mão abre
 {
-  const est = criarJogo(planta); prepararAte(est, "A5");
-  rodar(est, nada, 3);
-  ok(est.resolvidos.has("D01"), "A5: garrafa de demonstração quebrou");
+  const est = novo("A5");
+  const p = est.entidades.find(e => e.tipo === "porta" && e.sala === "A5");
+  ok(!!p && p.solido, "A5: há uma porta fechada");
+  if (p) {
+    const r = retEnt(p); por(est, r.x - 8, r.y + r.h); apertar(est, "ataque");
+    ok(!p.solido && p.fase === "aberta", "A5: a mão abre a porta");
+  }
 }
-// 4. chefes morrem com selos e liberam a passagem
+
+// 7. alavanca: desliga as máquinas da tela
+{
+  const est = novo("D5");
+  const l = est.entidades.find(e => e.tipo === "alavanca" && e.sala === "D5");
+  if (l) { por(est, l.x - 10, l.y); apertar(est, "ataque"); }
+  const maqs = est.entidades.filter(e => e.sala === "D5" && ["alambique", "atanor", "prensa", "caldeirao", "fole", "cadinho", "tanque"].includes(e.tipo));
+  ok(!!l && maqs.length && maqs.every(m => m.desligada > 0), "D5: a alavanca desliga as máquinas da tela");
+}
+
+// 8. a arena se fecha atrás do herói sem prendê-lo no portão
+{
+  const est = novo("E5");
+  const o = origem("F5");
+  por(est, o.x - 40, est.heroi.y + est.heroi.h);
+  est.heroi.lunar = 999;
+  rodar(est, { dir: true }, 2);
+  ok(est.sala === "F5" && est.heroi.x > o.x + 60 && est.portaoFechado("E5|F5"), "F5: a arena fecha depois que o herói passa, sem prendê-lo");
+}
+
+// 9. ácido: um de dano e volta ao último chão firme
+{
+  const est = novo("E2");
+  const h = est.heroi, o = origem("E2");
+  rodar(est, {}, 0.2);
+  const vida = h.vida;
+  h.x = o.x + 19 * 16 + 2; h.y = o.y + 9 * 16; h.chao = false; h.vy = 0;
+  rodar(est, {}, 1.5);
+  ok(h.vida === vida - 1 && h.chao, "E2: o ácido tira um de vida e devolve ao chão firme");
+}
+
+// 10. chefes morrem com a bola de energia (o vapor das válvulas revela Bael)
 for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]]) {
-  const est = criarJogo(planta); prepararAte(est, sala);
-  est.heroi.lunar = 9999; est.heroi.vida = 999;
+  const est = novo(sala);
+  const h = est.heroi; h.lunar = 1e9;
   let t = 0;
   while (!est.flags[chefe] && t < 240) {
     const c = est.entidades.find(e => e.chefe);
-    if (c) { const lado = c.x > 320 ? -1 : 1; est.heroi.x = c.x + lado * (c.w / 2 + 110) - 12; est.heroi.olhar = -lado; est.anterior.dir = est.anterior.esq = false; if (c.invisivel > 0) { const v = est.entidades.find(e => e.tipo === "valvula"); if (v) est.tiros.push({ tipo: "selo", doHeroi: true, x: v.x, y: v.y - 10, vx: 1, vy: 0, r: 7, dano: 1, percorrido: 0, vida: 1, t: 0 }); } }
-    rodar(est, { ataque: (Math.floor(t * 4) % 2) === 0 }, 0.25); t += 0.25;
+    if (!c) break;
+    if (c.invisivel > 0) { const v = est.entidades.find(e => e.tipo === "valvula" && e.sala === c.sala); if (v) COMPORTAMENTOS.valvula.mao(v, est); }
+    const lado = c.x > h.x ? -1 : 1;
+    if (h.chao) { h.x = Math.round(c.x + lado * 90 - h.w / 2); h.olhar = -lado; }
+    h.vida = ajustes.heroi?.vida ?? 6;
+    rodar(est, i => ({ ataque: i % 40 < 20 }), 0.5); t += 0.5;
   }
-  ok(est.flags[chefe], `${chefe}: vencido em ${t.toFixed(1)} s de selos`);
+  ok(est.flags[chefe], `${chefe}: vencido em ${t.toFixed(1)} s de bolas de energia`);
 }
-// 5. veneno: poça envenena, antídoto cura
-{
-  const est = criarJogo(planta); prepararAte(est, "E2");
-  const p = est.entidades.find(e => e.tipo === "poca-fixa");
-  est.heroi.x = p.x - 12; est.heroi.y = p.y - est.heroi.h;
-  rodar(est, nada, 0.3);
-  ok(est.heroi.envenenado > 0, "E2: poça envenena");
-}
-// 6. queda no poço de A4 leva a A5
-{
-  const est = criarJogo(planta); prepararAte(est, "A4");
-  est.heroi.x = 0.55 * 640; est.heroi.y = 200;
-  rodar(est, nada, 1.5);
-  ok(est.sala === "A5", "A4: cair no poço leva a A5 (" + est.sala + ")");
-}
+
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

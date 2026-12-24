@@ -2,7 +2,8 @@
 // blocos e efeitos sem arte ainda são desenhados no código. Máquinas usam o atlas quando existe.
 
 import { T, TELA_W, TELA_H, B, origem } from "./mundo.js";
-import { retDjinn } from "./entidades.js";
+import { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo } from "./entidades.js";
+import { aparencia } from "./particulas.js";
 import { chefeAtivo } from "./jogo.js";
 
 // Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
@@ -439,10 +440,32 @@ export function criarDesenho(cx, rec) {
         quadro("larva", f, e.x, e.y, e.olhar) || caixa("#8a7a4a", e.x - 6, e.y - 8, 12, 8);
         break;
       }
-      case "sapo": {
-        if (e.atordoado > 0) imagem("sapo-atordoado", e.x, e.y) || quadro("sapo", "idle", e.x, e.y, e.olhar);
-        else quadro("sapo", e.fase === "aviso" || e.fase === "vapores" ? "anticipation" : (Math.floor(est.t * 1.5) % 2 ? "idle" : "motion-a"), e.x, e.y, e.olhar) || caixa("#5a7a3a", e.x - 36, e.y - 56, 72, 56);
-        quadro("corvo", Math.floor(est.t * 6) % 2 ? 1 : 2, e.x + 5, e.y - 58, e.olhar);
+      case "sapo": {   // poses pela máquina de estados; o brilho marca o ponto fraco do momento
+        const a = est.aj.sapo, y = e.y - (e.altura || 0), pulso = 0.55 + 0.45 * Math.sin(est.t * 18);
+        const treme = e.fase === "engasgado" || e.fase === "furia" || e.fase === "entrada" ? Math.round(Math.sin(est.t * 70) * 1.5) : 0;
+        const pose = { incha: "anticipation", inspira: "anticipation", agacha: "anticipation", cuspe: "anticipation", engasgado: "anticipation", furia: "attack", entrada: "attack",
+                       lingua: "attack", "lingua-estendida": "attack", recolhe: "attack", salto: "motion-b", exausto: "motion-b" }[e.fase]
+                     || (Math.floor(est.t * 1.5) % 2 ? "idle" : "motion-a");
+        if (e.lingua > 0) {   // língua por baixo do corpo
+          const l = retLingua(e, a), b = bocaSapo(e), ly = l.y + l.h / 2, x2 = b.x + e.olhar * 14;
+          for (let k = 0; k <= 8; k++) { const f = k / 8; caixa("#c0506a", b.x + (x2 - b.x) * f - 3, b.y + (ly - b.y) * f - 3, 6, 6); }   // da boca até a faixa
+          caixa("#7a2a3a", l.x, l.y + 2, l.w, l.h - 3); caixa("#c0506a", l.x, l.y + 3, l.w, l.h - 6); caixa("#f08aa0", l.x, l.y + 4, l.w, 1);
+          const pt = retPonta(e, a);
+          if (e.fase === "lingua-estendida") { cx.globalAlpha = pulso; caixa("#ffd070", pt.x - 1, pt.y - 1, pt.w + 2, pt.h + 2); cx.globalAlpha = 1; }
+          caixa("#e06080", pt.x, pt.y + 2, pt.w, pt.h - 4);
+        }
+        if (e.fase === "atordoado") imagem("sapo-atordoado", e.x, y, { olhar: e.olhar > 0 ? -1 : 0 }) || quadro("sapo", "idle", e.x, y, e.olhar);
+        else quadro("sapo", pose, e.x + treme, y, e.olhar) || caixa("#5a7a3a", e.x - e.w / 2, y - e.h, e.w, e.h);
+        if (e.fase === "incha") {   // aviso: a faixa por onde a língua vai passar pisca, baixa ou alta
+          const l = retLingua({ ...e, lingua: 1 }, a);
+          cx.globalAlpha = 0.25 + 0.35 * pulso; caixa("#ffe060", l.x, e.alta ? l.y + 4 : e.y - 2, l.w, 2); cx.globalAlpha = 1;
+        }
+        if (["incha", "exausto", "engasgado"].includes(e.fase)) { const g = retGarganta(e); cx.globalAlpha = 0.35 + 0.4 * pulso; caixa("#ffb040", g.x, g.y + 4, g.w, g.h - 8); cx.globalAlpha = 1; }
+        if (e.fase === "atordoado") {
+          const d = retDorso(e); cx.globalAlpha = 0.4 + 0.5 * pulso; caixa("#ffd060", d.x, d.y, d.w, 3); cx.globalAlpha = 1;
+          for (let k = 0; k < 3; k++) { const ang = est.t * 5 + k * 2.1; caixa("#fff6b0", e.x + Math.cos(ang) * 18 - 1, y - e.h - 8 + Math.sin(ang) * 4, 3, 3); }
+        }
+        if (e.fase !== "atordoado") quadro("corvo", Math.floor(est.t * 6) % 2 ? 1 : 2, e.x + 5, y - 66, e.olhar);
         break;
       }
       case "bael": {
@@ -575,7 +598,7 @@ export function criarDesenho(cx, rec) {
     if (c) {
       caixa("rgba(0,0,0,.6)", 60, TELA_H - 10, 200, 7); caixa("#a02a3a", 61, TELA_H - 9, 198 * c.vida / c.vidaMax, 5);
       cx.textAlign = "center"; cx.fillStyle = "#fff";
-      cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.atordoado > 0 ? " · atordoado" : ""), TELA_W / 2, TELA_H - 12);
+      cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.fase === "atordoado" || c.atordoado > 0 ? " · atordoado" : ""), TELA_W / 2, TELA_H - 12);
     }
     if (est.fimDeJogo) {
       caixa("rgba(0,0,0,.7)", 0, 0, TELA_W, TELA_H);
@@ -585,18 +608,31 @@ export function criarDesenho(cx, rec) {
     }
   }
 
+  // partículas: quadrados de 1 a 3 px; as de brilho somam luz
+  function particulas(est) {
+    if (!est.particulas?.length) return;
+    for (const q of est.particulas) {
+      const v = aparencia(q);
+      cx.globalCompositeOperation = v.brilho ? "lighter" : "source-over"; cx.globalAlpha = v.alfa;
+      caixa(v.cor, q.x - v.tam / 2, q.y - v.tam / 2, v.tam, v.tam);
+    }
+    cx.globalCompositeOperation = "source-over"; cx.globalAlpha = 1;
+  }
+
   const fundoPrimeiro = new Set(["maquina", "jato", "retorno", "alavanca", "porta", "tanque", "atanor", "alambique", "caldeirao", "fole", "plataforma", "desmorona"]);
   return function desenhar(est) {
     fundo(est);
     blocos(est);
     const c = est.cam;
-    cx.save(); cx.translate(-Math.round(c.x), -Math.round(c.y));
+    const tr = est.tremor > 0 ? Math.round(Math.sin(est.t * 90) * 3 * Math.min(1, est.tremor / 0.35)) : 0;
+    cx.save(); cx.translate(-Math.round(c.x) + tr, -Math.round(c.y));
     const visivel = e => e.x > c.x - 120 && e.x < c.x + TELA_W + 120 && e.y > c.y - 40 && e.y < c.y + TELA_H + 140;
     for (const e of est.entidades) if (fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);
     for (const e of est.entidades) if (!fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);
     perigos(est);
     heroi(est);
     tiros(est);
+    particulas(est);
     for (const f of est.faiscas) efeito("acerto", Math.floor(f.t / 0.08), f.x, f.y) || caixa("#fff", f.x - 2, f.y - 2, 4, 4);
     cx.restore();
     hud(est);

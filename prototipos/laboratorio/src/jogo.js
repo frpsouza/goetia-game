@@ -4,7 +4,8 @@
 
 import { T, TELA_W, TELA_H, SALA_W, SALA_H, B, ARENAS, solidoB, finoB, escadaB, criarMundo, origem, salaEm, motivoFechado, inicioDaSala, superficie } from "./mundo.js";
 import { juntarAjustes } from "./ajustes.js";
-import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber } from "./entidades.js";
+import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber, retSapo } from "./entidades.js";
+import { emitir, atualizarParticulas } from "./particulas.js";
 
 export const PASSO = 1 / 120;
 const HEROI_W = 12, HEROI_H = 32, H_AGACHADO = 20, H_ENCOLHIDO = 18, SUBIDA_ESCADA = 70;
@@ -166,6 +167,8 @@ export function passo(est, ent, dt = PASSO) {
   atualizarTiros(est, dt);
   atualizarPerigos(est, dt);
   for (const f of est.faiscas) f.t += dt;
+  atualizarParticulas(est, dt);
+  est.tremor = Math.max(0, (est.tremor || 0) - dt);
   est.faiscas = est.faiscas.filter(f => f.t < 0.24);
   if (h.vida <= 0 && !h.morto) { h.morto = true; h.tMorte = 1.5; }
   centrarCamera(est, false, dt);
@@ -353,7 +356,11 @@ export function centrarCamera(est, ja, dt = PASSO) {
   const sala = est.sala, s = m.salas[sala];
   let fx = m.faixa[sala] || { x0: 0, x1: m.w };
   if (s?.arena && !est.flags[s.arena]) { const [a, b] = ARENAS[s.arena].telas; fx = { x0: origem(a).x, x1: origem(b).x + SALA_W }; }
-  const alvoX = Math.max(fx.x0, Math.min(fx.x1 - TELA_W, h.x + h.w / 2 - TELA_W / 2 + h.olhar * 24));
+  let foco = h.x + h.w / 2 + h.olhar * 24;
+  // na arena, mira entre o herói e o chefe, sem deixar o herói sair da tela (margem de 56 px)
+  const chefe = s?.arena && !est.flags[s.arena] ? chefeAtivo(est) : null;
+  if (chefe && Math.abs(chefe.x - h.x) < TELA_W * 1.5) { const hx = h.x + h.w / 2; foco = Math.max(hx - TELA_W / 2 + 56, Math.min(hx + TELA_W / 2 - 56, (hx + chefe.x) / 2)); }
+  const alvoX = Math.max(fx.x0, Math.min(fx.x1 - TELA_W, foco - TELA_W / 2));
   const alvoY = origem(sala).y;
   if (ja) { c.x = alvoX; c.y = alvoY; return; }
   c.x += (alvoX - c.x) * Math.min(1, dt * 6);
@@ -374,16 +381,17 @@ function atualizarTiros(est, dt) {
     const bateu = sobrepoeSolido(est, caixa.x, caixa.y, caixa.w, caixa.h);
     if (p.doHeroi) {
       p.percorrido += Math.abs(p.vx * dt);
+      if (p.tipo === "bola" && (p.rastro = (p.rastro || 0) + dt) > 1 / 60) { p.rastro = 0; emitir(est, "bola-rastro", p.x - Math.sign(p.vx) * 3, p.y); }
       const chao = p.quebra && p.vy > 0 ? superficie(est.mundo, p.x, p.y - p.vy * dt - 1, est) : null;
       if ((!p.quebra && p.percorrido > est.aj.heroi.alcance_tiro) || bateu || (chao !== null && p.y + p.r >= chao)) {
-        p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0 });
+        p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0 }); if (p.tipo === "bola") emitir(est, "bola-impacto", p.x, p.y);
         if (p.quebra) quebrarLancada(est, p, chao ?? p.y);
         continue;
       }
       for (const e of est.entidades) {
         if (!COMPORTAMENTOS[e.tipo]?.atingido) continue;
-        if (toca(caixa, retAlvo(e)) && atingir(est, e, p.dano, p.tipo)) {
-          p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0 });
+        if (toca(caixa, retAlvo(e, est)) && atingir(est, e, p.dano, p.tipo, { x: p.x, y: p.y })) {
+          p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0 }); if (p.tipo === "bola") emitir(est, "bola-impacto", p.x, p.y);
           if (p.quebra) quebrarLancada(est, p, e.y);
           break;
         }
@@ -420,7 +428,8 @@ function quebrarLancada(est, p, y) {
 }
 
 // Caixa que a bola de energia do herói pode atingir em cada entidade.
-export function retAlvo(e) {
+export function retAlvo(e, est) {
+  if (e.tipo === "sapo" && est) return retSapo(e, est.aj.sapo);
   if (e.tipo === "djinn" && !["selado", "aviso-receptaculo"].includes(e.fase)) {
     const alt = { fogo: 27, vento: 32, fumaca: 24 }[e.sub];
     return { x: e.x - 8, y: e.y - 8 - alt, w: 16, h: alt + 8 };

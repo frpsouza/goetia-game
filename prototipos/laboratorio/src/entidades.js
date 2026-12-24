@@ -4,6 +4,7 @@
 // Escala: herói de 32 px (metade da escala das artes de 64 px).
 
 import { T, SALA_W, SALA_H, ARENAS, origem, superficie, solidoB } from "./mundo.js";
+import { emitir } from "./particulas.js";
 
 const G_OBJ = 600;   // gravidade dos objetos que caem (px/s²)
 
@@ -45,10 +46,10 @@ export function envenenar(est) {
 const perigo = (est, p) => est.perigos.push({ t: 0, ...p });
 const tiro = (est, p) => est.tiros.push({ t: 0, vida: 4, ...p });
 
-export function atingir(est, e, dano, tipoTiro) {
+export function atingir(est, e, dano, tipoTiro, ponto) {
   const c = COMPORTAMENTOS[e.tipo];
   if (!c || !c.atingido) return false;
-  return c.atingido(e, est, dano, tipoTiro) !== false;
+  return c.atingido(e, est, dano, tipoTiro, ponto) !== false;
 }
 
 function perderVida(est, e, dano) {
@@ -181,7 +182,7 @@ function soltar(item, base) {
 
 function criarChefe(est, chefe, base) {
   const vida = est.aj[chefe].vida;
-  if (chefe === "sapo") return { ...base, tipo: "sapo", chefe, w: 72, h: 56, vida, vidaMax: vida, fase: "repouso", t: 1.5, ciclo: 0, atordoado: 0, olhar: 1 };
+  if (chefe === "sapo") return { ...base, tipo: "sapo", chefe, w: 76, h: 70, vida, vidaMax: vida, fase: "nenhuma", t: 0, faseLuta: 1, passoPadrao: 0, lingua: 0, altura: 0, olhar: -1 };
   if (chefe === "bael") return { ...base, tipo: "bael", chefe, w: 48, h: 50, vida, vidaMax: vida, fase: "andar", t: 2, ciclo: 0, olhar: -1, invisivel: 0, atordoado: 0, cabeca: "sapo" };
   return { ...base, tipo: "astarot", chefe, w: 72, h: 68, vida, vidaMax: vida, fase: "andar", t: 2, ciclo: 0, olhar: 1, montado: true, atordoado: 0 };
 }
@@ -627,35 +628,11 @@ export const COMPORTAMENTOS = {
 
   // ---------- chefes ----------
 
-  // Sapo do nigredo: incha e varre o piso com a língua; às vezes cobre o piso de vapores.
-  // Uma garrafa que cai ou é lançada sobre ele o atordoa (golpes valem o triplo).
+  // Sapo do nigredo (miniboss): máquina de estados em SAPO, logo abaixo de COMPORTAMENTOS.
+  // O couro é duro (a bola ricocheteia); só os pontos fracos do momento levam dano. Ver SAPO_PADROES.
   sapo: {
-    atualizar(e, est, dt) {
-      e.t -= dt; e.atordoado = Math.max(0, e.atordoado - dt);
-      if (e.atordoado > 0) return;
-      e.olhar = ladoDoHeroi(est, e);
-      if (e.fase === "repouso" && e.t <= 0) {
-        e.ciclo++;
-        const vap = e.ciclo % 3 === 0;
-        Object.assign(e, { fase: vap ? "vapores" : "aviso", t: vap ? 1.0 : 0.9 }); som(est, "chefe-aviso");
-      } else if (e.fase === "aviso" && e.t <= 0) {
-        const x0 = e.olhar < 0 ? Math.max(e.area.x0, e.x - 260) : e.x, x1 = e.olhar < 0 ? e.x : Math.min(e.area.x1, e.x + 260);
-        perigo(est, { tipo: "lingua", x: (x0 + x1) / 2, y: e.y, w: x1 - x0, h: 11, dur: 0.45, dano: est.aj.sapo.dano, olhar: e.olhar });
-        som(est, "ataque");
-        const g = est.entidades.find(o => o.tipo === "garrafa" && o.porChefe && o.fase === "parada");
-        if (g && !est.entidades.some(o => o.tipo === "garrafa" && (o.fase === "aviso" || o.fase === "caindo"))) armarGarrafa(est, g);
-        Object.assign(e, { fase: "repouso", t: 2.2 });
-      } else if (e.fase === "vapores" && e.t <= 0) {
-        perigo(est, { tipo: "vapores", x: (e.area.x0 + e.area.x1) / 2, y: e.y, w: e.area.x1 - e.area.x0, h: 17, dur: 3 });
-        Object.assign(e, { fase: "repouso", t: 3.5 });
-      }
-      if (tocaHeroi(est, e)) ferir(est, est.aj.sapo.dano, e.x);
-    },
-    atingido(e, est, dano, tipoTiro) {
-      if (tipoTiro === "garrafa") atordoarSapo(est, e);
-      const mult = e.atordoado > 0 ? 3 : 1;
-      if (perderVida(est, e, dano * mult)) vencerChefe(est, e, "materia-negra");
-    },
+    atualizar(e, est, dt) { atualizarSapo(e, est, dt); },
+    atingido(e, est, dano, tipoTiro, ponto) { return atingirSapo(e, est, dano, tipoTiro, ponto); },
   },
 
   // Bael: anda; a cabeça que vai agir se acende. Sapo cospe veneno em arco; homem solta onda e some;
@@ -763,10 +740,7 @@ function armarGarrafa(est, e) {
   som(est, "garrafa-aviso");
 }
 
-function atordoarSapo(est, c) {
-  if (c.atordoado > 0) return;
-  c.atordoado = 3.5; c.fase = "repouso"; c.t = 1; som(est, "acerto");
-}
+function atordoarSapo(est, c) { if (!c.morta) mudarSapo(c, est, "atordoado"); }
 
 function quebrarGarrafa(est, e) {
   Object.assign(e, { fase: "quebrada", t: est.aj.garrafa.pausa_ruptura_s });
@@ -898,4 +872,150 @@ function vencerChefe(est, e, item) {
   if (item) est.novas.push(soltar(item, { x: e.x, y: e.y, sala: e.sala, area: e.area }));
   for (const o of est.entidades) if (o.tipo === "garrafa" && o.porChefe) o.morta = true;
   est.perigos = [];
+}
+
+// ---------- Sapo do nigredo: máquina de estados finita ----------
+// Fica no fundo da arena, virado para o herói. Escolhe o ataque seguinte numa sequência fixa por fase
+// (a fase muda com a vida: 1 acima de 2/3, 2 acima de 1/3, 3 no fim, com um rugido de fúria na troca).
+// Pontos fracos (o resto do corpo faz a bola ricochetear):
+//   garganta — enquanto incha antes da língua; acertos seguidos o fazem engasgar (interrompe o ataque);
+//   ponta da língua — depois de varrer, a língua fica estendida um instante (baixa: atirar agachado; alta: atirar no salto);
+//   corpo inteiro e dorso (parasitas, dano triplo) — enquanto atordoado por uma garrafa que cai ou é lançada nele.
+export const SAPO_PADROES = {
+  1: ["lingua", "lingua", "impacto", "lingua", "vapores"],
+  2: ["lingua", "linguaAlta", "cuspe", "impacto", "lingua", "vapores"],
+  3: ["linguaAlta", "lingua", "cuspe", "impacto", "linguaAlta", "cuspe", "vapores"],
+};
+
+// estado → duração (s), o que faz ao entrar, a cada passo e ao acabar; vulneravel lista os pontos fracos.
+const SAPO = {
+  entrada:  { dur: () => 1.4, entrar: (e, est) => { som(est, "chefe-aviso"); emitir(est, "furia", e.x, e.y - 40); }, fim: () => "respira" },
+  respira:  { dur: (e, a) => (e.faseLuta === 3 ? a.recuo_rapido_s : a.recuo_s), fim: proximoAtaque },
+  furia:    { dur: () => 1.1, entrar: (e, est) => { som(est, "chefe-aviso"); emitir(est, "furia", e.x, e.y - 40); e.passoPadrao = 0; }, fim: () => "respira" },
+  incha:    { dur: (e, a) => (e.faseLuta === 3 ? a.incha_rapido_s : a.incha_s), vulneravel: ["garganta"],
+              entrar: e => { e.acertosGarganta = 0; },
+              passo: (e, est) => { if (sorteioSapo(e) < 0.08) emitir(est, "baba", e.x + e.olhar * (e.w / 2 - 6), e.y - 18); },
+              fim: () => "lingua" },
+  lingua:   { dur: (e, a) => a.lingua_s, entrar: (e, est) => { som(est, "ataque"); e.lingua = 0; },
+              passo: (e, est, dt, a) => { e.lingua = Math.min(1, e.lingua + dt / (a.lingua_s * 0.4)); if (tocaHeroi(est, e, retLingua(e, a))) ferir(est, a.dano, e.x); },
+              fim: (e, est) => { sacudirPrateleiras(est, e); return "lingua-estendida"; } },
+  "lingua-estendida": { dur: (e, a) => a.lingua_estendida_s, vulneravel: ["ponta"], fim: () => "recolhe" },
+  recolhe:  { dur: () => 0.3, passo: (e, est, dt) => { e.lingua = Math.max(0, e.lingua - dt / 0.3); }, sair: e => { e.lingua = 0; }, fim: () => "respira" },
+  agacha:   { dur: () => 0.7, fim: () => "salto" },
+  salto:    { dur: () => 9, entrar: e => { e.vy = -260; e.altura = 0; },
+              passo: (e, est, dt) => {
+                e.vy += G_OBJ * dt; e.altura = Math.max(0, e.altura - e.vy * dt);
+                if (e.altura === 0 && e.vy > 0) { pousarSapo(e, est); e.t = 0; }
+              }, fim: () => "respira" },
+  cuspe:    { dur: () => 0.6, entrar: (e, est) => som(est, "chefe-aviso"), fim: (e, est) => { cuspir(e, est); return "respira"; } },
+  inspira:  { dur: () => 1.1, entrar: (e, est) => som(est, "chefe-aviso"),
+              fim: (e, est, a) => { perigo(est, { tipo: "vapores", x: (e.area.x0 + e.area.x1) / 2, y: e.y, w: e.area.x1 - e.area.x0, h: 17, dur: a.vapores_s }); return "exausto"; } },
+  exausto:  { dur: (e, a) => a.vapores_s, vulneravel: ["garganta"], fim: () => "respira" },   // ofegante depois dos vapores: a boca fica aberta
+  engasgado:{ dur: (e, a) => a.engasgado_s, vulneravel: ["garganta"], entrar: (e, est) => { e.lingua = 0; som(est, "acerto"); emitir(est, "acerto-fraco", e.x + e.olhar * e.w / 2, e.y - 28); }, fim: () => "respira" },
+  atordoado:{ dur: (e, a) => a.atordoado_s, vulneravel: ["corpo", "dorso"], entrar: (e, est) => { e.lingua = 0; e.altura = 0; som(est, "acerto"); }, 
+              passo: (e, est) => { if (sorteioSapo(e) < 0.25) emitir(est, "parasitas", e.x, e.y - e.h + 4); }, fim: () => "respira" },
+};
+const ATAQUE_ESTADO = { lingua: "incha", linguaAlta: "incha", impacto: "agacha", cuspe: "cuspe", vapores: "inspira" };
+const sorteioSapo = e => { e.semente = (Math.imul(e.semente || 7, 1664525) + 1013904223) >>> 0; return e.semente / 4294967296; };
+
+export function faseDoSapo(e) { return e.vida > e.vidaMax * 2 / 3 ? 1 : e.vida > e.vidaMax / 3 ? 2 : 3; }
+
+export function mudarSapo(e, est, fase) {
+  const a = est.aj.sapo, s = SAPO[e.fase];
+  s?.sair?.(e, est, a);
+  e.fase = fase;
+  const n = SAPO[fase];
+  e.t = n.dur(e, a);
+  n.entrar?.(e, est, a);
+}
+
+function proximoAtaque(e) {
+  const seq = SAPO_PADROES[e.faseLuta];
+  const ataque = seq[(e.passoPadrao || 0) % seq.length];
+  e.passoPadrao = (e.passoPadrao || 0) + 1;
+  e.alta = ataque === "linguaAlta";
+  return ATAQUE_ESTADO[ataque];
+}
+
+function atualizarSapo(e, est, dt) {
+  const a = est.aj.sapo;
+  if (!SAPO[e.fase]) mudarSapo(e, est, "entrada");
+  if (!["atordoado", "lingua", "lingua-estendida", "recolhe"].includes(e.fase)) e.olhar = ladoDoHeroi(est, e);
+  const s = SAPO[e.fase];
+  e.t -= dt;
+  s.passo?.(e, est, dt, a);
+  if (e.t <= 0) {
+    let prox = s.fim(e, est, a);
+    const f = faseDoSapo(e);
+    if (prox && f > e.faseLuta && e.fase !== "atordoado") { e.faseLuta = f; prox = "furia"; }
+    if (prox) mudarSapo(e, est, prox);
+  }
+  if (e.fase !== "atordoado" && tocaHeroi(est, e, retCorpo(e))) ferir(est, a.dano, e.x);
+}
+
+// Caixas (coordenadas do mundo). y do Sapo é a base; a frente é o lado para onde olha.
+export const retCorpo = e => ({ x: e.x - e.w / 2, y: e.y - (e.altura || 0) - e.h, w: e.w, h: e.h });
+export const retGarganta = e => ({ x: e.olhar > 0 ? e.x + 10 : e.x - 40, y: e.y - (e.altura || 0) - 38, w: 30, h: 32 });   // o papo inchado, na frente
+export const retDorso = e => ({ x: e.x - 22, y: e.y - (e.altura || 0) - (e.fase === "atordoado" ? 52 : e.h), w: 44, h: 16 });   // atordoado, ele se achata
+// a língua sai da boca, baixa (rente ao piso) ou alta (na altura de quem está numa prateleira)
+export function retLingua(e, a) {
+  const comp = a.alcance_lingua * (e.lingua || 0), boca = e.x + e.olhar * (e.w / 2 - 4);
+  const x0 = e.olhar > 0 ? boca : Math.max(e.area.x0, boca - comp), x1 = e.olhar > 0 ? Math.min(e.area.x1, boca + comp) : boca;
+  const y = e.alta ? e.y - 66 : e.y - 11;
+  return { x: x0, y, w: x1 - x0, h: 11 };
+}
+export const bocaSapo = e => ({ x: e.x + e.olhar * (e.w / 2 - 6), y: e.y - (e.altura || 0) - 32 });
+export function retPonta(e, a) {
+  const l = retLingua(e, a), px = e.olhar > 0 ? l.x + l.w - 12 : l.x;
+  return { x: px, y: e.alta ? l.y - 3 : e.y - 15, w: 12, h: e.alta ? 16 : 15 };
+}
+export function retSapo(e, a) {   // tudo o que a bola pode tocar: corpo + língua estendida
+  const c = retCorpo(e);
+  if (e.fase !== "lingua-estendida") return c;
+  const p = retPonta(e, a), x0 = Math.min(c.x, p.x), x1 = Math.max(c.x + c.w, p.x + p.w), y0 = Math.min(c.y, p.y), y1 = Math.max(c.y + c.h, p.y + p.h);
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+function atingirSapo(e, est, dano, tipoTiro, ponto) {
+  const a = est.aj.sapo, s = SAPO[e.fase], fracos = s?.vulneravel || [];
+  if (tipoTiro === "garrafa") { atordoarSapo(est, e); return true; }
+  const em = r => ponto && ponto.x >= r.x - 2 && ponto.x <= r.x + r.w + 2 && ponto.y >= r.y - 2 && ponto.y <= r.y + r.h + 2;
+  let mult = 0;
+  if (fracos.includes("ponta") && em(retPonta(e, a))) mult = 1;
+  else if (fracos.includes("dorso") && em(retDorso(e))) mult = 3;
+  else if (fracos.includes("garganta") && em(retGarganta(e))) mult = e.fase === "incha" ? 1 : 2;
+  else if (fracos.includes("corpo") && em(retCorpo(e))) mult = 1;
+  else if (!em(retCorpo(e))) return false;                   // passou por cima da língua recolhida: segue
+  if (!mult) { som(est, "aterrissa"); emitir(est, "ricochete", ponto?.x ?? e.x, ponto?.y ?? e.y - 30); return true; }   // couro duro
+  emitir(est, "acerto-fraco", ponto?.x ?? e.x, ponto?.y ?? e.y - 30);
+  if (perderVida(est, e, dano * mult)) { emitir(est, "furia", e.x, e.y - 40); vencerChefe(est, e, "materia-negra"); return true; }
+  if (e.fase === "incha" && ++e.acertosGarganta >= a.engasgo_acertos) mudarSapo(e, est, "engasgado");
+  return true;
+}
+
+function sacudirPrateleiras(est, e) {
+  const g = est.entidades.find(o => o.tipo === "garrafa" && o.porChefe && o.fase === "parada");
+  if (g && !est.entidades.some(o => o.tipo === "garrafa" && (o.fase === "aviso" || o.fase === "caindo"))) armarGarrafa(est, g);
+}
+
+function pousarSapo(e, est) {
+  const a = est.aj.sapo;
+  e.altura = 0; e.vy = 0;
+  som(est, "aterrissa");
+  for (const lado of [-1, 1]) {
+    perigo(est, { tipo: "onda", x: e.x + lado * e.w / 2, y: e.y, vx: lado * a.onda_vel, w: 8, h: 12, dur: 3, dano: a.dano, area: e.area });
+    emitir(est, "poeira", e.x + lado * e.w / 2, e.y - 2, { ang: lado > 0 ? -30 : -150 });
+  }
+  est.tremor = 0.35;
+  sacudirPrateleiras(est, e);
+}
+
+function cuspir(e, est) {
+  const a = est.aj.sapo, c = centroHeroi(est.heroi), ox = e.x + e.olhar * (e.w / 2 - 6), oy = e.y - 34;
+  for (const dx of [-28, 0, 28]) {
+    const tempo = 0.9, alvo = c.x + dx;
+    tiro(est, { tipo: "cuspe", x: ox, y: oy, vx: (alvo - ox) / tempo, vy: (est.heroi.y + est.heroi.h - oy) / tempo - G_OBJ * tempo / 2,
+                gravidade: G_OBJ, r: 4, dano: a.dano, poca: true });
+  }
+  som(est, "ataque");
 }

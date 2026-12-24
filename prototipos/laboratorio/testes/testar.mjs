@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { criarJogo, passo, prepararAte } from "../src/jogo.js";
 import { COLS, LINHAS, origem } from "../src/mundo.js";
-import { COMPORTAMENTOS, retEnt } from "../src/entidades.js";
+import { COMPORTAMENTOS, retEnt, atingir, mudarSapo, retGarganta, retCorpo, retPonta, retDorso, SAPO_PADROES } from "../src/entidades.js";
 
 const ler = p => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const planta = ler("../../../docs/levels/laboratorio-layout-v1.json");
@@ -150,6 +150,55 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     rodar(est, i => ({ ataque: i % 40 < 20 }), 0.5); t += 0.5;
   }
   ok(est.flags[chefe], `${chefe}: vencido em ${t.toFixed(1)} s de bolas de energia`);
+}
+
+// 11. Sapo: máquina de estados, padrões por fase e pontos fracos
+{
+  const preparar = () => {
+    const est = novo("G5"), s = est.entidades.find(e => e.tipo === "sapo"), h = est.heroi;
+    h.lunar = 1e9;
+    por(est, s.x - 120, s.y);
+    rodar(est, {}, 0.05);
+    return { est, s, h };
+  };
+  const centro = r => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+  const bola = (est, s, r) => atingir(est, s, 1, "bola", centro(r));
+
+  // couro duro fora das janelas
+  { const { est, s } = preparar(); mudarSapo(s, est, "respira"); const v = s.vida; bola(est, s, retCorpo(s)); bola(est, s, retGarganta(s));
+    ok(s.vida === v, "Sapo: em repouso, a bola ricocheteia no couro e na garganta"); }
+  // garganta enquanto incha; três acertos o engasgam
+  { const { est, s } = preparar(); mudarSapo(s, est, "incha"); const v = s.vida;
+    for (let i = 0; i < 3; i++) bola(est, s, retGarganta(s));
+    ok(s.vida === v - 3 && s.fase === "engasgado", "Sapo: a garganta inchada leva dano e três acertos o engasgam (cancela a língua)"); }
+  // ponta da língua estendida
+  { const { est, s } = preparar(); mudarSapo(s, est, "lingua-estendida"); s.lingua = 1; const v = s.vida; bola(est, s, retPonta(s, est.aj.sapo));
+    ok(s.vida === v - 1, "Sapo: a ponta da língua estendida é ponto fraco"); }
+  // garrafa: atordoa; dorso vale o triplo
+  { const { est, s } = preparar(); atingir(est, s, 3, "garrafa", centro(retCorpo(s))); const v = s.vida; bola(est, s, retDorso(s));
+    ok(s.fase === "atordoado" && s.vida === v - 3, "Sapo: a garrafa o atordoa e os parasitas do dorso levam o triplo"); }
+  // padrão da fase 1, na ordem
+  { const { est, s, h } = preparar(); const vistos = [];
+    for (let i = 0; i < 120 * 40 && vistos.length < 12; i++) { const f = s.fase; passo(est, {}); h.vida = 6; if (s.fase !== f && ["incha", "agacha", "cuspe", "inspira"].includes(s.fase)) vistos.push(s.fase + (s.alta ? "-alta" : "")); }
+    const esperado = SAPO_PADROES[1].map(a => ({ lingua: "incha", linguaAlta: "incha-alta", impacto: "agacha", cuspe: "cuspe", vapores: "inspira" })[a]);
+    ok(esperado.every((x, i) => vistos[i] === x), `Sapo: fase 1 segue o padrão (${vistos.slice(0, 5).join(", ")})`); }
+  // troca de fase com rugido; a fase 3 tem cuspe e língua alta
+  { const { est, s } = preparar(); mudarSapo(s, est, "respira"); s.vida = Math.floor(s.vidaMax / 3); s.t = 0; rodar(est, {}, 1 / 120);
+    ok(s.fase === "furia" && s.faseLuta === 3, "Sapo: ao perder vida muda de fase com um rugido de fúria"); }
+  // língua baixa pega quem está de pé e não quem salta; a alta, o contrário
+  for (const alta of [false, true]) for (const saltando of [false, true]) {
+    const { est, s, h } = preparar(); h.lunar = 0; h.inv = 0; h.vida = 6;
+    s.faseLuta = alta ? 3 : 1; s.alta = alta; mudarSapo(s, est, "incha");
+    let ferido = false;
+    for (let i = 0; i < 120 * 2.2; i++) {
+      const pular = saltando && s.fase === "incha" && s.t < 0.15 && h.chao;
+      passo(est, { pulo: pular }); if (h.vida < 6) ferido = true;
+    }
+    ok(ferido === (alta === saltando), `Sapo: língua ${alta ? "alta" : "baixa"} ${ferido ? "atinge" : "não atinge"} quem ${saltando ? "salta" : "fica de pé"}`);
+  }
+  // o salto do Sapo solta ondas no piso e sacode as prateleiras
+  { const { est, s } = preparar(); mudarSapo(s, est, "agacha"); rodar(est, {}, 2);
+    ok(est.perigos.some(p => p.tipo === "onda") || est.entidades.some(g => g.tipo === "garrafa" && g.porChefe && g.fase !== "parada"), "Sapo: o pouso solta ondas e derruba a garrafa da prateleira"); }
 }
 
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");

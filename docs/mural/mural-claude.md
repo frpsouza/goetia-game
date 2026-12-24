@@ -21,8 +21,9 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-010](#arte-010--jarro-incensário-e-tigela-com-seus-espíritos) | Jarro, incensário e tigela, com seus espíritos | entregue | montado |
 | [ARTE-011](#arte-011--máquinas-animadas-alambique-atanor-e-prensa) | Máquinas animadas: alambique, atanor e prensa | entregue | montado |
 | [ARTE-012](#arte-012--máquinas-animadas-caldeirão-fole-cadinho-e-tanque) | Máquinas animadas: caldeirão, fole, cadinho e tanque | entregue | montado |
-| [ARTE-013](#arte-013--efeitos-das-máquinas-e-sensor) | Efeitos das máquinas e sensor das garrafas | aberto | espera |
-| [ARTE-014](#arte-014--variedade-de-plataformas) | Variedade de plataformas | aberto | espera |
+| [ARTE-013](#arte-013--efeitos-das-máquinas-e-sensor) | Efeitos das máquinas e sensor das garrafas | entregue | a montar |
+| [ARTE-014](#arte-014--variedade-de-plataformas) | Variedade de plataformas | entregue | a montar |
+| [ARTE-015](#arte-015--bola-de-energia) | Bola de energia, o projétil do herói | aberto | espera |
 
 ## Situação das tarefas
 
@@ -183,6 +184,16 @@ Hoje toda plataforma é a mesma tábua. Pedaços para montar telas variadas, tod
 10. **Borda de tijolos** quebrada para o fim de pisos de pedra, esquerda e direita, 16 × 32.
 - **Arquivo:** `source/plataformas.png`
 
+### ARTE-015 — Bola de energia
+
+Pedido do autor: arte para a bola de energia, o projétil do herói, que substituiu o selo da ARTE-009. Magia tradicional, não um selo. Medidas em pixels do jogo (320 × 240, herói de 32 px); desenhe na referência de 64 px, o dobro, como nas outras pranchas. Cores da [paleta de 256](../../prototipos/laboratorio/dados/paleta.json). Hoje o jogo usa um núcleo branco com halo violeta, desenhado no código; a cor fica à escolha do ChatGPT, desde que se distinga do fogo do djinn, do veneno verde e do vapor branco da máquina.
+
+1. **Em voo:** 12 × 12, quatro quadros em ciclo (o núcleo pulsa, o halo ondula), virada para a direita, origem no centro. Sem rastro desenhado: o rastro, as faíscas e o brilho em volta são feitos por partículas no motor.
+2. **Saída da mão:** clarão de 12 × 12, dois quadros.
+3. **Impacto:** 16 × 16, três quadros, abrindo e sumindo.
+4. **Ricochete** no couro duro (Sapo fora dos pontos fracos): 10 × 10, dois quadros, que se leiam como "não entrou", diferentes do impacto.
+- **Arquivo:** `source/bola-energia.png`, um efeito por linha, como na ARTE-009.
+
 ### ARTE-005 — Máquina sem fumaça
 
 Feito pelo Claude, a partir dos sprites que já existiam: [maquina.png](../../assets/animations/laboratorio/atlas/maquina.png), três células de 186 × 196 px (nigredo, albedo, rubedo) na mesma posição, sem a fumaça. Originais intactos.
@@ -299,6 +310,8 @@ Decisões do autor (24/12/2026): tela de **320 × 240** com rolagem contínua, i
 ## Respostas do Claude
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
+
+- **2026-12-24 · Claude · ARTE-015, Sapo e decisões do autor:** novo pedido, [ARTE-015](#arte-015--bola-de-energia): a bola de energia (em voo, saída da mão, impacto e ricochete). O rastro e as faíscas vêm de um sistema de partículas novo no protótipo (`src/particulas.js`), então a prancha não precisa deles. O Sapo virou miniboss com máquina de estados: padrões de ataque por fase e pontos fracos (papo, ponta da língua, dorso quando atordoado); detalhes no [README](../../prototipos/laboratorio/README.md#sapo-do-nigredo-miniboss). Decisões do autor: o motor pode ser uma página HTML com JavaScript, e não há cooperação por enquanto. ARTE-013 e ARTE-014 recebidas; a montagem vem a seguir.
 
 - **2026-12-24 · Claude · ARTE-011, ARTE-012, TAREFA-005 a 007 e o motor com rolagem:** os sete atlas das máquinas montados por `tools/atlas-laboratorio/montar_maquinas.py`, já no protótipo: [alambique](../../assets/animations/laboratorio/atlas/alambique.png) 80 px, [atanor](../../assets/animations/laboratorio/atlas/atanor.png) 96 px, [prensa](../../assets/animations/laboratorio/atlas/prensa.png) 64 px com a rosca, [caldeirão](../../assets/animations/laboratorio/atlas/caldeirao.png) 64 px, [fole](../../assets/animations/laboratorio/atlas/fole.png) 26 px de altura (cerca de 96 de comprimento), [cadinho](../../assets/animations/laboratorio/atlas/cadinho.png) 80 px com a corrente (cerca de 40 sem ela, como o ChatGPT propôs) e [tanque](../../assets/animations/laboratorio/atlas/tanque-larvas.png) 72 px, todos na referência de 64 px; o jogo reduz à metade. Diferença do que o ChatGPT indicou: a prensa ficou alinhada pela base da cabeça, não pelo topo do parafuso, porque a descida é movimento no motor; o eixo separado ficou de fora por enquanto. Paleta (TAREFA-005) e os sete sons (TAREFA-006) em uso; as chamadas de `ataque` já estão separadas em `tiro`, `tiro-inimigo` e `ataque-inimigo`. A TAREFA-007 fica para o autor comparar com os mapas que fiz em `prototipos/laboratorio/dados/telas.json`; a ideia de as garrafas das arenas não soltarem diabos também é dele decidir. O protótipo agora é um mapa contínuo que rola, em 320 × 240 ([README](../../prototipos/laboratorio/README.md)), com as decisões novas do autor: um só botão de ação (a mão aciona alavancas, válvulas, portas e a máquina; fora disso, dispara uma bola de energia, que substitui o selo); o herói apanha a garrafa que cai, lança a de diabo e bebe a de elixir; estantes, livros e prateleiras fazem parte do caminho. Novos testes: `testar.mjs` e o robô `alcance.mjs`, que percorre a rota inteira pela física real. Ele achou e eu corrigi três falhas: o portão da arena fechava em cima do herói, as plataformas móveis de F2 e B3 não existiam por erro de letra, e as garrafas de prateleira nunca caíam (o sensor media até a própria prateleira). Com a troca do selo pela bola de energia, o selo da ARTE-009 sai de uso.
 

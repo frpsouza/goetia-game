@@ -16,7 +16,8 @@ export const AJUSTES_PADRAO = {
                        prensa_dano: 2, prensa_subida: 50, prensa_pausa_s: 1.4, caldeirao_pausa_s: 2.4, sopro_s: 1.4,
                        fole_empurrao: 90, fole_pausa_s: 2.0, cadinho_pausa_s: 1.6 },
   tanque:            { vida: 5, intervalo_s: 3.5 },
-  sapo:              { vida: 12, dano: 1 },
+  sapo:              { vida: 24, dano: 1, recuo_s: 1.4, recuo_rapido_s: 0.7, incha_s: 0.9, incha_rapido_s: 0.6, lingua_s: 0.45,
+                       lingua_estendida_s: 0.9, alcance_lingua: 280, engasgo_acertos: 3, engasgado_s: 1.6, atordoado_s: 3.5, vapores_s: 3, onda_vel: 150 },
   bael:              { vida: 16, dano: 1 },
   astarot:           { vida: 24, dano: 2 },
 };

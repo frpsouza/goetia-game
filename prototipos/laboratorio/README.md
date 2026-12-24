@@ -27,6 +27,10 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 - O projétil é uma bola de energia, não um selo.
 - O herói apanha a garrafa que cai sobre ele e pode lançá-la; se for elixir, pode bebê-la.
 - O cenário faz parte do jogo: estantes servem de escada, pilhas de livros e caixotes são obstáculos e degraus, prateleiras são plataformas.
+- O motor pode ser uma página HTML com JavaScript, como este protótipo.
+- Sem cooperação por enquanto: um jogador.
+- O Sapo é um miniboss com máquina de estados: padrões de ataque e momentos em que fica vulnerável.
+- Efeitos como os da bola de energia podem usar um sistema de partículas; a arte da bola foi pedida ao ChatGPT (ARTE-015).
 
 ## Arquivos
 
@@ -35,7 +39,8 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 | `dados/telas.json` | Os 30 mapas, 40 × 15 blocos de 16 px; legenda em `src/mundo.js` | Claude |
 | `src/mundo.js` | Junta a planta e os mapas num mundo contínuo; paredes, vãos, escadas entre andares, portões | Claude |
 | `src/jogo.js` | Estado, herói, física, ação de mão, câmera, progresso, morte e retorno | Claude |
-| `src/entidades.js` | Garrafas, diabos, djinns, máquinas, portas, alavancas, plataformas móveis, inimigos, chefes | Claude |
+| `src/entidades.js` | Garrafas, diabos, djinns, máquinas, portas, alavancas, plataformas móveis, inimigos, chefes (o Sapo é uma máquina de estados) | Claude |
+| `src/particulas.js` | Sistema de partículas: emissores em tabela (rastro e impacto da bola, ricochete, poeira, baba, parasitas, fúria), sorteio com semente | Claude |
 | `src/desenho.js` | Desenho com as artes existentes (atlas reduzidos à metade); blocos e retângulos onde falta arte | Claude |
 | `src/principal.js` | Carrega tudo, teclado e toque, paleta, escala inteira, tela cheia, laço | Claude |
 | `empacotar.mjs` | Gera `jogar.html`: junta os módulos num script comum e embute mapas, ajustes e artes | Claude |
@@ -48,6 +53,15 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 | `testes/testar.mjs` | Testes sem tela | Claude |
 | `testes/alcance.mjs` | Robô de alcance da rota | Claude |
 | `testes/vitrine.html` | Vários efeitos numa tela, para conferir o desenho sem jogar (`?sala=`) | Claude |
+
+## Sapo do nigredo (miniboss)
+
+Máquina de estados em `src/entidades.js` (`SAPO`, `SAPO_PADROES`); tempos e vida em `dados/ajustes.json`, todos provisórios. Fica no fundo da arena G5, virado para o herói.
+
+- **Ataques:** língua baixa, que varre o piso (saltar); língua alta, na altura das prateleiras (ficar no chão); salto com pouso que solta duas ondas no piso e derruba a garrafa da prateleira; cuspe de três gotas que deixam poça; vapores que cobrem o piso.
+- **Avisos:** o papo incha e uma faixa amarela pisca por onde a língua vai passar; ele se agacha antes do salto; enche o peito antes dos vapores.
+- **Padrões por fase:** a ordem dos ataques é fixa em cada fase. A fase muda com a vida (2/3 e 1/3), com um rugido de fúria; a fase 3 encurta os avisos e as pausas.
+- **Pontos fracos** (no resto do corpo a bola ricocheteia): o papo enquanto incha (três acertos o engasgam e cancelam a língua) e enquanto ofega depois dos vapores; a ponta da língua estendida depois de varrer (agachado para a baixa, no salto para a alta); atordoado por uma garrafa que cai ou é lançada nele, o corpo todo, e os parasitas do dorso valem o triplo (no salto).
 
 ## Testes
 

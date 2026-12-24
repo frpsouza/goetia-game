@@ -1,6 +1,6 @@
 # Motor e resolução: opções para decidir
 
-**Proposta do Claude, 24/12/2026. Nada aqui está decidido.** O GDD deixa em aberto motor, resolução interna, taxa de quadros, controles e modo solo ou cooperativo. Este texto organiza as opções para o autor escolher. Para sentir a escala antes de decidir, use a [sala de teste](https://frpsouza.github.io/goetia-game/prototipos/sala-de-teste/), que lê a planta do Laboratório e deixa trocar resolução e altura do salto.
+**Proposta do Claude, 24/12/2026.** Depois desta proposta o autor decidiu, no mesmo dia: 320 × 240 com paleta de 256 cores; o motor pode ser uma página HTML com JavaScript (como o [protótipo do Laboratório](../../prototipos/laboratorio/README.md)); sem cooperação por enquanto. O resto do texto fica como registro das opções. O GDD deixa em aberto motor, resolução interna, taxa de quadros, controles e modo solo ou cooperativo. Este texto organiza as opções para o autor escolher. Para sentir a escala antes de decidir, use a [sala de teste](https://frpsouza.github.io/goetia-game/prototipos/sala-de-teste/), que lê a planta do Laboratório e deixa trocar resolução e altura do salto.
 
 ## O que o jogo pede
 

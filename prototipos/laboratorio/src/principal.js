@@ -1,4 +1,4 @@
-// Liga o jogo ao navegador: carrega planta, mapas, ajustes, textos, paleta, sons e artes; lê teclado e toque; roda o laço.
+// Liga o jogo ao navegador (index.html e jogar.html): carrega planta, mapas, ajustes, textos, paleta, sons e artes; lê teclado e toque; roda o laço.
 
 import { criarJogo, passo, prepararAte, PASSO } from "./jogo.js";
 import { TELA_W, TELA_H } from "./mundo.js";
@@ -6,7 +6,8 @@ import { juntarTextos } from "./ajustes.js";
 import { carregarRecursos, criarDesenho } from "./desenho.js";
 
 const ui = id => document.getElementById(id);
-const json = url => fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
+const EMB = globalThis.LAB_ARQUIVOS;
+const json = url => EMB ? Promise.resolve(EMB[url] ?? null) : fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
 
 // Decisão do autor: só efeitos de tiros, pulos e ataques. Cada evento do jogo vira um dos sete sons (TAREFA-006).
 const SOM = {
@@ -39,7 +40,7 @@ async function iniciar() {
     json("../../docs/levels/laboratorio-layout-v1.json"), json("dados/telas.json"), json("dados/ajustes.json"), json("dados/textos.json"),
     json("dados/paleta.json"), carregarRecursos(),
   ]);
-  if (!planta || !telas) { ui("mensagem").textContent = "Não consegui ler a planta. Abra pela página do GitHub ou por um servidor local."; return; }
+  if (!planta || !telas) { ui("mensagem").textContent = "Não consegui ler os mapas. Abra jogar.html (funciona com dois cliques) ou a página do GitHub."; return; }
   const textos = juntarTextos(textosExt);
   let som = { ligar() {}, tocar() {}, ambiente() {}, volume() {} };
   try { const m = await import("./som.js"); som = m.criarSom(); } catch { /* sem som */ }
@@ -49,21 +50,14 @@ async function iniciar() {
   const novo = id => { const e = criarJogo(planta, ajustes, telas); if (id && id !== "A3") prepararAte(e, id); return e; };
   const salaPedida = new URLSearchParams(location.search).get("sala");
   let est = novo(planta.route.includes(salaPedida) ? salaPedida : null);
-  ui("fontes").textContent = `Mapas: dados/telas.json · Ajustes: ${ajustes ? "dados/ajustes.json" : "provisórios"} · Paleta: ${paleta ? paleta.n + " cores (Q alterna)" : "sem paleta"}`;
   const cv = ui("tela"), cx = cv.getContext("2d", { willReadFrequently: true }), desenhar = criarDesenho(cx, rec);
-
-  for (const id of planta.route) {
-    const o = document.createElement("option"); o.value = id;
-    o.textContent = `${id} · ${planta.rooms.find(r => r.id === id).title}`; ui("sala").append(o);
-  }
-  if (salaPedida) ui("sala").value = salaPedida;
-  ui("sala").addEventListener("change", () => { est = novo(ui("sala").value); ui("sala").blur(); });
+  ui("mensagem").textContent = "";
 
   // escala inteira do canvas; Alt+Enter alterna a tela cheia
   const moldura = ui("moldura");
   function ajustarEscala() {
     const cheia = document.fullscreenElement === moldura;
-    const w = cheia ? innerWidth : moldura.parentElement.clientWidth, h = cheia ? innerHeight : innerHeight * 0.8;
+    const w = cheia ? innerWidth : moldura.clientWidth, h = cheia ? innerHeight : moldura.clientHeight;
     const k = Math.max(1, Math.floor(Math.min(w / TELA_W, h / TELA_H)));
     cv.style.width = TELA_W * k + "px"; cv.style.height = TELA_H * k + "px";
   }
@@ -78,7 +72,7 @@ async function iniciar() {
   addEventListener("keydown", e => {
     if (e.target.tagName === "SELECT") return;
     if (e.code === "Enter" && e.altKey) { e.preventDefault(); telaCheia(); return; }
-    if (e.code === "KeyR") { est = novo(null); ui("sala").value = "A3"; return; }
+    if (e.code === "KeyR") { est = novo(null); return; }
     if (e.code === "KeyP") { pausado = !pausado; return; }
     if (e.code === "KeyQ" && paleta) { usarPaleta = !usarPaleta; return; }
     const k = mapa[e.code]; if (!k) return;

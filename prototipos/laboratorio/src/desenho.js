@@ -5,7 +5,9 @@ import { T, TELA_W, TELA_H, B, origem } from "./mundo.js";
 import { retDjinn } from "./entidades.js";
 import { chefeAtivo } from "./jogo.js";
 
-const A = new URL("../../../assets/", import.meta.url).href;
+// Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
+const EMB = globalThis.LAB_ARQUIVOS;
+const A = EMB ? "../../assets/" : new URL("../../../assets/", import.meta.url).href;
 const ATLAS_LAB = A + "animations/laboratorio/";
 const ATLAS_NOVAS = A + "animations/novas-criaturas/";
 const IMG = A + "posters/img/";
@@ -31,7 +33,8 @@ const ATLAS = {
   fole: [ATLAS_LAB, "fole"], cadinho: [ATLAS_LAB, "cadinho"], tanque: [ATLAS_LAB, "tanque-larvas"],
 };
 
-const carregar = url => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
+const carregar = url => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = EMB?.[url] ?? url; });
+const lerJson = url => EMB ? Promise.resolve(EMB[url] ?? null) : fetch(url).then(x => x.json());
 const tela = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
 
 // Reduz por metades sucessivas e limpa a transparência (pixel art sem franja).
@@ -53,8 +56,8 @@ function reduzir(src, sx, sy, sw, sh, w, h) {
 export async function carregarRecursos() {
   const r = { img: {}, atlas: {} };
   const [mLab, mNovas] = await Promise.all([
-    fetch(ATLAS_LAB + "manifest.json").then(x => x.json()).catch(() => ({ items: [] })),
-    fetch(ATLAS_NOVAS + "manifest.json").then(x => x.json()).catch(() => ({ creatures: [] })),
+    lerJson(ATLAS_LAB + "manifest.json").then(x => x || { items: [] }).catch(() => ({ items: [] })),
+    lerJson(ATLAS_NOVAS + "manifest.json").then(x => x || { creatures: [] }).catch(() => ({ creatures: [] })),
   ]);
   const info = { [ATLAS_LAB]: Object.fromEntries((mLab.items || []).map(i => [i.id, i])),
                  [ATLAS_NOVAS]: Object.fromEntries((mNovas.creatures || []).map(i => [i.id, i])) };

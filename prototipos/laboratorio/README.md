@@ -2,7 +2,11 @@
 
 Fase do Laboratório jogável no navegador, em JavaScript puro, sem bibliotecas nem compilação. As 30 telas da planta formam **um mapa só, que rola** (não é troca de tela), em 320 × 240 com paleta de 256 cores. **Não fixa o motor do jogo final** ([proposta de motor](../../docs/propostas/motor-e-resolucao.md)).
 
-[Jogar](https://frpsouza.github.io/goetia-game/prototipos/laboratorio/) (para começar numa tela: `?sala=G5`) · localmente: `python -m http.server` na raiz do repositório e abrir `http://127.0.0.1:8000/prototipos/laboratorio/`.
+**No computador, com dois cliques:** abrir `jogar.html`, que traz código, mapas e artes num arquivo só. O `index.html` aberto direto do disco fica em “Carregando…”, porque o navegador bloqueia módulos e leitura de arquivos em `file://`.
+
+[Jogar no GitHub](https://frpsouza.github.io/goetia-game/prototipos/laboratorio/) · por servidor local: `python -m http.server` na raiz do repositório e abrir `http://127.0.0.1:8000/prototipos/laboratorio/`. A página mostra só o jogo, começando em A3; para testar outra tela, acrescentar `?sala=G5` ao endereço.
+
+Depois de mudar código, dados ou artes, gerar de novo o `jogar.html` com `node prototipos/laboratorio/empacotar.mjs`.
 
 ## Controles
 
@@ -34,6 +38,8 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 | `src/entidades.js` | Garrafas, diabos, djinns, máquinas, portas, alavancas, plataformas móveis, inimigos, chefes | Claude |
 | `src/desenho.js` | Desenho com as artes existentes (atlas reduzidos à metade); blocos e retângulos onde falta arte | Claude |
 | `src/principal.js` | Carrega tudo, teclado e toque, paleta, escala inteira, tela cheia, laço | Claude |
+| `empacotar.mjs` | Gera `jogar.html`: junta os módulos num script comum e embute mapas, ajustes e artes | Claude |
+| `jogar.html` | Gerado; não editar à mão | — |
 | `src/ajustes.js` | Valores e textos padrão, usados quando falta `dados/` | Claude |
 | `src/som.js`, `sons.html` | Sete efeitos sintetizados ([TAREFA-006](../../docs/mural/mural-claude.md)) | ver mural |
 | `dados/textos.json` | Textos | Claude e ChatGPT |

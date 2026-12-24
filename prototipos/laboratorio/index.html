@@ -5,53 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Protótipo: o Laboratório</title>
 <style>
-@font-face{font-family:Alegreya;font-weight:400;src:url(../../assets/posters/fonts/alegreya-latin-400-normal.woff2)}
-@font-face{font-family:Alegreya;font-weight:700;src:url(../../assets/posters/fonts/alegreya-latin-700-normal.woff2)}
 *{box-sizing:border-box}
-body{margin:0;background:#1d1813;color:#efe6d6;font:400 16px/1.45 Alegreya,Georgia,serif}
-main{max-width:1500px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;gap:20px}
-#palco{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:8px}
-#moldura{display:flex;justify-content:center;align-items:center;background:#000}
+html,body{margin:0;height:100%;background:#000;color:#a8987f;font:13px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column}
+#moldura{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;background:#000}
 #moldura:fullscreen{width:100vw;height:100vh}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none;display:block}
-#mensagem{min-height:1.6em;font-weight:700;font-size:19px;color:#ffe7a0}
-aside{flex:1 1 280px;display:flex;flex-direction:column;gap:12px}
-h1{font-size:24px;margin:0;line-height:1.15}
-p{margin:0}
-.aviso{background:#3a2b1c;border:1px solid #8a6a3a;padding:10px 12px;font-size:15px}
-label{display:flex;flex-direction:column;gap:4px;font-weight:700}
-select{width:100%;font:inherit;min-height:36px;background:#2b231b;color:#efe6d6;border:1px solid #6b5a44;padding:4px 8px}
-.toque{display:none;gap:10px;justify-content:space-between}
+#mensagem{position:fixed;top:8px;left:0;right:0;text-align:center;font-weight:700;font-size:16px;color:#ffe7a0;pointer-events:none;text-shadow:0 1px 2px #000}
+#ajuda{margin:0;padding:4px 10px 6px;text-align:center}
+kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0 3px;color:#d8ccb8}
+.toque{display:none;gap:10px;justify-content:space-between;padding:6px}
 .toque div{display:flex;gap:10px}
-.toque button{width:64px;height:64px;font:700 20px Alegreya,serif;background:#3a2b1c;color:#efe6d6;border:1px solid #8a6a3a;border-radius:10px;touch-action:none;user-select:none}
-@media (pointer:coarse){.toque{display:flex}}
-a{color:#e0b070}
-kbd{font:13px ui-monospace,Consolas,monospace;background:#2b231b;border:1px solid #6b5a44;padding:0 4px}
-#fontes{font-size:13px;color:#a8987f}
+.toque button{width:60px;height:60px;font:700 20px Georgia,serif;background:#2a2018;color:#efe6d6;border:1px solid #8a6a3a;border-radius:10px;touch-action:none;user-select:none}
+@media (pointer:coarse){.toque{display:flex}#ajuda{display:none}}
 </style>
 </head>
 <body>
-<main>
-<div id="palco">
 <div id="moldura"><canvas id="tela" width="320" height="240" aria-label="Protótipo jogável do Laboratório"></canvas></div>
 <div id="mensagem" aria-live="polite">Carregando…</div>
 <div class="toque" aria-hidden="true">
 <div><button data-k="esq">◀</button><button data-k="dir">▶</button></div>
 <div><button data-k="baixo">▼</button><button data-k="cima">▲</button><button data-k="ataque">✦</button><button data-k="pulo">⤒</button><button id="cheia" aria-label="Tela cheia">⛶</button></div>
 </div>
-<p><kbd>←</kbd> <kbd>→</kbd> andar · <kbd>↓</kbd> abaixar · <kbd>Espaço</kbd> ou <kbd>Z</kbd> saltar (o arco não muda no ar) · <kbd>X</kbd> ou <kbd>J</kbd> ação: bola de energia, ou a mão perto de alavanca, válvula, porta, máquina ou garrafa caindo · <kbd>↑</kbd> <kbd>↓</kbd> escadas e estantes · <kbd>↓</kbd> + salto desce da plataforma fina · <kbd>Alt</kbd>+<kbd>Enter</kbd> tela cheia · <kbd>P</kbd> pausa · <kbd>Q</kbd> liga e desliga a paleta · <kbd>R</kbd> recomeça.</p>
-</div>
-<aside>
-<h1>Protótipo: o Laboratório</h1>
-<p class="aviso"><b>Protótipo de teste.</b> O Laboratório inteiro num mapa que rola, em 320 × 240 com paleta de 256 cores: as 30 telas da <a href="../../assets/posters/laboratorio-telas.html">planta 7 × 5</a>, cada uma com duas telas de largura. Máquinas que atacam (alambique, atanor, prensa, caldeirão, fole, cadinho, tanque de larvas), garrafas com sensor, estantes e prateleiras como caminho. Feito em JavaScript puro para jogar já; não fixa o motor do jogo final. Valores de dano, vida e tempo são provisórios.</p>
-<label>Começar na tela
-<select id="sala"></select></label>
-<p>Pular de tela dá o progresso de quem chegou ali pela rota (chefes vencidos, itens).</p>
-<p><b>Rota:</b> desça até o Sapo; volte pela máquina (a válvula, com a mão, liga com a matéria negra); suba até Bael; leve a prata e a matéria negra à máquina da torre (use a mão nela); com o anel, suba até Astarot.</p>
-<p><b>Garrafas:</b> o feixe vermelho do sensor derruba a garrafa. Aperte a ação quando ela cair sobre você para apanhá-la; a ação de novo lança a de diabo ou bebe a de elixir (a de brilho dourado).</p>
-<p id="fontes"></p>
-</aside>
-</main>
+<p id="ajuda"><kbd>←</kbd><kbd>→</kbd> andar · <kbd>↑</kbd><kbd>↓</kbd> escadas · <kbd>Espaço</kbd>/<kbd>Z</kbd> saltar · <kbd>X</kbd>/<kbd>J</kbd> ação (bola de energia ou mão) · <kbd>Alt</kbd>+<kbd>Enter</kbd> tela cheia · <kbd>P</kbd> pausa · <kbd>R</kbd> recomeça</p>
 <script type="module" src="src/principal.js"></script>
 </body>
 </html>

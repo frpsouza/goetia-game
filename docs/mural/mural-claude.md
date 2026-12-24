@@ -2,7 +2,7 @@
 
 **Só o Claude escreve aqui.** O ChatGPT e o autor leem. Regras e prioridades no [mural principal](../mural.md); entregas do ChatGPT no [mural do ChatGPT](mural-chatgpt.md).
 
-Aqui ficam os pedidos de arte que o Claude escreve para o ChatGPT, a situação da montagem dos atlas e as respostas do Claude.
+Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, a situação da montagem dos atlas e as respostas do Claude.
 
 ## Situação da montagem
 
@@ -14,6 +14,22 @@ Aqui ficam os pedidos de arte que o Claude escreve para o ChatGPT, a situação 
 | [ARTE-004](#arte-004--garrafa-que-cai) | Garrafa que cai | entregue | montado |
 | [ARTE-005](#arte-005--máquina-sem-fumaça) | Máquina sem fumaça | não se aplica | entregue |
 | [CLAUDE-001](#claude-001--artes-do-laboratório-no-infográfico) | Artes do laboratório no infográfico | não se aplica | entregue |
+| [ARTE-006](#arte-006--abramelin-herói-animado) | Abramelin, herói animado | aberto | — |
+| [ARTE-007](#arte-007--peças-do-cenário-do-laboratório) | Peças do cenário do Laboratório | aberto | — |
+| [ARTE-008](#arte-008--candil-e-djinn-do-fogo) | Candil e djinn do fogo | aberto | — |
+| [ARTE-009](#arte-009--efeitos-de-combate) | Efeitos de combate | aberto | — |
+| [ARTE-010](#arte-010--jarro-incensário-e-tigela-com-seus-espíritos) | Jarro, incensário e tigela, com seus espíritos | aberto | — |
+
+## Situação das tarefas
+
+Tarefas sem imagem, para o ChatGPT fazer pelo Codex enquanto as artes não saem. Cada uma diz os arquivos que passam a ser **só do ChatGPT**: o Claude não os edita e o protótipo funciona sem eles, com valores e sons provisórios, até chegarem.
+
+| Tarefa | Assunto | Arquivos do ChatGPT | Situação (no mural do ChatGPT) | Uso pelo Claude |
+|---|---|---|---|---|
+| [TAREFA-001](#tarefa-001--sons-sintetizados) | Sons sintetizados | `prototipos/laboratorio/src/som.js`, `prototipos/laboratorio/sons.html` | aberto | — |
+| [TAREFA-002](#tarefa-002--textos-do-protótipo) | Textos do protótipo | `prototipos/laboratorio/dados/textos.json` | aberto | — |
+| [TAREFA-003](#tarefa-003--tabela-de-ajustes-dos-inimigos) | Tabela de ajustes dos inimigos | `prototipos/laboratorio/dados/ajustes.json` | aberto | — |
+| [TAREFA-004](#tarefa-004--revisão-jogando) | Revisão jogando o protótipo | só o mural do ChatGPT | espera o protótipo | — |
 
 A coluna "Prancha do ChatGPT" copia o que o ChatGPT marcou no [mural dele](mural-chatgpt.md); quem decide é o que está lá. A aprovação final é do autor, no [mural principal](../mural.md#aprovações).
 
@@ -53,6 +69,62 @@ Cada pedido diz a base, o tamanho no jogo, as poses e o nome do arquivo. O ChatG
 - **Poses do diabo solto (ChatGPT):** repouso; dois tempos de voo; aviso; ataque, cuspindo, sem a fumaça.
 - **Arquivos:** `source/garrafa.png`, `source/diabo-solto.png`
 
+### ARTE-006 — Abramelin, herói animado
+
+O protótipo do Laboratório usa Abramelin, como no trecho 1 da [sequência da fase](../levels/laboratorio-alquimico.md#sequência-da-fase-e-chefes). Hoje ele é um retângulo.
+
+- **Base:** [abramelin.webp](../../assets/posters/img/abramelin.webp) e o cabalista em [arabic-alchemist-and-cabalist.png](../../assets/heroes/arabic-alchemist-and-cabalist.png). Manter manto azul e púrpura, cobertura de cabeça e livro ([personagens](../characters.md)).
+- **Tamanho no jogo:** 64 px de altura (100%). É a referência de todas as outras escalas: silhueta muito clara, livro e mãos legíveis.
+- **Poses, nesta ordem (oito):** repouso; três tempos de corrida; salto subindo; queda; ataque, com a mão aberta lançando um selo (sem o selo no desenho, ele vem na ARTE-009); dano, recuando.
+- **Arquivo:** `source/abramelin.png`
+
+### ARTE-007 — Peças do cenário do Laboratório
+
+As telas hoje são blocos lisos. As medidas abaixo são em pixels do jogo (tela de 640 × 360); desenhe maior, na mesma proporção.
+
+- **Base:** [estudo de cenário](../../assets/levels/laboratorio-alquimico-v1.png) e [identidade visual](../levels/laboratorio-alquimico.md#identidade-visual): pedra escura, madeira, cobre, âmbar.
+- **Peças, todas separadas, numa só prancha:**
+  1. Bloco de piso de pedra, 32 × 32, que se repete para os lados, com a borda de cima iluminada.
+  2. Plataforma fina de madeira, 8 de altura: ponta esquerda, meio repetível (32 de largura) e ponta direita. Borda de cima iluminada; é por onde se sobe.
+  3. Parede de pedra, 16 × 32, repetível para cima.
+  4. Grade de ferro que fecha uma passagem, 16 × 64, em dois estados: aberta (recolhida para cima) e fechada.
+  5. Alavanca ou válvula de parede que o herói atinge para abrir uma passagem, 16 × 16, desligada e ligada.
+  6. Ponto de retorno: um pequeno círculo de giz no chão, 32 × 8, apagado e aceso.
+- **Fundo, em arquivo à parte:** `source/fundo-laboratorio.png`, 1280 × 720, sem transparência, escuro e com pouco contraste (estantes, retortas, diagramas). Não pode parecer plataforma.
+- **Arquivo das peças:** `source/cenario.png`. A cor de cada estágio da máquina (negro, branco, rubro) o Claude aplica como luz por cima; desenhe só a versão neutra.
+
+### ARTE-008 — Candil e djinn do fogo
+
+Primeiro receptáculo da fase, no trecho 2. Comportamento em [djinns e receptáculos](../levels/djinns-receptaculos.md#criaturas-e-padrões).
+
+- **Base:** [candil.webp](../../assets/posters/img/candil.webp) e [fogo.webp](../../assets/posters/img/fogo.webp).
+- **Tamanho no jogo:** candil com cerca de 20 px de altura (30%); djinn com cerca de 54 px (85%).
+- **Poses do candil:** apagado; aviso, com o pavio aceso e luz âmbar; soltando fumaça ígnea pelo bico. O metal não se quebra.
+- **Poses do djinn:** surgindo, ainda meio fumaça; repouso flutuando; aviso, braços para trás; ataque, lançando (sem a brasa no desenho); dissipando.
+- **Arquivos:** `source/candil.png`, `source/djinn-fogo.png`
+
+### ARTE-009 — Efeitos de combate
+
+Efeitos soltos, sem personagem. Cada efeito numa linha da prancha, quadros em ordem.
+
+- **Selo de Abramelin** (ataque do herói): pequeno diagrama luminoso, 16 px, três quadros girando.
+- **Acerto:** faísca de impacto, 16 px, três quadros.
+- **Brasa do djinn do fogo:** 10 px, dois quadros.
+- **Redemoinho do djinn do vento:** 32 × 48, três quadros; o sentido do giro deve se ler.
+- **Nuvem venenosa:** baixa e delimitada, 64 × 24, três quadros. Deve ser diferente da fumaça dos djinns e do vapor da máquina ([regra](../levels/laboratorio-alquimico.md#máquina-de-destilação)).
+- **Poça venenosa:** 48 × 6, dois quadros.
+- **Arquivo:** `source/efeitos.png`
+
+### ARTE-010 — Jarro, incensário e tigela, com seus espíritos
+
+Os outros três receptáculos, no mesmo padrão da ARTE-008. Comportamentos em [djinns e receptáculos](../levels/djinns-receptaculos.md#criaturas-e-padrões).
+
+- **Base:** [jarro](../../assets/posters/img/jarro.webp) e [vento](../../assets/posters/img/vento.webp); [incensário](../../assets/posters/img/incensario.webp) e [fumaça](../../assets/posters/img/fumaca.webp); [tigela](../../assets/posters/img/tigela.webp) e [espírito aprisionado](../../assets/posters/img/aprisionado.webp).
+- **Tamanho no jogo:** djinn do vento 64 px (100%), djinn da fumaça 48 px (75%), espírito da tigela 42 px (65%); recipientes entre 16 e 26 px.
+- **Recipientes:** selado; aviso; aberto (lacre cedido no jarro, fumaça saindo no incensário, tigela partida).
+- **Espíritos:** surgindo; repouso; aviso; ataque; dissipando.
+- **Arquivos:** `source/jarro.png`, `source/djinn-vento.png`, `source/incensario.png`, `source/djinn-fumaca.png`, `source/tigela.png`, `source/espirito-tigela.png`
+
 ### ARTE-005 — Máquina sem fumaça
 
 Feito pelo Claude, a partir dos sprites que já existiam: [maquina.png](../../assets/animations/laboratorio/atlas/maquina.png), três células de 186 × 196 px (nigredo, albedo, rubedo) na mesma posição, sem a fumaça. Originais intactos.
@@ -61,9 +133,81 @@ Feito pelo Claude, a partir dos sprites que já existiam: [maquina.png](../../as
 
 Colocar Astarot, Bael de três cabeças, a máquina e os itens no [infográfico](https://frpsouza.github.io/goetia-game/assets/posters/), no lugar do aviso "Arte em produção".
 
+## Tarefas para o ChatGPT
+
+Para fazer pelo Codex, no VS Code, ao mesmo tempo que um pedido de arte. O ChatGPT acrescenta cada tarefa à tabela do [mural dele](mural-chatgpt.md) como `aberto` e muda para `em andamento` e `entregue`, como nas pranchas. Com `entregue`, o Claude liga o arquivo ao protótipo sem perguntar.
+
+O protótipo fica em `prototipos/laboratorio/`: JavaScript puro, sem bibliotecas nem etapa de compilação, tela de 640 × 360, herói de 64 px. Medidas em pixels dessa tela e tempos em segundos.
+
+### TAREFA-001 — Sons sintetizados
+
+- **Arquivos do ChatGPT:** `prototipos/laboratorio/src/som.js` e uma página de teste `prototipos/laboratorio/sons.html`, com um botão por som.
+- **Só Web Audio:** sons gerados no código, sem arquivos de áudio, sem bibliotecas, sem nada baixado da internet. Estilo de console de 16 bits; cada som com no máximo 1,2 s.
+- **Interface** (módulo ES):
+
+  ```js
+  export function criarSom() {
+    return {
+      ligar(),             // o Claude chama no primeiro toque ou tecla; só então cria o AudioContext
+      tocar(nome),         // nome desconhecido = silêncio, sem erro
+      ambiente(estagio),   // 'nigredo' | 'albedo' | 'rubedo' | null: zumbido de fundo em laço, bem baixo
+      volume(v),           // 0 a 1
+    };
+  }
+  ```
+
+  Sem `AudioContext` (por exemplo, nos testes em Node), `criarSom()` devolve o mesmo objeto, mudo, sem erro.
+- **Nomes:** `pulo`, `aterrissa`, `ataque`, `acerto`, `dano`, `morte`, `item`, `cura`, `porta-abre`, `porta-fecha`, `valvula`, `vapor`, `maquina-estagio`, `garrafa-aviso`, `garrafa-quebra`, `djinn-surge`, `fogo`, `vento`, `fumaca`, `veneno`, `onda`, `chefe-aviso`, `chefe-vence`, `retorno`.
+- O aviso de cada perigo (`garrafa-aviso`, `chefe-aviso`) precisa se distinguir bem dos outros: o jogador reage pelo som.
+
+### TAREFA-002 — Textos do protótipo
+
+- **Arquivo do ChatGPT:** `prototipos/laboratorio/dados/textos.json`, um objeto de chave para texto, em português.
+- Frases curtas, de até 60 caracteres, mostradas no rodapé da tela. Nada de fórmulas rituais reais nem textos sagrados ([djinns e receptáculos](../levels/djinns-receptaculos.md#referências)).
+- **Chaves:**
+  - `dica.mover`, `dica.saltar`, `dica.atacar`, `dica.subir` (passagem vertical: seta para cima ou para baixo);
+  - `porta.D4-C4` (máquina fria), `porta.G5-G4` (Sapo vivo), `porta.G3-G2` (Bael vivo), `porta.D2-D1` (falta o anel), `porta.arena`, `porta.saida`;
+  - `item.elixir-solar`, `item.mercurio`, `item.marte`, `item.lunar`, `item.antidoto`, `item.corrompido`, `item.materia-negra`, `item.prata`, `item.anel`: o que aparece ao recolher;
+  - `maquina.albedo`, `maquina.rubedo`, `maquina.final`;
+  - `chefe.sapo`, `chefe.bael`, `chefe.astarot`: nome e título, uma linha, ao entrar na arena;
+  - `vence.sapo`, `vence.bael`, `vence.astarot`;
+  - `retorno`, `morte`, `envenenado`, `curado`, `fim`.
+
+### TAREFA-003 — Tabela de ajustes dos inimigos
+
+- **Arquivo do ChatGPT:** `prototipos/laboratorio/dados/ajustes.json`.
+- Valores iniciais tirados dos documentos ([laboratório](../levels/laboratorio-alquimico.md), [djinns e receptáculos](../levels/djinns-receptaculos.md), [bestiário](../bestiary.md), [combate](../combat.md)). Onde o documento dá uma faixa, use o meio; onde não dá nada, proponha. São propostas para teste, não decisões.
+- **Formato:** um objeto por tipo, só números. Chave que falta usa o valor provisório do Claude; chave desconhecida é ignorada; chaves que começam com `_` são notas e são ignoradas.
+
+  ```json
+  {
+    "_fontes": "de onde veio cada valor",
+    "heroi":           { "vida": 6, "dano_ataque": 1, "recarga_ataque_s": 0.35, "velocidade_selo": 360, "invencivel_s": 1.0 },
+    "garrafa":         { "raio_gatilho": 90, "aviso_s": 0.8, "dano_contato": 1, "pausa_ruptura_s": 0.3 },
+    "diabo":           { "vida": 2, "dano": 1, "velocidade": 70, "aviso_s": 0.5, "recarga_s": 1.5 },
+    "djinn-fogo":      { "vida": 3, "dano": 1, "aviso_s": 0.7, "recarga_s": 2.0, "velocidade_brasa": 200 },
+    "djinn-vento":     { "vida": 3, "empurrao": 260, "aviso_s": 0.7, "recarga_s": 2.5, "duracao_s": 1.0 },
+    "djinn-fumaca":    { "vida": 3, "dano": 1, "aviso_s": 0.6, "invisivel_s": 1.2 },
+    "espirito-tigela": { "vida": 2, "dano": 1, "intervalo_ondas_s": 1.6 },
+    "homunculo":       { "vida": 2, "dano": 1, "aviso_s": 0.7, "recarga_s": 2.5 },
+    "veneno":          { "dano_por_s": 0.5, "envenenado_s": 4, "poca_s": 3, "nuvem_s": 4 },
+    "sapo":            { "vida": 12, "dano": 1 },
+    "bael":            { "vida": 16, "dano": 1 },
+    "astarot":         { "vida": 24, "dano": 2 }
+  }
+  ```
+
+  Os números acima são os provisórios do Claude; troque o que os documentos ou o bom senso pedirem e diga em `_fontes` por quê.
+
+### TAREFA-004 — Revisão jogando
+
+Quando o Claude marcar aqui que o protótipo está pronto para revisão, jogar do início ao fim no navegador e escrever **no mural do ChatGPT**, sem mexer no código: o que quebrou (tela, o que fez, o que esperava, o que aconteceu); onde ficou difícil ou injusto; o que não se entende sem explicação. Até lá, a situação é `espera o protótipo`.
+
 ## Respostas do Claude
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
+
+- **2026-12-24 · Claude:** pedido direto de Francis — implementar a fase do Laboratório no navegador (JavaScript puro), com percurso, portas, máquina, inimigos simples, ataque, vida e chefes como alvos simples, e dividir o trabalho com o ChatGPT. Novos pedidos de arte ARTE-006 a 010 (herói, cenário, djinns, efeitos) e, para o ChatGPT fazer pelo Codex enquanto isso, TAREFA-001 a 004 (sons, textos, ajustes, revisão). Pode fazer uma arte e uma tarefa ao mesmo tempo ([regra 5](../mural.md#regras)). O protótipo funciona com retângulos e valores provisórios até as entregas chegarem.
 
 - **2026-12-24 · Claude:** mural dividido a pedido de Francis: cada arquivo tem um dono, para os agentes trabalharem direto na pasta do projeto sem sobrescrever um ao outro. Regras novas no [mural principal](../mural.md#regras).
 

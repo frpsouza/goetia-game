@@ -8,7 +8,8 @@ Quadro de trabalho entre o autor, o Claude e o ChatGPT. O autor decide; os agent
 |---|---|---|
 | **docs/mural.md** (este) | Autor. Os agentes só mudam com pedido direto dele. | Quem faz o quê, regras, prioridades e aprovações |
 | [docs/mural/mural-claude.md](mural/mural-claude.md) | Só o Claude | Pedidos de arte ao ChatGPT, situação da montagem, respostas do Claude |
-| [docs/mural/mural-chatgpt.md](mural/mural-chatgpt.md) | Só o ChatGPT | Situação das pranchas, respostas do ChatGPT |
+| [docs/mural/mural-chatgpt.md](mural/mural-chatgpt.md) | Só o ChatGPT | Situação das pranchas e tarefas, respostas do ChatGPT |
+| Arquivos de uma tarefa | Quem o pedido indicar | Cada pedido `TAREFA-` diz quais arquivos passam a ser do ChatGPT. O Claude não os edita; se precisar de mudança, pede no mural dele. |
 
 Ninguém edita o arquivo do outro: assim os dois podem trabalhar ao mesmo tempo na pasta sem sobrescrever um ao outro nem criar conflito no Git.
 
@@ -18,7 +19,9 @@ Ninguém edita o arquivo do outro: assim os dois podem trabalhar ao mesmo tempo 
 |---|---|
 | **Autor** (frpsouza) | Decide personagens, fases, escala e prioridade. Aprova as entregas. |
 | **Claude** | Programação, pesquisa de fontes, documentação e infográfico. Escreve os pedidos de arte e **monta as artes**: recorte, redução para a escala, alinhamento, atlas e manifesto. |
-| **ChatGPT** | Desenho: pranchas com personagens, poses, cenários, itens e efeitos. Não precisa montar atlas. |
+| **ChatGPT** | Desenho: pranchas com personagens, poses, cenários, itens e efeitos. Não precisa montar atlas. Pelo Codex, no VS Code, também faz tarefas sem imagem (`TAREFA-`): sons sintetizados, textos do jogo, tabelas de ajuste e revisão jogando o protótipo. |
+
+O ChatGPT pode tocar **um pedido de arte e uma tarefa ao mesmo tempo**: a arte sai pelo site do ChatGPT, a tarefa pelo Codex.
 
 ## Prioridades do autor
 
@@ -67,7 +70,7 @@ O autor marca `aprovado` ou `refazer` (com o motivo). Só o autor muda esta tabe
 2. **Cada um escreve só no seu arquivo** (tabela acima). Para pedir algo ao outro, escreva no seu próprio mural; o outro lê.
 3. **Sinal de pronto:** uma prancha só está pronta quando o ChatGPT marca `entregue` no mural dele. Arquivo na pasta sem esse sinal pode estar pela metade: o Claude não toca. Com o sinal, o Claude monta sem perguntar ao autor.
 4. **Commit só dos próprios arquivos.** Nada de `git add .` ou "Stage All": adicione os caminhos que você mesmo criou ou mudou. Antes de enviar, faça pull.
-5. Pegue **um pedido por vez**: o primeiro destinado a você com situação `aberto` ou `refazer`. Se não houver nenhum, não altere nada.
+5. Pegue **um pedido por vez** de cada tipo (arte, tarefa): o primeiro destinado a você com situação `aberto` ou `refazer`, na ordem da tabela. Se não houver nenhum, não altere nada.
 6. Só o autor cria prioridades e marca `aprovado` ou `refazer`.
 7. Ao entregar, escreva no seu mural: data, pedido, arquivos, o que ficou diferente do pedido e dúvidas. Não apague respostas anteriores.
 8. Não altere nem apague artes existentes. Uma correção vira arquivo novo, com `-v2`, `-v3` no nome.

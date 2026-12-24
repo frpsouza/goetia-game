@@ -152,13 +152,14 @@ export function criarDesenho(cx, rec) {
   cx.imageSmoothingEnabled = false;
   const caixa = (cor, x, y, w, h) => { cx.fillStyle = cor; cx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
-  function quadro(nome, i, x, y, olhar = -1, alpha = 1, escY = 1) {
+  function quadro(nome, i, x, y, olhar = -1, alpha = 1, escY = 1, giro = 0) {
     const a = rec.atlas[nome]; if (!a) return false;
     i = typeof i === "string" ? Math.max(0, a.frames.indexOf(i)) : i;
     const q = a.quadros[Math.max(0, Math.min(a.quadros.length - 1, i))];
     cx.save(); cx.globalAlpha *= alpha; cx.translate(Math.round(x), Math.round(y));
     if (olhar > 0) cx.scale(-1, 1);
     if (escY !== 1) cx.scale(1, escY);
+    if (giro) { cx.translate(0, -a.oy / 2); cx.rotate(giro); cx.translate(0, a.oy / 2); }   // gira em torno do meio do corpo
     cx.drawImage(q, -a.ox, -a.oy);
     cx.restore(); return true;
   }
@@ -199,6 +200,38 @@ export function criarDesenho(cx, rec) {
       cx.globalAlpha = 1;
     }
     caixa(COR_ESTAGIO[s?.stage] || COR_ESTAGIO.n, 0, 0, TELA_W, TELA_H);
+  }
+
+  // ácido: onda contínua coluna a coluna (sem degraus entre blocos), faixas de profundidade, brilho acima da superfície,
+  // reflexo que corre e bolhas que sobem e estouram. Fica no código até a ARTE-017.
+  const hashB = (k, l) => { let v = (k * 374761393 + l * 668265263) >>> 0; v = Math.imul(v ^ (v >>> 13), 1274126177) >>> 0; return v / 4294967296; };
+  function acido(est, m, k, l, x, y) {
+    const t = est.t, superficie = m.bloco(k, l - 1) !== B.ACIDO, fundo = m.bloco(k, l + 1) !== B.ACIDO;
+    if (!superficie) {
+      cx.globalAlpha = 0.9; caixa(fundo ? "#16300c" : "#1f4212", x, y, T, T); cx.globalAlpha = 1;
+    } else {
+      for (let i = 0; i < T; i++) {
+        const xw = k * T + i;
+        const onda = Math.sin(xw * 0.32 + t * 3.1) * 1.1 + Math.sin(xw * 0.13 - t * 1.9) * 0.9;
+        const topo = y + 4 + Math.round(onda);
+        cx.globalAlpha = 0.22 + 0.08 * Math.sin(t * 2 + xw * 0.05); caixa("#9af050", x + i, topo - 3, 1, 3);   // brilho no ar
+        cx.globalAlpha = 0.9;
+        caixa("#2e5a18", x + i, topo + 3, 1, y + T - topo - 3);
+        caixa("#3f7a20", x + i, topo + 1, 1, 2);
+        cx.globalAlpha = 1;
+        caixa(onda > 1.2 ? "#e0ffa0" : "#8ae040", x + i, topo, 1, 1);                  // crista: clareia no alto da onda
+      }
+      if (fundo) { cx.globalAlpha = 0.5; caixa("#16300c", x, y + T - 4, T, 4); cx.globalAlpha = 1; }
+      const brilho = ((t * 22 + hashB(l, 3) * 200) % (T * 6)) - k % 6 * T;            // reflexo que corre pela superfície
+      if (brilho >= 0 && brilho < T - 3) { cx.globalAlpha = 0.5; caixa("#c8ff80", x + Math.floor(brilho), y + 8, 3, 1); cx.globalAlpha = 1; }
+    }
+    // bolhas: cada bloco tem a sua, com fase e coluna próprias; sobe, chega à superfície e estoura
+    const r = hashB(k, l), ciclo = 1.6 + r * 1.4, f = ((t + r * 9) % ciclo) / ciclo;
+    if (r < 0.7) {
+      const bx = x + 3 + Math.floor(hashB(l, k) * 10), alto = superficie ? y + 5 : y, by = Math.round(y + T - f * (y + T - alto));
+      if (f < 0.88) { caixa("#7ad040", bx, by - 1, 2, 2); caixa("#c8ff90", bx, by - 1, 1, 1); }
+      else if (superficie) { cx.globalAlpha = 1 - (f - 0.88) / 0.12; caixa("#c8ff90", bx - 2, alto - 1, 1, 1); caixa("#c8ff90", bx + 3, alto - 1, 1, 1); caixa("#c8ff90", bx, alto - 3, 2, 1); cx.globalAlpha = 1; }
+    }
   }
 
   function blocos(est) {
@@ -273,12 +306,7 @@ export function criarDesenho(cx, rec) {
           if (m.bloco(k, l - 1) !== B.ESCADA) { const t = P["escada-topo"].c; cx.drawImage(t, x + Math.round((T - t.width) / 2), y - t.height + 2); }
           break;
         case B.ESTANTE: peca(m.bloco(k, l - 1) === B.ESTANTE ? "estante" : "estante-topo", x, y); break;
-        case B.ACIDO: {
-          const onda = Math.round(Math.sin(est.t * 3 + k) * 1.5);
-          caixa("#2e5a18", x, y + 3 + onda, T, T - 3 - onda); caixa("#7ad040", x, y + 2 + onda, T, 2);
-          if ((k * 13 + Math.floor(est.t * 2)) % 7 === 0) caixa("#b0f070", x + 6, y + 6 - ((est.t * 10) % 5), 2, 2);
-          break;
-        }
+        case B.ACIDO: acido(est, m, k, l, x, y); break;
         case B.VAPOR:
           if (est.flags.albedo) { cx.globalAlpha = 0.8; caixa("#e8eef0", x, y, T, 5); caixa("#ffffff", x, y, T, 1); cx.globalAlpha = 0.3; caixa("#ffffff", x + 4, y + 6 + ((est.t * 20 + k * 5) % 10), 2, 3); cx.globalAlpha = 1; }
           else { cx.globalAlpha = 0.25; for (let i = 0; i < 4; i++) caixa("#c8d0d4", x + i * 4, y + 2, 2, 1); cx.globalAlpha = 1; }
@@ -650,7 +678,9 @@ export function criarDesenho(cx, rec) {
     const pose = h.inv > est.aj.heroi.invencivel_s - 0.35 ? "hurt" : h.tAtaque > 0 ? "attack"
       : h.escada ? (Math.floor(h.y / 6) % 2 ? "jump" : "fall") : !h.chao ? (h.vy < 0 ? "jump" : "fall") : Math.abs(h.vx) > 10 ? corre : "idle";
     const escY = h.encolhido > 0 ? 0.56 : h.agachado ? 0.66 : 1;
-    if (!quadro("heroi", pose, x, y, h.olhar, alpha, escY)) caixa("#f3e6c8", h.x, h.y, h.w, h.h);
+    // salto duplo: cambalhota provisória girando o quadro de salto (a ARTE-016 traz a cambalhota desenhada)
+    const giro = h.duplo > 0 && !h.chao && pose !== "hurt" && pose !== "attack" ? -(1 - h.duplo / 0.45) * Math.PI * 2 : 0;
+    if (!quadro("heroi", giro ? "jump" : pose, x, y, h.olhar, alpha, escY, giro)) caixa("#f3e6c8", h.x, h.y, h.w, h.h);
     if (h.carrega) {   // garrafa erguida acima da cabeça
       quadro("garrafa", "idle", x, h.y + 2) || caixa("#3a8a4a", x - 3, h.y - 12, 6, 12);
       if (h.carrega.conteudo !== "diabo") { cx.globalAlpha = 0.6; caixa("#ffd860", x - 2, h.y - 8, 4, 6); cx.globalAlpha = 1; }

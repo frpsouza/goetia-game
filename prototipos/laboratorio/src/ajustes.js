@@ -3,7 +3,7 @@
 
 export const AJUSTES_PADRAO = {
   heroi:             { vida: 6, dano_ataque: 1, recarga_ataque_s: 0.3, velocidade_tiro: 220, alcance_tiro: 180, invencivel_s: 1.0,
-                       salto: 60, t_apice: 0.38, corrida: 96 },
+                       salto: 60, t_apice: 0.38, corrida: 96, salto_duplo: 44, coiote_s: 0.1, buffer_salto_s: 0.1 },
   garrafa:           { aviso_s: 0.7, dano_contato: 1, pausa_ruptura_s: 0.3, dano_lancada: 3 },
   diabo:             { vida: 2, dano: 1, velocidade: 45, aviso_s: 0.5, recarga_s: 1.5 },
   "djinn-fogo":      { vida: 3, dano: 1, aviso_s: 0.7, recarga_s: 2.0 },

@@ -20,7 +20,11 @@
     "invencivel_s": 1,
     "salto": 60,
     "t_apice": 0.38,
-    "corrida": 96
+    "corrida": 96,
+    "salto_duplo": 44,
+    "coiote_s": 0.1,
+    "buffer_salto_s": 0.1,
+    "_salto": "24/12/2026: o autor pediu coyote time e salto duplo. salto_duplo é a altura do segundo impulso (px), com direção decidida nele; coiote_s é a folga para saltar depois de sair da ponta; buffer_salto_s guarda o salto apertado pouco antes de pousar."
   },
   "garrafa": {
     "aviso_s": 0.7,

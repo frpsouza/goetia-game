@@ -264,7 +264,7 @@ function fisica(est, ent, apertou, dt) {
     h.chao = false; h.sobre = null;
     if (dir) h.olhar = dir;
     const vy = (ent.cima ? -1 : 0) + (ent.baixo ? 1 : 0);
-    if (apertou("pulo")) { h.escada = false; h.vy = 0; }
+    if (apertou("pulo")) { h.escada = false; h.vy = 0; h.saltosAr = 1; h.coiote = 0; }
     else {
       h.ry += vy * SUBIDA_ESCADA * dt; let n = Math.round(h.ry); h.ry -= n;
       while (n) {
@@ -286,18 +286,34 @@ function fisica(est, ent, apertou, dt) {
   else mudarAltura(est, alturaAtual(h));
 
   const atordoado = h.inv > a.invencivel_s - 0.4;
+  // coyote time: logo depois de sair da ponta ainda vale o salto do chão; buffer: o salto apertado pouco antes de pousar vale no pouso
+  if (h.chao) { h.coiote = a.coiote_s; h.saltosAr = 1; h.duplo = 0; } else h.coiote = Math.max(0, (h.coiote || 0) - dt);
+  if (apertou("pulo")) h.bufferSalto = a.buffer_salto_s; else h.bufferSalto = Math.max(0, (h.bufferSalto || 0) - dt);
+  const querSaltar = h.bufferSalto > 0 && !atordoado;
+  if (!h.chao && querSaltar && h.coiote > 0) {   // saiu da ponta há pouco: salto normal
+    h.bufferSalto = 0; h.coiote = 0;
+    h.vx = dir * corrida; h.vy = -v0; som(est, "pulo");
+  } else if (!h.chao && apertou("pulo") && !atordoado && h.saltosAr > 0 && !h.escada) {
+    // salto duplo: um por salto; novo arco fixo, com a direção escolhida neste impulso
+    h.bufferSalto = 0; h.saltosAr = 0; h.duplo = 0.45;
+    if (dir) h.olhar = dir;
+    h.vx = dir * corrida; h.vy = -Math.sqrt(2 * g * a.salto_duplo * fator); som(est, "pulo-duplo");
+    emitir(est, "salto-duplo", h.x + h.w / 2, h.y + h.h);
+  }
+  h.duplo = Math.max(0, (h.duplo || 0) - dt);
   if (h.chao) {
     if (dir && !atordoado) h.olhar = dir;
     h.vx = atordoado ? h.vx : (h.agachado ? 0 : dir * corrida);
-    if (apertou("pulo") && !atordoado) {
-      if (h.agachado && apoioFino(est)) { h.atravessar = 0.2; h.agachado = false; mudarAltura(est, alturaAtual(h)); h.chao = false; h.y += 1; }
+    if (querSaltar) {
+      h.bufferSalto = 0; h.coiote = 0;
+      if (h.agachado && apoioFino(est)) { h.atravessar = 0.2; h.coiote = 0; h.agachado = false; mudarAltura(est, alturaAtual(h)); h.chao = false; h.y += 1; }
       else {
         h.agachado = false; mudarAltura(est, alturaAtual(h));
         h.vx = dir * corrida; h.vy = -v0; h.chao = false; h.sobre = null; som(est, "pulo");   // arco fixo: direção decidida aqui
       }
     }
   }
-  // no ar não há controle: o arco do salto (ou da queda) segue até tocar o chão
+  // no ar não há controle (só o salto duplo dá um novo impulso): o arco segue até tocar o chão
   h.vy = Math.min(h.vy + g * dt, 420);
 
   // plataforma móvel leva o herói
@@ -334,6 +350,7 @@ function apoioFirme(est) {
 // Ácido ou queda: um de dano e volta ao último chão firme.
 function acido(est) {
   const h = est.heroi;
+  emitir(est, "respingo-acido", h.x + h.w / 2, Math.floor((h.y + h.h) / T) * T + 3);
   h.inv = 0; ferir(est, 1);
   if (h.morto) return;
   const s = h.seguro || est.retorno;

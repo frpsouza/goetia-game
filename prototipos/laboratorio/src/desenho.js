@@ -1,11 +1,11 @@
 // Desenho em 320 × 240 com câmera que acompanha o herói. Artes montadas reduzidas à metade (herói de 32 px);
 // blocos e efeitos sem arte ainda são desenhados no código. Máquinas usam o atlas quando existe.
 
-import { T, TELA_W, TELA_H, B, origem, solidoB } from "./mundo.js";
+import { T, TELA_W, TELA_H, B, origem, solidoB, motivoFechado } from "./mundo.js";
 import { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo } from "./entidades.js";
 import { aparencia } from "./particulas.js";
 import { chefeAtivo } from "./jogo.js";
-import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho } from "./depurar.js";
+import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, MAPA, retSalaMapa } from "./depurar.js";
 
 // Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
 const EMB = globalThis.LAB_ARQUIVOS;
@@ -784,6 +784,22 @@ export function criarDesenho(cx, rec) {
         cx.fillStyle = "#fff"; cx.textAlign = "center";
         if (s.lado === "U") { cx.textAlign = "left"; cx.fillText(s.destino, r.x + r.w + 3, my + 3); }   // à direita, longe do nome da sala
         else cx.fillText(s.destino, mx, s.lado === "D" ? r.y - 3 : r.y + r.h + 9);
+      }
+      // minimapa: salas da planta, ligações (vermelhas se o portão está fechado), rota percorrida e a sala atual piscando
+      const mm = est.mundo, rota = mm.rota, iAqui = rota.indexOf(est.sala);
+      caixa("rgba(10,10,20,.78)", MAPA.x - 3, MAPA.y - 3, 7 * MAPA.cw + 4, 5 * MAPA.ch + 4);
+      for (const k of mm.ligacoes) {
+        const [a, b] = k.split("|"), ra = retSalaMapa(a), rb = retSalaMapa(b);
+        const fechado = motivoFechado(k, est) && k !== "saida";
+        cx.fillStyle = fechado ? "#ff4040" : "#e0d0a0";
+        if (a[0] === b[0]) caixa(cx.fillStyle, ra.x + ra.w / 2 - 0.5, Math.min(ra.y, rb.y) + ra.h, 1, MAPA.ch - ra.h);
+        else caixa(cx.fillStyle, Math.min(ra.x, rb.x) + ra.w, ra.y + ra.h / 2 - 0.5, MAPA.cw - ra.w, 1);
+      }
+      for (const id of Object.keys(mm.salas)) {
+        const q = retSalaMapa(id), i = rota.indexOf(id), s = mm.salas[id];
+        const cor = id === est.sala ? (Math.floor(est.t * 4) % 2 ? "#ffd75a" : "#fff4c0")
+          : s.arena && !est.flags[s.arena] ? "#7a2a3a" : i < 0 ? "#3a3a48" : i < iAqui ? "#4a6a8a" : "#5a5a6a";
+        caixa(cor, q.x, q.y, q.w, q.h);
       }
       // em qual sala o herói está
       const titulo = est.mundo.salas[est.sala]?.title || "";

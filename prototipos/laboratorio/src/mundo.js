@@ -15,7 +15,7 @@
 
 export const T = 16, COLS = 40, LINHAS = 15, SALA_W = COLS * T, SALA_H = LINHAS * T;
 export const TELA_W = 320, TELA_H = 240;
-const LETRAS = "ABCDEFG";
+export const LETRAS = "ABCDEFG";
 export const MUNDO_COLS = 7 * COLS, MUNDO_LINHAS = 5 * LINHAS;
 
 // Blocos

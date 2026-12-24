@@ -19,7 +19,7 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 **Modo debug** (pedido do autor): a tecla **0** liga e desliga o modo e mostra um painel de opções. Cada opção liga e desliga com um clique ou com a tecla do número.
 - **1 caminho:** uma seta verde perto do herói aponta para a próxima sala da rota. Se a passagem estiver fechada, aponta para o que a abre: o chefe, o item ou a válvula. Um anel marca o destino quando ele está na tela.
 - **2 invulnerável:** nada fere nem envenena. O ácido só devolve o herói ao chão firme.
-- **3 trocar de sala:** mostra a sala atual e uma seta em cada lado que tem saída. Clicar numa seta pula para aquela sala, entrando pelo lado certo, com o progresso das salas anteriores da rota.
+- **3 trocar de sala:** mostra a sala atual e uma seta em cada lado que tem saída. Clicar numa seta pula para aquela sala, entrando pelo lado certo, com o progresso das salas anteriores da rota. No canto de baixo à esquerda, um minimapa mostra as 7 × 5 salas e onde o herói está. A sala atual pisca. Em azul ficam as salas da rota já passadas e em vinho as arenas com chefe vivo. As ligações vermelhas são portões fechados. Clicar numa sala do mapa também pula para ela.
 
 Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 ligadas.
 

@@ -2,7 +2,7 @@
 // 1 caminho: seta indicando para onde seguir; 2 invulnerável; 3 trocar de sala: setas nas saídas, clique pula de sala.
 // Lógica sem DOM: principal.js lê teclado e mouse, desenho.js desenha com o mesmo leiaute daqui.
 
-import { T, TELA_W, TELA_H, VAO, ARENAS, chave, origem, vizinha, motivoFechado } from "./mundo.js";
+import { T, TELA_W, TELA_H, VAO, ARENAS, LETRAS, chave, origem, vizinha, motivoFechado } from "./mundo.js";
 
 export const OPCOES = [
   { k: "caminho", rotulo: "1 caminho" },
@@ -24,6 +24,9 @@ export function retSeta(lado) {
   if (lado === "U") return { x: TELA_W / 2 - SETA / 2, y: 14, w: SETA, h: SETA };
   return { x: TELA_W / 2 - SETA / 2, y: TELA_H - SETA - 14, w: SETA, h: SETA };
 }
+// minimapa da opção 3: 7 × 5 salas no canto de baixo à esquerda; clicar numa sala também pula para ela
+export const MAPA = { x: 6, y: TELA_H - 6 - 5 * 9, cw: 12, ch: 9 };
+export const retSalaMapa = id => ({ x: MAPA.x + LETRAS.indexOf(id[0]) * MAPA.cw, y: MAPA.y + (+id.slice(1) - 1) * MAPA.ch, w: MAPA.cw - 3, h: MAPA.ch - 3 });
 const dentro = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 
 // saídas da sala atual que a planta liga (portões fechados contam: o debug passa por eles)
@@ -96,7 +99,10 @@ export function cliqueDebug(est, x, y, prepararAte) {
   const d = est.debug;
   if (!d?.ativo) return false;
   for (let i = 0; i < OPCOES.length; i++) if (dentro(linhaOpcao(i), x, y)) { alternar(est, i); return true; }
-  if (d.telas) for (const s of saidas(est)) if (dentro(retSeta(s.lado), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
+  if (d.telas) {
+    for (const s of saidas(est)) if (dentro(retSeta(s.lado), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
+    for (const id of Object.keys(est.mundo.salas)) if (id !== est.sala && dentro(retSalaMapa(id), x, y)) { prepararAte(est, id); return true; }
+  }
   return false;
 }
 

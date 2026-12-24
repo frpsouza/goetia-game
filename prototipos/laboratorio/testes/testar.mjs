@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { criarJogo, passo, prepararAte } from "../src/jogo.js";
 import { COLS, LINHAS, origem, escadaB, finoB, T as TB } from "../src/mundo.js";
-import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao } from "../src/depurar.js";
+import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao, retSalaMapa } from "../src/depurar.js";
 import { ferir, envenenar } from "../src/entidades.js";
 import { COMPORTAMENTOS, retEnt, atingir, mudarSapo, retGarganta, retCorpo, retPonta, retDorso, SAPO_PADROES } from "../src/entidades.js";
 
@@ -241,6 +241,8 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   ok(alvoDoCaminho(e2) && e2.heroi.vida === e2.aj.heroi.vida, "debug: depois do pulo a seta acha o próximo destino");
   const l = linhaOpcao(1); cliqueDebug(e2, l.x + 4, l.y + 4, prepararAte);
   ok(e2.debug.invulneravel, "debug: clicar na opção 2 liga a invulnerabilidade");
+  const q = retSalaMapa("D3"); cliqueDebug(e2, q.x + 2, q.y + 2, prepararAte);
+  ok(e2.sala === "D3", "debug: clicar numa sala do minimapa pula para ela");
   const e3 = novo("F5"); e3.debug = { ...novoDebug(), ativo: true, caminho: true };
   const s3 = e3.entidades.find(e => e.chefe === "sapo"), a3 = alvoDoCaminho(e3);
   ok(s3 && a3 && Math.abs(a3.x - s3.x) < 1, "debug: na arena a seta aponta para o chefe");

@@ -283,37 +283,43 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <style>
 .grande{font-size:clamp(28px,3.2vw,40px);color:var(--ouro);margin:56px 0 8px}
 .rota.sete7{grid-template-columns:repeat(7,minmax(0,1fr));margin-top:26px}
-.rota .z{box-sizing:border-box}.rota .maq img{width:100%;height:100%;max-width:none;object-fit:cover}
+.rota .z{box-sizing:border-box}.rota .maq img{width:100%;height:100%;max-width:none;object-fit:contain;padding:9px}
 .rota .branco{border:3px solid #f6efe2}.rota .rubro{border:3px solid #d8402f}
-.rota .vago{border:3px dashed var(--ouro);background:none;font:800 40px/1 "Alegreya SC",serif;color:var(--ouro)}
 .fases{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 32px;margin:34px 0 44px}
-.fases li{display:flex;gap:12px}.fases i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--creme)}
-.vaga{position:relative;display:grid;place-items:center;text-align:center;width:calc(var(--h)*2.3);height:calc(var(--h)*var(--p));border:2px dashed var(--ouro);border-bottom:0;color:var(--ouro);font-style:italic;font-weight:500;padding:8px;line-height:1.2}
+.fases li{display:flex;gap:12px}.fases li{align-items:center}.fases .ver img{width:116px;height:124px;object-fit:contain;object-position:bottom}
 .larga2{grid-column:1/-1}
 @media(max-width:1000px){.chefes3{--n:1!important}}
 @media(max-width:1000px){.rota.sete7{grid-template-columns:repeat(4,minmax(0,1fr))}.rota.sete7 li:nth-child(4)::before{display:block}.rota.sete7 li:nth-child(5)::before{display:none}}
 @media(max-width:720px){.rota.sete7{grid-template-columns:repeat(3,minmax(0,1fr))}.rota.sete7 li:nth-child(5)::before{display:block}.rota.sete7 li:nth-child(3n+1)::before{display:none}.fases{grid-template-columns:minmax(0,1fr);gap:14px}}
+.astarot .f{gap:16px}
+@media(max-width:720px){.astarot{grid-template-columns:minmax(0,1fr);row-gap:14px}.astarot .k{border-left:0;padding:0}.astarot .k::before,.astarot .k::after{display:none}}
 </style>
 <h3 class="grande">O caminho até Astarot</h3>
 <p>Cada chefe vencido religa um estágio da máquina de destilação, que muda a cor da sala.</p>
 <ol class="rota sete7">
 <li><button class="z ver" type="button" aria-label="Ver Diabo na garrafa em tamanho real" data-nome="Diabo na garrafa" data-papel="Arte conceitual"><img src="img/diabo.webp" alt=""></button><b>Garrafas</b><span>Depósito</span></li>
 <li><button class="z ver q" type="button" aria-label="Ver Sapo do nigredo em tamanho real" data-nome="Sapo do nigredo" data-papel="Arte conceitual"><img src="img/sapo.webp" alt=""></button><b>Sapo</b><span>Primeiro miniboss</span></li>
-<li><span class="z maq branco"><img src="img/maquina.webp" alt=""></span><b>Máquina</b><span>O vapor volta</span></li>
+<li><span class="z maq branco"><img src="img/maq-branco.webp" alt=""></span><b>Máquina</b><span>O vapor volta</span></li>
 <li><button class="z ver" type="button" aria-label="Ver Homúnculo em tamanho real" data-nome="Homúnculo" data-papel="Arte conceitual"><img src="img/homunculo.webp" alt=""></button><b>Homúnculo</b><span>Galeria dos experimentos</span></li>
-<li><button class="z ver q" type="button" aria-label="Ver Bael em tamanho real" data-nome="Bael" data-papel="Segundo miniboss. 175%"><img src="img/bael.webp" alt=""></button><b>Bael</b><span>Segundo miniboss</span></li>
-<li><span class="z maq rubro"><img src="img/maquina.webp" alt=""></span><b>Máquina</b><span>Destila o anel de prata</span></li>
-<li><span class="z vago">?</span><b>Astarot</b><span>Câmara dos selos</span></li>
+<li><button class="z ver q" type="button" aria-label="Ver Bael em tamanho real" data-nome="Bael" data-papel="Segundo miniboss. 175%"><img src="img/bael-tres.webp" alt=""></button><b>Bael</b><span>Segundo miniboss</span></li>
+<li><span class="z maq rubro"><img src="img/maq-rubro.webp" alt=""></span><b>Máquina</b><span>Destila o anel de prata</span></li>
+<li><button class="z ver q" type="button" aria-label="Ver Astarot em tamanho real" data-nome="Astarot" data-papel="Chefe final. Cerca de 240% montado"><img src="img/astarot.webp" alt=""></button><b>Astarot</b><span>Câmara dos selos</span></li>
 </ol>
 <ol class="fases">
-<li><i style="background:#0c0a0e"></i><p><b>Negro:</b> a máquina está fria e fecha a subida, até o Sapo cair.</p></li>
-<li><i style="background:#f6efe2"></i><p><b>Branco:</b> o vapor ergue plataformas e revela Bael quando ele fica invisível.</p></li>
-<li><i style="background:#d8402f"></i><p><b>Vermelho:</b> a máquina destila o anel e solta jatos na luta final.</p></li>
+<li><button class="ver" type="button" data-nome="Máquina de destilação" data-papel="Nigredo" aria-label="Ver a máquina apagada em tamanho real"><img src="img/maq-negro.webp" alt="Máquina de destilação apagada"></button><p><b>Negro:</b> a máquina está fria e fecha a subida, até o Sapo cair.</p></li>
+<li><button class="ver" type="button" data-nome="Máquina de destilação" data-papel="Albedo" aria-label="Ver a máquina no estágio branco em tamanho real"><img src="img/maq-branco.webp" alt="Máquina de destilação no estágio branco"></button><p><b>Branco:</b> o vapor ergue plataformas e revela Bael quando ele fica invisível.</p></li>
+<li><button class="ver" type="button" data-nome="Máquina de destilação" data-papel="Rubedo" aria-label="Ver a máquina no estágio vermelho em tamanho real"><img src="img/maq-rubro.webp" alt="Máquina de destilação no estágio vermelho"></button><p><b>Vermelho:</b> a máquina destila o anel e solta jatos na luta final.</p></li>
 </ol>
 <div class="g chefes3">
 <article class="c " style="--w:2.92;--p:2.5"><div class="f"><button class="ver" type="button" data-anima="sapo-do-nigredo" data-arte="sapo" aria-label="Ver animação de Sapo do nigredo"><span class="sp" data-a="sapo-do-nigredo" role="img" aria-label="Sapo do nigredo, animação" style="--fw:198;--fh:172;--oy:166;background-image:url(../animations/novas-criaturas/atlas/sapo-do-nigredo.png)"></span></button></div><div class="k"><h3>Sapo do nigredo</h3><p class="papel">Primeiro miniboss. 250%</p><p>A língua sacode as prateleiras. Faça uma garrafa cair sobre ele, suba no dorso e destrua os parasitas.</p></div></article>
-<article class="c " style="--w:1.72;--p:1.75"><div class="f"><button class="ver" type="button" aria-label="Ver Bael em tamanho real"><img src="img/bael.webp" alt="Bael"></button></div><div class="k"><h3>Bael</h3><p class="papel">Segundo miniboss. 175%</p><p>Terá três cabeças: sapo, homem e gato. Uma cospe veneno, outra dá ordens, a última dá o bote.</p><p><b>Como vencer:</b> ataque a cabeça que acabou de agir. Se ele sumir, solte o vapor.</p></div></article>
-<article class="c larga2" style="--p:2.4;--w:2.3"><div class="f"><div class="vaga">Arte em produção</div></div><div class="k"><h3>Astarot</h3><p class="papel">Chefe final do laboratório. 150% a pé, cerca de 240% montado</p><p>Grande duque com uma víbora na mão, montado em um dragão.</p><p><b>Montado:</b> o dragão cruza a câmara e derruba garrafas.</p><p><b>Hálito:</b> uma nuvem toma a sala. O anel de prata protege por poucos segundos.</p><p><b>Como vencer:</b> derrube o dragão e ataque logo depois do bote da víbora.</p></div></article>
+<article class="c " style="--w:1.72;--p:1.75"><div class="f"><button class="ver" type="button" aria-label="Ver Bael em tamanho real"><img src="img/bael-tres.webp" alt="Bael"></button></div><div class="k"><h3>Bael</h3><p class="papel">Segundo miniboss. 175%</p><p>Três cabeças: sapo, homem e gato. Uma cospe veneno, outra dá ordens, a última dá o bote.</p><p><b>Como vencer:</b> ataque a cabeça que acabou de agir. Se ele sumir, solte o vapor.</p></div></article>
+<article class="c larga2 astarot" style="--p:2.4;--w:5.2"><div class="f"><button class="ver" type="button" data-nome="Astarot" data-papel="Montado, cerca de 240%" aria-label="Ver Astarot montado em tamanho real"><img src="img/astarot.webp" alt="Astarot, coroado e alado, com uma víbora na mão, montado em um dragão"></button><button class="ver" type="button" data-nome="Astarot" data-papel="A pé, 150%. Bote da víbora" aria-label="Ver Astarot a pé em tamanho real"><img style="--p:1.42" src="img/astarot-ape.webp" alt="Astarot a pé, lançando a víbora"></button></div><div class="k"><h3>Astarot</h3><p class="papel">Chefe final do laboratório. Cerca de 240% montado, 150% a pé</p><p>Grande duque com uma víbora na mão, montado em um dragão.</p><p><b>Montado:</b> o dragão cruza a câmara e derruba garrafas.</p><p><b>Hálito:</b> uma nuvem toma a sala. O anel de prata protege por poucos segundos.</p><p><b>Como vencer:</b> derrube o dragão e ataque logo depois do bote da víbora.</p></div></article>
+</div>
+<p class="papel sub">Itens da fase: cada chefe entrega o que a máquina precisa</p>
+<div class="frascos">
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Matéria negra em tamanho real"><img src="img/frasco-materia.webp" alt="Matéria negra"></button></div><div class="k"><h3>Matéria negra</h3><p class="papel">Deixada pelo Sapo</p><p>Primeiro ingrediente. Leve à máquina.</p></div></article>
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Prata em tamanho real"><img src="img/frasco-prata.webp" alt="Prata"></button></div><div class="k"><h3>Prata</h3><p class="papel">Deixada por Bael</p><p>Destilada com a matéria negra, vira o anel.</p></div></article>
+<article class="c fr" style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Anel de prata em tamanho real"><img src="img/frasco-anel.webp" alt="Anel de prata"></button></div><div class="k"><h3>Anel de prata</h3><p class="papel">Sai da máquina</p><p>Protege do hálito de Astarot por poucos segundos.</p></div></article>
 </div>
 <p class="papel sub">Frascos de recompensa: líquido límpido e símbolo de metal ou planeta</p>
 <div class="frascos">
@@ -366,7 +372,7 @@ header p{max-width:32em;margin-top:22px;font-size:19px}
 <article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Nicolas Flamel em tamanho real"><img src="img/flamel.webp" alt="Nicolas Flamel"></button></div><div class="k"><h3>Nicolas Flamel</h3><p class="papel">Escriba parisiense</p><p>Na lenda, tem a pedra filosofal na mão.</p></div></article>
 <article class="c " style="--p:1"><div class="f"><button class="ver" type="button" aria-label="Ver Ramon Llull em tamanho real"><img src="img/lulio.webp" alt="Ramon Llull"></button></div><div class="k"><h3>Ramon Llull</h3><p class="papel">Filósofo maiorquino</p><p>Com livro e disco de círculos concêntricos.</p></div></article>
 </div>
-<p class="nota">Pré-produção. Ataques são propostas e as habilidades dos sete heróis acima ainda não foram definidas. As novas criaturas ainda dependem de aprovação e teste. A escala dos senhores da Goécia e a altura individual de cada espírito são sugestões deste pôster. As lupas mostram figuras ampliadas, fora da escala. Na cena do laboratório e nos frascos, os tamanhos também são ampliados, e os efeitos são propostas para teste. As lutas do laboratório também são propostas, e a arte atual de Bael ainda tem uma só cabeça. As animações das novas criaturas são preliminares, com cinco poses cada: <a href="https://frpsouza.github.io/goetia-game/assets/animations/novas-criaturas/">ver spritesheets, GIFs e metadados</a>.</p>
+<p class="nota">Pré-produção. Ataques são propostas e as habilidades dos sete heróis acima ainda não foram definidas. As novas criaturas ainda dependem de aprovação e teste. A escala dos senhores da Goécia e a altura individual de cada espírito são sugestões deste pôster. As lupas mostram figuras ampliadas, fora da escala. Na cena do laboratório e nos frascos, os tamanhos também são ampliados, e os efeitos são propostas para teste. As lutas do laboratório também são propostas. As animações das novas criaturas são preliminares, com cinco poses cada: <a href="https://frpsouza.github.io/goetia-game/assets/animations/novas-criaturas/">ver spritesheets, GIFs e metadados</a>.</p>
 </div>
 </section>
 

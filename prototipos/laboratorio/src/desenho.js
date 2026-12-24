@@ -5,7 +5,8 @@ import { T, TELA_W, TELA_H, B, origem, solidoB, motivoFechado } from "./mundo.js
 import { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo } from "./entidades.js";
 import { aparencia } from "./particulas.js";
 import { pintarVeneno, VENENO_W, VENENO_H } from "./frascos.js";
-import { arrumarCaixotes, pintarCaixote } from "./caixotes.js";
+import { BOLHA_SOLTA, SOBRA, pintarPoca, quadroDaPoca } from "./acido.js";
+import { MARGEM, arrumarCaixotes, pintarCaixote } from "./caixotes.js";
 import { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } from "./estantes.js";
 import { chefeAtivo } from "./jogo.js";
 import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, mapaDe, retSalaMapa, rotulos } from "./depurar.js";
@@ -257,8 +258,6 @@ export function criarDesenho(cx, rec) {
     caixa(COR_ESTAGIO[s?.stage] || COR_ESTAGIO.n, 0, 0, TELA_W, TELA_H);
   }
 
-  // ácido: onda contínua coluna a coluna (sem degraus entre blocos), faixas de profundidade, brilho acima da superfície,
-  // reflexo que corre e bolhas que sobem e estouram. Fica no código até a ARTE-017.
   let caixotes = null;
   const venenos = {};
   for (const n of ["verde", "volatil"]) for (const q of ["repouso", "aviso", "racha", "cacos"]) { const c = venenos[`${n}-${q}`] = tela(VENENO_W, VENENO_H); pintarVeneno(c.getContext("2d"), n, q); }
@@ -281,68 +280,46 @@ export function criarDesenho(cx, rec) {
     return c;
   };
   const hashB = (k, l) => { let v = (k * 374761393 + l * 668265263) >>> 0; v = Math.imul(v ^ (v >>> 13), 1274126177) >>> 0; return v / 4294967296; };
+  // Uma imagem por poça, repintada 15 vezes por segundo; cada bloco copia a sua fatia, para a poça poder ter qualquer forma.
+  const pocas = new Map();
+  function pocaDe(est, m, k, l) {
+    let l0 = l; while (m.bloco(k, l0 - 1) === B.ACIDO) l0--;
+    let k0 = k; while (m.bloco(k0 - 1, l0) === B.ACIDO && m.bloco(k0 - 1, l0 - 1) !== B.ACIDO) k0--;
+    const id = k0 + "," + l0; let q = pocas.get(id);
+    if (!q) {
+      let w = 1, d = 1; while (m.bloco(k0 + w, l0) === B.ACIDO) w++;
+      while (m.bloco(k, l0 + d) === B.ACIDO) d++;
+      const c = tela(w * T, d * T + SOBRA), x = c.getContext("2d");
+      q = { k0, l0, c, x, dados: x.createImageData(c.width, c.height), t: -1 }; pocas.set(id, q);
+    }
+    const t = quadroDaPoca(est.t);
+    if (q.t !== t) { q.t = t; pintarPoca(q.dados, q.k0 * T, q.c.width, q.c.height - SOBRA, t); q.x.putImageData(q.dados, 0, 0); }
+    return q;
+  }
   function acido(est, m, k, l, x, y) {
-    const t = est.t, superficie = m.bloco(k, l - 1) !== B.ACIDO, fundo = m.bloco(k, l + 1) !== B.ACIDO;
-    const E = rec.efeitos || {}, S = E["acido-superficie"], M = E["acido-miolo"], Bo = E["acido-bolha"];
-    if (S && M) {   // ARTE-017: miolo a 65% com blocos espelhados alternados (as bordas casam), superfície em ciclo
-      // miolo: a textura corre devagar para o lado (correnteza), recortada no bloco
-      const mq = M.quadros[Math.floor(t * 1.5) % 2], mw = mq.width, dm = Math.floor(t * 4 + l * 5) % mw;
-      cx.save(); cx.beginPath(); cx.rect(x, y, T, T); cx.clip(); cx.globalAlpha = 0.7;
-      for (let ox = -dm; ox < T; ox += mw) cx.drawImage(mq, x + ox, y);
-      cx.restore();
-      if (fundo) { cx.globalAlpha = 0.35; caixa("#0c1a06", x, y + T / 2, T, T / 2); cx.globalAlpha = 1; }
-      if (superficie) {
-        // superfície: cada coluna de 1 px sobe e desce numa onda que viaja, e a textura da prancha desliza;
-        // o pixel art fica intacto, só deslocado, então lê como onda e não como chiado
-        const sq = S.quadros[Math.floor(t * 4) % 4], sw = sq.width, sh = sq.height;
-        for (let i = 0; i < T; i++) {
-          const xw = k * T + i;
-          const dy = Math.round(Math.sin(xw * 0.3 - t * 2.6) * 1.3 + Math.sin(xw * 0.11 + t * 1.3) * 0.8);
-          const sx = ((xw + Math.floor(t * 5)) % sw + sw) % sw;
-          cx.drawImage(sq, sx, 0, 1, sh, x + i, y + 1 + dy, 1, sh);
-        }
-        // reflexo que corre pela crista, de tempos em tempos
-        const fase = (t * 18 + hashB(l, 3) * 300) % (T * 9) - (k % 9) * T;
-        if (fase >= 0 && fase < T - 3) {
-          const xi = Math.floor(fase), dyb = Math.round(Math.sin((k * T + xi) * 0.3 - t * 2.6) * 1.3 + Math.sin((k * T + xi) * 0.11 + t * 1.3) * 0.8);
-          cx.globalAlpha = 0.7; caixa("#e8ffb0", x + xi, y + 2 + dyb, 3, 1); cx.globalAlpha = 1;
+    const q = pocaDe(est, m, k, l), sx = (k - q.k0) * T, sy = (l - q.l0) * T, sup = l === q.l0;
+    if (sup) {   // clarão no ar, mais forte rente ao líquido; pulsa com a fervura
+      const g = cx.createLinearGradient(0, y - 20, 0, y + 6); g.addColorStop(0, "rgba(117,183,4,0)"); g.addColorStop(1, `rgba(117,183,4,${0.2 + 0.05 * Math.sin(est.t * 2.3 + q.k0)})`);
+      cx.save(); cx.globalCompositeOperation = "lighter"; cx.fillStyle = g; cx.fillRect(x, y - 20, T, 26); cx.restore();
+    }
+    if (sup) cx.drawImage(q.c, sx, 0, T, T + SOBRA, x, y - SOBRA, T, T + SOBRA);
+    else cx.drawImage(q.c, sx, sy + SOBRA, T, T, x, y, T, T);
+    // luz do ácido na pedra ao lado
+    for (const [viz, bx] of [[k - 1, x - 5], [k + 1, x + T]]) if (m.bloco(viz, l) === B.PEDRA) {
+      cx.save(); cx.globalCompositeOperation = "lighter"; caixa("rgba(93,157,1,.28)", bx, y, 5, T); caixa("rgba(117,183,4,.25)", bx < x ? x - 2 : x + T, y, 2, T); cx.restore();
+    }
+    if (sup) {   // vapor ralo que sobe sem parar (enfeite; a coluna que envenena é bem mais densa)
+      for (let n = 0; n < 2; n++) {   // cada fiapo é uma fita de pixels que serpenteia, afina e se desfaz no alto
+        const r = hashB(k * 2 + n, l), v = 0.22 + r * 0.14, f = (est.t * v + r * 5) % 1, base = x + 2 + Math.floor(hashB(l + n, k) * 12), pe = y - f * 34;
+        for (let j = 0; j < 14; j++) {
+          const yy = pe - j, u = j / 14; if (yy > y + 3) continue;
+          const larg = 1 + Math.round(2.4 * Math.sin(Math.PI * u)), xx = base + Math.sin(yy * 0.24 + est.t * 1.6 + r * 6) * (1.5 + f * 3);
+          if (f > 0.55 && hashB(j, Math.floor(est.t * 6) + n) < (f - 0.55) * 2) continue;   // esgarça
+          cx.globalAlpha = 0.5 * Math.sin(Math.PI * Math.min(1, f + 0.08)) * (1 - u * 0.5);
+          caixa(j % 3 ? "#75b704" : "#a9d16f", Math.round(xx - larg / 2), Math.round(yy), larg, 1);
         }
       }
-      // bolhas só na superfície, de vez em quando: incham e estouram (sem esferas subindo pelo meio do líquido)
-      const r = hashB(k, l), ciclo = 2.4 + r * 2.6, f = ((t + r * 9) % ciclo) / ciclo;
-      if (Bo && superficie && r < 0.4 && f > 0.7) {
-        const bx = x + 4 + Math.floor(hashB(l, k) * 8);
-        cx.drawImage(Bo.quadros[f < 0.88 ? 1 : 2], bx - Bo.ox, y + 6 - Bo.oy);
-      }
-      // brilho de 1 px subindo devagar no miolo, raro
-      const r2 = hashB(k + 7, l + 3), f2 = ((t * 0.5 + r2 * 5) % 1);
-      if (!superficie && r2 < 0.25) { cx.globalAlpha = 0.45 * (1 - f2); caixa("#b8f060", x + 3 + Math.floor(r2 * 40) % 10, y + T - f2 * T, 1, 1); cx.globalAlpha = 1; }
-      return;
-    }
-    if (!superficie) {
-      cx.globalAlpha = 0.9; caixa(fundo ? "#16300c" : "#1f4212", x, y, T, T); cx.globalAlpha = 1;
-    } else {
-      for (let i = 0; i < T; i++) {
-        const xw = k * T + i;
-        const onda = Math.sin(xw * 0.32 + t * 3.1) * 1.1 + Math.sin(xw * 0.13 - t * 1.9) * 0.9;
-        const topo = y + 4 + Math.round(onda);
-        cx.globalAlpha = 0.22 + 0.08 * Math.sin(t * 2 + xw * 0.05); caixa("#9af050", x + i, topo - 3, 1, 3);   // brilho no ar
-        cx.globalAlpha = 0.9;
-        caixa("#2e5a18", x + i, topo + 3, 1, y + T - topo - 3);
-        caixa("#3f7a20", x + i, topo + 1, 1, 2);
-        cx.globalAlpha = 1;
-        caixa(onda > 1.2 ? "#e0ffa0" : "#8ae040", x + i, topo, 1, 1);                  // crista: clareia no alto da onda
-      }
-      if (fundo) { cx.globalAlpha = 0.5; caixa("#16300c", x, y + T - 4, T, 4); cx.globalAlpha = 1; }
-      const brilho = ((t * 22 + hashB(l, 3) * 200) % (T * 6)) - k % 6 * T;            // reflexo que corre pela superfície
-      if (brilho >= 0 && brilho < T - 3) { cx.globalAlpha = 0.5; caixa("#c8ff80", x + Math.floor(brilho), y + 8, 3, 1); cx.globalAlpha = 1; }
-    }
-    // bolhas: cada bloco tem a sua, com fase e coluna próprias; sobe, chega à superfície e estoura
-    const r = hashB(k, l), ciclo = 1.6 + r * 1.4, f = ((t + r * 9) % ciclo) / ciclo;
-    if (r < 0.7) {
-      const bx = x + 3 + Math.floor(hashB(l, k) * 10), alto = superficie ? y + 5 : y, by = Math.round(y + T - f * (y + T - alto));
-      if (f < 0.88) { caixa("#7ad040", bx, by - 1, 2, 2); caixa("#c8ff90", bx, by - 1, 1, 1); }
-      else if (superficie) { cx.globalAlpha = 1 - (f - 0.88) / 0.12; caixa("#c8ff90", bx - 2, alto - 1, 1, 1); caixa("#c8ff90", bx + 3, alto - 1, 1, 1); caixa("#c8ff90", bx, alto - 3, 2, 1); cx.globalAlpha = 1; }
+      cx.globalAlpha = 1;
     }
   }
 
@@ -442,9 +419,9 @@ export function criarDesenho(cx, rec) {
     }
     if (caixotes?.mundo !== m) {   // uma vez por mundo: junta os blocos em peças e pinta cada uma
       caixotes = { mundo: m, pecas: arrumarCaixotes((k, l) => m.bloco(k, l) === B.CAIXOTE, 7 * 40, 5 * 15) };
-      for (const q of caixotes.pecas) { q.img = tela(q.w * T, q.h * T); pintarCaixote(q.img.getContext("2d"), q.k, q.l, q.w, q.h); }
+      for (const q of caixotes.pecas) { q.img = tela(q.w + 2 * MARGEM, q.h); pintarCaixote(q.img.getContext("2d"), q.x, q.y, q.w, q.h); }
     }
-    for (const q of caixotes.pecas) if (q.k + q.w > c0 && q.k <= c1 && q.l + q.h > l0 && q.l <= l1) cx.drawImage(q.img, q.k * T + ox, q.l * T + oy);
+    for (const q of caixotes.pecas) if (q.x + q.w + ox > -MARGEM && q.x + ox < TELA_W + MARGEM && q.y + q.h + oy > 0 && q.y + oy < TELA_H) cx.drawImage(q.img, q.x - MARGEM + ox, q.y + oy);
     for (let l = l0; l <= l1 + 6; l++) for (let k = c0 - 1; k <= c1; k++) {
       const b = m.bloco(k, l), x = k * T + ox, y = l * T + oy;
       // Uma corrente ainda pode estar visível até seis blocos acima da tábua.
@@ -849,25 +826,32 @@ export function criarDesenho(cx, rec) {
         quadro("corvo", f, e.x, e.y, e.olhar) || caixa("#202024", e.x - 7, e.y - 12, 14, 12);
         break;
       }
-      case "poco-acido": {   // aviso: a superfície incha no ponto de onde a bolha vai sair
+      case "poco-acido": {   // aviso: a superfície incha no ponto da bolha, ou ferve numa faixa larga antes do vapor
         if (e.fase !== "aviso") break;
-        const f = 1 - e.t / est.aj.bolha.aviso_s, lw = 4 + Math.round(f * 8), alt = Math.round(f * 4);
-        for (let i = 0; i < lw; i++) {
-          const u = (i + 0.5) / lw * 2 - 1, hcol = Math.round(alt * Math.sqrt(1 - u * u));
-          const x = Math.round(e.bx - lw / 2 + i), yt = e.y + 2 - hcol;
-          caixa("#8ae040", x, yt, 1, hcol + 1); caixa("#e8ffb0", x, yt, 1, 1);
+        const f = Math.min(1, 1 - e.t / e.tAviso);
+        if (e.golpe === "vapor") {
+          for (let i = 0; i < 7; i++) {
+            const h1 = Math.round((2 + 6 * f) * Math.abs(Math.sin(est.t * 11 + i * 2.1))), x = Math.round(e.bx - 10 + i * 3);
+            caixa("#75b704", x, e.y + 3 - h1, 3, h1 + 1); caixa("#e8ffb0", x, e.y + 3 - h1, 2, 1);
+          }
+          break;
         }
-        if (Math.floor(est.t * 12) % 2) caixa("#f8fbc2", Math.round(e.bx - lw / 4), e.y + 1 - alt, 1, 1);
+        const lw = 4 + Math.round(f * 12), alt = Math.round(f * 7);
+        for (let i = 0; i < lw; i++) {
+          const u = (i + 0.5) / lw * 2 - 1, hcol = Math.round(alt * Math.sqrt(1 - u * u)), x = Math.round(e.bx - lw / 2 + i), yt = e.y + 4 - hcol;
+          caixa("#75b704", x, yt, 1, hcol + 1); caixa("#e8ffb0", x, yt, 1, 1);
+        }
+        caixa("#e8ffb0", Math.round(e.bx - lw / 4), e.y + 6 - alt, 2, 1);
         break;
       }
-      case "bolha-acido": {   // até a ARTE-021: 10 px com contorno claro contínuo e reflexo, para não se confundir com as bolhinhas do líquido
+      case "bolha-acido": {   // 14 px com caveira; a prancha da ARTE-021 entra no lugar quando chegar
         if (rec.atlas.bolha && quadro("bolha", "flutua-" + (Math.floor(e.t * 6) % 4), e.x, e.y)) break;
-        const x0 = Math.round(e.x - 5), y0 = Math.round(e.y - 10), mole = Math.floor(e.t * 5) % 2;   // respira: alarga 1 px de vez em quando
-        BOLHA.forEach((linha, l) => [...linha].forEach((ch, k) => {
+        const x0 = Math.round(e.x - 7), y0 = Math.round(e.y - 14), mole = Math.floor(e.t * 5) % 2;
+        BOLHA_SOLTA.forEach((linha, l) => [...linha].forEach((ch, k) => {
           if (ch === ".") return;
-          const dx = mole && l >= 3 && l <= 6 ? (k < 5 ? -0.5 : 0.5) : 0;
-          cx.globalAlpha = ch === "G" ? 0.55 : ch === "D" ? 0.8 : 1;
-          caixa({ O: "#e8ffb0", G: "#8ae040", H: "#ffffff", D: "#3a7a1a" }[ch], Math.round(x0 + k + dx), y0 + l, 1, 1);
+          const dx = mole && l >= 5 && l <= 8 ? (k === 0 ? -1 : k === 13 ? 1 : 0) : 0;   // respira
+          cx.globalAlpha = ch === "g" ? 0.72 : ch === "d" ? 0.85 : 1;
+          caixa({ O: "#d0ea2d", g: "#417006", d: "#5d9d01", H: "#ffffff", w: "#e8ffb0", k: "#0c1a06" }[ch], x0 + k + dx, y0 + l, 1, 1);
         }));
         cx.globalAlpha = 1;
         break;
@@ -923,8 +907,6 @@ export function criarDesenho(cx, rec) {
     cx.globalAlpha = 1;
   }
 
-  const BOLHA = ["...OOOO...", ".OOGGGGOO.", ".OGHHGGGO.", "OGHHGGGGGO", "OGHGGGGGGO",
-                 "OGGGGGGGDO", "OGGGGGGGDO", ".OGGGGGDO.", ".OODDDDOO.", "...OOOO..."];
   // vapor do frasco quebrado: os fiapos chegam um a um, formam a caveira, que sobe, ondula e se desfaz
   const CAVEIRA = ["..XXXXXXX..", ".XXXXXXXXX.", "XXXXXXXXXXX", "XX..XXX..XX", "XX..XXX..XX", "XXXXX.XXXXX",
                    ".XXXX.XXXX.", "..XXXXXXX..", "..X.X.X.X..", "..XXXXXXX.."];
@@ -949,6 +931,15 @@ export function criarDesenho(cx, rec) {
       switch (p.tipo) {
         case "caveira": caveiraDeVapor(p, est); break;
         case "poca": efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w }) || caixa("#5fae3a", x, p.y - 3, p.w, 3); break;
+        case "vapor-acido": {   // coluna densa que jorra do poço, engrossa no alto e se desfaz
+          const vai = Math.min(1, p.t / 0.35), some = Math.min(1, (p.dur - p.t) / 0.5), a = Math.max(0, some);
+          for (let i = 0; i < 16; i++) {
+            const u = (i / 16 + est.t * 0.9) % 1, sobe = u * 46 * vai, raio = 4 + u * 6, px = p.x + Math.sin(i * 2.4 + est.t * 3) * (2 + u * 6), py = p.y + 3 - sobe;
+            cx.globalAlpha = a * (0.85 - 0.6 * u); cx.fillStyle = i % 3 ? "#75b704" : "#5d9d01"; cx.beginPath(); cx.arc(Math.round(px), Math.round(py), raio, 0, 7); cx.fill();
+            cx.globalAlpha = a * (0.8 - 0.7 * u); cx.fillStyle = "#d0ea2d"; cx.beginPath(); cx.arc(Math.round(px - raio * 0.3), Math.round(py - raio * 0.3), raio * 0.4, 0, 7); cx.fill();
+          }
+          break;
+        }
         case "veneno": {   // frasco jogado: poça e bolas de fumaça que sobem, se espalham e somem
           const roxo = p.sub === "volatil", forca = p.forca ?? 1, a = cx.globalAlpha;
           if (p.poca && !roxo) efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w * 0.7, alpha: a });

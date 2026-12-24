@@ -281,7 +281,7 @@ const AJUSTES_PADRAO = {
                        prensa_dano: 2, prensa_subida: 50, prensa_pausa_s: 1.4, caldeirao_pausa_s: 2.4, sopro_s: 1.4,
                        fole_empurrao: 90, fole_pausa_s: 2.0, cadinho_pausa_s: 1.6 },
   tanque:            { vida: 5, intervalo_s: 3.5 },
-  bolha:             { largura_min: 4, aviso_s: 0.6, intervalo_s: 1.6, subida: 45, altura: 44, oscila: 6, vida_s: 3.4, dano: 1 },
+  bolha:             { largura_min: 4, aviso_s: 0.6, intervalo_s: 1.6, subida: 45, altura: 44, oscila: 6, vida_s: 3.4, dano: 2, vapor_cada: 3, vapor_aviso_s: 0.9, vapor_s: 2, vapor_altura: 46 },
   sapo:              { vida: 24, dano: 1, recuo_s: 1.4, recuo_rapido_s: 0.7, incha_s: 0.9, incha_rapido_s: 0.6, lingua_s: 0.45,
                        lingua_estendida_s: 0.9, alcance_lingua: 280, engasgo_acertos: 3, engasgado_s: 1.6, atordoado_s: 3.5, vapores_s: 3, onda_vel: 150 },
   bael:              { vida: 16, dano: 1 },
@@ -725,8 +725,8 @@ function pocosDeAcido(m, minimo = 4) {
 
 function estourarBolha(est, e) {
   e.morta = true; som(est, "bolha-estouro");
-  emitir(est, "bolha-estouro", e.x, e.y - 5);
-  est.faiscas.push({ x: e.x, y: e.y - 5, t: 0, bolha: true });
+  emitir(est, "bolha-estouro", e.x, e.y - 7);
+  est.faiscas.push({ x: e.x, y: e.y - 7, t: 0, bolha: true });
 }
 
 function criarEntidades(est) {
@@ -1281,12 +1281,16 @@ const COMPORTAMENTOS = {
       e.bolha = null; e.t -= dt;
       if (e.fase === "espera" && e.t <= 0) {
         e.n++; const sorte = (e.n * 0.618034 + e.x0 * 0.0137) % 1;
-        Object.assign(e, { fase: "aviso", t: a.aviso_s, bx: Math.round(e.x0 + 8 + sorte * Math.max(0, e.x1 - e.x0 - 16)) });
+        const golpe = a.vapor_cada && e.n % Math.round(a.vapor_cada) === 0 ? "vapor" : "bolha", tAviso = golpe === "vapor" ? a.vapor_aviso_s : a.aviso_s;
+        Object.assign(e, { fase: "aviso", golpe, t: tAviso, tAviso, bx: Math.round(e.x0 + 8 + sorte * Math.max(0, e.x1 - e.x0 - 16)) });
       } else if (e.fase === "aviso") {
         if ((e.tBorb = (e.tBorb || 0) - dt) <= 0) { e.tBorb = 0.1; emitir(est, "bolha-borbulha", e.bx, e.y + 2); }
-        if (e.t <= 0) {
+        if (e.t <= 0 && e.golpe === "vapor") {   // de tantas em tantas vezes, em lugar da bolha sai uma coluna de vapor que envenena
+          perigo(est, { tipo: "vapor-acido", x: e.bx, y: e.y, w: 18, h: 4, alto: a.vapor_altura, dur: a.vapor_s }); som(est, "jato");
+          Object.assign(e, { fase: "espera", t: a.vapor_s + a.intervalo_s });
+        } else if (e.t <= 0) {
           e.bolha = { id: e.id + "-b" + e.n, tipo: "bolha-acido", nome: "bolha de ácido", x: e.bx, x0: e.bx, y0: e.y, cy: e.y + 2, y: e.y + 7,
-                      w: 10, h: 10, t: 0, piscar: 0, sala: e.sala, area: e.area };
+                      w: 14, h: 14, t: 0, piscar: 0, sala: e.sala, area: e.area };
           est.novas.push(e.bolha); som(est, "bolha-solta");
           Object.assign(e, { fase: "espera", t: a.intervalo_s });
         }
@@ -1303,7 +1307,7 @@ const COMPORTAMENTOS = {
       e.x = e.x0 + Math.sin(e.t * 2.2) * a.oscila * Math.min(1, e.t / 0.8);
       e.y = e.cy + Math.round(Math.sin(e.t * 3.1) * 1.5) + e.h / 2;
       if (e.t >= a.vida_s) { estourarBolha(est, e); return; }
-      if (tocaHeroi(est, e, { x: e.x - 4, y: e.y - 9, w: 8, h: 8 })) { ferir(est, a.dano, e.x); estourarBolha(est, e); }
+      if (tocaHeroi(est, e, { x: e.x - 5, y: e.y - 12, w: 10, h: 10 })) { ferir(est, a.dano, e.x); estourarBolha(est, e); }
     },
     atingido(e, est) { estourarBolha(est, e); },
   },
@@ -2234,10 +2238,14 @@ function atualizarPerigos(est, dt) {
       }
       if (p.forca <= 0.15) continue;
     }
+    if (p.tipo === "vapor-acido") {   // cresce ao jorrar; ao se desfazer, já não envenena
+      p.h = p.alto * Math.min(1, p.t / 0.35);
+      if (p.t > p.dur - 0.5) continue;
+    }
     if (p.inofensivo) continue;
     const caixa = { x: p.x - p.w / 2, y: p.y - p.h, w: p.w, h: p.h };
     if (!toca(caixa, hr)) continue;
-    if (p.tipo === "poca" || p.tipo === "nuvem" || p.tipo === "vapores" || p.tipo === "gas" || p.tipo === "veneno") envenenar(est);
+    if (p.tipo === "poca" || p.tipo === "nuvem" || p.tipo === "vapores" || p.tipo === "gas" || p.tipo === "veneno" || p.tipo === "vapor-acido") envenenar(est);
     else if (p.tipo === "halito") {
       if (h.lunar > 0) continue;
       if (est.flags.anel && h.anelCarga > 0) { h.anelCarga = Math.max(0, h.anelCarga - dt); h.protegidoAnel = 0.1; continue; }
@@ -2484,7 +2492,7 @@ function pintarSobrePrateleira(cx, k, l, w = 32, base = 14) {
 return { ABA, pintarEstante, pintarPilha, pintarSobrePrateleira, sorteio };
 })();
 M.caixotes = (() => {
-// Caixotes: blocos vizinhos viram peças inteiras (grande 32 × 32, comprida 32 × 16, pequena 16 × 16), em pixel art.
+// Caixotes: blocos vizinhos viram uma pilha de peças de tamanhos variados, com remendos de tábuas pregadas tortas, em pixel art.
 // Só desenho; a colisão continua nos blocos de mundo.js. O topo é sempre plano, na altura em que se pisa.
 
 const { sorteio } = M.estantes;
@@ -2497,19 +2505,30 @@ const MADEIRAS = [   // contorno, fresta, sombra, tábua, luz, brilho
 const FERRO = ["#15131a", "#34323e", "#5c5a68", "#9a98a4"];
 const p = (cx, cor, x, y, w = 1, h = 1) => { cx.fillStyle = cor; cx.fillRect(x, y, w, h); };
 
-// Divide todos os caixotes do mundo em peças, de baixo para cima, sempre do mesmo jeito.
+const MARGEM = 3;   // folga dos lados, para as pontas das tábuas pregadas
+
+// Junta os blocos vizinhos em retângulos e divide cada um em caixotes de tamanhos diferentes, em pixels.
+// Por fora a pilha segue os blocos de 16 px (é neles que se pisa e se esbarra); por dentro, as divisões são livres.
 function arrumarCaixotes(ehCaixote, colunas, linhas) {
   const dono = new Set(), pecas = [], livre = (k, l) => k >= 0 && l >= 0 && ehCaixote(k, l) && !dono.has(k + "," + l);
   for (let l = linhas - 1; l >= 0; l--) for (let k = 0; k < colunas; k++) {
     if (!livre(k, l)) continue;
-    const r = sorteio(k, l, 31)();
     let w = 1, h = 1;
-    if (livre(k + 1, l) && livre(k, l - 1) && livre(k + 1, l - 1) && r < 0.8) w = h = 2;
-    else if (livre(k + 1, l) && r < 0.6) w = 2;
+    while (w < 4 && livre(k + w, l)) w++;
+    const linhaLivre = y => { for (let i = 0; i < w; i++) if (!livre(k + i, y)) return false; return true; };
+    while (h < 4 && linhaLivre(l - h)) h++;
     for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) dono.add((k + i) + "," + (l - j));
-    pecas.push({ k, l: l - h + 1, w, h });
+    dividir(sorteio(k, l, 32), k * T, (l - h + 1) * T, w * T, h * T, pecas);
   }
   return pecas;
+}
+const entre = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+function dividir(r, x, y, w, h, pecas) {
+  if (h > 34) { const b = entre(r, 25, Math.min(31, h - 13)); dividir(r, x, y, w, h - b, pecas); dividir(r, x, y + h - b, w, b, pecas); return; }   // embaixo, o maior
+  if (w > 36 || (w > 26 && h < 24 && r() < 0.7)) { const a = Math.round(w * (r() < 0.5 ? 0.36 + r() * 0.08 : 0.56 + r() * 0.08)); dividir(r, x, y, a, h, pecas); dividir(r, x + a, y, w - a, h, pecas); return; }
+  if (h > 26 && w > 26 && r() < 0.25) { const b = entre(r, 15, 19); dividir(r, x, y, w, h - b, pecas); dividir(r, x, y + h - b, w, b, pecas); return; }
+  const folga = w <= 16 && r() < 0.5 ? 1 : 0;   // um pouco mais estreito que o vão
+  pecas.push({ x: x + folga, y, w: w - folga, h });
 }
 
 function tabuas(cx, r, m, x, y, w, h, deitadas) {
@@ -2558,48 +2577,163 @@ function marca(cx, r, x, y) {
   m.forEach((t, j) => [...t].forEach((q, i) => { if (q === "#") p(cx, "#1a0c08", x + i, y + j); }));
 }
 
-function pintarCaixote(cx, k, l, bw, bh) {
-  const r = sorteio(k, l, 50), m = MADEIRAS[Math.floor(r() * MADEIRAS.length)], W = bw * T, H = bh * T, o = m[0];
+// Tábua pregada por cima, levemente torta: cai `queda` px de uma ponta à outra; as pontas podem ser lascadas e passar da borda.
+function tabuaTorta(cx, r, m, x, y, w, g, queda) {
+  const [o, , s, , l, b] = m, lasca = [r() < 0.5, r() < 0.5];
+  for (let i = 0; i < w; i++) {
+    const yy = y + Math.round((i / (w - 1) - 0.5) * queda);
+    let a = 0, z = g;
+    if (lasca[0] && i < 2) { a = i === 0 ? 2 : 1; } if (lasca[1] && i > w - 3) { z = i === w - 1 ? g - 2 : g - 1; }
+    p(cx, "rgba(8,3,6,.5)", x + i, yy + z, 1, 2);   // sombra que solta a tábua do caixote
+    p(cx, o, x + i, yy + a - 1, 1, z - a + 2); p(cx, l, x + i, yy + a, 1, z - a); p(cx, b, x + i, yy + a); p(cx, s, x + i, yy + z - 1);
+  }
+  p(cx, o, x - 1, y + Math.round(-0.5 * queda) + (lasca[0] ? 2 : 0), 1, g - (lasca[0] ? 2 : 0)); p(cx, o, x + w, y + Math.round(0.5 * queda), 1, g - (lasca[1] ? 2 : 0));
+  p(cx, s, x + Math.round(w * 0.35), y + 1, Math.round(w * 0.2), 1);   // veio
+  const alt = f => y + Math.round((f - 0.5) * queda) + (g >> 1) - 1;
+  prego(cx, x + 3, alt(3 / w)); prego(cx, x + w - 4, alt((w - 4) / w));
+  if (w > 24) { prego(cx, x + 5, alt(5 / w) + (g > 4 ? 1 : 0)); if (r() < 0.6) prego(cx, x + w - 7, alt((w - 7) / w)); }
+}
+
+// W × H em pixels; desenha a partir de x = MARGEM.
+function pintarCaixote(ctx, chaveX, chaveY, W, H) {
+  const r = sorteio(chaveX, chaveY, 58), m = MADEIRAS[Math.floor(r() * MADEIRAS.length)], outra = MADEIRAS[Math.floor(r() * MADEIRAS.length)], o = m[0];
+  const cx = { set fillStyle(v) { ctx.fillStyle = v; }, fillRect: (x, y, w, h) => { if (w > 0 && h > 0) ctx.fillRect(x + MARGEM, y, w, h); } };
   p(cx, o, 0, 0, W, H);
-  if (bw === 2 && bh === 2) {
-    const tipo = Math.floor(r() * 3), g = 5;
+  const meio = W >> 1;
+  if (W >= 24 && H >= 22) {
+    const tipo = Math.floor(r() * 4), g = 5;
     tabuas(cx, r, m, 1, 1, W - 2, H - 2, tipo !== 1);
     if (tipo === 0) diagonal(cx, m, g, g, W - 2 * g, H - 2 * g, r() < 0.5, 2);
     if (tipo === 2) { diagonal(cx, m, g, g, W - 2 * g, H - 2 * g, true, 1); diagonal(cx, m, g, g, W - 2 * g, H - 2 * g, false, 1); }
-    // sombra da moldura sobre as tábuas
     p(cx, "rgba(10,4,4,.5)", g, g, W - 2 * g, 1); p(cx, "rgba(10,4,4,.5)", g, g, 1, H - 2 * g);
     regua(cx, m, 1, 1, W - 2, 4); regua(cx, m, 1, H - 5, W - 2, 4); regua(cx, m, 1, 5, 4, H - 10); regua(cx, m, W - 5, 5, 4, H - 10);
     p(cx, o, 1, 5, 4, 1); p(cx, o, W - 5, 5, 4, 1); p(cx, o, 1, H - 6, 4, 1); p(cx, o, W - 5, H - 6, 4, 1);
-    if (tipo === 1) { p(cx, o, 8, 8, 16, 16); p(cx, m[4], 9, 9, 14, 14); p(cx, m[5], 9, 9, 14, 1); p(cx, m[2], 9, 22, 14, 1); marca(cx, r, 12, 12); prego(cx, 9, 10); prego(cx, 22, 10); }
-    for (const [x, y, a, b] of [[0, 0, 1, 1], [W - 1, 0, -1, 1], [0, H - 1, 1, -1], [W - 1, H - 1, -1, -1]]) cantoneira(cx, x, y, 7, a, b);
-    prego(cx, 15, 2); prego(cx, 15, H - 4);
-  } else if (bw === 2) {   // comprida: baú de viagem com cintas de ferro e fecho, ou engradado com palha e garrafas
+    if (tipo === 1) { const a = meio - 8, b = (H >> 1) - 8; p(cx, o, a, b, 16, 16); p(cx, m[4], a + 1, b + 1, 14, 14); p(cx, m[5], a + 1, b + 1, 14, 1); p(cx, m[2], a + 1, b + 14, 14, 1); marca(cx, r, a + 4, b + 4); }
+    for (const [x, y, a, b] of [[0, 0, 1, 1], [W - 1, 0, -1, 1], [0, H - 1, 1, -1], [W - 1, H - 1, -1, -1]]) cantoneira(cx, x, y, 6 + Math.floor(r() * 2), a, b);
+    prego(cx, meio - 1, 2); prego(cx, meio - 1, H - 4);
+    if (tipo !== 1) {   // remendos: uma ou duas tábuas tortas, uma para cada lado
+      const n = tipo === 3 ? 2 : 1, vira = r() < 0.5 ? 1 : -1;
+      for (let i = 0; i < n; i++) tabuaTorta(cx, r, outra, entre(r, -2, 1), n === 2 ? 7 + i * (H - 21) + entre(r, 0, 1) : entre(r, 8, H - 14), W + entre(r, -2, 2), entre(r, 4, 5), (i ? -vira : vira) * entre(r, 2, 4));
+    }
+  } else if (W >= 24) {   // comprido: baú com cintas de ferro, ou engradado com garrafas na palha
     if (r() < 0.55) {
+      const t = Math.round(H * 0.4);
       tabuas(cx, r, m, 1, 1, W - 2, H - 2, true);
-      p(cx, m[5], 1, 1, W - 2, 1); p(cx, o, 1, 6, W - 2, 1); p(cx, m[4], 1, 7, W - 2, 1);   // tampa
-      for (const x of [4, W - 8]) { p(cx, FERRO[0], x, 0, 4, H); p(cx, FERRO[2], x + 1, 0, 2, H - 1); p(cx, FERRO[3], x + 1, 2); p(cx, FERRO[3], x + 1, 11); }
-      p(cx, FERRO[0], 13, 4, 6, 7); p(cx, "#c8943c", 14, 5, 4, 5); p(cx, "#f0cc78", 14, 5, 4, 1); p(cx, "#2a1408", 15, 7, 2, 2);
+      p(cx, m[5], 1, 1, W - 2, 1); p(cx, o, 1, t, W - 2, 1); p(cx, m[4], 1, t + 1, W - 2, 1);
+      for (const x of [4, W - 8]) { p(cx, FERRO[0], x, 0, 4, H); p(cx, FERRO[2], x + 1, 0, 2, H - 1); p(cx, FERRO[3], x + 1, 2); p(cx, FERRO[3], x + 1, H - 5); }
+      p(cx, FERRO[0], meio - 3, t - 2, 6, 7); p(cx, "#c8943c", meio - 2, t - 1, 4, 5); p(cx, "#f0cc78", meio - 2, t - 1, 4, 1); p(cx, "#2a1408", meio - 1, t + 1, 2, 2);
     } else {
       p(cx, "#140c0a", 1, 1, W - 2, H - 2);
-      for (let x = 2; x < W - 2; x++) { const h = 2 + Math.floor(r() * 4); p(cx, r() < 0.5 ? "#b8923c" : "#8a6a28", x, H - 3 - h, 1, h); }   // palha
-      for (const [x, c1, c2] of [[6, "#2e6a5a", "#7ab8a0"], [13, "#7a2a24", "#c8604a"], [20, "#2e4a6c", "#7a9cc8"]]) { p(cx, c1, x, 6, 5, 6); p(cx, c1, x + 1, 4, 3, 2); p(cx, "#c89858", x + 1, 3, 3, 1); p(cx, c2, x + 1, 6, 1, 4); }
-      regua(cx, m, 1, 0, W - 2, 3); regua(cx, m, 1, 7, W - 2, 3); regua(cx, m, 1, H - 4, W - 2, 3); regua(cx, m, 1, 0, 4, H - 1); regua(cx, m, W - 5, 0, 4, H - 1);
-      for (const x of [2, W - 4]) { prego(cx, x, 1); prego(cx, x, 7); prego(cx, x, H - 4); }
+      for (let x = 2; x < W - 2; x++) { const h = 2 + Math.floor(r() * 4); p(cx, r() < 0.5 ? "#b8923c" : "#8a6a28", x, H - 3 - h, 1, h); }
+      for (const [f, c1, c2] of [[0.2, "#2e6a5a", "#7ab8a0"], [0.42, "#7a2a24", "#c8604a"], [0.64, "#2e4a6c", "#7a9cc8"]]) { const x = Math.round(W * f), y = H - 10; p(cx, c1, x, y, 5, 6); p(cx, c1, x + 1, y - 2, 3, 2); p(cx, "#c89858", x + 1, y - 3, 3, 1); p(cx, c2, x + 1, y, 1, 4); }
+      regua(cx, m, 1, 0, W - 2, 3); regua(cx, m, 1, H - 4, W - 2, 3); regua(cx, m, 1, 0, 4, H - 1); regua(cx, m, W - 5, 0, 4, H - 1);
+      for (const x of [2, W - 4]) { prego(cx, x, 1); prego(cx, x, H - 4); }
+      tabuaTorta(cx, r, outra, -1, H - 9, W + 2, 3, (r() < 0.5 ? 1 : -1) * 2);   // a ripa da frente está torta
     }
-  } else {   // pequena
+  } else {   // pequeno, de 11 a 21 px
     const tipo = Math.floor(r() * 3);
-    tabuas(cx, r, m, 1, 1, 14, 14, tipo === 1);
-    if (tipo === 0) diagonal(cx, m, 3, 3, 10, 10, r() < 0.5, 1);
-    regua(cx, m, 1, 1, 14, 3); regua(cx, m, 1, 12, 14, 3); p(cx, o, 1, 4, 14, 1); p(cx, o, 1, 11, 14, 1);
-    if (tipo === 1) { regua(cx, m, 1, 1, 3, 14); regua(cx, m, 12, 1, 3, 14); }
-    if (tipo === 2) { p(cx, "#c8a868", 7, 0, 2, 16); p(cx, "#8a6a38", 8, 0, 1, 16); p(cx, "#c8a868", 0, 7, 16, 2); p(cx, "#8a6a38", 0, 8, 16, 1); p(cx, "#8a1e1e", 6, 6, 4, 4); p(cx, "#d04a3a", 7, 6, 2, 2); }   // corda e lacre
-    for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) prego(cx, x, y);
+    tabuas(cx, r, m, 1, 1, W - 2, H - 2, tipo === 1);
+    regua(cx, m, 1, 1, W - 2, 3); regua(cx, m, 1, H - 4, W - 2, 3); p(cx, o, 1, 4, W - 2, 1); p(cx, o, 1, H - 5, W - 2, 1);
+    if (tipo === 1) { regua(cx, m, 1, 1, 3, H - 2); regua(cx, m, W - 4, 1, 3, H - 2); }
+    if (tipo === 2) { const a = meio - 1, b = (H >> 1) - 1; p(cx, "#c8a868", a, 0, 2, H); p(cx, "#8a6a38", a + 1, 0, 1, H); p(cx, "#c8a868", 0, b, W, 2); p(cx, "#8a6a38", 0, b + 1, W, 1); p(cx, "#8a1e1e", a - 1, b - 1, 4, 4); p(cx, "#d04a3a", a, b - 1, 2, 2); }
+    else tabuaTorta(cx, r, outra, entre(r, -1, 1), (H >> 1) - 2 + entre(r, -1, 1), W + entre(r, -1, 1), 3, (r() < 0.5 ? 1 : -1) * entre(r, 2, 3));
+    for (const [x, y] of [[2, 2], [W - 3, 2], [2, H - 3], [W - 3, H - 3]]) prego(cx, x, y);
   }
-  // luz de cima e sombra na base, para as peças se separarem na pilha
   p(cx, m[5], 1, 0, W - 2, 1); p(cx, "rgba(8,3,6,.45)", 0, H - 2, W, 2); p(cx, "rgba(8,3,6,.35)", W - 1, 0, 1, H);
 }
 
-return { arrumarCaixotes, pintarCaixote };
+return { MARGEM, arrumarCaixotes, pintarCaixote };
+})();
+M.acido = (() => {
+// Poço de ácido, pintado por poça inteira: líquido que ferve em camadas, bolhas que sobem, incham e estouram na superfície,
+// espuma nas bordas, luz nas pedras e vapor. Só desenho: o contato, a bolha solta e a coluna de vapor ficam em jogo.js e entidades.js.
+
+const T = 16;
+const SOBRA = 12;          // px acima do bloco, para as bolhas que incham
+const SUPERFICIE = 4, QPS = 15;   // linha média do líquido dentro do bloco; quadros por segundo da animação
+const cor = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const RAMPA = ["#0c1a06", "#1d3208", "#2b4e03", "#417006", "#5d9d01", "#75b704"].map(cor);   // fundo → topo
+const CLARO = cor("#d0ea2d"), CREME = cor("#e8ffb0"), CONTORNO = cor("#2b4e03"), MEIO = cor("#75b704");
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16 - 0.5);
+const azar = (a, b) => { let v = (Math.imul(a + 17, 374761393) ^ Math.imul(b + 5, 668265263)) >>> 0; v = Math.imul(v ^ (v >>> 13), 1274126177) >>> 0; return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };
+
+// Altura da superfície, em px a partir do topo do bloco, na coluna x do mundo.
+const onda = (x, t) => SUPERFICIE + Math.round(Math.sin(x * 0.21 - t * 2.1) * 0.9 + Math.sin(x * 0.083 + t * 1.3) * 0.9);
+
+// Bolhas da poça no instante t. Cada uma nasce no fundo, sobe crescendo, incha na superfície e estoura.
+function bolhasDaPoca(x0, w, d, t) {
+  const lista = [], n = Math.max(3, Math.round(w / 6));
+  for (let i = 0; i < n; i++) {
+    const ciclo = 1.5 + azar(i, x0) * 1.9, total = t / ciclo + azar(x0, i) * 7, volta = Math.floor(total), f = total - volta;
+    const s = azar(volta * 31 + i, x0), raio = s < 0.5 ? 1 + s * 2 : s < 0.85 ? 2.4 + s : 4 + s;   // muitas miúdas, poucas grandes
+    const x = 3 + azar(volta, i * 13 + x0) * (w - 6);
+    if (f < 0.6) lista.push({ x: x + Math.sin(t * 5 + i) * 1.2, y: d - 2 - (f / 0.6) * (d - 6 - SUPERFICIE), r: raio * (0.45 + 0.55 * f / 0.6), fase: "sobe" });
+    else if (f < 0.88) lista.push({ x, y: SUPERFICIE + 1, r: raio * (0.8 + 0.7 * (f - 0.6) / 0.28), fase: "incha" });
+    else lista.push({ x, y: SUPERFICIE, r: raio * 1.5, fase: "estoura", f: (f - 0.88) / 0.12 });
+  }
+  return lista;
+}
+
+// Pinta em `dados` (ImageData de w × (d + SOBRA)). x0 = posição da poça no mundo.
+function pintarPoca(dados, x0, w, d, t) {
+  const px = dados.data, H = d + SOBRA; px.fill(0);
+  const pinta = (x, y, c, a = 255) => { x |= 0; if (x < 0 || x >= w || y < 0 || y >= H) return; const i = ((y | 0) * w + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = a; };
+  for (let x = 0; x < w; x++) {
+    const xw = x0 + x, s = onda(xw, t);
+    const beira = Math.max(0, 5 - Math.min(x, w - 1 - x));   // espuma se junta na borda da pedra
+    for (let y = s; y < d; y++) {
+      const u = (y - s) / (d - s);
+      const giro = Math.sin(xw * 0.13 + t * 0.8 + 2.2 * Math.sin(y * 0.2 - t * 1.1)) * Math.sin(y * 0.27 + t * 1.5 + xw * 0.06);   // correntes quentes que sobem
+      const v = (1 - u) * 4.4 + giro * 1.5 + BAYER[(y & 3) * 4 + (xw & 3)] * 0.9;
+      pinta(x, y + SOBRA, RAMPA[Math.max(0, Math.min(5, Math.round(v)))]);
+    }
+    // película clara, com espuma que anda
+    const espuma = Math.sin(xw * 0.55 + t * 1.7) + Math.sin(xw * 0.23 - t * 1.1) + azar(xw, 3) * 0.8;
+    pinta(x, s + SOBRA, espuma > 0.9 ? CREME : CLARO); pinta(x, s + 1 + SOBRA, espuma > 1.3 ? CLARO : MEIO);
+    if (espuma > 1.5 || beira > 3) pinta(x, s - 1 + SOBRA, espuma > 1.9 ? CREME : CLARO);
+    for (let j = 1; j < beira - 2; j++) pinta(x, s - 1 - j + SOBRA, azar(xw + Math.floor(t * 5), j) > 0.45 ? CLARO : MEIO);
+  }
+  for (const b of bolhasDaPoca(x0, w, d, t)) {
+    const cy = b.y + SOBRA + (b.fase === "sobe" ? 0 : onda(x0 + b.x, t) - SUPERFICIE);
+    if (b.fase === "estoura") {   // coroa de gotas e anel na película
+      const abre = b.r * (0.8 + b.f), sobe = Math.sin(Math.PI * (0.25 + 0.75 * b.f)) * (b.r + 3);
+      for (const q of [-1, -0.5, 0.5, 1]) pinta(b.x + q * abre, cy - sobe * (1.2 - Math.abs(q) * 0.5), q === 1 || q === -1 ? CLARO : CREME);
+      for (let i = -Math.round(abre); i <= abre; i++) if (Math.abs(i) > abre - 2) pinta(b.x + i, cy + 1, CREME);
+      continue;
+    }
+    const R = Math.ceil(b.r);
+    if (b.r < 1.3) { pinta(b.x, cy, CLARO); if (b.r > 0.9) pinta(b.x + 1, cy, MEIO); continue; }
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+      const q = Math.hypot(i, j); if (q > b.r + 0.3) continue;
+      if (b.fase === "incha" && j > 1) continue;   // só a cúpula sai do líquido
+      if (q > b.r - 0.8) pinta(b.x + i, cy + j, j < 0 || i < 0 ? CLARO : MEIO);
+      else pinta(b.x + i, cy + j, b.fase === "incha" ? (j < -b.r * 0.2 ? MEIO : RAMPA[4]) : RAMPA[3], b.fase === "incha" ? 235 : 255);
+    }
+    if (b.fase === "incha") for (let i = -R; i <= R; i++) if (Math.abs(i) <= b.r) pinta(b.x + i, cy + 2, CONTORNO);
+    pinta(b.x - b.r * 0.4, cy - b.r * 0.45, CREME); if (b.r > 3) { pinta(b.x - b.r * 0.4 + 1, cy - b.r * 0.45, CREME); pinta(b.x - b.r * 0.4, cy - b.r * 0.45 + 1, CREME); }
+  }
+}
+const quadroDaPoca = t => Math.floor(t * QPS) / QPS;
+
+// Bolha solta, 14 × 14: contorno claro, corpo translúcido, reflexo e uma caveira. Letal ao toque.
+const BOLHA_SOLTA = [
+  "....OOOOOO....",
+  "..OOggggggOO..",
+  ".OgHHgggggggO.",
+  ".OgHgggggggdO.",
+  "OggggwwwwwggdO",
+  "OgggwwwwwwwgdO",
+  "OgggwkkwkkwgdO",
+  "OgggwkkwkkwgdO",
+  "OggggwwkwwggdO",
+  "OggggwwwwwgddO",
+  ".OgggwkwkwgdO.",
+  ".OgggggggggdO.",
+  "..OOddddddOO..",
+  "....OOOOOO....",
+];
+
+return { BOLHA_SOLTA, SOBRA, bolhasDaPoca, onda, pintarPoca, quadroDaPoca };
 })();
 M.frascos = (() => {
 // Potes de veneno: rolha grande e rótulo de caveira, em pixel art. Pedido do autor (24/12/2026), no lugar da ARTE-019,
@@ -2674,7 +2808,8 @@ const { T, TELA_W, TELA_H, B, origem, solidoB, motivoFechado } = M.mundo;
 const { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo } = M.entidades;
 const { aparencia } = M.particulas;
 const { pintarVeneno, VENENO_W, VENENO_H } = M.frascos;
-const { arrumarCaixotes, pintarCaixote } = M.caixotes;
+const { BOLHA_SOLTA, SOBRA, pintarPoca, quadroDaPoca } = M.acido;
+const { MARGEM, arrumarCaixotes, pintarCaixote } = M.caixotes;
 const { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } = M.estantes;
 const { chefeAtivo } = M.jogo;
 const { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, mapaDe, retSalaMapa, rotulos } = M.depurar;
@@ -2925,8 +3060,6 @@ function criarDesenho(cx, rec) {
     caixa(COR_ESTAGIO[s?.stage] || COR_ESTAGIO.n, 0, 0, TELA_W, TELA_H);
   }
 
-  // ácido: onda contínua coluna a coluna (sem degraus entre blocos), faixas de profundidade, brilho acima da superfície,
-  // reflexo que corre e bolhas que sobem e estouram. Fica no código até a ARTE-017.
   let caixotes = null;
   const venenos = {};
   for (const n of ["verde", "volatil"]) for (const q of ["repouso", "aviso", "racha", "cacos"]) { const c = venenos[`${n}-${q}`] = tela(VENENO_W, VENENO_H); pintarVeneno(c.getContext("2d"), n, q); }
@@ -2949,68 +3082,46 @@ function criarDesenho(cx, rec) {
     return c;
   };
   const hashB = (k, l) => { let v = (k * 374761393 + l * 668265263) >>> 0; v = Math.imul(v ^ (v >>> 13), 1274126177) >>> 0; return v / 4294967296; };
+  // Uma imagem por poça, repintada 15 vezes por segundo; cada bloco copia a sua fatia, para a poça poder ter qualquer forma.
+  const pocas = new Map();
+  function pocaDe(est, m, k, l) {
+    let l0 = l; while (m.bloco(k, l0 - 1) === B.ACIDO) l0--;
+    let k0 = k; while (m.bloco(k0 - 1, l0) === B.ACIDO && m.bloco(k0 - 1, l0 - 1) !== B.ACIDO) k0--;
+    const id = k0 + "," + l0; let q = pocas.get(id);
+    if (!q) {
+      let w = 1, d = 1; while (m.bloco(k0 + w, l0) === B.ACIDO) w++;
+      while (m.bloco(k, l0 + d) === B.ACIDO) d++;
+      const c = tela(w * T, d * T + SOBRA), x = c.getContext("2d");
+      q = { k0, l0, c, x, dados: x.createImageData(c.width, c.height), t: -1 }; pocas.set(id, q);
+    }
+    const t = quadroDaPoca(est.t);
+    if (q.t !== t) { q.t = t; pintarPoca(q.dados, q.k0 * T, q.c.width, q.c.height - SOBRA, t); q.x.putImageData(q.dados, 0, 0); }
+    return q;
+  }
   function acido(est, m, k, l, x, y) {
-    const t = est.t, superficie = m.bloco(k, l - 1) !== B.ACIDO, fundo = m.bloco(k, l + 1) !== B.ACIDO;
-    const E = rec.efeitos || {}, S = E["acido-superficie"], M = E["acido-miolo"], Bo = E["acido-bolha"];
-    if (S && M) {   // ARTE-017: miolo a 65% com blocos espelhados alternados (as bordas casam), superfície em ciclo
-      // miolo: a textura corre devagar para o lado (correnteza), recortada no bloco
-      const mq = M.quadros[Math.floor(t * 1.5) % 2], mw = mq.width, dm = Math.floor(t * 4 + l * 5) % mw;
-      cx.save(); cx.beginPath(); cx.rect(x, y, T, T); cx.clip(); cx.globalAlpha = 0.7;
-      for (let ox = -dm; ox < T; ox += mw) cx.drawImage(mq, x + ox, y);
-      cx.restore();
-      if (fundo) { cx.globalAlpha = 0.35; caixa("#0c1a06", x, y + T / 2, T, T / 2); cx.globalAlpha = 1; }
-      if (superficie) {
-        // superfície: cada coluna de 1 px sobe e desce numa onda que viaja, e a textura da prancha desliza;
-        // o pixel art fica intacto, só deslocado, então lê como onda e não como chiado
-        const sq = S.quadros[Math.floor(t * 4) % 4], sw = sq.width, sh = sq.height;
-        for (let i = 0; i < T; i++) {
-          const xw = k * T + i;
-          const dy = Math.round(Math.sin(xw * 0.3 - t * 2.6) * 1.3 + Math.sin(xw * 0.11 + t * 1.3) * 0.8);
-          const sx = ((xw + Math.floor(t * 5)) % sw + sw) % sw;
-          cx.drawImage(sq, sx, 0, 1, sh, x + i, y + 1 + dy, 1, sh);
-        }
-        // reflexo que corre pela crista, de tempos em tempos
-        const fase = (t * 18 + hashB(l, 3) * 300) % (T * 9) - (k % 9) * T;
-        if (fase >= 0 && fase < T - 3) {
-          const xi = Math.floor(fase), dyb = Math.round(Math.sin((k * T + xi) * 0.3 - t * 2.6) * 1.3 + Math.sin((k * T + xi) * 0.11 + t * 1.3) * 0.8);
-          cx.globalAlpha = 0.7; caixa("#e8ffb0", x + xi, y + 2 + dyb, 3, 1); cx.globalAlpha = 1;
+    const q = pocaDe(est, m, k, l), sx = (k - q.k0) * T, sy = (l - q.l0) * T, sup = l === q.l0;
+    if (sup) {   // clarão no ar, mais forte rente ao líquido; pulsa com a fervura
+      const g = cx.createLinearGradient(0, y - 20, 0, y + 6); g.addColorStop(0, "rgba(117,183,4,0)"); g.addColorStop(1, `rgba(117,183,4,${0.2 + 0.05 * Math.sin(est.t * 2.3 + q.k0)})`);
+      cx.save(); cx.globalCompositeOperation = "lighter"; cx.fillStyle = g; cx.fillRect(x, y - 20, T, 26); cx.restore();
+    }
+    if (sup) cx.drawImage(q.c, sx, 0, T, T + SOBRA, x, y - SOBRA, T, T + SOBRA);
+    else cx.drawImage(q.c, sx, sy + SOBRA, T, T, x, y, T, T);
+    // luz do ácido na pedra ao lado
+    for (const [viz, bx] of [[k - 1, x - 5], [k + 1, x + T]]) if (m.bloco(viz, l) === B.PEDRA) {
+      cx.save(); cx.globalCompositeOperation = "lighter"; caixa("rgba(93,157,1,.28)", bx, y, 5, T); caixa("rgba(117,183,4,.25)", bx < x ? x - 2 : x + T, y, 2, T); cx.restore();
+    }
+    if (sup) {   // vapor ralo que sobe sem parar (enfeite; a coluna que envenena é bem mais densa)
+      for (let n = 0; n < 2; n++) {   // cada fiapo é uma fita de pixels que serpenteia, afina e se desfaz no alto
+        const r = hashB(k * 2 + n, l), v = 0.22 + r * 0.14, f = (est.t * v + r * 5) % 1, base = x + 2 + Math.floor(hashB(l + n, k) * 12), pe = y - f * 34;
+        for (let j = 0; j < 14; j++) {
+          const yy = pe - j, u = j / 14; if (yy > y + 3) continue;
+          const larg = 1 + Math.round(2.4 * Math.sin(Math.PI * u)), xx = base + Math.sin(yy * 0.24 + est.t * 1.6 + r * 6) * (1.5 + f * 3);
+          if (f > 0.55 && hashB(j, Math.floor(est.t * 6) + n) < (f - 0.55) * 2) continue;   // esgarça
+          cx.globalAlpha = 0.5 * Math.sin(Math.PI * Math.min(1, f + 0.08)) * (1 - u * 0.5);
+          caixa(j % 3 ? "#75b704" : "#a9d16f", Math.round(xx - larg / 2), Math.round(yy), larg, 1);
         }
       }
-      // bolhas só na superfície, de vez em quando: incham e estouram (sem esferas subindo pelo meio do líquido)
-      const r = hashB(k, l), ciclo = 2.4 + r * 2.6, f = ((t + r * 9) % ciclo) / ciclo;
-      if (Bo && superficie && r < 0.4 && f > 0.7) {
-        const bx = x + 4 + Math.floor(hashB(l, k) * 8);
-        cx.drawImage(Bo.quadros[f < 0.88 ? 1 : 2], bx - Bo.ox, y + 6 - Bo.oy);
-      }
-      // brilho de 1 px subindo devagar no miolo, raro
-      const r2 = hashB(k + 7, l + 3), f2 = ((t * 0.5 + r2 * 5) % 1);
-      if (!superficie && r2 < 0.25) { cx.globalAlpha = 0.45 * (1 - f2); caixa("#b8f060", x + 3 + Math.floor(r2 * 40) % 10, y + T - f2 * T, 1, 1); cx.globalAlpha = 1; }
-      return;
-    }
-    if (!superficie) {
-      cx.globalAlpha = 0.9; caixa(fundo ? "#16300c" : "#1f4212", x, y, T, T); cx.globalAlpha = 1;
-    } else {
-      for (let i = 0; i < T; i++) {
-        const xw = k * T + i;
-        const onda = Math.sin(xw * 0.32 + t * 3.1) * 1.1 + Math.sin(xw * 0.13 - t * 1.9) * 0.9;
-        const topo = y + 4 + Math.round(onda);
-        cx.globalAlpha = 0.22 + 0.08 * Math.sin(t * 2 + xw * 0.05); caixa("#9af050", x + i, topo - 3, 1, 3);   // brilho no ar
-        cx.globalAlpha = 0.9;
-        caixa("#2e5a18", x + i, topo + 3, 1, y + T - topo - 3);
-        caixa("#3f7a20", x + i, topo + 1, 1, 2);
-        cx.globalAlpha = 1;
-        caixa(onda > 1.2 ? "#e0ffa0" : "#8ae040", x + i, topo, 1, 1);                  // crista: clareia no alto da onda
-      }
-      if (fundo) { cx.globalAlpha = 0.5; caixa("#16300c", x, y + T - 4, T, 4); cx.globalAlpha = 1; }
-      const brilho = ((t * 22 + hashB(l, 3) * 200) % (T * 6)) - k % 6 * T;            // reflexo que corre pela superfície
-      if (brilho >= 0 && brilho < T - 3) { cx.globalAlpha = 0.5; caixa("#c8ff80", x + Math.floor(brilho), y + 8, 3, 1); cx.globalAlpha = 1; }
-    }
-    // bolhas: cada bloco tem a sua, com fase e coluna próprias; sobe, chega à superfície e estoura
-    const r = hashB(k, l), ciclo = 1.6 + r * 1.4, f = ((t + r * 9) % ciclo) / ciclo;
-    if (r < 0.7) {
-      const bx = x + 3 + Math.floor(hashB(l, k) * 10), alto = superficie ? y + 5 : y, by = Math.round(y + T - f * (y + T - alto));
-      if (f < 0.88) { caixa("#7ad040", bx, by - 1, 2, 2); caixa("#c8ff90", bx, by - 1, 1, 1); }
-      else if (superficie) { cx.globalAlpha = 1 - (f - 0.88) / 0.12; caixa("#c8ff90", bx - 2, alto - 1, 1, 1); caixa("#c8ff90", bx + 3, alto - 1, 1, 1); caixa("#c8ff90", bx, alto - 3, 2, 1); cx.globalAlpha = 1; }
+      cx.globalAlpha = 1;
     }
   }
 
@@ -3110,9 +3221,9 @@ function criarDesenho(cx, rec) {
     }
     if (caixotes?.mundo !== m) {   // uma vez por mundo: junta os blocos em peças e pinta cada uma
       caixotes = { mundo: m, pecas: arrumarCaixotes((k, l) => m.bloco(k, l) === B.CAIXOTE, 7 * 40, 5 * 15) };
-      for (const q of caixotes.pecas) { q.img = tela(q.w * T, q.h * T); pintarCaixote(q.img.getContext("2d"), q.k, q.l, q.w, q.h); }
+      for (const q of caixotes.pecas) { q.img = tela(q.w + 2 * MARGEM, q.h); pintarCaixote(q.img.getContext("2d"), q.x, q.y, q.w, q.h); }
     }
-    for (const q of caixotes.pecas) if (q.k + q.w > c0 && q.k <= c1 && q.l + q.h > l0 && q.l <= l1) cx.drawImage(q.img, q.k * T + ox, q.l * T + oy);
+    for (const q of caixotes.pecas) if (q.x + q.w + ox > -MARGEM && q.x + ox < TELA_W + MARGEM && q.y + q.h + oy > 0 && q.y + oy < TELA_H) cx.drawImage(q.img, q.x - MARGEM + ox, q.y + oy);
     for (let l = l0; l <= l1 + 6; l++) for (let k = c0 - 1; k <= c1; k++) {
       const b = m.bloco(k, l), x = k * T + ox, y = l * T + oy;
       // Uma corrente ainda pode estar visível até seis blocos acima da tábua.
@@ -3517,25 +3628,32 @@ function criarDesenho(cx, rec) {
         quadro("corvo", f, e.x, e.y, e.olhar) || caixa("#202024", e.x - 7, e.y - 12, 14, 12);
         break;
       }
-      case "poco-acido": {   // aviso: a superfície incha no ponto de onde a bolha vai sair
+      case "poco-acido": {   // aviso: a superfície incha no ponto da bolha, ou ferve numa faixa larga antes do vapor
         if (e.fase !== "aviso") break;
-        const f = 1 - e.t / est.aj.bolha.aviso_s, lw = 4 + Math.round(f * 8), alt = Math.round(f * 4);
-        for (let i = 0; i < lw; i++) {
-          const u = (i + 0.5) / lw * 2 - 1, hcol = Math.round(alt * Math.sqrt(1 - u * u));
-          const x = Math.round(e.bx - lw / 2 + i), yt = e.y + 2 - hcol;
-          caixa("#8ae040", x, yt, 1, hcol + 1); caixa("#e8ffb0", x, yt, 1, 1);
+        const f = Math.min(1, 1 - e.t / e.tAviso);
+        if (e.golpe === "vapor") {
+          for (let i = 0; i < 7; i++) {
+            const h1 = Math.round((2 + 6 * f) * Math.abs(Math.sin(est.t * 11 + i * 2.1))), x = Math.round(e.bx - 10 + i * 3);
+            caixa("#75b704", x, e.y + 3 - h1, 3, h1 + 1); caixa("#e8ffb0", x, e.y + 3 - h1, 2, 1);
+          }
+          break;
         }
-        if (Math.floor(est.t * 12) % 2) caixa("#f8fbc2", Math.round(e.bx - lw / 4), e.y + 1 - alt, 1, 1);
+        const lw = 4 + Math.round(f * 12), alt = Math.round(f * 7);
+        for (let i = 0; i < lw; i++) {
+          const u = (i + 0.5) / lw * 2 - 1, hcol = Math.round(alt * Math.sqrt(1 - u * u)), x = Math.round(e.bx - lw / 2 + i), yt = e.y + 4 - hcol;
+          caixa("#75b704", x, yt, 1, hcol + 1); caixa("#e8ffb0", x, yt, 1, 1);
+        }
+        caixa("#e8ffb0", Math.round(e.bx - lw / 4), e.y + 6 - alt, 2, 1);
         break;
       }
-      case "bolha-acido": {   // até a ARTE-021: 10 px com contorno claro contínuo e reflexo, para não se confundir com as bolhinhas do líquido
+      case "bolha-acido": {   // 14 px com caveira; a prancha da ARTE-021 entra no lugar quando chegar
         if (rec.atlas.bolha && quadro("bolha", "flutua-" + (Math.floor(e.t * 6) % 4), e.x, e.y)) break;
-        const x0 = Math.round(e.x - 5), y0 = Math.round(e.y - 10), mole = Math.floor(e.t * 5) % 2;   // respira: alarga 1 px de vez em quando
-        BOLHA.forEach((linha, l) => [...linha].forEach((ch, k) => {
+        const x0 = Math.round(e.x - 7), y0 = Math.round(e.y - 14), mole = Math.floor(e.t * 5) % 2;
+        BOLHA_SOLTA.forEach((linha, l) => [...linha].forEach((ch, k) => {
           if (ch === ".") return;
-          const dx = mole && l >= 3 && l <= 6 ? (k < 5 ? -0.5 : 0.5) : 0;
-          cx.globalAlpha = ch === "G" ? 0.55 : ch === "D" ? 0.8 : 1;
-          caixa({ O: "#e8ffb0", G: "#8ae040", H: "#ffffff", D: "#3a7a1a" }[ch], Math.round(x0 + k + dx), y0 + l, 1, 1);
+          const dx = mole && l >= 5 && l <= 8 ? (k === 0 ? -1 : k === 13 ? 1 : 0) : 0;   // respira
+          cx.globalAlpha = ch === "g" ? 0.72 : ch === "d" ? 0.85 : 1;
+          caixa({ O: "#d0ea2d", g: "#417006", d: "#5d9d01", H: "#ffffff", w: "#e8ffb0", k: "#0c1a06" }[ch], x0 + k + dx, y0 + l, 1, 1);
         }));
         cx.globalAlpha = 1;
         break;
@@ -3591,8 +3709,6 @@ function criarDesenho(cx, rec) {
     cx.globalAlpha = 1;
   }
 
-  const BOLHA = ["...OOOO...", ".OOGGGGOO.", ".OGHHGGGO.", "OGHHGGGGGO", "OGHGGGGGGO",
-                 "OGGGGGGGDO", "OGGGGGGGDO", ".OGGGGGDO.", ".OODDDDOO.", "...OOOO..."];
   // vapor do frasco quebrado: os fiapos chegam um a um, formam a caveira, que sobe, ondula e se desfaz
   const CAVEIRA = ["..XXXXXXX..", ".XXXXXXXXX.", "XXXXXXXXXXX", "XX..XXX..XX", "XX..XXX..XX", "XXXXX.XXXXX",
                    ".XXXX.XXXX.", "..XXXXXXX..", "..X.X.X.X..", "..XXXXXXX.."];
@@ -3617,6 +3733,15 @@ function criarDesenho(cx, rec) {
       switch (p.tipo) {
         case "caveira": caveiraDeVapor(p, est); break;
         case "poca": efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w }) || caixa("#5fae3a", x, p.y - 3, p.w, 3); break;
+        case "vapor-acido": {   // coluna densa que jorra do poço, engrossa no alto e se desfaz
+          const vai = Math.min(1, p.t / 0.35), some = Math.min(1, (p.dur - p.t) / 0.5), a = Math.max(0, some);
+          for (let i = 0; i < 16; i++) {
+            const u = (i / 16 + est.t * 0.9) % 1, sobe = u * 46 * vai, raio = 4 + u * 6, px = p.x + Math.sin(i * 2.4 + est.t * 3) * (2 + u * 6), py = p.y + 3 - sobe;
+            cx.globalAlpha = a * (0.85 - 0.6 * u); cx.fillStyle = i % 3 ? "#75b704" : "#5d9d01"; cx.beginPath(); cx.arc(Math.round(px), Math.round(py), raio, 0, 7); cx.fill();
+            cx.globalAlpha = a * (0.8 - 0.7 * u); cx.fillStyle = "#d0ea2d"; cx.beginPath(); cx.arc(Math.round(px - raio * 0.3), Math.round(py - raio * 0.3), raio * 0.4, 0, 7); cx.fill();
+          }
+          break;
+        }
         case "veneno": {   // frasco jogado: poça e bolas de fumaça que sobem, se espalham e somem
           const roxo = p.sub === "volatil", forca = p.forca ?? 1, a = cx.globalAlpha;
           if (p.poca && !roxo) efeito("poca", Math.floor(est.t * 3), p.x, p.y, { larguraAlvo: p.w * 0.7, alpha: a });

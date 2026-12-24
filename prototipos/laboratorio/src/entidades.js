@@ -113,8 +113,8 @@ export function pocosDeAcido(m, minimo = 4) {
 
 function estourarBolha(est, e) {
   e.morta = true; som(est, "bolha-estouro");
-  emitir(est, "bolha-estouro", e.x, e.y - 5);
-  est.faiscas.push({ x: e.x, y: e.y - 5, t: 0, bolha: true });
+  emitir(est, "bolha-estouro", e.x, e.y - 7);
+  est.faiscas.push({ x: e.x, y: e.y - 7, t: 0, bolha: true });
 }
 
 export function criarEntidades(est) {
@@ -669,12 +669,16 @@ export const COMPORTAMENTOS = {
       e.bolha = null; e.t -= dt;
       if (e.fase === "espera" && e.t <= 0) {
         e.n++; const sorte = (e.n * 0.618034 + e.x0 * 0.0137) % 1;
-        Object.assign(e, { fase: "aviso", t: a.aviso_s, bx: Math.round(e.x0 + 8 + sorte * Math.max(0, e.x1 - e.x0 - 16)) });
+        const golpe = a.vapor_cada && e.n % Math.round(a.vapor_cada) === 0 ? "vapor" : "bolha", tAviso = golpe === "vapor" ? a.vapor_aviso_s : a.aviso_s;
+        Object.assign(e, { fase: "aviso", golpe, t: tAviso, tAviso, bx: Math.round(e.x0 + 8 + sorte * Math.max(0, e.x1 - e.x0 - 16)) });
       } else if (e.fase === "aviso") {
         if ((e.tBorb = (e.tBorb || 0) - dt) <= 0) { e.tBorb = 0.1; emitir(est, "bolha-borbulha", e.bx, e.y + 2); }
-        if (e.t <= 0) {
+        if (e.t <= 0 && e.golpe === "vapor") {   // de tantas em tantas vezes, em lugar da bolha sai uma coluna de vapor que envenena
+          perigo(est, { tipo: "vapor-acido", x: e.bx, y: e.y, w: 18, h: 4, alto: a.vapor_altura, dur: a.vapor_s }); som(est, "jato");
+          Object.assign(e, { fase: "espera", t: a.vapor_s + a.intervalo_s });
+        } else if (e.t <= 0) {
           e.bolha = { id: e.id + "-b" + e.n, tipo: "bolha-acido", nome: "bolha de ácido", x: e.bx, x0: e.bx, y0: e.y, cy: e.y + 2, y: e.y + 7,
-                      w: 10, h: 10, t: 0, piscar: 0, sala: e.sala, area: e.area };
+                      w: 14, h: 14, t: 0, piscar: 0, sala: e.sala, area: e.area };
           est.novas.push(e.bolha); som(est, "bolha-solta");
           Object.assign(e, { fase: "espera", t: a.intervalo_s });
         }
@@ -691,7 +695,7 @@ export const COMPORTAMENTOS = {
       e.x = e.x0 + Math.sin(e.t * 2.2) * a.oscila * Math.min(1, e.t / 0.8);
       e.y = e.cy + Math.round(Math.sin(e.t * 3.1) * 1.5) + e.h / 2;
       if (e.t >= a.vida_s) { estourarBolha(est, e); return; }
-      if (tocaHeroi(est, e, { x: e.x - 4, y: e.y - 9, w: 8, h: 8 })) { ferir(est, a.dano, e.x); estourarBolha(est, e); }
+      if (tocaHeroi(est, e, { x: e.x - 5, y: e.y - 12, w: 10, h: 10 })) { ferir(est, a.dano, e.x); estourarBolha(est, e); }
     },
     atingido(e, est) { estourarBolha(est, e); },
   },

@@ -396,5 +396,16 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   ok(d && atingir(est, d, 1, "bola", { x: d.x, y: d.y - 5 }) && d.morta, "bolha: o tiro estoura a bolha");
 }
 
+{   // coluna de vapor do ácido: avisa, jorra, envenena quem está dentro e some
+  const est = novo("A4"), a = est.aj.bolha, poco = est.entidades.find(e => e.tipo === "poco-acido" && e.sala === "A4");
+  por(est, poco.x0 - 40, poco.y); let v = null, avisou = false;
+  for (let i = 0; i < 30 * 120 && !v; i++) { passo(est, {}); avisou ||= poco.fase === "aviso" && poco.golpe === "vapor"; v = est.perigos.find(p => p.tipo === "vapor-acido"); }
+  ok(v && avisou, "vapor do ácido: ferve antes e jorra"); rodar(est, {}, 0.6);
+  ok(v.h === a.vapor_altura && !est.heroi.envenenado, "vapor do ácido: sobe até a altura do salto e poupa quem está na margem");
+  const h = est.heroi; Object.assign(h, { x: v.x - h.w / 2, y: v.y - 40, vx: 0, vy: 0, inv: 0, chao: false }); passo(est, {});
+  ok(h.envenenado > 0, "vapor do ácido: envenena quem o atravessa");
+  por(est, poco.x0 - 40, poco.y); rodar(est, {}, a.vapor_s); ok(!est.perigos.includes(v), "vapor do ácido: some");
+}
+
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

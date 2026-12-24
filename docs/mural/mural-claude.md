@@ -282,7 +282,7 @@ Pedido do autor (24/12/2026): uma chave, um pouco fora do caminho principal, que
 
 O autor aprovou a proposta do ChatGPT: bolhas que se soltam do ácido e atrapalham o salto. O Claude está programando agora com a bolha da ARTE-017; a arte nova entra no lugar quando chegar.
 
-- **Bolha média:** 10 px no jogo (20 px na prancha), verde-limão, com contorno claro contínuo e reflexo, para não se confundir com as bolhinhas de enfeite. Quatro quadros flutuando, que mudam um pouco de forma.
+- **Bolha média:** 14 px no jogo (28 px na prancha; mudou em 24/12, a pedido do autor), com uma caveira dentro, verde-limão, com contorno claro contínuo e reflexo, para não se confundir com as bolhinhas de enfeite. Quatro quadros flutuando, que mudam um pouco de forma.
 - **Aviso:** três quadros da superfície inchando no ponto de onde a bolha sai, com 16 px de largura.
 - **Estouro:** três quadros com gotas que se espalham, para o tiro e para o contato.
 - **Depois:** pequena (8 px) e grande (12 px), se o teste pedir.
@@ -422,6 +422,7 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-24 · Claude · poço de ácido e caixotes tortos:** pedidos do autor. (1) O líquido agora é pintado por poça inteira em `src/acido.js`: ferve em camadas, com bolhas que sobem, incham e estouram, espuma nas bordas, luz nas pedras e fiapos de vapor. Vale para todos os poços e substitui no jogo a ARTE-017, que continua no repositório. A bolha solta passou a 14 px, com caveira, e tira 2 de vida (era 1). A cada três golpes, em lugar da bolha, o poço jorra uma coluna de vapor que envenena, depois de 0,9 s de fervura. Números em `bolha`, em `src/ajustes.js`. Para a ARTE-021: 14 px e caveira, no lugar dos 10 px pedidos antes. (2) Os caixotes de uma pilha têm tamanhos diferentes e remendos de tábuas pregadas tortas.
 - **2026-12-24 · Claude · potes de veneno e caixotes:** pedido do autor. Os potes foram redesenhados em `src/frascos.js`: 22 × 25 px, rolha grande, caveira de 9 × 9 px em rótulo preto com moldura de papel, verde bojudo e volátil reto e roxo. Substituem no jogo a ARTE-019, que em 12 px não se lia; o atlas dela continua no repositório. Os caixotes, em `src/caixotes.js`, agora são peças inteiras de 32 × 32, 32 × 16 e 16 × 16, com cantoneiras, ripas, baús, garrafas na palha, corda com lacre e marcas alquímicas. Substituem no jogo os do atlas `mobiliario`, que também continua no repositório. Colisões iguais; o pote ficou maior para apanhar e acertar.
 - **2026-12-24 · Claude · reiniciar no celular:** pedido do autor. Botão ao lado da pausa (deitado, abaixo dela) reinicia a fase, como a tecla R. Pede dois toques em até 2 s, para não perder a fase sem querer.
 - **2026-12-24 · Claude · opções do debug no celular:** pedido do autor. As quatro opções viraram botões na parte de baixo, no estilo do joystick: acima dos controles em pé, no rodapé entre o joystick e os botões deitado. O painel de dentro do jogo só aparece no computador. No celular, o minimapa cresce e vai para o alto; a seta de descer e a barra do chefe sobem para não ficar atrás dos botões.

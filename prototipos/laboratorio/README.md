@@ -60,7 +60,8 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 | `src/desenho.js` | Desenho com as artes existentes (atlas reduzidos à metade); blocos e retângulos onde falta arte | Claude |
 | `src/estantes.js` | Estantes, pilhas de livros e enfeites de prateleira montados livro por livro, com sorteio fixo por posição; só desenho | Claude |
 | `src/frascos.js` | Potes de veneno com rolha grande e rótulo de caveira, em 22 × 25 px | Claude |
-| `src/caixotes.js` | Caixotes: junta os blocos vizinhos em peças grandes, compridas e pequenas; só desenho | Claude |
+| `src/caixotes.js` | Caixotes: junta os blocos vizinhos em pilhas de peças de tamanhos variados, com tábuas pregadas tortas; só desenho | Claude |
+| `src/acido.js` | Líquido do poço de ácido: fervura, bolhas, espuma; e o desenho da bolha solta | Claude |
 | `src/toque.js` | Controles do celular: direções do joystick, botões, leiaute em pé e deitado | Claude |
 | `src/principal.js` | Carrega tudo, teclado e toque, paleta, escala inteira, tela cheia, laço | Claude |
 | `empacotar.mjs` | Gera `jogar.html`: junta os módulos num script comum e embute mapas, ajustes e artes | Claude |

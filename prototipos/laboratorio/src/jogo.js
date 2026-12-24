@@ -490,10 +490,14 @@ function atualizarPerigos(est, dt) {
       }
       if (p.forca <= 0.15) continue;
     }
+    if (p.tipo === "vapor-acido") {   // cresce ao jorrar; ao se desfazer, já não envenena
+      p.h = p.alto * Math.min(1, p.t / 0.35);
+      if (p.t > p.dur - 0.5) continue;
+    }
     if (p.inofensivo) continue;
     const caixa = { x: p.x - p.w / 2, y: p.y - p.h, w: p.w, h: p.h };
     if (!toca(caixa, hr)) continue;
-    if (p.tipo === "poca" || p.tipo === "nuvem" || p.tipo === "vapores" || p.tipo === "gas" || p.tipo === "veneno") envenenar(est);
+    if (p.tipo === "poca" || p.tipo === "nuvem" || p.tipo === "vapores" || p.tipo === "gas" || p.tipo === "veneno" || p.tipo === "vapor-acido") envenenar(est);
     else if (p.tipo === "halito") {
       if (h.lunar > 0) continue;
       if (est.flags.anel && h.anelCarga > 0) { h.anelCarga = Math.max(0, h.anelCarga - dt); h.protegidoAnel = 0.1; continue; }

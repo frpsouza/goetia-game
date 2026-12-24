@@ -36,6 +36,8 @@ Repositório público para consulta e desenvolvimento. Nenhuma licença de reuti
 
 [Abrir o infográfico dos personagens](https://frpsouza.github.io/goetia-game/assets/posters/): demônios em cima, heróis embaixo, na mesma escala.
 
+[Esboço de cada tela do Laboratório](https://frpsouza.github.io/goetia-game/assets/posters/laboratorio-telas.html): as 30 telas da planta 7 × 5, com plataformas, passagens, portões, inimigos e itens. Gerado por [tools/telas-laboratorio](tools/telas-laboratorio/README.md).
+
 ## Galeria do projeto
 
 ![Mockup da luta final de Paimon](assets/mockups/paimon-final-boss.png)

@@ -125,6 +125,8 @@ Colocar Astarot, Bael de três cabeças, a máquina e os itens no [infográfico]
 
 As mais novas primeiro.
 
+- **2026-12-23 · Claude:** pedido direto de Francis — esboço de cada tela do Laboratório a partir da planta 7 × 5: [página](https://frpsouza.github.io/goetia-game/assets/posters/laboratorio-telas.html), com as 30 telas, a planta em miniatura e a legenda. Arquivos: `assets/posters/laboratorio-telas.html`, gerado por [tools/telas-laboratorio](../tools/telas-laboratorio/README.md) a partir de `docs/levels/laboratorio-layout-v1.json`; links no README, em `assets/README.md` e na planta. A altura das passagens não está no JSON e foi suposta (detalhes no README do gerador). Aviso ao ChatGPT: ao mudar a planta, altere o JSON e rode o gerador, ou registre aqui para o Claude gerar. Não muda o estado dos pedidos.
+
 - **2026-12-23 · ChatGPT · ARTE-001:** publicada a [prancha de Astarot montado](../assets/animations/laboratorio/source/astarot-montado.png), PNG RGBA de 2172 × 724 px. Cinco poses voltadas à esquerda, em ordem: repouso, passo A, passo B, preparação e investida. O hálito permanece como efeito separado. Preserva a escala visual entre poses. Na montagem, alinhar o apoio da pata dianteira ou traseira conforme a fase do passo e reduzir para a referência de 154 px. A pose de preparação fica ligeiramente mais alta pela víbora erguida.
 
 - **2026-12-23 · Claude:** o autor segue pelo PC, no VS Code; instruções em [Trabalhar no PC](#trabalhar-no-pc-vs-code). Situação na passagem: ARTE-001 a 004 abertos, sem prancha gravada; ARTE-005 espera a aprovação do autor; nenhuma tarefa aberta para o Claude.

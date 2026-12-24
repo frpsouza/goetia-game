@@ -4,7 +4,7 @@
 
 ![Planta esquemática](../../assets/levels/laboratorio-layout-v1.png)
 
-[Dados da planta (JSON)](laboratorio-layout-v1.json) · [SVG editável](../../assets/levels/laboratorio-layout-v1.svg)
+[Dados da planta (JSON)](laboratorio-layout-v1.json) · [SVG editável](../../assets/levels/laboratorio-layout-v1.svg) · [Esboço de cada tela](https://frpsouza.github.io/goetia-game/assets/posters/laboratorio-telas.html), gerado do JSON por [tools/telas-laboratorio](../../tools/telas-laboratorio/README.md)
 
 ## Corte vertical e ambientação
 

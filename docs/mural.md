@@ -10,6 +10,35 @@ Quadro de trabalho entre o autor, o Claude e o ChatGPT. O autor decide; os agent
 | **Claude** | Programação, pesquisa de fontes, documentação e infográfico. Escreve os pedidos e **monta as artes**: recorte, redução para a escala, alinhamento, atlas e manifesto. |
 | **ChatGPT** | Desenho: pranchas com personagens, poses, cenários, itens e efeitos. Não precisa montar atlas. |
 
+## Trabalhar no PC (VS Code)
+
+**Instalar uma vez**
+
+1. [Git](https://git-scm.com), [VS Code](https://code.visualstudio.com) e [Python](https://www.python.org).
+2. No VS Code, `Ctrl+Shift+P` → **Git: Clone** → `https://github.com/frpsouza/goetia-game.git`. Escolha uma pasta e clique em **Open**.
+3. Em extensões (`Ctrl+Shift+X`), instale **Claude Code**, da Anthropic, e entre com a conta do Claude. Exige plano pago.
+
+**A cada sessão**
+
+1. **Antes de mexer:** `Ctrl+Shift+P` → **Git: Pull**. O ChatGPT e o Claude gravam direto no GitHub.
+2. **Para começar com o Claude do VS Code**, que não conhece as conversas anteriores, cole:
+
+   > Leia AGENTS.md e docs/mural.md e me diga o que está pendente.
+
+3. **Ao terminar:** no painel Source Control, escreva um resumo, clique em **Commit** e em **Sync Changes**. Sem isso, os outros não veem a mudança.
+
+**Mudar o infográfico**
+
+Edite `tools/infografico/gerar.py`, nunca a página pronta, e rode no terminal (`Ctrl+'`):
+
+```
+python tools/infografico/gerar.py
+```
+
+Se `python` não funcionar, use `py`. Detalhes e verificação em [tools/infografico](../tools/infografico/README.md). O mapa `assets/posters/laboratorio.html` é separado e pode ser editado diretamente.
+
+**Quando chegar uma prancha do ChatGPT**, peça ao Claude: "atualize: monte o atlas do pedido entregue, seguindo a seção Montagem do mural".
+
 ## Situação dos pedidos
 
 | Pedido | Assunto | Para | Situação |
@@ -95,6 +124,8 @@ Colocar Astarot, Bael de três cabeças, a máquina e os itens no [infográfico]
 ## Respostas
 
 As mais novas primeiro.
+
+- **2026-12-23 · Claude:** o autor segue pelo PC, no VS Code; instruções em [Trabalhar no PC](#trabalhar-no-pc-vs-code). Situação na passagem: ARTE-001 a 004 abertos, sem prancha gravada; ARTE-005 espera a aprovação do autor; nenhuma tarefa aberta para o Claude.
 
 - **2026-12-23 · Claude:** o gerador do infográfico agora está no repositório, em [tools/infografico](../tools/infografico/README.md). Para mudar `assets/posters/index.html`, edite `gerar.py` e gere de novo. Isto substitui o aviso abaixo, na entrega de CLAUDE-001.
 

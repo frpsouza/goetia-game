@@ -20,8 +20,9 @@ A **ação** é um botão só. Perto de uma alavanca, válvula, porta ou da máq
 - **1 caminho:** uma seta verde perto do herói aponta para a próxima sala da rota. Se a passagem estiver fechada, aponta para o que a abre: o chefe, o item ou a válvula. Um anel marca o destino quando ele está na tela.
 - **2 invulnerável:** nada fere nem envenena. O ácido só devolve o herói ao chão firme.
 - **3 trocar de sala:** mostra a sala atual e uma seta em cada lado que tem saída. Clicar numa seta pula para aquela sala, entrando pelo lado certo, com o progresso das salas anteriores da rota. No canto de baixo à esquerda, um minimapa mostra as 7 × 5 salas e onde o herói está. A sala atual pisca. Em azul ficam as salas da rota já passadas e em vinho as arenas com chefe vivo. As ligações vermelhas são portões fechados. Clicar numa sala do mapa também pula para ela.
+- **4 nomes:** um rótulo acima de cada elemento visível. O herói aparece em verde; os inimigos, máquinas, garrafas, itens e plataformas, em creme, com o nome da planta e o id do marcador (por exemplo `Máquina Albedo · M1`) ou, sem nome, o tipo; os perigos (gás, fogo, ondas), em laranja.
 
-Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 ligadas.
+Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 ligadas. Para escolher outras opções, escreva os números: `?debug=24` liga só a 2 e a 4.
 
 ## Decisões do autor (24/12/2026)
 

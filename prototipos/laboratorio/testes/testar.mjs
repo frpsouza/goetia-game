@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { criarJogo, passo, prepararAte } from "../src/jogo.js";
 import { COLS, LINHAS, origem, escadaB, finoB, T as TB } from "../src/mundo.js";
-import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao, retSalaMapa } from "../src/depurar.js";
+import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao, retSalaMapa, rotulos } from "../src/depurar.js";
 import { ferir, envenenar } from "../src/entidades.js";
 import { COMPORTAMENTOS, retEnt, atingir, mudarSapo, retGarganta, retCorpo, retPonta, retDorso, SAPO_PADROES } from "../src/entidades.js";
 
@@ -243,6 +243,9 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   ok(e2.debug.invulneravel, "debug: clicar na opção 2 liga a invulnerabilidade");
   const q = retSalaMapa("D3"); cliqueDebug(e2, q.x + 2, q.y + 2, prepararAte);
   ok(e2.sala === "D3", "debug: clicar numa sala do minimapa pula para ela");
+  const l4 = linhaOpcao(3); cliqueDebug(e2, l4.x + 4, l4.y + 4, prepararAte);
+  const rs = rotulos(e2);
+  ok(e2.debug.nomes && rs[0].texto.startsWith("Abramelin") && rs.length > 1 && rs.every(q => q.texto && isFinite(q.x) && isFinite(q.y)), "debug: opção 4 lista os nomes dos elementos (" + rs.slice(1, 4).map(q => q.texto).join(", ") + ")");
   const e3 = novo("F5"); e3.debug = { ...novoDebug(), ativo: true, caminho: true };
   const s3 = e3.entidades.find(e => e.chefe === "sapo"), a3 = alvoDoCaminho(e3);
   ok(s3 && a3 && Math.abs(a3.x - s3.x) < 1, "debug: na arena a seta aponta para o chefe");

@@ -4,7 +4,7 @@ import { criarJogo, passo, prepararAte, PASSO } from "./jogo.js";
 import { TELA_W, TELA_H } from "./mundo.js";
 import { juntarTextos } from "./ajustes.js";
 import { carregarRecursos, criarDesenho } from "./desenho.js";
-import { novoDebug, alternar, cliqueDebug } from "./depurar.js";
+import { novoDebug, alternar, cliqueDebug, OPCOES } from "./depurar.js";
 
 const ui = id => document.getElementById(id);
 const EMB = globalThis.LAB_ARQUIVOS;
@@ -49,7 +49,12 @@ async function iniciar() {
   let usarPaleta = !!paleta;
 
   const debug = novoDebug();   // o modo debug sobrevive ao R (recomeçar); ?debug na URL já começa com ele ligado
-  if (new URLSearchParams(location.search).has("debug")) Object.assign(debug, { ativo: true, caminho: true, telas: true });
+  const pedidoDebug = new URLSearchParams(location.search).get("debug");   // ?debug liga 1 e 3; ?debug=24 liga as opções 2 e 4
+  if (pedidoDebug !== null) {
+    debug.ativo = true;
+    const nums = (pedidoDebug.match(/[1-9]/g) || ["1", "3"]).map(Number);
+    OPCOES.forEach((o, i) => { debug[o.k] = nums.includes(i + 1); });
+  }
   const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; if (id && id !== "A3") prepararAte(e, id); return e; };
   const salaPedida = new URLSearchParams(location.search).get("sala");
   let est = novo(planta.route.includes(salaPedida) ? salaPedida : null);
@@ -79,7 +84,7 @@ async function iniciar() {
     if (e.code === "KeyP") { pausado = !pausado; return; }
     if (e.code === "KeyQ" && paleta) { usarPaleta = !usarPaleta; return; }
     if (e.code === "Digit0" || e.code === "Numpad0") { debug.ativo = !debug.ativo; return; }
-    const op = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
+    const op = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
     if (debug.ativo && op !== undefined) { alternar(est, op); return; }
     const k = mapa[e.code]; if (!k) return;
     e.preventDefault(); primeiroGesto(); teclas[k] = true;

@@ -5,7 +5,7 @@ import { T, TELA_W, TELA_H, B, origem, solidoB, motivoFechado } from "./mundo.js
 import { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo } from "./entidades.js";
 import { aparencia } from "./particulas.js";
 import { chefeAtivo } from "./jogo.js";
-import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, MAPA, retSalaMapa } from "./depurar.js";
+import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, MAPA, retSalaMapa, rotulos } from "./depurar.js";
 
 // Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
 const EMB = globalThis.LAB_ARQUIVOS;
@@ -774,6 +774,20 @@ export function criarDesenho(cx, rec) {
         }
         cx.globalAlpha = 1;
       }
+    }
+    if (d.nomes) {   // um rótulo acima de cada elemento visível; sobe um pouco quando encostaria em outro
+      cx.font = "7px ui-monospace,Consolas,monospace"; cx.textAlign = "center";
+      const usados = [];
+      for (const q of rotulos(est)) {
+        const sx = Math.round(q.x - c.x), w = Math.ceil(cx.measureText(q.texto).width) + 4;
+        let sy = Math.round(q.y - c.y) - 3;
+        if (sx < -w || sx > TELA_W + w || sy < 8 || sy > TELA_H + 20) continue;
+        for (let n = 0; n < 4 && usados.some(u => Math.abs(u.x - sx) < (u.w + w) / 2 && Math.abs(u.y - sy) < 9); n++) sy -= 9;
+        usados.push({ x: sx, y: sy, w });
+        caixa("rgba(0,0,0,.65)", sx - w / 2, sy - 7, w, 9);
+        cx.fillStyle = q.heroi ? "#9cff9c" : q.perigo ? "#ff9a6a" : "#f0e6c8"; cx.fillText(q.texto, sx, sy);
+      }
+      cx.font = "8px ui-monospace,Consolas,monospace";
     }
     if (d.telas) {
       const ang = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };

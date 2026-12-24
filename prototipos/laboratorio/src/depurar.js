@@ -8,9 +8,10 @@ export const OPCOES = [
   { k: "caminho", rotulo: "1 caminho" },
   { k: "invulneravel", rotulo: "2 invulnerável" },
   { k: "telas", rotulo: "3 trocar de sala" },
+  { k: "nomes", rotulo: "4 nomes" },
 ];
 
-export function novoDebug() { return { ativo: false, caminho: false, invulneravel: false, telas: false }; }
+export function novoDebug() { return { ativo: false, caminho: false, invulneravel: false, telas: false, nomes: false }; }
 
 export const invulneravel = est => !!(est.debug?.ativo && est.debug.invulneravel);
 
@@ -86,6 +87,22 @@ function objetivo(est) {
   const maq = est.entidades.find(e => vivo(e) && ((e.id === "TV1" && !f.albedo) || (e.id === "M2" && !f.rubedo)));
   if (maq) return { x: maq.x, y: maq.y - 8 };
   return null;
+}
+
+// ---------- nomes (opção 4) ----------
+// Rótulo de cada elemento: nome da planta (com o id do marcador, para achar no mapa) ou o tipo; ponto de ancoragem acima dele.
+const ID_CURTO = /^[A-Za-z]+\d+$/;
+export function rotulos(est) {
+  const lista = [], h = est.heroi;
+  if (!h.morto) lista.push({ texto: "Abramelin (herói)", x: h.x + h.w / 2, y: h.y, heroi: true });
+  for (const e of est.entidades) {
+    if (e.morta || e.escondido) continue;
+    let texto = e.nome && e.nome !== e.tipo ? e.nome : (e.item || e.tipo);
+    if (e.id && ID_CURTO.test(e.id)) texto += " · " + e.id;
+    lista.push({ texto, x: e.movel ? e.x + e.w / 2 : e.x, y: e.movel ? e.y : e.y - (e.h || 0) });
+  }
+  for (const p of est.perigos) if (!p.morto) lista.push({ texto: p.sub ? p.tipo + " " + p.sub : p.tipo, x: p.x, y: p.y - (p.h || 0), perigo: true });
+  return lista;
 }
 
 // ---------- troca de sala ----------

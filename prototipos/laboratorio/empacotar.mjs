@@ -37,6 +37,10 @@ const embutirImg = p => { arquivos[p] = `data:${MIME[extname(p)]};base64,` + rea
 
 for (const p of ["../../docs/levels/laboratorio-layout-v1.json", "dados/telas.json", "dados/ajustes.json", "dados/textos.json", "dados/paleta.json"]) embutirJson(p);
 const LAB = "../../assets/animations/laboratorio/", NOVAS = "../../assets/animations/novas-criaturas/";
+for (const nome of ["bolha-solta", "bolha-estouro"]) {
+  const url = "sons/" + nome + ".mp3";
+  arquivos[url] = "data:audio/mpeg;base64," + readFileSync(join(AQUI, url)).toString("base64");
+}
 const mLab = embutirJson(LAB + "manifest.json"), mNovas = embutirJson(NOVAS + "manifest.json");
 const desenho = ler("src/desenho.js");
 for (const [, base, f] of desenho.matchAll(/\b(IMG|SPR) \+ "([^"]+)"/g))

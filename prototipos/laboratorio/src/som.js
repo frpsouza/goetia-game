@@ -10,8 +10,10 @@ const efeitos = {
   dano: [['sawtooth', 158, 48, .24], ['ruido', 920, 100, .19]],
 };
 
-export const principais = Object.keys(efeitos);
+const bolhas = ['bolha-solta', 'bolha-estouro'];
+export const principais = [...Object.keys(efeitos), ...bolhas];
 const niveis = {
+  'bolha-solta': .22, 'bolha-estouro': .48,
   pulo: .62, 'pulo-duplo': .55, aterrissa: .28, tiro: .55, 'tiro-inimigo': .74,
   'ataque-inimigo': .85, acerto: .68, dano: .82
 };
@@ -44,6 +46,7 @@ export const nomes = [...principais, ...Object.keys(anteriores)];
 export function criarSom({ teste = false } = {}) {
   const catalogo = teste ? { ...efeitos, ...anteriores } : efeitos;
   let ctx, saida, ruido;
+  const amostras = new Map();
   let nivel = .45;
 
   // Mant?m a interface das tr?s fases sem criar fontes de ?udio cont?nuas.
@@ -57,6 +60,14 @@ export function criarSom({ teste = false } = {}) {
       saida = ctx.createGain();
       saida.gain.value = nivel;
       saida.connect(ctx.destination);
+      for (const nome of bolhas) {
+        const url = 'sons/' + nome + '.mp3';
+        const dados = fetch(globalThis.LAB_ARQUIVOS?.[url] ?? url)
+          .then(r => r.arrayBuffer())
+          .then(bytes => ctx.decodeAudioData(bytes))
+          .catch(() => null);
+        amostras.set(nome, dados);
+      }
       ruido = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 1.2), ctx.sampleRate);
       const dados = ruido.getChannelData(0);
       for (let i = 0; i < dados.length; i++) dados[i] = Math.random() * 2 - 1;
@@ -67,7 +78,19 @@ export function criarSom({ teste = false } = {}) {
   function tocar(nome) {
     // Compatibilidade enquanto o prot?tipo usa um evento comum para os ataques.
     if (nome === 'ataque') nome = 'tiro';
-    if (!ctx || !Object.hasOwn(catalogo, nome)) return;
+    if (!ctx) return;
+    if (amostras.has(nome)) {
+      amostras.get(nome).then(buffer => {
+        if (!buffer) return;
+        const fonte = ctx.createBufferSource(), ganho = ctx.createGain();
+        fonte.buffer = buffer;
+        ganho.gain.value = niveis[nome];
+        fonte.connect(ganho).connect(saida);
+        fonte.start(0, .02);
+      });
+      return;
+    }
+    if (!Object.hasOwn(catalogo, nome)) return;
     const intensidade = niveis[nome] ?? 1;
     const agora = ctx.currentTime;
     for (const [tipo, inicio, fim, duracao, atraso = 0] of catalogo[nome]) {

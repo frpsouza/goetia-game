@@ -11,8 +11,9 @@ const ui = id => document.getElementById(id);
 const EMB = globalThis.LAB_ARQUIVOS;
 const json = url => EMB ? Promise.resolve(EMB[url] ?? null) : fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
 
-// Decisão do autor: só efeitos de tiros, pulos e ataques. Cada evento do jogo vira um dos sete sons (TAREFA-006).
+// Eventos sonoros de movimento, combate e bolhas de ácido.
 const SOM = {
+  "bolha-solta": "bolha-solta", "bolha-estouro": "bolha-estouro",
   tiro: "tiro", pulo: "pulo", aterrissa: "aterrissa", acerto: "acerto", dano: "dano",
   fogo: "tiro-inimigo", fumaca: "tiro-inimigo", onda: "tiro-inimigo", veneno: "tiro-inimigo",
   ataque: "ataque-inimigo",

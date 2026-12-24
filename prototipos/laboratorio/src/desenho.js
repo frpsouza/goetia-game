@@ -1168,7 +1168,7 @@ export function criarDesenho(cx, rec) {
         for (let n = 0; n < 4 && usados.some(u => Math.abs(u.x - sx) < (u.w + w) / 2 && Math.abs(u.y - sy) < 9); n++) sy -= 9;
         usados.push({ x: sx, y: sy, w });
         caixa("rgba(0,0,0,.65)", sx - w / 2, sy - 7, w, 9);
-        cx.fillStyle = q.heroi ? "#9cff9c" : q.perigo ? "#ff9a6a" : q.cenario ? "#9ad4ff" : "#f0e6c8"; cx.fillText(q.texto, sx, sy);
+        cx.fillStyle = q.heroi ? "#9cff9c" : q.perigo ? "#ff9a6a" : q.cenario ? "#9ad4ff" : q.decoracao ? "#d8b4ff" : "#f0e6c8"; cx.fillText(q.texto, sx, sy);
       }
       cx.font = "8px ui-monospace,Consolas,monospace";
     }

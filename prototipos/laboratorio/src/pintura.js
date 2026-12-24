@@ -3,6 +3,7 @@
 // o desenho em código fica de reserva. Tudo o que não se mexe é pintado uma vez e guardado.
 
 import { origem } from "./mundo.js";
+import { DECOR } from "./decoracao.js";
 import { RODA, PELICANO, PILAO, PARAFUSO, VENTOS, GOLEM, anguloDaRoda } from "./grandes.js";
 
 const PI = Math.PI, { sin, cos, round: rnd, sqrt, max, min, floor } = Math;
@@ -304,14 +305,7 @@ export function pintarSopro(ctx, p, t) {
 }
 export function pintarBarro(ctx, p, t) { c = ctx; if (arte("golem-torrao", floor(t * 8) % 2, p.x, p.y)) return; D(BAR[0], p.x, p.y, 6); D(BAR[2], p.x, p.y, 5); R(BAR[4], p.x - 2 + sin(t * 20), p.y - 3, 2, 2); }
 
-// ---------- decoração de manuscritos: atrás do mapa, sem colisão ----------
-// x em pixels dentro da tela da planta; y = topo.
-const DECOR = {
-  A3: [["rolo", 250, 32]], A4: [["crocodilo", 420, 24]], B5: [["crocodilo", 200, 22], ["vitral", 560, 72]], D5: [["vitral", 562, 60], ["selo", 320, 214]], E5: [["rolo", 330, 28]],
-  G4: [["rolo", 540, 24]], D4: [["vitral", 130, 56], ["vitral", 510, 56]], C4: [["crocodilo", 150, 28], ["rolo", 575, 28]], B4: [["vitral", 430, 56]], B3: [["esfera", 72, 118], ["vitral", 555, 104]],
-  D3: [["vitral", 380, 50]], E3: [["rolo", 60, 28], ["esfera", 540, 118]], G2: [["rolo", 330, 26], ["esfera", 200, 118]], E2: [["crocodilo", 380, 22]], D2: [["vitral", 130, 56], ["selo", 320, 214]],
-  C2: [["rolo", 150, 24]], D1: [["selo", 220, 214], ["esfera", 560, 118], ["rolo", 70, 26]], E1: [["vitral", 210, 60], ["vitral", 440, 60]],
-};
+// ---------- decoração de manuscritos: atrás do mapa, sem colisão (lugares em decoracao.js) ----------
 const ORN = {
   rolo: [48, 172, 24, 2, () => {
     R(MAD[1], -22, 0, 44, 5); R(MAD[3], -22, 0, 44, 1); R("#8a7248", -18, 5, 36, 160); R("#e6d6ae", -16, 5, 32, 158); R("#cdb886", -16, 5, 2, 158); sol(0, 22, 7);

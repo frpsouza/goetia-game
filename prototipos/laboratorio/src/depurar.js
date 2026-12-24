@@ -3,6 +3,7 @@
 // Lógica sem DOM: principal.js lê teclado e mouse, desenho.js desenha com o mesmo leiaute daqui.
 
 import { T, TELA_W, TELA_H, VAO, ARENAS, LETRAS, B, chave, origem, vizinha, motivoFechado } from "./mundo.js";
+import { decoracoes } from "./decoracao.js";
 
 export const OPCOES = [
   { k: "caminho", rotulo: "1 caminho" },
@@ -109,7 +110,7 @@ export function rotulos(est) {
     lista.push({ texto, x: e.movel ? e.x + e.w / 2 : e.x, y: e.movel ? e.y : e.y - (e.h || 0) });
   }
   for (const p of est.perigos) if (!p.morto) lista.push({ texto: p.sub ? p.tipo + " " + p.sub : p.tipo, x: p.x, y: p.y - (p.h || 0), perigo: true });
-  return lista.concat(rotulosCenario(est));
+  return lista.concat(rotulosCenario(est), rotulosDecoracao(est));
 }
 
 // Cenário que faz parte do jogo: um rótulo por trecho contínuo do mesmo bloco, dentro da tela visível.
@@ -137,6 +138,13 @@ export function rotulosCenario(est) {
     lista.push({ texto: nome, x: (xmin + xmax + 1) / 2 * T, y: ymin * T, cenario: true });
   }
   return lista;
+}
+
+// Decoração de manuscritos (fundo, sem colisão), dentro da visão.
+function rotulosDecoracao(est) {
+  const c = est.cam || { x: 0, y: 0 }, w = est.vistaW || TELA_W;
+  return decoracoes(est).filter(d => d.x > c.x - 40 && d.x < c.x + w + 40 && d.y > c.y - 60 && d.y < c.y + TELA_H)
+    .map(d => ({ ...d, decoracao: true }));
 }
 
 // ---------- troca de sala ----------

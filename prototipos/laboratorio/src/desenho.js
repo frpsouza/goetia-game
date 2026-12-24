@@ -4,7 +4,7 @@
 import { T, TELA_W, TELA_H, B, origem, solidoB, motivoFechado } from "./mundo.js";
 import { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo } from "./entidades.js";
 import { aparencia } from "./particulas.js";
-import { pintarVeneno, VENENO_W, VENENO_H } from "./frascos.js";
+import { pintarVeneno, pintarPoder, VENENO_W, VENENO_H, PODER_W, PODER_H } from "./frascos.js";
 import { BOLHA_SOLTA, SOBRA, pintarPoca, quadroDaPoca } from "./acido.js";
 import { MARGEM, arrumarCaixotes, pintarCaixote } from "./caixotes.js";
 import { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } from "./estantes.js";
@@ -259,8 +259,9 @@ export function criarDesenho(cx, rec) {
   }
 
   let caixotes = null;
+  for (const n of ["enxofre", "quintessencia"]) { rec.img[n] = tela(PODER_W, PODER_H); pintarPoder(rec.img[n].getContext("2d"), n); }
   const venenos = {};
-  for (const n of ["verde", "volatil"]) for (const q of ["repouso", "aviso", "racha", "cacos"]) { const c = venenos[`${n}-${q}`] = tela(VENENO_W, VENENO_H); pintarVeneno(c.getContext("2d"), n, q); }
+  for (const n of ["verde", "volatil"]) for (const q of ["repouso", "aviso", "racha", "cacos"]) { const c = venenos[`${n}-${q}`] = tela(VENENO_W, VENENO_H); pintarVeneno(c.getContext("2d"), n, q); if (q === "repouso") rec.img["pote-" + n] = c; }
   // (x, y) = centro da base; com giro, roda em quartos de volta para o pixel não borrar
   function frascoVeneno(sub, x, y, giro = 0, aviso = false) {
     const s = sub === "volatil" ? "volatil" : "verde";
@@ -664,7 +665,9 @@ export function criarDesenho(cx, rec) {
       case "item": {
         if (e.escondido) break;
         const y = e.y - 1 + Math.round(Math.sin(est.t * 4 + e.x));
-        cx.globalAlpha = 0.25 + 0.1 * Math.sin(est.t * 6); caixa("#ffe9a0", e.x - 6, y - 12, 12, 12); cx.globalAlpha = pisca ? .4 : 1;
+        const poder = { enxofre: "231,102,36", quintessencia: "111,72,180" }[e.item], meio = y - (poder ? 9 : 6), raio = (poder ? 17 : 11) + Math.sin(est.t * 5 + e.x);
+        const luz = cx.createRadialGradient(e.x, meio, 1, e.x, meio, raio); luz.addColorStop(0, `rgba(${poder || "255,233,160"},${poder ? 0.6 : 0.4})`); luz.addColorStop(1, `rgba(${poder || "255,233,160"},0)`);
+        cx.fillStyle = luz; cx.fillRect(e.x - raio, meio - raio, raio * 2, raio * 2); cx.globalAlpha = pisca ? .4 : 1;
         if (e.item === "chave") { chave(e.x, y); break; }
         imagem(e.item, e.x, y) || caixa("#e2b53a", e.x - 4, y - 9, 8, 9);
         break;
@@ -1007,6 +1010,28 @@ export function criarDesenho(cx, rec) {
           cx.globalAlpha = 1; caixa("#e0c8ff", p.x - 4, p.y - 3, 8, 6); caixa("#e0c8ff", p.x - 3, p.y - 4, 6, 8); caixa("#ffffff", p.x - 2, p.y - 2, 4, 4);
           break;
         }
+        case "enxofre": {   // frasco em chamas: núcleo claro e língua de fogo para trás
+          const v = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / v, uy = p.vy / v;
+          for (let i = 5; i >= 0; i--) {
+            const r = 5 - i * 0.7 + Math.sin(est.t * 50 + i * 2) * 0.7, x = p.x - ux * i * 3, y = p.y - uy * i * 3;
+            cx.fillStyle = i > 3 ? "#712d36" : i > 1 ? "#e76624" : "#ffb040"; cx.beginPath(); cx.arc(Math.round(x), Math.round(y), Math.max(1, r), 0, 7); cx.fill();
+          }
+          caixa("#fff4c0", p.x - 2, p.y - 2, 4, 4); caixa("#ffffff", p.x - 1, p.y - 1, 2, 2);
+          break;
+        }
+        case "arco": {   // lua crescente de energia, com dois ecos atrás
+          const s = Math.sign(p.vx), H = Math.round(p.alto / 2);
+          for (const [atras, alfa, f] of [[15, 0.25, 0.7], [8, 0.5, 0.85], [0, 1, 1]]) {
+            if (p.percorrido < atras) continue;
+            const h2 = Math.max(4, Math.round(H * f)); cx.globalAlpha = alfa;
+            for (let j = -h2; j <= h2; j++) {
+              const u = j / h2, frente = Math.round((Math.sqrt(1 - u * u * 0.96) - 1) * (6 + h2 * 0.35)), g = 1 + Math.round((1 - u * u) * 5);
+              const x = q => p.x + s * (frente - atras + 4 - q) - (s < 0 ? 0 : 1), y = p.y + j;
+              for (let q = 0; q < g; q++) caixa(q === 0 ? "#f0e6ff" : q < 2 ? "#ffffff" : q < 4 ? "#a98ae6" : "#6f48b4", x(q), y, 1, 1);
+            }
+          }
+          cx.globalAlpha = 1; break;
+        }
         case "frasco": frascoVeneno(p.sub, p.x, p.y + 11, est.t * 14 * Math.sign(p.vx)); break;
         case "garrafa": quadro("garrafa", "tombada", p.x, p.y + 6) || caixa("#3a8a4a", p.x - 3, p.y - 5, 6, 10); break;
         case "brasa": if (!efeito("brasa", Math.floor(est.t * 10), p.x, p.y, { espelho: p.vx > 0 })) caixa("#ff8a30", p.x - 3, p.y - 3, 6, 6); break;
@@ -1044,8 +1069,7 @@ export function criarDesenho(cx, rec) {
     const escY = h.encolhido > 0 ? 0.56 : h.agachado && !acao ? 0.66 : 1;
     if (acao) quadro("heroi-acoes", acao, x, y, h.escada ? -1 : h.olhar, alpha, h.encolhido > 0 ? 0.56 : 1);
     else if (!quadro("heroi", pose, x, y, h.olhar, alpha, escY)) caixa("#f3e6c8", h.x, h.y, h.w, h.h);
-    if (h.carrega?.conteudo === "veneno") frascoVeneno(h.carrega.sub, x, h.y + 1);
-    else if (h.carrega) {   // garrafa erguida acima da cabeça
+    if (h.carrega) {   // garrafa erguida acima da cabeça
       quadro("garrafa", "idle", x, h.y + 2) || caixa("#3a8a4a", x - 3, h.y - 12, 6, 12);
       if (h.carrega.conteudo !== "diabo") { cx.globalAlpha = 0.6; caixa("#ffd860", x - 2, h.y - 8, 4, 6); cx.globalAlpha = 1; }
     }
@@ -1073,7 +1097,7 @@ export function criarDesenho(cx, rec) {
     };
     icone("materia-negra", est.flags.materia); icone("prata", est.flags.prata); icone("anel", est.flags.anel);
     if (est.flags.anel) { caixa("#555", x, 4, 16, 3); caixa("#f0f0f0", x, 4, 16 * h.anelCarga / 3, 3); x += 20; }
-    for (const [n, t] of [["mercurio", h.mercurio], ["marte", h.marte], ["lunar", h.lunar]]) icone(n, t > 0, Math.ceil(t) + "");
+    for (const [n, t] of [["mercurio", h.mercurio], ["marte", h.marte], ["lunar", h.lunar], [h.arma === "veneno" ? "pote-" + (h.armaSub === "volatil" ? "volatil" : "verde") : h.arma, h.arma ? h.armaT : 0]]) icone(n, t > 0, Math.ceil(t) + "");
     cx.textAlign = "right"; cx.fillStyle = "#c9b99f"; cx.fillText(`${est.sala} ${s?.title || ""}`, TELA_W - 3, 9);
     const c = chefeAtivo(est);
     if (c) {
@@ -1205,6 +1229,16 @@ export function criarDesenho(cx, rec) {
     tiros(est);
     particulas(est);
     for (const f of est.faiscas) {   // faíscas, saída da mão, impacto e ricochete da bola: um quadro a cada 0,08 s, sem repetir
+      if (f.explosao) {   // clarão, bola de fogo que se rasga e anel
+        const u = Math.min(1, f.t / 0.35), R = est.aj.enxofre.raio; if (u >= 1) continue;
+        for (let i = 0; i < 9; i++) {
+          const a = i * 2.4, d = R * 0.62 * u * (0.5 + 0.5 * hashB(i, 5)), r = (R * 0.5) * (1 - u) * (0.7 + 0.5 * hashB(i, 9)) + 1;
+          cx.fillStyle = u < 0.25 ? "#fff4c0" : i % 3 === 0 ? "#712d36" : i % 3 === 1 ? "#e76624" : "#ffb040";
+          cx.beginPath(); cx.arc(Math.round(f.x + Math.cos(a) * d), Math.round(f.y + Math.sin(a) * d - u * 6), r, 0, 7); cx.fill();
+        }
+        cx.globalAlpha = 1 - u; for (let i = 0; i < 28; i++) { const a = i * Math.PI / 14; caixa("#ffb040", Math.round(f.x + Math.cos(a) * R * (0.4 + 0.6 * u)), Math.round(f.y + Math.sin(a) * R * (0.4 + 0.6 * u)), 1, 1); }
+        cx.globalAlpha = 1; continue;
+      }
       if (f.bolha) {   // estouro da bolha: anel de gotas que se abre e some
         const r = 3 + f.t * 40; cx.globalAlpha = Math.max(0, 1 - f.t / 0.24);
         for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; caixa(i % 2 ? "#8ae040" : "#e8ffb0", Math.round(f.x + Math.cos(a) * r), Math.round(f.y + Math.sin(a) * r), 1, 1); }

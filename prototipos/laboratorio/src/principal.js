@@ -58,7 +58,9 @@ async function iniciar() {
     const nums = (pedidoDebug.match(/[1-9]/g) || ["1", "3"]).map(Number);
     OPCOES.forEach((o, i) => { debug[o.k] = nums.includes(i + 1); });
   }
-  const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; e.heroiNome = HEROIS[heroiPedido]; e.toque = document.body.classList.contains("toque"); if (id && id !== "A3") prepararAte(e, id); return e; };
+  const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; e.heroiNome = HEROIS[heroiPedido]; e.toque = document.body.classList.contains("toque"); if (id && id !== "A3") prepararAte(e, id);
+    const arma = new URLSearchParams(location.search).get("arma"); if (["enxofre", "quintessencia", "veneno"].includes(arma)) { e.heroi.arma = arma; e.heroi.armaT = 600; }   // ?arma=enxofre, quintessencia ou veneno, para teste
+    return e; };
   const salaPedida = new URLSearchParams(location.search).get("sala");
   // ---------- celular ou teclado: o toque liga os controles, uma tecla do jogo os esconde (a não ser em celular) ----------
   const soToque = matchMedia("(pointer:coarse)").matches || new URLSearchParams(location.search).has("toque");   // ?toque testa no computador

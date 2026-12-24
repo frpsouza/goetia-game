@@ -4,7 +4,7 @@
 
 import { T, TELA_W, TELA_H, SALA_W, SALA_H, B, ARENAS, solidoB, finoB, escadaB, criarMundo, origem, salaEm, motivoFechado, inicioDaSala, superficie } from "./mundo.js";
 import { juntarAjustes } from "./ajustes.js";
-import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber, retSapo, derramarVeneno, venenoNosInimigos } from "./entidades.js";
+import { COMPORTAMENTOS, criarEntidades, atingir, ferir, envenenar, som, texto, retEnt, retHeroi, toca, beber, retSapo, derramarVeneno, venenoNosInimigos, explodir } from "./entidades.js";
 import { emitir, atualizarParticulas } from "./particulas.js";
 
 export const PASSO = 1 / 120;
@@ -30,7 +30,7 @@ export function criarJogo(dadosPlanta, ajustesExternos, dadosTelas) {
 
 function novoHeroi(aj) {
   return { x: 0, y: 0, rx: 0, ry: 0, w: HEROI_W, h: HEROI_H, vx: 0, vy: 0, chao: false, olhar: 1, escada: false, agachado: false,
-           vida: aj.heroi.vida, inv: 0, recarga: 0, envenenado: 0, encolhido: 0, mercurio: 0, marte: 0, lunar: 0,
+           vida: aj.heroi.vida, inv: 0, recarga: 0, envenenado: 0, encolhido: 0, mercurio: 0, marte: 0, lunar: 0, arma: null, armaT: 0,
            anelCarga: 0, empurrao: 0, morto: false, tMorte: 0, tAtaque: 0, tMao: 0, atravessar: 0, seguro: null, sobre: null };
 }
 
@@ -133,6 +133,7 @@ export function passo(est, ent, dt = PASSO) {
   if (h.morto) { if ((h.tMorte -= dt) <= 0) reviver(est); return; }
 
   for (const k of ["inv", "recarga", "mercurio", "marte", "lunar", "tAtaque", "tMao", "atravessar", "poseMao", "tSaida"]) h[k] = Math.max(0, (h[k] || 0) - dt);
+  if (h.arma && (h.armaT -= dt) <= 0) { h.arma = null; h.armaT = 0; texto(est, "arma.fim"); }
   est.avisoPortao = Math.max(0, est.avisoPortao - dt);
   if (h.envenenado > 0) {
     h.envenenado = Math.max(0, h.envenenado - dt);
@@ -205,6 +206,14 @@ function atacar(est, ent) {
   h.recarga = a.recarga_ataque_s; h.tAtaque = 0.2;
   const dano = a.dano_ataque * (h.marte > 0 ? 2 : 1) * (h.encolhido > 0 ? 0.5 : 1);
   const y = h.y + (h.agachado ? h.h * 0.5 : h.h * 0.35);
+  if (h.arma) {   // frasco de poder: outro tiro, com recarga e dano próprios; Marte dobra, o homúnculo reduz
+    const w = est.aj[h.arma], poder = dano / a.dano_ataque, x = h.x + h.w / 2 + h.olhar * 8;
+    h.recarga = w.recarga_s;
+    if (h.arma === "veneno") est.tiros.push({ tipo: "frasco", sub: h.armaSub, doHeroi: true, x, y: y - 6, vx: h.olhar * 235, vy: -215, gravidade: 600, r: 6, dano: poder, percorrido: 0, vida: 3, t: 0, quebra: true, conteudo: "veneno" });
+    else if (h.arma === "enxofre") est.tiros.push({ tipo: "enxofre", doHeroi: true, x, y: y - 4, vx: h.olhar * w.vx, vy: -w.vy, gravidade: 600, r: 4, dano: w.dano * poder, poder, percorrido: 0, vida: 4, t: 0, quebra: true });
+    else est.tiros.push({ tipo: "arco", doHeroi: true, x, y: h.y + h.h * 0.5, vx: h.olhar * w.velocidade, vy: 0, r: 4, dano: w.dano * poder, percorrido: 0, vida: 3, t: 0, alto: w.altura_min, acertou: new Set() });
+    som(est, "tiro"); return;
+  }
   est.tiros.push({ tipo: "bola", doHeroi: true, x: h.x + h.w / 2 + h.olhar * 8, y, vx: h.olhar * a.velocidade_tiro, vy: 0,
                    r: 4, dano, percorrido: 0, vida: 2, t: 0 });
   est.faiscas.push({ x: h.x + h.w / 2 + h.olhar * 8, y, t: 0, tipo: "bola-saida", espelho: h.olhar < 0 });
@@ -215,11 +224,6 @@ function atacar(est, ent) {
 function lancarGarrafa(est) {
   const h = est.heroi;
   h.recarga = 0.4; h.tAtaque = 0.2;
-  if (h.carrega.conteudo === "veneno") {   // mais leve que a garrafa: vai longe, mais de meia tela
-    est.tiros.push({ tipo: "frasco", sub: h.carrega.sub, doHeroi: true, x: h.x + h.w / 2 + h.olhar * 6, y: h.y + 2, vx: h.olhar * 235, vy: -215, gravidade: 600,
-                     r: 6, dano: 1, percorrido: 0, vida: 3, t: 0, quebra: true, conteudo: "veneno" });
-    h.carrega = null; som(est, "tiro"); return;
-  }
   est.tiros.push({ tipo: "garrafa", doHeroi: true, x: h.x + h.w / 2 + h.olhar * 6, y: h.y + 4, vx: h.olhar * 150, vy: -170, gravidade: 600,
                    r: 5, dano: est.aj.garrafa.dano_lancada, percorrido: 0, vida: 3, t: 0, quebra: true, conteudo: h.carrega.conteudo });
   h.carrega = null;
@@ -231,7 +235,7 @@ function usarMao(est) {
   const h = est.heroi;
   h.tMao = 0.25;   // a garrafa que tocar o herói neste instante é apanhada (entidades.js)
   if (h.carrega) {
-    if (h.carrega.conteudo === "diabo" || h.carrega.conteudo === "veneno") lancarGarrafa(est);
+    if (h.carrega.conteudo === "diabo") lancarGarrafa(est);
     else { const item = h.carrega.conteudo; h.carrega = null; beber(est, item); }
     return true;
   }
@@ -244,7 +248,7 @@ function usarMao(est) {
   // frasco de veneno: da prateleira, enquanto treme ou no ar
   const v = est.entidades.find(e => e.tipo === "frasco-veneno" && !e.morta && toca(e.fase === "caindo" ? acima : { x: h.x - 12, y: h.y - 6, w: h.w + 24, h: h.h + 10 }, retEnt(e)));
   if (v) {
-    v.morta = true; est.resolvidos.add(v.id); h.carrega = { tipo: "frasco", id: v.id, conteudo: "veneno", sub: v.sub }; h.poseMao = 0.3; som(est, "mao");
+    v.morta = true; est.resolvidos.add(v.id); h.arma = "veneno"; h.armaSub = v.sub; h.armaT = est.aj.veneno.dura_s; h.recarga = 0.25; h.poseMao = 0.3; som(est, "mao");
     texto(est, "veneno.apanhado"); return true;
   }
   const alcance = { x: h.x - 10, y: h.y - 4, w: h.w + 20, h: h.h + 8 };
@@ -407,13 +411,15 @@ function atualizarTiros(est, dt) {
     p.x += p.vx * dt; p.y += p.vy * dt;
     const caixa = { x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 };
     if (p.t > p.vida || p.x < c.x - 40 || p.x > c.x + TELA_W + 40 || p.y > c.y + TELA_H + 40 || p.y < c.y - 80) { p.morto = true; continue; }
-    let bateu = sobrepoeSolido(est, caixa.x, caixa.y, caixa.w, caixa.h);
+    let bateu = sobrepoeSolido(est, caixa.x, caixa.y - (p.tipo === "arco" ? 10 : 0), caixa.w, caixa.h);   // o arco só para em parede: passa por cima de um bloco baixo
     if (bateu && p.tipo === "frasco" && p.vy < 0 && !sobrepoeSolido(est, caixa.x, caixa.y - p.vy * dt + 1, caixa.w, caixa.h)) {   // teto baixo: resvala e segue, em vez de quebrar na mão
       p.y -= p.vy * dt; p.vy = 0; caixa.y = p.y - p.r; bateu = false;
     }
     if (p.doHeroi) {
       p.percorrido += Math.abs(p.vx * dt);
       if (p.tipo === "bola" && (p.rastro = (p.rastro || 0) + dt) > 1 / 60) { p.rastro = 0; emitir(est, "bola-rastro", p.x - Math.sign(p.vx) * 3, p.y); }
+      if (p.tipo === "enxofre" && (p.rastro = (p.rastro || 0) + dt) > 1 / 45) { p.rastro = 0; emitir(est, "fogo-rastro", p.x, p.y); }
+      if (p.tipo === "arco") { atualizarArco(est, p, bateu, dt); continue; }
       const chao = p.quebra && p.vy > 0 ? superficie(est.mundo, p.x, p.y - p.vy * dt - 1, est) : null;
       if ((!p.quebra && p.percorrido > est.aj.heroi.alcance_tiro) || bateu || (chao !== null && p.y + p.r >= chao)) {
         p.morto = true; est.faiscas.push({ x: p.x, y: p.y, t: 0, tipo: p.tipo === "bola" ? "bola-impacto" : null }); if (p.tipo === "bola") emitir(est, "bola-impacto", p.x, p.y);
@@ -426,7 +432,7 @@ function atualizarTiros(est, dt) {
         if (toca(caixa, retAlvo(e, est)) && atingir(est, e, p.dano, p.tipo, { x: p.x, y: p.y })) {
           p.morto = true;
           if (!est.ricochete) { est.faiscas.push({ x: p.x, y: p.y, t: 0, tipo: p.tipo === "bola" ? "bola-impacto" : null }); if (p.tipo === "bola") emitir(est, "bola-impacto", p.x, p.y); }
-          if (p.quebra) quebrarLancada(est, p, e.y);
+          p.direto = e; if (p.quebra) quebrarLancada(est, p, p.tipo === "enxofre" ? p.y : e.y);
           break;
         }
       }
@@ -453,7 +459,26 @@ function atualizarTiros(est, dt) {
 // A garrafa lançada quebra e solta o diabo, atordoado por um instante.
 export const areaDe = id => { const o = origem(id); return { x0: o.x, x1: o.x + SALA_W, y0: o.y, y1: o.y + SALA_H }; };
 
+// Arco de energia: cresce na vertical enquanto avança, atravessa os inimigos (fere cada um uma vez) e apaga os tiros deles.
+function atualizarArco(est, p, bateu, dt) {
+  const a = est.aj.quintessencia;
+  p.alto = a.altura_min + (a.altura_max - a.altura_min) * Math.min(1, p.t / a.cresce_s);
+  if ((p.rastro = (p.rastro || 0) + dt) > 1 / 40) { p.rastro = 0; emitir(est, "arco-faisca", p.x - Math.sign(p.vx) * 6, p.y + Math.sin(p.t * 47) * p.alto / 2); }
+  if (bateu || p.percorrido > a.alcance) { p.morto = true; for (let i = -1; i <= 1; i++) emitir(est, "bola-impacto", p.x, p.y + i * p.alto / 3); return; }
+  const caixa = { x: p.x - 7, y: p.y - p.alto / 2, w: 14, h: p.alto };
+  for (const e of est.entidades) {
+    if (p.acertou.has(e) || e.morta || !COMPORTAMENTOS[e.tipo]?.atingido) continue;
+    const r = retAlvo(e, est);
+    if (!toca(caixa, r)) continue;
+    est.ricochete = false;
+    const ponto = { x: p.x, y: Math.max(r.y, Math.min(r.y + r.h, p.y)) };
+    if (atingir(est, e, p.dano, "arco", ponto)) { p.acertou.add(e); if (!est.ricochete) emitir(est, "bola-impacto", ponto.x, ponto.y); }
+  }
+  for (const t of est.tiros) if (!t.doHeroi && !t.morto && toca(caixa, { x: t.x - t.r, y: t.y - t.r, w: t.r * 2, h: t.r * 2 })) { t.morto = true; emitir(est, "bola-impacto", t.x, t.y); }
+}
+
 function quebrarLancada(est, p, y) {
+  if (p.tipo === "enxofre") { explodir(est, p.x, y, p.poder, p.direto); return; }
   som(est, "garrafa-quebra");
   if (p.conteudo === "veneno") { derramarVeneno(est, p.sub, p.x - Math.sign(p.vx) * 6, y); return; }
   if (p.conteudo && p.conteudo !== "diabo") { est.perigos.push({ tipo: "respingo", x: p.x, y, w: 14, h: 6, dur: 0.3, t: 0, inofensivo: true }); return; }

@@ -23,6 +23,9 @@ export const PRESETS = {
   "veneno-roxo":   { n: 18, vida: [0.3, 0.7], vel: [30, 110], ang: [-90, 200], g: 120, atrito: 1.5, tam: [2, 1], cores: ["#f0e6ff", "#a98ae6", "#6f48b4"], brilho: false, esp: 4 },
   "veneno-fumo-verde": { n: 1, vida: [0.5, 1.0], vel: [6, 18], ang: [-90, 60], g: -6, atrito: 0.4, tam: [2, 1], cores: ["#76db2b", "#58d040", "#58d040"], brilho: false, esp: 2 },
   "veneno-fumo-roxo":  { n: 1, vida: [0.5, 1.0], vel: [6, 18], ang: [-90, 60], g: -6, atrito: 0.4, tam: [2, 1], cores: ["#a98ae6", "#6f48b4", "#43257a"], brilho: false, esp: 2 },
+  "explosao":      { n: 26, vida: [0.25, 0.6], vel: [40, 170], ang: [0, 360], g: 140, atrito: 2.5, tam: [3, 1], cores: ["#fff4c0", "#ffb040", "#e76624", "#712d36"], brilho: true, esp: 5 },
+  "fogo-rastro":   { n: 1, vida: [0.15, 0.35], vel: [4, 20], ang: [-90, 80], g: -20, atrito: 1, tam: [2, 1], cores: ["#fff4c0", "#ffb040", "#e76624"], brilho: true, esp: 2 },
+  "arco-faisca":   { n: 1, vida: [0.12, 0.28], vel: [10, 40], ang: [0, 360], g: 0, atrito: 2, tam: [1, 1], cores: ["#ffffff", "#a98ae6", "#6f48b4"], brilho: true, esp: 1 },
   "furia":         { n: 24, vida: [0.3, 0.6], vel: [60, 160], ang: [-90, 200], g: 100, atrito: 2, tam: [2, 1], cores: ["#ffffff", "#ff8060", "#802020"], brilho: true, esp: 18 },
 };
 

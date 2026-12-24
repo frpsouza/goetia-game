@@ -30,7 +30,6 @@ export function ferir(est, dano, deX) {
   if (!h.escada) { h.vx = lado * 70; h.vy = -130; h.chao = false; h.sobre = null; }
   if (h.carrega) {   // a garrafa escapa da mão e quebra aos pés
     if (h.carrega.conteudo === "diabo") soltarDiabo(est, h.x + h.w / 2, h.y + h.h, 0.6);
-    if (h.carrega.conteudo === "veneno") derramarVeneno(est, h.carrega.sub, h.x + h.w / 2, h.y + h.h);
     h.carrega = null; som(est, "garrafa-quebra");
   }
   som(est, "dano");
@@ -59,6 +58,16 @@ export function derramarVeneno(est, sub, x, y) {
   emitir(est, sub === "volatil" ? "veneno-roxo" : "veneno-verde", x, y - 4);
 }
 const VENENO_FERE = new Set(["diabo", "corvo", "larva", "djinn", "tigela", "homunculo"]);   // chefes e máquinas não sentem
+// Fogo de enxofre: explode e fere quem está por perto, chefes inclusive. O alvo do acerto direto já levou o seu dano.
+export function explodir(est, x, y, poder, direto) {
+  const a = est.aj.enxofre, caixa = { x: x - a.raio, y: y - a.raio, w: a.raio * 2, h: a.raio * 2 };
+  est.faiscas.push({ x, y, t: 0, explosao: true }); emitir(est, "explosao", x, y); som(est, "garrafa-quebra");
+  for (const e of est.entidades) {
+    if (e === direto || e.morta || !(VENENO_FERE.has(e.tipo) || e.chefe) || ["selado", "aviso-receptaculo", "contida"].includes(e.fase)) continue;
+    const r = e.tipo === "sapo" ? retSapo(e, est.aj.sapo) : e.tipo === "djinn" ? retDjinn(e) : e.tipo === "tigela" ? retEspirito(e) : retEnt(e);
+    if (toca(caixa, r)) atingir(est, e, a.dano_explosao * poder, "enxofre", { x: Math.max(r.x, Math.min(r.x + r.w, x)), y: Math.max(r.y, Math.min(r.y + r.h, y)) });
+  }
+}
 // Quem está dentro da nuvem perde vida de tempos em tempos; recipientes ainda fechados não acordam.
 export function venenoNosInimigos(est, caixa) {
   for (const e of est.entidades) {
@@ -180,6 +189,8 @@ export function criarEntidades(est) {
       // porta: trancada quando a sala tem uma chave (*) no mapa; abre com a mão depois de pegar a chave da sala
       case "D": lista.push({ ...base, tipo: "porta", w: 10, h: 48, solido: true, fase: "fechada", trancada: m.letras.some(k => k.ch === "*" && k.sala === L.sala) }); break;
       case "*": lista.push({ ...base, tipo: "item", item: "chave", nome: "chave", w: 8, h: 10, escondido: false }); break;
+      case "i": lista.push({ ...base, tipo: "item", item: "enxofre", nome: "fogo de enxofre", w: 10, h: 14, escondido: false }); break;
+      case "q": lista.push({ ...base, tipo: "item", item: "quintessencia", nome: "quintessência", w: 10, h: 14, escondido: false }); break;
       case "c": lista.push({ ...base, tipo: "corvo", w: 14, h: 12, fase: "pousado", vida: 1, olhar: -lado, casa: { x: xc, y: chao } }); break;
       case "l": lista.push({ ...base, tipo: "larva", w: 12, h: 8, fase: "rasteja", vida: 1, olhar: -1, vx: 0, vy: 0 }); break;
       case "g": lista.push(novaGarrafa(est, base, "diabo", false, false)); break;
@@ -955,6 +966,7 @@ function aplicarItem(est, item) {
     case "jupiter": h.vida = Math.min(aj.vida, h.vida + 1); break;
     case "mercurio": h.mercurio = 8; break;
     case "marte": h.marte = 8; break;
+    case "enxofre": case "quintessencia": h.arma = item; h.armaT = est.aj[item].dura_s; h.recarga = 0.2; break;   // um poder de cada vez
     case "lunar": h.lunar = 6; break;
     case "antidoto": h.envenenado = 0; break;
     case "materia-negra": est.flags.materia = true; break;

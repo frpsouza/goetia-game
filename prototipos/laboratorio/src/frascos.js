@@ -59,3 +59,22 @@ export function pintarVeneno(cx, sub, quadro = "repouso") {
   if (aviso) { for (const [x, y] of [[-6, 10], [3, 10], [-1, 10]]) p(cx, b, c + x, y, 2, 1); p(cx, "#ff5a3a", c - 3, 16, 2, 1); p(cx, "#ff5a3a", c + 2, 16, 2, 1); }   // os olhos acendem
   if (quadro === "racha") for (const [x, y] of [[-2, 10], [-1, 11], [0, 12], [-1, 13], [1, 13], [2, 14], [3, 15], [-2, 14], [-3, 15], [-4, 16], [4, 16], [5, 17], [-5, 17], [-6, 18]]) p(cx, "#ffffff", c + x, y);
 }
+
+// Frascos de poder, 14 × 19: redondos, sem caveira, com lacre dourado e o efeito desenhado no líquido.
+export const PODER_W = 14, PODER_H = 19;
+const PODERES = {
+  enxofre: { cores: ["#2a0e08", "#8a2a10", "#e76624", "#ffb040", "#fff4c0"], sinal: ["...x...", "..xx...", "..xxx..", ".xx.xx.", ".x...x.", ".xx.xx.", "..xxx.."] },        // chama
+  quintessencia: { cores: ["#160c26", "#43257a", "#6f48b4", "#a98ae6", "#f0e6ff"], sinal: ["xx.....", "..xx...", "x..xx..", ".x..xx.", "x..xx..", "..xx...", "xx....."] },   // arcos
+};
+export function pintarPoder(cx, nome) {
+  const { cores: [o, d, m, l, b], sinal } = PODERES[nome];
+  p(cx, "#3a1e0c", 4, 0, 6, 4); p(cx, "#d8a850", 5, 0, 4, 3); p(cx, "#fbe588", 5, 0, 4, 1);   // rolha dourada
+  p(cx, o, 4, 4, 6, 2); p(cx, l, 5, 4, 4, 2); p(cx, b, 5, 4, 1, 2);
+  [4, 6, 7, 7, 7, 7, 7, 7, 7, 6, 6, 5, 4].forEach((w, i) => {
+    const y = 6 + i; p(cx, o, 7 - w, y, w * 2, 1); if (i === 12) return;
+    p(cx, i < 2 ? l : m, 8 - w, y, w * 2 - 2, 1); if (i > 8) p(cx, d, 8 - w, y, w * 2 - 2, 1);
+    p(cx, d, 5 + w, y, 1, 1); p(cx, l, 8 - w, y, 1, 1);
+  });
+  sinal.forEach((t, y) => [...t].forEach((q, x) => { if (q === "x") p(cx, b, 4 + x, 9 + y); }));
+  p(cx, "#ffffff", 3, 8, 1, 2);
+}

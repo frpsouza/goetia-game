@@ -24,7 +24,7 @@ const por = (est, x, yPes) => { const h = est.heroi; Object.assign(h, { x: Math.
 
 // 1. mapas: 30 telas de 40 × 15, letras conhecidas, plataformas móveis com par
 {
-  const conhecidas = new Set("#.=-%bstHEk~v[]^_AFPKBCTLDcglgeux*");
+  const conhecidas = new Set("#.=-%bstHEk~v[]^_AFPKBCTLDcglgeuxiq*");
   let ruins = [];
   for (const [id, m] of Object.entries(telas.telas)) {
     if (m.length !== LINHAS || m.some(r => r.length !== COLS)) ruins.push(id + " tamanho");
@@ -103,14 +103,15 @@ for (const [sub, sala] of [["veneno", "E5"], ["volatil", "C3"]]) {
   const est = novo(sala), v = est.entidades.find(e => e.tipo === "frasco-veneno" && e.sub === sub && e.sala === sala);
   ok(!!v, `${sala}: há um frasco (${sub})`); if (!v) continue;
   const h = est.heroi; por(est, v.x, v.y); h.inv = 0; apertar(est, "ataque");
-  ok(h.carrega?.conteudo === "veneno" && v.morta, `${sala}: a mão apanha o frasco de veneno`);
+  ok(h.arma === "veneno" && h.armaSub === v.sub && h.armaT > 0 && v.morta, `${sala}: a mão apanha o frasco de veneno`);
   // joga no piso de uma sala vazia, para medir o alcance
   est.entidades = []; const m = est.mundo, o = origem(sala); let x0 = null;
   for (let c = 2; c < COLS - 20 && x0 === null; c++) { let livre = true; for (let i = 0; i < 18; i++) for (let l = 7; l < 13; l++) if (m.bloco(o.x / TB + c + i, o.y / TB + l)) livre = false; if (livre && m.bloco(o.x / TB + c, o.y / TB + 13) === 1) x0 = o.x + c * TB + 8; }
   if (x0 === null) { ok(true, `${sala}: sem trecho livre para medir o alcance`); }
   else { por(est, x0, o.y + 13 * TB); h.olhar = 1; }
   h.recarga = 0; const de = h.x + h.w / 2; rodar(est, {}, 0.05); apertar(est, "ataque");
-  ok(!h.carrega && est.tiros.some(t => t.tipo === "frasco"), `${sala}: a ação joga o frasco`);
+  ok(est.tiros.some(t => t.tipo === "frasco"), `${sala}: a ação joga o frasco`);
+  { const n0 = h.armaT; ok(h.arma === "veneno" && n0 > 5, `${sala}: o poder continua, dá para arremessar de novo`); }
   let n = null; for (let i = 0; i < 400 && !n; i++) { passo(est, {}); n = est.perigos.find(p => p.tipo === "veneno"); }
   ok(!!n, `${sala}: o frasco quebra e solta a nuvem`); if (!n) continue;
   if (x0 !== null) ok(Math.abs(n.x - de) > 150, `${sala}: vai longe (${Math.round(Math.abs(n.x - de))} px)`);
@@ -405,6 +406,21 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   const h = est.heroi; Object.assign(h, { x: v.x - h.w / 2, y: v.y - 40, vx: 0, vy: 0, inv: 0, chao: false }); passo(est, {});
   ok(h.envenenado > 0, "vapor do ácido: envenena quem o atravessa");
   por(est, poco.x0 - 40, poco.y); rodar(est, {}, a.vapor_s); ok(!est.perigos.includes(v), "vapor do ácido: some");
+}
+
+{   // frascos de poder: parábola que explode, arco que cresce e atravessa, tempo que acaba
+  const est = novo("A3"), h = est.heroi;
+  ok(["enxofre", "quintessencia"].every(n => est.entidades.filter(e => e.item === n).length >= 2), "poder: há frascos dos dois tipos no mapa");
+  const i = est.entidades.find(e => e.item === "enxofre" && e.sala === "A3"); por(est, i.x, i.y); passo(est, {}); ok(h.arma === "enxofre" && i.morta, "poder: encostar no frasco dá o fogo de enxofre");
+  est.entidades = est.entidades.filter(e => e.sala !== "A3"); const chaoY = i.y, larva = x => ({ id: "l" + x, tipo: "larva", x, y: chaoY, w: 14, h: 7, fase: "rasteja", t: 9, vida: 5, piscar: 0, olhar: 1, vx: 0, vy: 0, sala: "A3", area: { x0: 0, x1: 640, y0: 480, y1: 720 } });
+  por(est, i.x - 40, chaoY); h.olhar = 1; h.recarga = 0; apertar(est, "ataque"); const p = est.tiros.find(t => t.tipo === "enxofre"), y0 = p.y; let topo = y0, x = p.x;
+  while (!p.morto) { passo(est, {}); topo = Math.min(topo, p.y); x = p.x; }
+  ok(topo < y0 - 20 && x > h.x + 90 && est.faiscas.some(f => f.explosao), "poder: o enxofre voa em parábola e explode no chão");
+  const l = larva(x + 15); est.entidades.push(l); rodar(est, {}, 0.6); l.x = x + 15; h.olhar = 1; apertar(est, "ataque"); rodar(est, {}, 1.2); ok(l.vida < 5, "poder: a explosão fere quem está perto");
+  h.arma = "quintessencia"; h.armaT = 3; h.recarga = 0; est.entidades = est.entidades.filter(e => e !== l);
+  const a = larva(h.x + 60), b = larva(h.x + 100); est.entidades.push(a, b); apertar(est, "ataque"); const q = est.tiros.find(t => t.tipo === "arco"), alt0 = q.alto; rodar(est, {}, 0.6);
+  ok(a.vida <= 3 && b.vida <= 3 && a.vida === b.vida, "poder: o arco atravessa e fere cada inimigo uma vez"); ok(q.alto > alt0 * 2, "poder: o arco cresce na vertical");
+  rodar(est, {}, 3); ok(!h.arma, "poder: acaba com o tempo"); h.recarga = 0; apertar(est, "ataque"); ok(est.tiros.some(t => t.tipo === "bola"), "poder: volta a bola de energia");
 }
 
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");

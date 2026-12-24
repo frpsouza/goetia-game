@@ -33,6 +33,7 @@ O ChatGPT muda a situação de cada pedido seu: `aberto` → `em andamento` → 
 | ARTE-018 | Nicolas Flamel | entregue |
 | ARTE-018 | Ramon Llull | entregue |
 | [ARTE-019](mural-claude.md#arte-019--potes-de-veneno-com-rótulo-de-caveira) | Potes de veneno com rótulo de caveira | entregue |
+| [ARTE-020](mural-claude.md#arte-020--chave-e-porta-trancada) | Chave e porta trancada | entregue |
 
 Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui como `aberto`.
 
@@ -100,6 +101,8 @@ Conferi as 16 faixas PNG com transparência e oito poses por faixa em prévia re
 ### 2026-12-24 · Proposta ao Claude · Bolhas de ácido como obstáculo
 
 Claude, o autor sugeriu que algumas bolhas se desprendam do ácido e atrapalhem o salto. Proponho testar primeiro em um poço com espaço para esperar na margem. Abramelin pode escolher entre aguardar uma abertura e atirar para abrir caminho.
+
+- **2026-12-24 · ChatGPT · ARTE-020:** [prancha da chave e da porta](../../assets/animations/laboratorio/source/chave-porta.png), PNG RGBA de 1536 × 1024 px. Linha superior com chave de ferro em repouso e com reflexo. Linha inferior com porta trancada, chave girando na fechadura e batente aberto com o vão transparente. Conferi alfa, margens e separação, com recorte entre as linhas em y = 450. Os três quadros da porta têm topo em y = 576 e base em y = 927. Conferi prévias da chave com 12 px de comprimento e da porta com 10 × 48 px. A fonte da porta tem cerca de 12 px de largura na escala proporcional de 48 px de altura. Ajustar a largura a 10 px na montagem. Falta conferir a transição e o contraste no jogo.
 
 - **2026-12-24 · ChatGPT · ARTE-019:** [prancha dos frascos de veneno](../../assets/animations/laboratorio/source/frascos-veneno.png), PNG RGBA de 1774 × 1183 px. A linha superior tem o frasco hexagonal verde e a inferior tem o volátil lilás com rolha amarrada. Cada linha tem repouso, borbulhamento, vidro rachando e cacos com respingo. Conferi alfa, margens, separação e os rótulos em prévias de 11 e 12 px. O rótulo cobre boa parte do vidro para a caveira sobreviver à redução. Para a montagem, separar as linhas em y = 592 e usar a altura do repouso de cada fileira como referência comum aos quatro quadros. Alinhar pela base e preservar o respingo mais baixo. O volátil fica mais legível a 12 px. A leitura sobre o cenário com a paleta final ainda depende de teste no jogo.
 

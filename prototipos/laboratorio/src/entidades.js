@@ -741,13 +741,19 @@ export const COMPORTAMENTOS = {
         if (e.y > e.area.y1 + 60) e.morta = true;
       } else if (e.fase === "rasteja") {
         if (distX(est, e) > 220) return;
-        e.olhar = ladoDoHeroi(est, e);
+        // Vai atrás do herói; porta, parede ou beirada no caminho: dá a volta, se afasta um trecho e depois volta de novo.
+        const h = est.heroi, lado = ladoDoHeroi(est, e), perto = distX(est, e) < 40 && Math.abs(h.y + h.h - e.y) < 24;
+        let livre = true;   // nada sólido entre a larva e o herói
+        if (perto) for (let d = 6; d < distX(est, e); d += 4) if (barrado(est, e.x + lado * d, e.y - 4)) { livre = false; break; }
+        if (perto && livre) e.volta = 0;   // herói ao alcance: larga a ronda e ataca
+        if (e.volta > 0) e.volta -= 22 * dt;
+        else if (distX(est, e) > 6) e.olhar = lado;
         const nx = e.x + e.olhar * 22 * dt, frente = nx + e.olhar * 6;
         const mesmoChao = Math.abs((superficie(m, frente, e.y - 2, est) ?? -99) - e.y) < 1;
         const parede = barrado(est, frente, e.y - 4);
         if (mesmoChao && !parede) e.x = nx;
-        const h = est.heroi;
-        if (distX(est, e) < 40 && Math.abs(h.y + h.h - e.y) < 24 && e.t <= 0) Object.assign(e, { fase: "aviso", t: 0.4 });
+        else if (!(perto && livre)) { e.olhar = -e.olhar; e.volta = 44 + Math.abs(e.x * 7 % 24); }   // trecho de 44 a 68 px, para não andarem em coro
+        if (perto && livre && e.t <= 0) Object.assign(e, { fase: "aviso", t: 0.4 });
       } else if (e.fase === "aviso" && e.t <= 0) {
         Object.assign(e, { fase: "salto", vx: e.olhar * 110, vy: -170 });
       }

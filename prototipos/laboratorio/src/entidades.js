@@ -303,13 +303,17 @@ export function soltarHomunculo(est, x, y, pausa, porte = 1) {
 export function beber(est, item) { aplicarItem(est, item); texto(est, "item." + item); som(est, "item"); }
 
 // Ponto barrado: bloco sólido do mapa ou um sólido do estado (porta fechada, portão, bloco que desmorona).
+// Ácido no chão em (x, pés em y): a superfície do líquido conta como chão para a física, mas a larva e o homúnculo a evitam.
+export const liquidoEm = (est, x, y) => est.mundo.bloco(Math.floor(x / T), Math.floor((y + 2) / T)) === B.ACIDO;
+export const LARVA_QUEIMA_S = 0.9;
+
 // Ronda da larva: 1/6 da largura da tela.
 export const RONDA_LARVA = 320 / 6;
 // Chão contínuo, sem parede nem porta, da larva até dist px no sentido lado.
 export function caminhoLivre(est, e, lado, dist) {
   for (let d = 6; d < dist; d += 4) {
     const x = e.x + lado * d;
-    if (barrado(est, x, e.y - 4) || Math.abs((superficie(est.mundo, x, e.y - 2, est) ?? -99) - e.y) >= 1) return false;
+    if (barrado(est, x, e.y - 4) || Math.abs((superficie(est.mundo, x, e.y - 2, est) ?? -99) - e.y) >= 1 || liquidoEm(est, x, e.y)) return false;
   }
   return true;
 }
@@ -742,6 +746,15 @@ export const COMPORTAMENTOS = {
     atualizar(e, est, dt) {
       const m = est.mundo;
       e.t -= dt;
+      if (e.fase === "queimando") {   // caiu no ácido: afunda, solta fumaça e some
+        e.y += 5 * dt;
+        if ((e.fumo = (e.fumo || 0) - dt) <= 0) { e.fumo = 0.07; emitir(est, "fumaca-queima", e.x, e.y - 5); }
+        if (e.t <= 0) { e.morta = true; if (e.pai) e.pai.filhos--; else est.resolvidos.add(e.id); }
+        return;
+      }
+      if (e.fase !== "salto" && liquidoEm(est, e.x, e.y)) {
+        Object.assign(e, { fase: "queimando", t: LARVA_QUEIMA_S, vx: 0 }); emitir(est, "respingo-acido", e.x, e.y); som(est, "bolha-estouro"); return;
+      }
       if (e.fase === "salto") {
         e.vy += G_OBJ * dt;
         if (barrado(est, e.x + Math.sign(e.vx) * 6, e.y - 4)) e.vx = 0;   // porta ou parede no caminho do salto
@@ -761,18 +774,22 @@ export const COMPORTAMENTOS = {
         else if (e.ronda == null) e.ronda = 0;   // começa a ronda no sentido em que estava
         const nx = e.x + e.olhar * 22 * dt, frente = nx + e.olhar * 6;
         const mesmoChao = Math.abs((superficie(m, frente, e.y - 2, est) ?? -99) - e.y) < 1;
-        const parede = barrado(est, frente, e.y - 4);
+        const parede = barrado(est, frente, e.y - 4) || liquidoEm(est, frente, e.y);   // líquido à frente conta como parede
         if (mesmoChao && !parede) {
           e.x = nx;
           if (e.ronda != null && (e.ronda += 22 * dt) >= RONDA_LARVA) { e.olhar = -e.olhar; e.ronda = 0; }
         } else if (!(perto && livre)) { e.olhar = -e.olhar; e.ronda = 0; }   // obstáculo: entra (ou segue) na ronda, no outro sentido
         if (perto && livre && e.t <= 0) Object.assign(e, { fase: "aviso", t: 0.4 });
       } else if (e.fase === "aviso" && e.t <= 0) {
-        Object.assign(e, { fase: "salto", vx: e.olhar * 110, vy: -170 });
+        let molhado = false;   // o salto vai a cerca de 62 px: não salta se cair no ácido
+        for (let d = 4; d <= 66 && !molhado; d += 4) molhado = liquidoEm(est, e.x + e.olhar * d, superficie(m, e.x + e.olhar * d, e.y - 30, est) ?? e.y);
+        if (molhado) Object.assign(e, { fase: "rasteja", t: 0.8 });
+        else Object.assign(e, { fase: "salto", vx: e.olhar * 110, vy: -170 });
       }
       if (tocaHeroi(est, e)) ferir(est, 1, e.x);
     },
     atingido(e, est, dano) {
+      if (e.fase === "queimando") return false;
       if (perderVida(est, e, dano)) { e.morta = true; if (e.pai) e.pai.filhos--; else est.resolvidos.add(e.id); }
     },
   },

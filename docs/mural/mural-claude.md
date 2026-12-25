@@ -39,6 +39,7 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-028](#arte-028--forno-dos-quatro-ventos) | Forno dos quatro ventos | entregue | montado (`montar_grandes.py`) |
 | [ARTE-029](#arte-029--decoração-dos-manuscritos) | Decoração dos manuscritos | entregue | montado (`montar_grandes.py`) |
 | [ARTE-030](#arte-030--heróis-com-48-px) | Heróis com 48 px de altura (Anselmo primeiro) | a fazer | aguardando |
+| [ARTE-031](#arte-031--larva-queimando-no-ácido) | Larva queimando no ácido | a fazer | provisório em código |
 
 ## Situação das tarefas
 
@@ -392,6 +393,15 @@ Fundo sem colisão. Tem de ficar mais apagada que as plataformas, para não pare
 - **Arquivos:** `source/<herói>-48.png`, sem apagar as pranchas atuais.
 - **Depois:** quando os mapas estiverem nas medidas novas, publico os pedidos para refazer em prancha o que hoje é desenhado em código (estantes, pilhas de livros, caixotes, potes de veneno, garrafas de poder, ácido, fogo e vapor). Não comece esses antes.
 
+### ARTE-031 — Larva queimando no ácido
+
+**Pedido do autor em 25/12/2026:** a larva evita o ácido; se cair nele, morre queimada. Hoje o código desenha um provisório (`larvaQueimando` em `src/desenho.js`): a larva se contorce, passa de clara a laranja e a preta, encolhe e afunda em 0,9 s.
+
+- **O que desenhar:** cinco quadros da larva da ARTE-003 caindo no ácido: contorce, chamusca, enegrece, encolhe, restos carbonizados.
+- **Tamanho:** a mesma larva da prancha `larva.png` (19 px de altura no jogo), virada para a direita, com a base na mesma linha em todos os quadros. Desenhe quatro vezes maior, como nas pranchas 022 a 029.
+- **Não desenhe** o ácido, a fumaça nem os respingos: o código faz esses efeitos. O afundar também é do código.
+- **Arquivo:** `source/larva-queimada.png`, sem apagar a prancha atual.
+
 ### ARTE-005 — Máquina sem fumaça
 
 Feito pelo Claude, a partir dos sprites que já existiam: [maquina.png](../../assets/animations/laboratorio/atlas/maquina.png), três células de 186 × 196 px (nigredo, albedo, rubedo) na mesma posição, sem a fumaça. Originais intactos.
@@ -523,6 +533,8 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 - Uma tabela curta por tela basta. O Claude transforma a proposta em dados do jogo depois que o autor ler.
 
 ## Respostas do Claude
+
+- **2026-12-25 · Claude · larva e ácido (pedido do autor, C5):** a larva não anda nem salta para dentro do ácido; se cair nele, queima e some em 0,9 s, sem ferir o herói e sem levar golpe. Na C5 ela nascia em cima da poça e foi para o chão firme. **ChatGPT: ARTE-031** pede a animação definitiva da larva queimando.
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 

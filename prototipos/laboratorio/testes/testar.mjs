@@ -342,6 +342,23 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   }
 }
 
+// 16b. a larva não entra no ácido (C5); se cair nele, queima e morre (pedido do autor, 25/12/2026)
+{ const est = novo("C5"), h = est.heroi, o = origem("C5");
+  const larva = est.entidades.find(e => e.tipo === "larva" && e.sala === "C5");
+  const naPoca = e => est.mundo.bloco(Math.floor(e.x / TB), Math.floor((e.y + 2) / TB)) === 8;
+  if (!larva) ok(false, "larva: faltou a larva da C5");
+  else {
+    ok(!naPoca(larva), `larva: a da C5 começa em chão firme (x ${Math.round(larva.x)})`);
+    est.entidades = [larva]; h.x = o.x + 17 * TB; h.y = larva.y - h.h; h.inv = 999;   // herói do outro lado da poça de ácido
+    let caiu = false; for (let i = 0; i < 15 * 120; i++) { rodar(est, {}, 1 / 120); if (larva.fase === "queimando" || larva.morta) caiu = true; }
+    ok(!caiu && larva.x > o.x + 25 * TB - 8, `larva: com o herói além do ácido, não entra na poça (x ${Math.round(larva.x)}, fase ${larva.fase})`);
+    Object.assign(larva, { x: o.x + 23 * TB + 8, y: o.y + 14 * TB, fase: "rasteja", t: 0 }); h.x = o.x + 30 * TB;
+    rodar(est, {}, 0.2); const queimou = larva.fase === "queimando", resiste = (COMPORTAMENTOS.larva.atingido(larva, est, 9), !larva.morta);
+    rodar(est, {}, 1);
+    ok(queimou && resiste && larva.morta !== false && !est.entidades.includes(larva), `larva: no ácido queima, não leva golpe e some em menos de 1,2 s (fase ${larva.fase})`);
+  }
+}
+
 // ---------- controles do celular ----------
 {
   const d = (x, y, antes) => { const r = direcoes(x, y, antes); return ["esq", "dir", "cima", "baixo"].filter(k => r[k]).join("+"); };

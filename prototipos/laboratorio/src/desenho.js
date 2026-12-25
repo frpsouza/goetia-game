@@ -2,7 +2,7 @@
 // blocos e efeitos sem arte ainda são desenhados no código. Máquinas usam o atlas quando existe.
 
 import { T, TELA_W, TELA_H, B, origem, solidoB, motivoFechado } from "./mundo.js";
-import { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo } from "./entidades.js";
+import { retDjinn, retLingua, retPonta, retGarganta, retDorso, bocaSapo, LARVA_QUEIMA_S } from "./entidades.js";
 import { aparencia } from "./particulas.js";
 import { pintarVeneno, pintarPoder, VENENO_W, VENENO_H, PODER_W, PODER_H } from "./frascos.js";
 import { BOLHA_SOLTA, SOBRA, pintarPoca, quadroDaPoca } from "./acido.js";
@@ -245,6 +245,17 @@ export function criarDesenho(cx, rec) {
     cx.restore(); return true;
   }
   usarArte(efeito, n => !!rec.efeitos?.[n]);   // pranchas ARTE-022 a 029, desenhadas por pintura.js
+  // Larva caindo no ácido: desenho provisório (pedido ARTE-031 ao ChatGPT). Contorce, chamusca, enegrece e encolhe afundando.
+  function larvaQueimando(e, est) {
+    const u = Math.min(1, 1 - e.t / LARVA_QUEIMA_S), fase = Math.min(3, Math.floor(u * 4));
+    const cor = ["#d8c47a", "#e0782c", "#7a3214", "#24160e"][fase], borda = ["#8a7a4a", "#8a3a14", "#3a160a", "#0c0806"][fase];
+    const w = Math.round(12 * (1 - u * 0.45)), h = Math.max(2, Math.round(7 * (1 - u * 0.55))), x0 = Math.round(e.x - w / 2);
+    for (let i = 0; i < 4; i++) {
+      const sx = x0 + Math.floor(i * w / 4), sw = Math.ceil(w / 4) + 1, bob = Math.round(Math.sin(est.t * 34 + i * 1.7) * 2 * (1 - u));
+      caixa(borda, sx, e.y - h + bob - 1, sw, h + 1); caixa(cor, sx, e.y - h + bob, sw - 1, h - 1);
+    }
+    if (fase < 3) { cx.globalAlpha = 0.6 + 0.4 * Math.sin(est.t * 40); caixa("#ffb040", x0, e.y - 1, w, 1); cx.globalAlpha = 1; }   // brasa na linha do ácido
+  }
   // ARTE-022: garrafa com o homúnculo encolhido; as inclinações são feitas aqui, girando o quadro parado
   function garrafaHomunculo(f, x, y) {
     if (f === "tombada") return efeito("garrafa-homunculo", 0, x - 7, y - 4, { rot: Math.PI / 2 });
@@ -877,6 +888,7 @@ export function criarDesenho(cx, rec) {
         break;
       }
       case "larva": {
+        if (e.fase === "queimando") { larvaQueimando(e, est); break; }
         const f = e.fase === "aviso" ? "anticipation" : e.fase === "salto" ? "attack" : (Math.floor(est.t * 6) % 2 ? "motion-a" : "motion-b");
         quadro("larva", f, e.x, e.y, e.olhar) || caixa("#8a7a4a", e.x - 6, e.y - 8, 12, 8);
         break;

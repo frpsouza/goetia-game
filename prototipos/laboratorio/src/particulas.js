@@ -18,6 +18,7 @@ export const PRESETS = {
   "parasitas":     { n: 2, vida: [0.25, 0.5], vel: [10, 35], ang: [-90, 70], g: -10, atrito: 1, tam: [1, 1], cores: ["#ffd060", "#e07030", "#802010"], brilho: true, esp: 14 },
   "bolha-borbulha":{ n: 2, vida: [0.15, 0.3], vel: [10, 35], ang: [-90, 50], g: 160, atrito: 1, tam: [1, 1], cores: ["#e8ffb0", "#8ae040"], brilho: false, esp: 4 },
   "bolha-estouro": { n: 10, vida: [0.2, 0.4], vel: [40, 100], ang: [0, 360], g: 260, atrito: 1, tam: [2, 1], cores: ["#e8ffb0", "#8ae040", "#3a7a1a"], brilho: false, esp: 3 },
+  "fumaca-queima": { n: 1, vida: [0.4, 0.8], vel: [8, 22], ang: [-90, 50], g: -18, atrito: 0.6, tam: [2, 1], cores: ["#4a4038", "#2a221c", "#7a6a58"], brilho: false, esp: 3 },
   "respingo-acido":{ n: 22, vida: [0.3, 0.6], vel: [50, 150], ang: [-90, 70], g: 420, atrito: 0.5, tam: [2, 1], cores: ["#d8ff90", "#8ae040", "#3a7a1a"], brilho: false, esp: 5 },
   "veneno-verde":  { n: 18, vida: [0.3, 0.7], vel: [30, 110], ang: [-90, 200], g: 160, atrito: 1.5, tam: [2, 1], cores: ["#76db2b", "#58d040", "#58d040"], brilho: false, esp: 4 },
   "veneno-roxo":   { n: 18, vida: [0.3, 0.7], vel: [30, 110], ang: [-90, 200], g: 120, atrito: 1.5, tam: [2, 1], cores: ["#f0e6ff", "#a98ae6", "#6f48b4"], brilho: false, esp: 4 },

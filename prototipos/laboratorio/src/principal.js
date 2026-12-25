@@ -6,6 +6,7 @@ import { juntarTextos } from "./ajustes.js";
 import { carregarRecursos, criarDesenho, HEROIS, HEROI_PADRAO } from "./desenho.js";
 import { criarTeclas, ligarToque } from "./toque.js";
 import { novoDebug, alternar, cliqueDebug, OPCOES } from "./depurar.js";
+import { fotografar, restaurar } from "./salvar.js";
 
 const ui = id => document.getElementById(id);
 const EMB = globalThis.LAB_ARQUIVOS;
@@ -104,9 +105,9 @@ async function iniciar() {
   const entrada = criarTeclas(), teclas = entrada.teclas;
   const mapa = { ArrowLeft: "esq", KeyA: "esq", ArrowRight: "dir", KeyD: "dir", ArrowUp: "cima", KeyW: "cima", ArrowDown: "baixo", KeyS: "baixo",
                  KeyZ: "pulo", KeyX: "ataque" };   // pedido do autor: botões só em Z (salto) e X (ação)
-  let somLigado = false, pausado = false;
+  let somLigado = false, pausado = false, salaSalva = null;
   const primeiroGesto = () => { if (!somLigado) { somLigado = true; som.ambiente(null); } som.ligar(); };
-  const recomecar = () => { est = novo(null); };
+  const recomecar = () => { est = novo(null); salaSalva = est.sala; };   // não mexe no estado salvo: a próxima tela nova grava por cima
   function pausar(v = !pausado) {
     pausado = v; controles.largar();
     document.body.classList.toggle("pausado", pausado);
@@ -212,6 +213,22 @@ async function iniciar() {
     requestAnimationFrame(quadro);
   }
   requestAnimationFrame(quadro);
+
+  // ---------- estado salvo (pedido do autor, 25/12/2026) ----------
+  // Ao entrar em cada tela, o progresso fica guardado no navegador; ao recarregar a página, o jogo volta a essa tela.
+  // ?sala=... ou ?novo começam sem ele.
+  const CHAVE_ESTADO = "lab.estado";
+  setInterval(() => {
+    if (est.sala === salaSalva || est.fimDeJogo || est.heroi.morto) return;
+    salaSalva = est.sala;
+    try { localStorage.setItem(CHAVE_ESTADO, JSON.stringify(fotografar(est))); } catch {}
+  }, 250);
+  const pedidos = new URLSearchParams(location.search);
+  if (!pedidos.has("sala") && !pedidos.has("novo")) {
+    let f = null; try { f = JSON.parse(localStorage.getItem(CHAVE_ESTADO)); } catch {}
+    const e = f && novo(null);
+    if (e && restaurar(e, f)) { est = e; salaSalva = est.sala; fila.push(`De volta à tela ${est.sala}.`); }
+  }
 }
 
 iniciar();

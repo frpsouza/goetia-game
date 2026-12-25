@@ -551,5 +551,20 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   ok(p.conquistas.includes("intacto"), "placar: chefe vencido sem dano dá 'sem um arranhão'");
 }
 
+// estado salvo: fotografar, passar por JSON e restaurar num jogo novo
+{
+  const { fotografar, restaurar } = await import("../src/salvar.js");
+  const a = novo("D4"); rodar(a, {}, 0.5);
+  a.heroi.x += 40; a.heroi.vida = 3; a.heroi.arma = "enxofre"; a.heroi.armaT = 30; a.flags.teste = true; (a.chaves ||= new Set()).add("C4");
+  a.placar.pontos = 1234; a.placar.chefes.add("golem"); a.golemVencido = true; const resolvido = [...a.resolvidos][0] ?? "nada"; a.resolvidos.add("X-teste");
+  const f = JSON.parse(JSON.stringify(fotografar(a))), b = criarJogo(planta, ajustes, telas);
+  const deu = restaurar(b, f);
+  ok(deu && b.sala === "D4" && Math.abs(b.heroi.x - a.heroi.x) < 0.01 && b.heroi.vida === 3 && b.heroi.arma === "enxofre" && b.flags.teste && b.flags.sapo
+     && b.chaves.has("C4") && b.resolvidos.has("X-teste") && (resolvido === "nada" || b.resolvidos.has(resolvido)) && b.placar.pontos === 1234 && b.placar.chefes.has("golem") && b.golemVencido,
+     "estado salvo: sala, herói, flags, chaves, resolvidos e placar voltam iguais");
+  rodar(b, {}, 1); ok(!b.heroi.morto && b.entidades.length > 0, "estado salvo: o jogo continua rodando depois de carregar");
+  ok(!restaurar(criarJogo(planta, ajustes, telas), { versao: 99, sala: "D4" }), "estado salvo: recusa arquivo de outra versão");
+}
+
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

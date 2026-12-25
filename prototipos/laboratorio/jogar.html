@@ -2776,6 +2776,49 @@ function avisarPortao(est) {
 
 return { PASSO, areaDe, avisarPortao, centrarCamera, chefeAtivo, criarJogo, noAcido, passo, prepararAte, retAlvo };
 })();
+M.salvar = (() => {
+// Estado salvo, para retomar os testes de onde pararam (pedido do autor, 25/12/2026). Sem DOM.
+// Guarda o progresso (sala, posição e poderes do herói, chefes, itens, portas, chaves, placar), não cada inimigo:
+// ao carregar, a sala é montada de novo, como depois de uma morte, sem o que já foi resolvido.
+
+const { prepararAte, centrarCamera } = M.jogo;
+const { criarEntidades } = M.entidades;
+const VERSAO_ESTADO = 1;
+const DO_HEROI = ["x", "y", "vida", "olhar", "arma", "armaT", "armaSub", "mercurio", "marte", "lunar", "anelCarga", "envenenado", "encolhido", "carrega"];
+
+function fotografar(est) {
+  const h = est.heroi, p = est.placar;
+  return {
+    versao: VERSAO_ESTADO, salvoEm: new Date().toISOString(), sala: est.sala, t: Math.round(est.t * 100) / 100,
+    heroi: Object.fromEntries(DO_HEROI.filter(k => h[k] !== undefined && h[k] !== null).map(k => [k, h[k]])),
+    flags: { ...est.flags }, resolvidos: [...est.resolvidos], vistos: [...(est.vistos || [])], chaves: [...(est.chaves || [])],
+    retorno: est.retorno, golemVencido: !!est.golemVencido,
+    placar: p && { pontos: p.pontos, inimigos: p.inimigos, chefes: [...p.chefes], cont: p.cont, conquistas: p.conquistas, mortes: p.mortes },
+  };
+}
+
+// Devolve true se carregou. est deve ser um jogo recém-criado (criarJogo).
+function restaurar(est, f) {
+  if (!f || f.versao !== VERSAO_ESTADO || !est.mundo.salas[f.sala]) return false;
+  prepararAte(est, f.sala);   // herói padrão, câmera e sala montada; flags e placar são trocados abaixo
+  est.flags = { ...f.flags };
+  est.resolvidos = new Set(f.resolvidos || []);
+  est.vistos = new Set(f.vistos || []);
+  est.chaves = new Set(f.chaves || []);
+  est.golemVencido = !!f.golemVencido;
+  est.t = f.t || 0;
+  if (f.retorno) est.retorno = f.retorno;
+  if (f.placar && est.placar) Object.assign(est.placar, { ...f.placar, chefes: new Set(f.placar.chefes || []), cont: { ...f.placar.cont }, conquistas: [...(f.placar.conquistas || [])] });
+  Object.assign(est.heroi, f.heroi || {}, { vx: 0, vy: 0, inv: 1, morto: false });
+  est.sala = f.sala;
+  est.entidades = criarEntidades(est);
+  est.tiros = []; est.perigos = [];
+  centrarCamera(est, true);
+  return true;
+}
+
+return { VERSAO_ESTADO, fotografar, restaurar };
+})();
 M.estantes = (() => {
 // Estantes, pilhas de livros e enfeites de prateleira, montados peça por peça em pixel art.
 // O sorteio tem semente na posição do bloco: cada estante é diferente das outras e igual a si mesma sempre.
@@ -5290,6 +5333,7 @@ const { juntarTextos } = M.ajustes;
 const { carregarRecursos, criarDesenho, HEROIS, HEROI_PADRAO } = M.desenho;
 const { criarTeclas, ligarToque } = M.toque;
 const { novoDebug, alternar, cliqueDebug, OPCOES } = M.depurar;
+const { fotografar, restaurar } = M.salvar;
 const ui = id => document.getElementById(id);
 const EMB = globalThis.LAB_ARQUIVOS;
 const json = url => EMB ? Promise.resolve(EMB[url] ?? null) : fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
@@ -5387,9 +5431,9 @@ async function iniciar() {
   const entrada = criarTeclas(), teclas = entrada.teclas;
   const mapa = { ArrowLeft: "esq", KeyA: "esq", ArrowRight: "dir", KeyD: "dir", ArrowUp: "cima", KeyW: "cima", ArrowDown: "baixo", KeyS: "baixo",
                  KeyZ: "pulo", KeyX: "ataque" };   // pedido do autor: botões só em Z (salto) e X (ação)
-  let somLigado = false, pausado = false;
+  let somLigado = false, pausado = false, salaSalva = null;
   const primeiroGesto = () => { if (!somLigado) { somLigado = true; som.ambiente(null); } som.ligar(); };
-  const recomecar = () => { est = novo(null); };
+  const recomecar = () => { est = novo(null); salaSalva = est.sala; };   // não mexe no estado salvo: a próxima tela nova grava por cima
   function pausar(v = !pausado) {
     pausado = v; controles.largar();
     document.body.classList.toggle("pausado", pausado);
@@ -5495,6 +5539,22 @@ async function iniciar() {
     requestAnimationFrame(quadro);
   }
   requestAnimationFrame(quadro);
+
+  // ---------- estado salvo (pedido do autor, 25/12/2026) ----------
+  // Ao entrar em cada tela, o progresso fica guardado no navegador; ao recarregar a página, o jogo volta a essa tela.
+  // ?sala=... ou ?novo começam sem ele.
+  const CHAVE_ESTADO = "lab.estado";
+  setInterval(() => {
+    if (est.sala === salaSalva || est.fimDeJogo || est.heroi.morto) return;
+    salaSalva = est.sala;
+    try { localStorage.setItem(CHAVE_ESTADO, JSON.stringify(fotografar(est))); } catch {}
+  }, 250);
+  const pedidos = new URLSearchParams(location.search);
+  if (!pedidos.has("sala") && !pedidos.has("novo")) {
+    let f = null; try { f = JSON.parse(localStorage.getItem(CHAVE_ESTADO)); } catch {}
+    const e = f && novo(null);
+    if (e && restaurar(e, f)) { est = e; salaSalva = est.sala; fila.push(`De volta à tela ${est.sala}.`); }
+  }
 }
 
 iniciar();

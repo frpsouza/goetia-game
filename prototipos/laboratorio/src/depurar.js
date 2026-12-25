@@ -21,11 +21,11 @@ export const PAINEL = { x: 4, y: 16, w: 92, linha: 11 };
 export const linhaOpcao = i => ({ x: PAINEL.x, y: PAINEL.y + 12 + i * PAINEL.linha, w: PAINEL.w, h: PAINEL.linha - 1 });
 const SETA = 22;
 // folga: quanto os botões do celular cobrem a parte de baixo do jogo; a seta sobe para não ficar atrás deles
-export function retSeta(lado, folga = 0, W = TELA_W) {
-  if (lado === "L") return { x: 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
-  if (lado === "R") return { x: W - SETA - 2, y: TELA_H / 2 - SETA / 2, w: SETA, h: SETA };
+export function retSeta(lado, folga = 0, W = TELA_W, H = TELA_H) {
+  if (lado === "L") return { x: 2, y: H / 2 - SETA / 2, w: SETA, h: SETA };
+  if (lado === "R") return { x: W - SETA - 2, y: H / 2 - SETA / 2, w: SETA, h: SETA };
   if (lado === "U") return { x: W / 2 - SETA / 2, y: 14, w: SETA, h: SETA };
-  return { x: W / 2 - SETA / 2, y: TELA_H - SETA - Math.max(14, folga + 2), w: SETA, h: SETA };
+  return { x: W / 2 - SETA / 2, y: H - SETA - Math.max(14, folga + 2), w: SETA, h: SETA };
 }
 // minimapa da opção 3: 7 × 5 salas no canto de baixo à esquerda; clicar numa sala também pula para ela
 export const MAPA = { x: 6, y: TELA_H - 6 - 5 * 9, cw: 12, ch: 9 };
@@ -118,7 +118,7 @@ const NOMES_BLOCO = { [B.CAIXOTE]: "caixote", [B.TABUA]: "tábua", [B.VIGA]: "vi
   [B.ESCADA]: "escada", [B.ACIDO]: "ácido", [B.VAPOR]: "vapor", [B.ESTANTE]: "estante", [B.LIVROS]: "livros" };
 export function rotulosCenario(est) {
   const m = est.mundo, c = est.cam || { x: 0, y: 0 };
-  const c0 = Math.floor(c.x / T), c1 = Math.ceil((c.x + (est.vistaW || TELA_W)) / T), l0 = Math.floor(c.y / T), l1 = Math.ceil((c.y + TELA_H) / T);
+  const c0 = Math.floor(c.x / T), c1 = Math.ceil((c.x + (est.vistaW || TELA_W)) / T), l0 = Math.floor(c.y / T), l1 = Math.ceil((c.y + (est.vistaH || TELA_H)) / T);
   const visto = new Set(), lista = [];
   for (let l = l0; l < l1; l++) for (let k = c0; k < c1; k++) {
     const b = m.bloco(k, l), nome = NOMES_BLOCO[b];
@@ -144,7 +144,7 @@ export function rotulosCenario(est) {
 // Decoração de manuscritos (fundo, sem colisão), dentro da visão.
 function rotulosDecoracao(est) {
   const c = est.cam || { x: 0, y: 0 }, w = est.vistaW || TELA_W;
-  return decoracoes(est).filter(d => d.x > c.x - 40 && d.x < c.x + w + 40 && d.y > c.y - 60 && d.y < c.y + TELA_H)
+  return decoracoes(est).filter(d => d.x > c.x - 40 && d.x < c.x + w + 40 && d.y > c.y - 60 && d.y < c.y + (est.vistaH || TELA_H))
     .map(d => ({ ...d, decoracao: true }));
 }
 
@@ -160,7 +160,7 @@ export function cliqueDebug(est, x, y, prepararAte) {
   if (!d?.ativo) return false;
   if (!d.toque) for (let i = 0; i < OPCOES.length; i++) if (dentro(linhaOpcao(i), x, y)) { alternar(est, i); return true; }
   if (d.telas) {
-    for (const s of saidas(est)) if (dentro(retSeta(s.lado, d.folga, est.vistaW || TELA_W), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
+    for (const s of saidas(est)) if (dentro(retSeta(s.lado, d.folga, est.vistaW || TELA_W, est.vistaH || TELA_H), x, y)) { irParaSala(est, s.destino, prepararAte); return true; }
     for (const id of Object.keys(est.mundo.salas)) if (id !== est.sala && dentro(retSalaMapa(id, d), x, y)) { prepararAte(est, id); return true; }
   }
   return false;

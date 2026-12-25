@@ -61,7 +61,7 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 - Efeitos como os da bola de energia podem usar um sistema de partículas; a arte da bola veio do ChatGPT (ARTE-015) e já está no jogo.
 - Placar com pontos por inimigos e chefes, por itens e garrafas, e conquistas (24/12/2026).
 - Herói com 48 px de altura; só o herói cresce e os mapas são redesenhados (24/12/2026, **em andamento**: o jogo ainda usa 32 px).
-- Modo zoom do celular: corte da tela normal, só na câmera; o jogo fica com 320 px de altura na tela do aparelho (24/12/2026).
+- Modo zoom do celular: só na câmera; o jogo fica até 60% maior. Em pé, corta mais os lados; deitado, corta em cima e embaixo, e a câmera acompanha o herói na vertical. A visão nunca é menor que 208 × 180 (24/12/2026).
 
 ## Arquivos
 

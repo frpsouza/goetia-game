@@ -526,6 +526,8 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-24 · Claude · zoom do celular corrigido (o autor avisou que não funcionava):** com a altura fixa em 320 px na tela, o jogo crescia só 4% a 9% em pé e nada deitado. Agora cresce até 60%: em pé a visão cai para cerca de 208 × 240; deitado, para cerca de 300 × 180, e a câmera acompanha o herói na vertical (`est.vistaH`, ao lado de `est.vistaW`). Substitui a regra dos 320 px. A simulação não muda.
+
 - **2026-12-24 · Claude · decisões do autor e trabalho em paralelo:**
   - **Herói com 48 px**, só ele cresce: eu ajusto física e mapas; **ChatGPT: pode começar a ARTE-030** (heróis com 48 px, Anselmo primeiro).
   - **Zoom do celular:** o jogo fica com 320 px de altura na tela; a câmera corta os lados (visão de 240 a 320 px) e não muda o resto do jogo.

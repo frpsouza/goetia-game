@@ -1,6 +1,6 @@
 // Liga o jogo ao navegador (index.html e jogar.html): carrega planta, mapas, ajustes, textos, paleta, sons e artes; lê teclado e toque; roda o laço.
 
-import { criarJogo, passo, prepararAte, PASSO } from "./jogo.js";
+import { criarJogo, passo, prepararAte, PASSO, centrarCamera } from "./jogo.js";
 import { TELA_W, TELA_H } from "./mundo.js";
 import { juntarTextos } from "./ajustes.js";
 import { carregarRecursos, criarDesenho, HEROIS, HEROI_PADRAO } from "./desenho.js";
@@ -33,7 +33,7 @@ function criarPaleta(dados) {
   return { tab, n: cores.length + 1 };
 }
 function aplicarPaleta(cx, p) {
-  const img = cx.getImageData(0, 0, cx.canvas.width, TELA_H), px = new Uint32Array(img.data.buffer);
+  const img = cx.getImageData(0, 0, cx.canvas.width, cx.canvas.height), px = new Uint32Array(img.data.buffer);
   for (let i = 0; i < px.length; i++) { const v = px[i]; px[i] = p.tab[((v & 0xf8) << 7) | ((v >> 6) & 0x3e0) | ((v >> 19) & 31)]; }
   cx.putImageData(img, 0, 0);
 }
@@ -59,11 +59,11 @@ async function iniciar() {
     const nums = (pedidoDebug.match(/[1-9]/g) || ["1", "3"]).map(Number);
     OPCOES.forEach((o, i) => { debug[o.k] = nums.includes(i + 1); });
   }
-  const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; e.heroiNome = HEROIS[heroiPedido]; e.toque = document.body.classList.contains("toque"); e.vistaW = vistaW; if (id && id !== "A3") prepararAte(e, id);
+  const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; e.heroiNome = HEROIS[heroiPedido]; e.toque = document.body.classList.contains("toque"); e.vistaW = vistaW; e.vistaH = vistaH; if (id && id !== "A3") prepararAte(e, id);
     const arma = new URLSearchParams(location.search).get("arma"); if (["enxofre", "quintessencia", "veneno"].includes(arma)) { e.heroi.arma = arma; e.heroi.armaT = 600; }   // ?arma=enxofre, quintessencia ou veneno, para teste
     return e; };
   const salaPedida = new URLSearchParams(location.search).get("sala");
-  let vistaW = TELA_W, zoom = false;   // modo zoom do celular, lembrado entre as visitas (?zoom liga para teste)
+  let vistaW = TELA_W, vistaH = TELA_H, zoom = false;   // modo zoom do celular, lembrado entre as visitas (?zoom liga para teste)
   try { zoom = !!localStorage.getItem("lab.zoom"); } catch {}
   if (new URLSearchParams(location.search).has("zoom")) zoom = true;
   // ---------- celular ou teclado: o toque liga os controles, uma tecla do jogo os esconde (a não ser em celular) ----------
@@ -76,21 +76,22 @@ async function iniciar() {
 
   // escala inteira do canvas; Alt+Enter alterna a tela cheia
   const moldura = ui("moldura");
-  // largura da visão: 320, ou menos no modo zoom do celular (a câmera corta os lados e o jogo cresce)
-  function mudarVista(w) {
-    vistaW = w; est.vistaW = w;
-    if (cv.width !== w) { cv.width = w; cx.imageSmoothingEnabled = false; }   // redimensionar limpa o estado do contexto
+  // visão: 320 × 240, ou menos no modo zoom do celular (a câmera vê menos do mundo e o jogo cresce)
+  function mudarVista(w, h) {
+    const mudou = cv.width !== w || cv.height !== h;
+    vistaW = est.vistaW = w; vistaH = est.vistaH = h;
+    if (mudou) { cv.width = w; cv.height = h; centrarCamera(est, true); cx.imageSmoothingEnabled = false; }   // redimensionar limpa o estado do contexto
   }
   function ajustarEscala() {
     if (noToque()) {
       const j = controles.arrumar(zoom), msg = ui("mensagem").style;
-      mudarVista(j.vw);
+      mudarVista(j.vw, j.vh);
       debug.toque = true; debug.folga = j.folga;
       Object.assign(cv.style, { left: j.x + "px", top: j.y + "px", width: j.w + "px", height: j.h + "px" });
       Object.assign(msg, { left: j.x + 8 + "px", right: "auto", width: j.w - 16 + "px", top: (j.y >= 48 ? j.y - 42 : j.y + 14 * j.k) + "px" });   // com espaço, acima do jogo: não cobre o painel do debug
       return;
     }
-    debug.toque = false; debug.folga = 0; mudarVista(TELA_W);
+    debug.toque = false; debug.folga = 0; mudarVista(TELA_W, TELA_H);
     cv.style.left = cv.style.top = ""; ui("mensagem").removeAttribute("style");
     const cheia = document.fullscreenElement === moldura;
     const w = cheia ? innerWidth : moldura.clientWidth, h = cheia ? innerHeight : moldura.clientHeight;
@@ -117,7 +118,7 @@ async function iniciar() {
   // clique ou toque no painel e nas setas do modo debug, convertido para a tela de 320 × 240
   const clicarNaTela = (px, py) => {
     const r = cv.getBoundingClientRect();
-    const usou = !!cliqueDebug(est, (px - r.left) * cv.width / r.width, (py - r.top) * TELA_H / r.height, prepararAte);
+    const usou = !!cliqueDebug(est, (px - r.left) * cv.width / r.width, (py - r.top) * cv.height / r.height, prepararAte);
     if (usou) mostrarDebug();
     return usou;
   };
@@ -184,7 +185,7 @@ async function iniciar() {
     const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
     if (hd.width !== W || hd.height !== H) { hd.width = W; hd.height = H; }
     Object.assign(hd.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
-    const kx = W / cv.width, ky = H / TELA_H;   // de pixel do jogo para pixel do aparelho
+    const kx = W / cv.width, ky = H / cv.height;   // de pixel do jogo para pixel do aparelho
     hx.clearRect(0, 0, W, H); hx.textBaseline = "alphabetic";
     for (const q of lista) {
       const px = Math.max(9 * dpr, q.tam * ky * 0.9);   // nunca menor que 9 px de tela
@@ -205,7 +206,7 @@ async function iniciar() {
     if (est.fimDeJogo && noToque() && !pausado) pausar(true);   // sem teclado, o menu oferece recomeçar
     mensagens(dt);
     desenhar(est);
-    if (pausado && !noToque()) { cx.fillStyle = "rgba(0,0,0,.5)"; cx.fillRect(0, 0, cv.width, TELA_H); cx.fillStyle = "#fff"; cx.font = "bold 12px Georgia"; cx.textAlign = "center"; cx.fillText("Pausa (P)", cv.width / 2, TELA_H / 2); }
+    if (pausado && !noToque()) { cx.fillStyle = "rgba(0,0,0,.5)"; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = "#fff"; cx.font = "bold 12px Georgia"; cx.textAlign = "center"; cx.fillText("Pausa (P)", cv.width / 2, TELA_H / 2); }
     if (usarPaleta) aplicarPaleta(cx, paleta);
     textosAltos();
     requestAnimationFrame(quadro);

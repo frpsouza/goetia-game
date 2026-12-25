@@ -34,21 +34,23 @@ export function criarTeclas() {
 
 // ---------- leiaute: onde fica o jogo e onde ficam os controles ----------
 // w, h: área livre em px de CSS; dpr: pixels físicos por px. Devolve o retângulo do jogo e os centros dos controles.
-export const ZOOM_MIN = 240, ZOOM_ALTURA = 320;   // modo zoom: visão de 240 a 320 px de largura, jogo com 320 px de altura na tela
+// Modo zoom: a câmera vê um pedaço menor do mundo e o jogo cresce até 60%. A visão nunca fica menor que ZOOM_MIN × ZOOM_BAIXA.
+export const ZOOM_MIN = 208, ZOOM_BAIXA = 180, ZOOM_CRESCE = 1.6;
 export function leiaute(w, h, dpr = 1, zoom = false) {
   const emPe = h > w;
   // deitado, o jogo usa a altura toda e deixa margem para os polegares; em pé, sobra a parte de baixo
   const livreW = emPe ? w : w - 176, livreH = emPe ? h - 210 : h;
-  // zoom (pedido do autor, 24/12/2026): o jogo fica com ZOOM_ALTURA px de altura na tela, ou mais se a tela normal já for maior;
-  // a câmera corta os lados para caber na largura livre (visão de 240 a 320 px). Nunca passa da área livre, acima dos controles.
-  const kNormal = Math.min(livreW / TELA_W, livreH / TELA_H);
-  const kZoom = Math.max(kNormal, Math.min(ZOOM_ALTURA / TELA_H, livreH / TELA_H));
-  const vw = zoom ? Math.max(ZOOM_MIN, Math.min(TELA_W, 2 * Math.floor(livreW / kZoom / 2))) : TELA_W;
-  let k = Math.min(zoom ? kZoom : Infinity, livreW / vw, livreH / TELA_H);
+  const kNormal = Math.min(livreW / TELA_W, livreH / TELA_H), prende = (v, a, b) => Math.max(a, Math.min(b, v));
+  // zoom: em pé corta mais os lados; deitado, onde a altura já está toda ocupada, corta em cima e embaixo e a câmera acompanha o herói
+  const altoZoom = emPe ? h - 262 : h;   // em pé, deixa livre a fileira de botões pequenos
+  const kZoom = Math.max(kNormal, Math.min(kNormal * ZOOM_CRESCE, livreW / ZOOM_MIN, altoZoom / ZOOM_BAIXA));
+  const vw = zoom ? prende(2 * Math.floor(livreW / kZoom / 2), ZOOM_MIN, TELA_W) : TELA_W;
+  const vh = zoom ? prende(2 * Math.floor(altoZoom / kZoom / 2), ZOOM_BAIXA, TELA_H) : TELA_H;
+  let k = zoom ? kZoom : kNormal;
   const inteiro = Math.floor(k * dpr);
   if (inteiro >= 1 && inteiro / (k * dpr) > 0.92) k = inteiro / dpr;   // perto da escala inteira, fica com ela: pixels iguais
   k = Math.max(0.5, k);
-  const jw = Math.floor(vw * k * dpr) / dpr, jh = Math.floor(TELA_H * k * dpr) / dpr;
+  const jw = Math.floor(vw * k * dpr) / dpr, jh = Math.floor(vh * k * dpr) / dpr;
   const x = Math.round((w - jw) / 2 * dpr) / dpr;
   const y = emPe ? Math.max(0, Math.round((h - 250 - jh) / 2 * dpr) / dpr) : Math.round((h - jh) / 2 * dpr) / dpr;
   const pe = emPe ? 26 : 8, yMini = emPe ? Math.min(y + jh + 32, h - 236) : 32;
@@ -58,7 +60,7 @@ export function leiaute(w, h, dpr = 1, zoom = false) {
   opcoes.h = 46; opcoes.w = Math.min(92, (opcoes.x1 - opcoes.x0 - 18) / 4);
   return {
     opcoes, folga: Math.max(0, Math.ceil((y + jh - (opcoes.y - 25)) / k)),
-    emPe, k, vw, jogo: { x, y, w: jw, h: jh },
+    emPe, k, vw, vh, jogo: { x, y, w: jw, h: jh },
     base: { x: emPe ? Math.min(92, w * 0.24 - 6) : Math.max(74, Math.min(96, x / 2)), y: h - pe - 72 },
     ataque: { x: w - 136, y: h - pe - 50 },
     pulo: { x: w - 54, y: h - pe - 96 },
@@ -152,7 +154,7 @@ export function ligarToque({ entrada, gesto, clicar, pausar, debug, opcao, reini
       if (!joy) por(base, lei.base);
       por(botoes.ataque, lei.ataque); por(botoes.pulo, lei.pulo); por(bPausa, lei.pausa); por(bReiniciar, lei.reiniciar); por(bDebug, lei.debug);
       const o = lei.opcoes; Object.assign(fila.style, { left: (o.x0 + o.x1) / 2 + "px", top: o.y + "px" }); fila.style.setProperty("--lb", o.w + "px");
-      return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k, folga: lei.folga, vw: lei.vw };
+      return { x: r.left + lei.jogo.x, y: r.top + lei.jogo.y, w: lei.jogo.w, h: lei.jogo.h, k: lei.k, folga: lei.folga, vw: lei.vw, vh: lei.vh };
     },
     largar() { soltarJoy(); for (const id of [...dedos.keys()]) segurar(id, null); entrada.limpar(); },
   };

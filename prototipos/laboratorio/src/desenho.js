@@ -213,7 +213,7 @@ export function quadroCaldeirao(e, a) {
 }
 
 export function criarDesenho(cx, rec) {
-  let VW = TELA_W;
+  let VH = TELA_H, VW = TELA_W;
   cx.imageSmoothingEnabled = false;
   const caixa = (cor, x, y, w, h) => { cx.fillStyle = cor; cx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
@@ -264,14 +264,14 @@ export function criarDesenho(cx, rec) {
 
   function fundo(est) {
     const c = est.cam, s = est.mundo.salas[est.sala];
-    caixa("#16110d", 0, 0, VW, TELA_H);
+    caixa("#16110d", 0, 0, VW, VH);
     if (rec.fundo) {
       const w = rec.fundo.width, px = -Math.floor(c.x * 0.4) % w, py = Math.round((origem(est.sala).y - c.y) * 0.6);
       cx.globalAlpha = 0.6;
       for (let x = px - w; x < VW; x += w) cx.drawImage(rec.fundo, x, py);
       cx.globalAlpha = 1;
     }
-    caixa(COR_ESTAGIO[s?.stage] || COR_ESTAGIO.n, 0, 0, VW, TELA_H);
+    caixa(COR_ESTAGIO[s?.stage] || COR_ESTAGIO.n, 0, 0, VW, VH);
   }
 
   let caixotes = null;
@@ -348,7 +348,7 @@ export function criarDesenho(cx, rec) {
 
   function blocos(est) {
     const m = est.mundo, c = est.cam, Bk = rec.blocos;
-    const c0 = Math.floor(c.x / T), c1 = Math.floor((c.x + VW) / T), l0 = Math.floor(c.y / T), l1 = Math.floor((c.y + TELA_H) / T);
+    const c0 = Math.floor(c.x / T), c1 = Math.floor((c.x + VW) / T), l0 = Math.floor(c.y / T), l1 = Math.floor((c.y + VH) / T);
     const ox = -Math.round(c.x), oy = -Math.round(c.y);
     const peca = (n, x, y) => cx.drawImage(Bk.img, Bk.at(n), 0, T, T, x, y, T, T);
     const P = rec.plat;
@@ -438,7 +438,7 @@ export function criarDesenho(cx, rec) {
       caixotes = { mundo: m, pecas: arrumarCaixotes((k, l) => m.bloco(k, l) === B.CAIXOTE, 7 * 40, 5 * 15) };
       for (const q of caixotes.pecas) { q.img = tela(q.w + 2 * MARGEM, q.h); pintarCaixote(q.img.getContext("2d"), q.x, q.y, q.w, q.h); }
     }
-    for (const q of caixotes.pecas) if (q.x + q.w + ox > -MARGEM && q.x + ox < VW + MARGEM && q.y + q.h + oy > 0 && q.y + oy < TELA_H) cx.drawImage(q.img, q.x - MARGEM + ox, q.y + oy);
+    for (const q of caixotes.pecas) if (q.x + q.w + ox > -MARGEM && q.x + ox < VW + MARGEM && q.y + q.h + oy > 0 && q.y + oy < VH) cx.drawImage(q.img, q.x - MARGEM + ox, q.y + oy);
     for (let l = l0; l <= l1 + 6; l++) for (let k = c0 - 1; k <= c1; k++) {
       const b = m.bloco(k, l), x = k * T + ox, y = l * T + oy;
       // Uma corrente ainda pode estar visível até seis blocos acima da tábua.
@@ -543,7 +543,7 @@ export function criarDesenho(cx, rec) {
     for (const p of m.portoes) {   // portões fechados
       if (!est.portaoFechado?.(p.k)) continue;
       const x = p.x + ox, y = p.y + oy;
-      if (x > VW || x + p.w < 0 || y > TELA_H || y + p.h < 0) continue;
+      if (x > VW || x + p.w < 0 || y > VH || y + p.h < 0) continue;
       if (p.vertical) { caixa("#3a3a3e", x, y, p.w, 6); for (let i = 0; i < 4; i++) caixa("#8a8a90", x + 1 + i * 4, y, 2, 6); continue; }
       caixa("rgba(20,20,22,.6)", x, y, p.w, p.h);
       for (let i = 0; i < 3; i++) caixa("#7a7a80", x + 1 + i * 4, y, 2, p.h);
@@ -1131,17 +1131,17 @@ export function criarDesenho(cx, rec) {
     }
     const c = chefeAtivo(est);
     if (c) {
-      const base = TELA_H - (est.debug?.ativo && est.debug.folga || 0);   // acima dos botões do debug no celular deitado
+      const base = VH - (est.debug?.ativo && est.debug.folga || 0);   // acima dos botões do debug no celular deitado
       caixa("rgba(0,0,0,.6)", 60, base - 10, 200, 7); caixa("#a02a3a", 61, base - 9, 198 * c.vida / c.vidaMax, 5);
       cx.textAlign = "center"; cx.fillStyle = "#fff";
       cx.fillText({ sapo: "Sapo do nigredo", bael: "Bael", astarot: "Astarot" }[c.chefe] + (c.fase === "atordoado" || c.atordoado > 0 ? " · atordoado" : ""), VW / 2, base - 12);
     }
     if (est.fimDeJogo) {
-      caixa("rgba(0,0,0,.7)", 0, 0, VW, TELA_H);
+      caixa("rgba(0,0,0,.7)", 0, 0, VW, VH);
       cx.textAlign = "center"; cx.fillStyle = "#ffe7a0"; cx.font = "bold 12px Georgia,serif";
-      cx.fillText("Fim do protótipo do Laboratório", VW / 2, TELA_H / 2 - 4);
-      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; if (!est.toque) cx.fillText("Aperte R para recomeçar.", VW / 2, TELA_H / 2 + 12);
-      if (pl) cx.fillText(`${pl.pontos} pontos · ${pl.conquistas.length} de ${CONQUISTAS.length} conquistas`, VW / 2, TELA_H / 2 + 26);
+      cx.fillText("Fim do protótipo do Laboratório", VW / 2, VH / 2 - 4);
+      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; if (!est.toque) cx.fillText("Aperte R para recomeçar.", VW / 2, VH / 2 + 12);
+      if (pl) cx.fillText(`${pl.pontos} pontos · ${pl.conquistas.length} de ${CONQUISTAS.length} conquistas`, VW / 2, VH / 2 + 26);
     }
   }
 
@@ -1170,7 +1170,7 @@ export function criarDesenho(cx, rec) {
         const pulso = 0.6 + 0.4 * Math.sin(est.t * 8);
         cx.globalAlpha = pulso;
         if (dist > 30) triangulo(hx + Math.cos(ang) * 26, hy + Math.sin(ang) * 26, ang, 8, "#7dffb0");
-        if (ax > -4 && ax < VW + 4 && ay > -4 && ay < TELA_H + 4) {   // o destino na tela: um anel
+        if (ax > -4 && ax < VW + 4 && ay > -4 && ay < VH + 4) {   // o destino na tela: um anel
           cx.strokeStyle = "#7dffb0"; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(ax, ay, 6 + 2 * Math.sin(est.t * 6), 0, Math.PI * 2); cx.stroke();
         }
         cx.globalAlpha = 1;
@@ -1182,7 +1182,7 @@ export function criarDesenho(cx, rec) {
       for (const q of rotulos(est)) {
         const sx = Math.round(q.x - c.x), w = Math.ceil(cx.measureText(q.texto).width) + 4;
         let sy = Math.round(q.y - c.y) - 3;
-        if (sx < -w || sx > VW + w || sy > TELA_H + 20) continue;
+        if (sx < -w || sx > VW + w || sy > VH + 20) continue;
         sy = Math.max(sy, 22);   // topo acima da tela (escada que vem de cima): o rótulo fica logo abaixo do HUD
         for (let n = 0; n < 4 && usados.some(u => Math.abs(u.x - sx) < (u.w + w) / 2 && Math.abs(u.y - sy) < 9); n++) sy -= 9;
         usados.push({ x: sx, y: sy, w });
@@ -1193,7 +1193,7 @@ export function criarDesenho(cx, rec) {
     if (d.telas) {
       const ang = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };
       for (const s of saidas(est)) {
-        const r = retSeta(s.lado, d.folga, VW), mx = r.x + r.w / 2, my = r.y + r.h / 2;
+        const r = retSeta(s.lado, d.folga, VW, VH), mx = r.x + r.w / 2, my = r.y + r.h / 2;
         caixa("rgba(0,0,0,.55)", r.x, r.y, r.w, r.h);
         triangulo(mx, my, ang[s.lado], 8, "#ffd75a");
         cx.fillStyle = "#fff"; cx.textAlign = "center";
@@ -1251,17 +1251,17 @@ export function criarDesenho(cx, rec) {
   const fundoPrimeiro = new Set(["maquina", "jato", "retorno", "alavanca", "porta", "tanque", "atanor", "alambique", "caldeirao", "fole", "plataforma", "desmorona"]);
   const desenhar = function (est) {
     textosDebug.length = 0;
-    VW = est.vistaW || TELA_W;   // largura da visão: 320, ou menos no modo zoom do celular
+    VW = est.vistaW || TELA_W; VH = est.vistaH || TELA_H;   // visão: 320 × 240, ou menos no modo zoom do celular
     fundo(est);
     const c = est.cam;
-    cx.save(); cx.translate(-Math.round(c.x), -Math.round(c.y)); pintarDecoracao(cx, est, c, VW, TELA_H); cx.restore();
+    cx.save(); cx.translate(-Math.round(c.x), -Math.round(c.y)); pintarDecoracao(cx, est, c, VW, VH); cx.restore();
     blocos(est);
     const tr = est.tremor > 0 ? Math.round(Math.sin(est.t * 90) * 3 * Math.min(1, est.tremor / 0.35)) : 0;
     cx.save(); cx.translate(-Math.round(c.x) + tr, -Math.round(c.y));
     const visivel = e => e.tipo === "plataforma"
       ? (e.x1 ?? e.x) + e.w >= c.x && (e.x0 ?? e.x) <= c.x + VW &&
-        (e.y1 ?? e.y) + 28 >= c.y && (e.y0 ?? e.y) - 22 <= c.y + TELA_H
-      : e.x > c.x - 120 - (e.largo || 0) && e.x < c.x + VW + 120 + (e.largo || 0) && e.y > c.y - 40 && e.y < c.y + TELA_H + 140;
+        (e.y1 ?? e.y) + 28 >= c.y && (e.y0 ?? e.y) - 22 <= c.y + VH
+      : e.x > c.x - 120 - (e.largo || 0) && e.x < c.x + VW + 120 + (e.largo || 0) && e.y > c.y - 40 && e.y < c.y + VH + 140;
     pintarSelos(cx, est, c, VW);
     for (const n of ATRAS) for (const e of est.entidades) if (e.tipo === n && visivel(e)) pintarGrande(cx, e, est);
     for (const e of est.entidades) if (fundoPrimeiro.has(e.tipo) && visivel(e)) entidade(e, est);

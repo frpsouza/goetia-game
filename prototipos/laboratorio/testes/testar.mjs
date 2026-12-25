@@ -345,12 +345,12 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
       && l.opcoes.w >= 56 && l.opcoes.y + 23 <= h && l.opcoes.y - 23 >= (l.emPe ? l.pausa.y + 24 : 0) && (l.emPe ? l.opcoes.y + 23 <= l.pulo.y - 40 : l.opcoes.x0 >= l.base.x + 62 && l.opcoes.x1 <= l.ataque.x - 40) && dist(l.debug, l.base) >= 86
       && dist(l.base, l.ataque) >= 102 && dist(l.ataque, l.pulo) >= 80, `celular ${w} × ${h}: jogo e controles cabem sem se encostar`);
   }
-  for (const [w, h] of [[320, 568], [360, 640], [390, 844], [412, 915], [768, 1024], [844, 390]]) {   // modo zoom
+  for (const [w, h] of [[320, 568], [360, 640], [390, 844], [412, 915], [768, 1024], [844, 390], [740, 360], [568, 320]]) {   // modo zoom
     const z = leiaute(w, h, 2, true), n = leiaute(w, h, 2), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const topo = Math.min(z.base.y - 62, z.ataque.y - 40, z.pulo.y - 40, z.debug.y - 24);
-    ok(z.vw >= 240 && z.vw <= 320 && z.jogo.h >= n.jogo.h && z.jogo.x >= 0 && z.jogo.x + z.jogo.w <= w && z.jogo.y + z.jogo.h <= Math.max(topo, z.opcoes.y + 23) + (z.emPe ? 0 : h)
+    ok(z.vw >= 208 && z.vw <= 320 && z.vh >= 180 && z.vh <= 240 && z.k >= n.k * 1.25 && z.jogo.x >= 0 && z.jogo.x + z.jogo.w <= w && z.jogo.y + z.jogo.h <= Math.max(topo, z.opcoes.y + 23) + (z.emPe ? 0 : h)
        && dist(z.zoom, z.debug) >= 50 && dist(z.zoom, z.reiniciar) >= 50 && dist(z.zoom, z.pausa) >= 50 && dist(z.zoom, z.base) >= 86,
-       `zoom ${w} × ${h}: visão de ${z.vw} px, jogo ${Math.round(n.jogo.h)} → ${Math.round(z.jogo.h)} px de altura, sem cobrir os controles`);
+       `zoom ${w} × ${h}: visão de ${z.vw} × ${z.vh}, ${Math.round((z.k / n.k - 1) * 100)}% maior, sem cobrir os controles`);
   }
   const t = criarTeclas(); t.apertar("pulo"); t.soltar("pulo");
   const visto = t.teclas.pulo; t.lidas();
@@ -480,6 +480,13 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   }
   ok(vistos.has("lingua") && vistos.has("salto"), "Sapo: com tiro contínuo no papo, ainda ataca com a língua e salta");
   ok(engasgos >= 1 && engasgos <= 3, `Sapo: engasga no máximo uma vez por rodada (${engasgos} em 30 s)`);
+}
+
+{   // zoom deitado: a visão tem 180 px de altura e a câmera acompanha o herói, sem sair da sala
+  const est = novo("C3"), h = est.heroi, y0 = origem("C3").y; est.entidades = []; h.lunar = 1e9; est.vistaW = 280; est.vistaH = 180;
+  por(est, origem("C3").x + 200, y0 + 208); rodar(est, {}, 2); const baixo = est.cam.y - y0;
+  let fora = 0; por(est, origem("C3").x + 520, y0 + 80); for (let i = 0; i < 240; i++) { passo(est, {}); if (i > 60 && (h.y < est.cam.y || h.y + h.h > est.cam.y + 180)) fora++; }
+  ok(baixo > 55 && baixo <= 60.01 && est.cam.y - y0 < 30 && est.cam.y >= y0 && !fora, `zoom deitado: a câmera desce até o piso e sobe com o herói (${baixo.toFixed(0)} e ${(est.cam.y - y0).toFixed(0)} px)`);
 }
 
 // máquinas grandes, homúnculos e golem (conceitos aprovados em 24/12/2026)

@@ -409,10 +409,13 @@ export function centrarCamera(est, ja, dt = PASSO) {
   const VW = est.vistaW || TELA_W;   // largura da visão (menor no modo zoom do celular)
   if (chefe && Math.abs(chefe.x - h.x) < TELA_W * 1.5) { const hx = h.x + h.w / 2, mg = Math.min(56, VW / 2 - 40); foco = Math.max(hx - VW / 2 + mg, Math.min(hx + VW / 2 - mg, (hx + chefe.x) / 2)); }
   const alvoX = Math.max(fx.x0, Math.min(fx.x1 - VW, foco - VW / 2));
-  const alvoY = origem(sala).y;
+  // vertical: a sala inteira; no zoom deitado (visão mais baixa que a sala), acompanha o herói sem sair dela
+  const VH = est.vistaH || TELA_H, chao = origem(sala).y, alvoY = chao + Math.max(0, Math.min(TELA_H - VH, h.y + h.h / 2 - chao - VH * 0.55));
   if (ja) { c.x = alvoX; c.y = alvoY; return; }
   c.x += (alvoX - c.x) * Math.min(1, dt * 6);
-  const dy = alvoY - c.y; c.y += Math.sign(dy) * Math.min(Math.abs(dy), 480 * dt);
+  const dy = alvoY - c.y;
+  if (VH < TELA_H && c.y >= chao && c.y <= chao + TELA_H - VH) c.y += dy * Math.min(1, dt * 7);
+  else c.y += Math.sign(dy) * Math.min(Math.abs(dy), 480 * dt);
   c.x = Math.max(fx.x0, Math.min(fx.x1 - VW, c.x));
 }
 

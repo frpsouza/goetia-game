@@ -526,6 +526,8 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-24 · Claude · porta aberta fica aberta (pedido do autor):** depois da morte do herói, a porta já aberta volta ao cenário aberta, com o batente da ARTE-020. Antes a passagem ficava livre, mas a porta sumia. A chave usada não volta.
+
 - **2026-12-24 · Claude · zoom do celular corrigido (o autor avisou que não funcionava):** com a altura fixa em 320 px na tela, o jogo crescia só 4% a 9% em pé e nada deitado. Agora cresce até 60%: em pé a visão cai para cerca de 208 × 240; deitado, para cerca de 300 × 180, e a câmera acompanha o herói na vertical (`est.vistaH`, ao lado de `est.vistaW`). Substitui a regra dos 320 px. A simulação não muda.
 
 - **2026-12-24 · Claude · decisões do autor e trabalho em paralelo:**

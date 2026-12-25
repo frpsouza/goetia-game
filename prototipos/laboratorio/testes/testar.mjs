@@ -134,6 +134,10 @@ for (const [sub, sala] of [["veneno", "E5"], ["volatil", "C3"]]) {
     ok(est.chaves?.has("A5") && k.morta, "A5: o herói pega a chave");
     por(est, r.x - 8, r.y + r.h); rodar(est, {}, 0.6); apertar(est, "ataque");
     ok(!p.solido && p.fase === "aberta", "A5: com a chave, a mão abre a porta");
+    est.heroi.lunar = 0; est.heroi.inv = 0; est.heroi.vida = 1; ferir(est, 9); const morreu = est.heroi.morto; rodar(est, {}, 5);
+    const d = est.entidades.find(e => e.tipo === "porta" && e.sala === "A5");
+    ok(morreu && !est.heroi.morto && d && d !== p && d.fase === "aberta" && !d.solido, "A5: depois da morte, a porta continua no lugar e aberta");
+    ok(!est.entidades.some(e => e.item === "chave" && e.sala === "A5"), "A5: a chave já usada não volta");
   }
 }
 

@@ -199,8 +199,8 @@ export function criarEntidades(est) {
   // letras dos mapas
   const pares = {};
   for (const L of m.letras) {
-    const id = `${L.ch}-${L.sala}-${L.col}-${L.lin}`;
-    if (est.resolvidos.has(id)) continue;
+    const id = `${L.ch}-${L.sala}-${L.col}-${L.lin}`, resolvido = est.resolvidos.has(id);
+    if (resolvido && L.ch !== "D") continue;   // a porta já aberta volta aberta depois da morte, sem sumir do cenário
     const xc = L.col * T + T / 2, topo = L.lin * T, area = areaDe(L.sala);
     const chao = superficie(m, xc, topo, est) ?? topo + T;
     const base = { id, x: xc, y: chao, t: 0, piscar: 0, sala: L.sala, area };
@@ -216,7 +216,7 @@ export function criarEntidades(est) {
       case "C": { const teto = tetoAcima(m, L.col, L.lin); lista.push({ ...base, tipo: "cadinho", w: 12, h: 12, y: teto + 18, teto, fase: "repouso", t: 0.5 + (L.col % 3) * 0.5 }); break; }
       case "L": lista.push({ ...base, tipo: "alavanca", w: 12, h: 14, ligada: false }); break;
       // porta: trancada quando a sala tem uma chave (*) no mapa; abre com a mão depois de pegar a chave da sala
-      case "D": lista.push({ ...base, tipo: "porta", w: 10, h: 48, solido: true, fase: "fechada", trancada: m.letras.some(k => k.ch === "*" && k.sala === L.sala) }); break;
+      case "D": lista.push({ ...base, tipo: "porta", w: 10, h: 48, solido: !resolvido, fase: resolvido ? "aberta" : "fechada", trancada: m.letras.some(k => k.ch === "*" && k.sala === L.sala) }); break;
       case "*": lista.push({ ...base, tipo: "item", item: "chave", nome: "chave", w: 8, h: 10, escondido: false }); break;
       case "i": lista.push({ ...base, tipo: "item", item: "enxofre", nome: "fogo de enxofre", w: 10, h: 14, escondido: false }); break;
       case "q": lista.push({ ...base, tipo: "item", item: "quintessencia", nome: "quintessência", w: 10, h: 14, escondido: false }); break;

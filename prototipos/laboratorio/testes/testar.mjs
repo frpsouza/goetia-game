@@ -334,8 +334,10 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     h.x = porta.x - 60; h.y = larva.y - h.h; h.inv = 999;   // herói do outro lado, atraindo a larva
     rodar(est, {}, 6);
     let parada = 0, maior = 0, voltas = 0, antes = larva.x, lado = larva.olhar, longe = 0, saltos = 0;
-    for (let i = 0; i < 20 * 120; i++) { rodar(est, {}, 1 / 120); parada = larva.x === antes ? parada + 1 : 0; maior = Math.max(maior, parada); antes = larva.x; longe = Math.max(longe, larva.x - porta.x); if (larva.olhar !== lado) { voltas++; lado = larva.olhar; } if (larva.fase !== "rasteja") saltos++; }
+    let colada = 0;
+    for (let i = 0; i < 20 * 120; i++) { rodar(est, {}, 1 / 120); if (larva.x - porta.x < 20) colada++; parada = larva.x === antes ? parada + 1 : 0; maior = Math.max(maior, parada); antes = larva.x; longe = Math.max(longe, larva.x - porta.x); if (larva.olhar !== lado) { voltas++; lado = larva.olhar; } if (larva.fase !== "rasteja") saltos++; }
     ok(maior < 30 && voltas >= 4 && longe > 40 && !saltos, `larva: diante da porta fechada, dá a volta e volta de novo, sem parar nem saltar na porta (${voltas} viradas, até ${Math.round(longe)} px)`);
+    ok(longe > 48 && colada < 20 * 120 * 0.3, `larva: em ronda, vai até cerca de 1/6 da tela e não fica rente à porta (${Math.round(100 * colada / 2400)}% do tempo a menos de 20 px)`);
     ok(larva.x >= porta.x + porta.w / 2, `larva: fica do seu lado da porta fechada (larva ${Math.round(larva.x)}, porta ${Math.round(porta.x)})`);
   }
 }

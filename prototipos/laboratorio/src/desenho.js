@@ -890,7 +890,8 @@ export function criarDesenho(cx, rec) {
       case "larva": {
         if (e.fase === "queimando") { larvaQueimando(e, est); break; }
         const f = e.fase === "aviso" ? "anticipation" : e.fase === "salto" ? "attack" : (Math.floor(est.t * 6) % 2 ? "motion-a" : "motion-b");
-        quadro("larva", f, e.x, e.y, e.olhar) || caixa("#8a7a4a", e.x - 6, e.y - 8, 12, 8);
+        const giro = e.fase === "sobe" ? Math.PI / 2 : e.fase === "baixa" ? -Math.PI / 2 : e.fase === "cai" ? Math.PI : 0;   // na parede, de barriga para ela
+        quadro("larva", f, e.x, e.y, e.olhar, 1, 1, giro) || caixa("#8a7a4a", e.x - 6, e.y - 8, 12, 8);
         break;
       }
       case "sapo": {   // poses pela máquina de estados; o brilho marca o ponto fraco do momento

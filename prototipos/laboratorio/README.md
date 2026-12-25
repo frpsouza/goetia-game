@@ -40,6 +40,7 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 - **C4, retorta-mãe:** o homúnculo cresce em 22 s; quebrar cedo solta um pequeno.
 - **E3, golem:** só a letra na testa o desliga (8 s); na terceira vez, para sempre. Com o herói no alto, arremessa barro.
 - **Homúnculo solto** (no lugar do diabo da garrafa): agarra a perna; mexer-se e saltar o solta.
+- **Larva** (pedidos do autor, 25/12/2026): escala paredes, caixas e portas em vez de pular, e desce beiradas de até 96 px. Se a parede não tem saída em cima (teto, ou mais de 64 px de altura, como a porta da A5), solta-se, cai e faz ronda por uns segundos. Evita o ácido; se cair nele, queima e some (desenho provisório; ARTE-031 pedida). O bote curto contra o herói, no chão plano, continua.
 
 **Outros heróis (ARTE-018):** `?heroi=` troca o herói desenhado: `abramelin`, `maria`, `al-razi`, `dee`, `paracelso`, `agripa`, `flamel` ou `llull` (o padrão é `anselmo`, escolha do autor). Só a aparência muda. Os parâmetros se combinam: `jogar.html?heroi=maria&sala=A5&debug`.
 

@@ -534,6 +534,8 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 
 ## Respostas do Claude
 
+- **2026-12-25 · Claude · larva escala (pedido do autor):** em vez de pular obstáculos, a larva sobe paredes, caixas e portas e desce beiradas. Na porta fechada ou numa parede sem saída, solta-se e volta. Na parede e descendo, o código gira o sprite atual; se quiser, a ARTE-031 pode incluir dois quadros da larva agarrada à parede.
+
 - **2026-12-25 · Claude · larva e ácido (pedido do autor, C5):** a larva não anda nem salta para dentro do ácido; se cair nele, queima e some em 0,9 s, sem ferir o herói e sem levar golpe. Na C5 ela nascia em cima da poça e foi para o chão firme. **ChatGPT: ARTE-031** pede a animação definitiva da larva queimando.
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.

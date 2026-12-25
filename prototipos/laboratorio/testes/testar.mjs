@@ -333,11 +333,15 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     est.entidades = [porta, larva];
     h.x = porta.x - 60; h.y = larva.y - h.h; h.inv = 999;   // herói do outro lado, atraindo a larva
     rodar(est, {}, 6);
-    let parada = 0, maior = 0, voltas = 0, antes = larva.x, lado = larva.olhar, longe = 0, saltos = 0;
-    let colada = 0;
-    for (let i = 0; i < 20 * 120; i++) { rodar(est, {}, 1 / 120); if (larva.x - porta.x < 20) colada++; parada = larva.x === antes ? parada + 1 : 0; maior = Math.max(maior, parada); antes = larva.x; longe = Math.max(longe, larva.x - porta.x); if (larva.olhar !== lado) { voltas++; lado = larva.olhar; } if (larva.fase !== "rasteja") saltos++; }
-    ok(maior < 30 && voltas >= 4 && longe > 40 && !saltos, `larva: diante da porta fechada, dá a volta e volta de novo, sem parar nem saltar na porta (${voltas} viradas, até ${Math.round(longe)} px)`);
-    ok(longe > 48 && colada < 20 * 120 * 0.3, `larva: em ronda, vai até cerca de 1/6 da tela e não fica rente à porta (${Math.round(100 * colada / 2400)}% do tempo a menos de 20 px)`);
+    let parada = 0, maior = 0, voltas = 0, antes = larva.x + "," + larva.y, lado = larva.olhar, longe = 0, saltos = 0, subiu = 0, colada = 0, junto = 0;
+    for (let i = 0; i < 20 * 120; i++) {
+      rodar(est, {}, 1 / 120); const agora = larva.x + "," + larva.y;
+      colada = larva.x - porta.x < 20 ? colada + 1 : 0; junto = Math.max(junto, colada); parada = agora === antes ? parada + 1 : 0; maior = Math.max(maior, parada); antes = agora;
+      longe = Math.max(longe, larva.x - porta.x); if (larva.olhar !== lado) { voltas++; lado = larva.olhar; }
+      if (larva.fase === "salto" || larva.fase === "aviso") saltos++; subiu = Math.max(subiu, (larva.base ?? larva.y) - larva.y);
+    }
+    ok(maior < 30 && voltas >= 4 && !saltos && subiu > 20, `larva: diante da porta fechada, escala, solta-se e volta, sem parar nem saltar (${voltas} viradas, subiu ${Math.round(subiu)} px)`);
+    ok(longe > 48 && junto < 4 * 120, `larva: em ronda, vai até cerca de 1/6 da tela e não fica presa na porta (até ${(junto / 120).toFixed(1)} s seguidos a menos de 20 px)`);
     ok(larva.x >= porta.x + porta.w / 2, `larva: fica do seu lado da porta fechada (larva ${Math.round(larva.x)}, porta ${Math.round(porta.x)})`);
   }
 }
@@ -357,6 +361,18 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     rodar(est, {}, 1);
     ok(queimou && resiste && larva.morta !== false && !est.entidades.includes(larva), `larva: no ácido queima, não leva golpe e some em menos de 1,2 s (fase ${larva.fase})`);
   }
+}
+
+// 16c. a larva escala uma pilha de duas caixas e desce do outro lado, atrás do herói (pedido do autor, 25/12/2026)
+{ const est = novo("C5"), h = est.heroi, o = origem("C5"), m = est.mundo, cols = m.w / TB;
+  const larva = est.entidades.find(e => e.tipo === "larva" && e.sala === "C5");
+  const cx = o.x / TB + 31, cy = o.y / TB + 13;
+  for (const l of [cy - 1, cy - 2]) m.grade[l * cols + cx] = 2;
+  est.entidades = [larva]; Object.assign(larva, { x: o.x + 28 * TB, olhar: 1, t: 0 }); h.x = o.x + 36 * TB; h.y = larva.y - h.h; h.inv = 999;
+  const fases = new Set(); let alto = 0;
+  for (let i = 0; i < 8 * 120 && larva.x < (cx + 1) * TB + 8; i++) { rodar(est, {}, 1 / 120); fases.add(larva.fase); alto = Math.max(alto, cy * TB - larva.y); }
+  ok(fases.has("sobe") && fases.has("baixa") && !fases.has("salto") && alto >= 30 && larva.x > (cx + 1) * TB && larva.y === cy * TB,
+    `larva: sobe a pilha de caixas e desce do outro lado (${[...fases].join(", ")}; subiu ${Math.round(alto)} px; x ${Math.round(larva.x)})`);
 }
 
 // ---------- controles do celular ----------

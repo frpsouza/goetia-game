@@ -309,6 +309,17 @@ export const LARVA_QUEIMA_S = 0.9;
 
 // Ronda da larva: 1/6 da largura da tela.
 export const RONDA_LARVA = 320 / 6;
+// Escalada da larva (pedido do autor, 25/12/2026): sobe paredes e obstáculos em vez de pular; desce beiradas de até
+// LARVA_DESCE px. Se a parede não tem saída em cima (teto, porta) até LARVA_ESCALA px, solta-se, cai e volta.
+export const LARVA_SOBE = 30, LARVA_DESCE = 96, LARVA_ESCALA = 64;   // px/s; px; px
+// Chão da larva no sentido lado, descendo beiradas: livre de ácido até dist px (paredes ela escala).
+function semAcido(est, e, lado, dist) {
+  for (let d = 6; d < dist; d += 4) {
+    const x = e.x + lado * d, y = superficie(est.mundo, x, e.y - 2, est);
+    if (y !== null && y - e.y <= LARVA_DESCE && liquidoEm(est, x, y)) return false;
+  }
+  return true;
+}
 // Chão contínuo, sem parede nem porta, da larva até dist px no sentido lado.
 export function caminhoLivre(est, e, lado, dist) {
   for (let d = 6; d < dist; d += 4) {
@@ -755,6 +766,32 @@ export const COMPORTAMENTOS = {
       if (e.fase !== "salto" && liquidoEm(est, e.x, e.y)) {
         Object.assign(e, { fase: "queimando", t: LARVA_QUEIMA_S, vx: 0 }); emitir(est, "respingo-acido", e.x, e.y); som(est, "bolha-estouro"); return;
       }
+      if (e.fase === "sobe") {   // agarrada à parede do lado e.olhar, subindo
+        const s = e.olhar, x2 = e.parede + s * 6;
+        e.y -= LARVA_SOBE * dt;
+        if (!barrado(est, e.parede + s, e.y - 2)) {   // passou do alto da parede: há chão lá em cima?
+          const topo = superficie(m, x2, e.y - 2, est);
+          if (topo !== null && Math.abs(topo - e.y) <= 4 && !barrado(est, x2, topo - 8) && !liquidoEm(est, x2, topo)) Object.assign(e, { x: x2, y: topo, fase: "rasteja", t: 0.3 });
+          else Object.assign(e, { fase: "cai", vy: 0, beco: 5 });
+        } else if (barrado(est, e.x, e.y - 12) || e.y < e.area.y0 + 12 || e.base - e.y > LARVA_ESCALA) Object.assign(e, { fase: "cai", vy: 0, beco: 5 });   // teto ou alto demais: sem saída
+        if (tocaHeroi(est, e)) ferir(est, 1, e.x);
+        return;
+      }
+      if (e.fase === "baixa") {   // descendo a face da beirada, de cabeça para baixo
+        e.y = Math.min(e.alvo, e.y + LARVA_SOBE * dt);
+        if (e.y >= e.alvo) Object.assign(e, { fase: "rasteja", t: 0.3 });
+        if (tocaHeroi(est, e)) ferir(est, 1, e.x);
+        return;
+      }
+      if (e.fase === "cai") {   // soltou-se no alto de uma parede sem saída: cai e volta pelo outro lado
+        e.vy += G_OBJ * dt;
+        const chao = superficie(m, e.x, e.y - 2, est);
+        e.y += e.vy * dt;
+        if (chao !== null && e.y >= chao) Object.assign(e, { y: chao, vy: 0, fase: "rasteja", t: 0.4, olhar: -e.olhar, ronda: 0 });
+        if (e.y > e.area.y1 + 60) e.morta = true;
+        if (tocaHeroi(est, e)) ferir(est, 1, e.x);
+        return;
+      }
       if (e.fase === "salto") {
         e.vy += G_OBJ * dt;
         if (barrado(est, e.x + Math.sign(e.vx) * 6, e.y - 4)) e.vx = 0;   // porta ou parede no caminho do salto
@@ -765,21 +802,29 @@ export const COMPORTAMENTOS = {
         if (e.y > e.area.y1 + 60) e.morta = true;
       } else if (e.fase === "rasteja") {
         if (distX(est, e) > 220) return;
-        // Vai atrás do herói só se o chão até ele estiver livre (sem parede, porta ou beirada). Senão, ronda (pedido do autor,
-        // 25/12/2026): anda num sentido e inverte a cada RONDA_LARVA px ou no primeiro obstáculo, até o caminho abrir.
+        // Vai atrás do herói se não houver ácido no caminho: paredes e obstáculos ela escala, beiradas ela desce. Depois de
+        // achar uma parede sem saída (porta, teto), fica uns segundos sem ir para aquele lado e faz ronda (pedidos do autor,
+        // 25/12/2026): anda num sentido e inverte a cada RONDA_LARVA px ou no ácido, até o caminho abrir.
         const h = est.heroi, lado = ladoDoHeroi(est, e), dist = distX(est, e);
+        if (e.beco > 0) e.beco -= dt;
         const perto = dist < 40 && Math.abs(h.y + h.h - e.y) < 24;
-        const livre = caminhoLivre(est, e, lado, Math.min(dist, 220));
+        const livre = !(e.beco > 0) && semAcido(est, e, lado, Math.min(dist, 220));
         if (livre) { e.ronda = null; if (dist > 6) e.olhar = lado; }
         else if (e.ronda == null) e.ronda = 0;   // começa a ronda no sentido em que estava
-        const nx = e.x + e.olhar * 22 * dt, frente = nx + e.olhar * 6;
-        const mesmoChao = Math.abs((superficie(m, frente, e.y - 2, est) ?? -99) - e.y) < 1;
-        const parede = barrado(est, frente, e.y - 4) || liquidoEm(est, frente, e.y);   // líquido à frente conta como parede
-        if (mesmoChao && !parede) {
+        const s = e.olhar, nx = e.x + s * 22 * dt, frente = nx + s * 6;
+        const chaoFrente = superficie(m, frente, e.y - 2, est), mesmoChao = Math.abs((chaoFrente ?? -99) - e.y) < 1;
+        const parede = barrado(est, frente, e.y - 4), acido = liquidoEm(est, frente, e.y);
+        if (parede && !acido) {   // escala: agarra-se à face da parede
+          let face = frente; while (barrado(est, face - s, e.y - 4) && Math.abs(face - e.x) > 1) face -= s;
+          Object.assign(e, { fase: "sobe", parede: face, x: face - s * 4, base: e.y });
+        } else if (mesmoChao && !acido) {
           e.x = nx;
-          if (e.ronda != null && (e.ronda += 22 * dt) >= RONDA_LARVA) { e.olhar = -e.olhar; e.ronda = 0; }
-        } else if (!(perto && livre)) { e.olhar = -e.olhar; e.ronda = 0; }   // obstáculo: entra (ou segue) na ronda, no outro sentido
-        if (perto && livre && e.t <= 0) Object.assign(e, { fase: "aviso", t: 0.4 });
+          if (e.ronda != null && (e.ronda += 22 * dt) >= RONDA_LARVA) { e.olhar = -s; e.ronda = 0; }
+        } else if (!acido && chaoFrente !== null && chaoFrente > e.y && chaoFrente - e.y <= LARVA_DESCE && !liquidoEm(est, frente, chaoFrente) && chaoFrente <= e.area.y1) {
+          let borda = e.x; while (Math.abs((superficie(m, borda + s, e.y - 2, est) ?? -99) - e.y) < 1 && Math.abs(borda - e.x) < 8) borda += s;
+          Object.assign(e, { fase: "baixa", x: borda + s * 4, alvo: chaoFrente });   // desce a beirada
+        } else { e.olhar = -s; e.ronda = 0; }   // ácido ou abismo: volta (entra ou segue na ronda)
+        if (perto && livre && caminhoLivre(est, e, lado, dist) && e.t <= 0) Object.assign(e, { fase: "aviso", t: 0.4 });
       } else if (e.fase === "aviso" && e.t <= 0) {
         let molhado = false;   // o salto vai a cerca de 62 px: não salta se cair no ácido
         for (let d = 4; d <= 66 && !molhado; d += 4) molhado = liquidoEm(est, e.x + e.olhar * d, superficie(m, e.x + e.olhar * d, e.y - 30, est) ?? e.y);

@@ -1,0 +1,213 @@
+{
+  "pedido": "ARTE-030",
+  "escalaFonte": 4,
+  "tamanhoPrancha": [
+    4608,
+    256
+  ],
+  "pivoNaCelula": [
+    128,
+    240
+  ],
+  "pivoNoJogo": [
+    32,
+    60
+  ],
+  "alturaRepousoNoJogo": 48,
+  "orientacao": "left",
+  "ordemQuadros": [
+    "idle",
+    "run-a",
+    "run-b",
+    "run-c",
+    "jump",
+    "fall",
+    "attack",
+    "hurt",
+    "mao",
+    "morte",
+    "escada-a",
+    "escada-b",
+    "escada-c",
+    "escada-d",
+    "saida-a",
+    "saida-b",
+    "agachado",
+    "agachado-ataque"
+  ],
+  "recortesXYWH": {
+    "idle": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "run-a": [
+      256,
+      0,
+      256,
+      256
+    ],
+    "run-b": [
+      512,
+      0,
+      256,
+      256
+    ],
+    "run-c": [
+      768,
+      0,
+      256,
+      256
+    ],
+    "jump": [
+      1024,
+      0,
+      256,
+      256
+    ],
+    "fall": [
+      1280,
+      0,
+      256,
+      256
+    ],
+    "attack": [
+      1536,
+      0,
+      256,
+      256
+    ],
+    "hurt": [
+      1792,
+      0,
+      256,
+      256
+    ],
+    "mao": [
+      2048,
+      0,
+      256,
+      256
+    ],
+    "morte": [
+      2304,
+      0,
+      256,
+      256
+    ],
+    "escada-a": [
+      2560,
+      0,
+      256,
+      256
+    ],
+    "escada-b": [
+      2816,
+      0,
+      256,
+      256
+    ],
+    "escada-c": [
+      3072,
+      0,
+      256,
+      256
+    ],
+    "escada-d": [
+      3328,
+      0,
+      256,
+      256
+    ],
+    "saida-a": [
+      3584,
+      0,
+      256,
+      256
+    ],
+    "saida-b": [
+      3840,
+      0,
+      256,
+      256
+    ],
+    "agachado": [
+      4096,
+      0,
+      256,
+      256
+    ],
+    "agachado-ataque": [
+      4352,
+      0,
+      256,
+      256
+    ]
+  },
+  "pranchas": {
+    "anselmo": {
+      "arquivo": "anselmo-48.png",
+      "alturaAgachadoNoJogo": [
+        31,
+        30
+      ]
+    },
+    "abramelin": {
+      "arquivo": "abramelin-48.png",
+      "alturaAgachadoNoJogo": [
+        34,
+        34
+      ]
+    },
+    "maria": {
+      "arquivo": "maria-48.png",
+      "alturaAgachadoNoJogo": [
+        31,
+        32
+      ]
+    },
+    "al-razi": {
+      "arquivo": "al-razi-48.png",
+      "alturaAgachadoNoJogo": [
+        30,
+        31
+      ]
+    },
+    "dee": {
+      "arquivo": "dee-48.png",
+      "alturaAgachadoNoJogo": [
+        33,
+        33
+      ]
+    },
+    "paracelso": {
+      "arquivo": "paracelso-48.png",
+      "alturaAgachadoNoJogo": [
+        33,
+        33
+      ]
+    },
+    "agripa": {
+      "arquivo": "agripa-48.png",
+      "alturaAgachadoNoJogo": [
+        32,
+        34
+      ]
+    },
+    "flamel": {
+      "arquivo": "flamel-48.png",
+      "alturaAgachadoNoJogo": [
+        29,
+        28
+      ]
+    },
+    "llull": {
+      "arquivo": "llull-48.png",
+      "alturaAgachadoNoJogo": [
+        29,
+        28
+      ]
+    }
+  }
+}

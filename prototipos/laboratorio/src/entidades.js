@@ -306,7 +306,7 @@ export function beber(est, item) { aplicarItem(est, item); texto(est, "item." + 
 // Ronda da larva: 1/6 da largura da tela.
 export const RONDA_LARVA = 320 / 6;
 // Chão contínuo, sem parede nem porta, da larva até dist px no sentido lado.
-function caminhoLivre(est, e, lado, dist) {
+export function caminhoLivre(est, e, lado, dist) {
   for (let d = 6; d < dist; d += 4) {
     const x = e.x + lado * d;
     if (barrado(est, x, e.y - 4) || Math.abs((superficie(est.mundo, x, e.y - 2, est) ?? -99) - e.y) >= 1) return false;

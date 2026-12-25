@@ -6,7 +6,7 @@
 //   N parafuso d'água (a letra marca o pé; sobe para a direita)   V forno dos quatro ventos   R retorta-mãe   Z golem
 
 import { T, B, superficie, solidoB } from "./mundo.js";
-import { COMPORTAMENTOS, CRIADORES, MAQUINAS, ferir, som, texto, retEnt, retHeroi, toca, barrado, perderVida, soltarHomunculo } from "./entidades.js";
+import { RONDA_LARVA, caminhoLivre, COMPORTAMENTOS, CRIADORES, MAQUINAS, ferir, som, texto, retEnt, retHeroi, toca, barrado, perderVida, soltarHomunculo } from "./entidades.js";
 import { emitir } from "./particulas.js";
 
 const PI = Math.PI;
@@ -15,6 +15,7 @@ export const PELICANO = { baixo: 62, alto: 140, w: 44 };              // altura 
 export const PILAO = { w: 22, h: 36, curso: 46 };
 export const PARAFUSO = { dx: 286, dy: 118, passo: 34, w: 28, acima: 14 };
 export const VENTOS = [{ sopro: "calor", lado: 1, alto: 84 }, { sopro: "frio", lado: -1, alto: 36 }, { sopro: "vapor", lado: -1, alto: 84 }, { sopro: "vento", lado: 1, alto: 36 }];
+const SALTO_HOMUNCULO = 40;   // o salto (vy −245, gravidade 600) sobe cerca de 50 px; acima disso não tenta
 export const GOLEM = { w: 44, h: 112, testa: 24, ombro: 62, braco: 46, punho: 30 };
 
 const movel = (base, id, d) => ({ ...base, id: base.id + "-" + id, movel: true, dx: 0, piscar: 0, t: 0, ...d });
@@ -189,12 +190,19 @@ Object.assign(COMPORTAMENTOS, {
         if (m.bloco(Math.floor(e.x / T), Math.floor((e.y + 2) / T)) === B.ACIDO) { e.morta = true; emitir(est, "respingo-acido", e.x, e.y); som(est, "bolha-estouro"); return; }
         if (e.fugitivo) { e.olhar = -lado; if ((e.tFuga = (e.tFuga ?? 2.5) - dt) <= 0) { e.morta = true; return; } }
         else if (e.tonto > 0) return;
-        else if (Math.abs(meioHeroi(h) - e.x) > 6) e.olhar = lado;
+        else if (e.ronda == null && Math.abs(meioHeroi(h) - e.x) > 6) e.olhar = lado;
+        // porta ou parede mais alta que o salto (cerca de 2 blocos): ronda como a larva, até o caminho até o herói abrir
+        if (e.ronda != null && !e.fugitivo && caminhoLivre(est, e, lado, Math.min(Math.abs(meioHeroi(h) - e.x), 220))) e.ronda = null;
         const v = a.velocidade * (e.porte > 2 ? 0.75 : 1), nx = e.x + e.olhar * v * dt, frente = nx + e.olhar * (e.w / 2 + 1);
         const acima = !e.fugitivo && h.y + h.h < e.y - 20 && Math.abs(meioHeroi(h) - e.x) < 44 && e.t <= 0;
-        if (barrado(est, frente, e.y - 4) || acima || m.bloco(Math.floor((nx + e.olhar * 10) / T), Math.floor((e.y + 2) / T)) === B.ACIDO)
+        const bate = barrado(est, frente, e.y - 4), alto = bate && barrado(est, frente, e.y - SALTO_HOMUNCULO);
+        if (alto) { e.olhar = -e.olhar; e.ronda = 0; }
+        else if (bate || acima || m.bloco(Math.floor((nx + e.olhar * 10) / T), Math.floor((e.y + 2) / T)) === B.ACIDO)
           Object.assign(e, { fase: "ar", vx: e.olhar * 80, vy: -245, t: 1.2 });   // pula degrau, poço ou para alcançar o herói
-        else e.x = nx;
+        else {
+          e.x = nx;
+          if (e.ronda != null && (e.ronda += v * dt) >= RONDA_LARVA) { e.olhar = -e.olhar; e.ronda = 0; }
+        }
       }
       if (!(e.tonto > 0) && !e.fugitivo && !h.agarrado && !h.morto && h.inv <= 0 && h.lunar <= 0 && !h.escada && toca(retEnt(e), retHeroi(h))) {
         h.agarrado = e; h.sacode = 0; Object.assign(e, { fase: "agarrado", t: a.morde_s }); texto(est, "homunculo.agarra"); som(est, "garrafa-aviso");

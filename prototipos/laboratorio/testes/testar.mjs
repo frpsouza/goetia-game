@@ -538,6 +538,21 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
     for (let n = 0; n < 2; n++) { bola(g.y - 102); if (n === 0) rodar(est, {}, 10.5); } ok(g.fase === "desfeito", "golem: na terceira letra, não acorda mais"); }
 }
 
+// homúnculo diante da porta fechada (A5): não pula contra ela; faz ronda e fica do seu lado
+{ const est = novo("A5"), h = est.heroi;
+  const porta = est.entidades.find(e => e.tipo === "porta" && e.sala === "A5"), larva = est.entidades.find(e => e.tipo === "larva" && e.sala === "A5" && e.x > porta?.x);
+  if (!porta || !larva) ok(false, "homúnculo: faltou a porta da A5");
+  else {
+    est.entidades = [porta]; soltarHomunculo(est, larva.x + 30, larva.y, 0, 1); est.entidades.push(...est.novas); est.novas = [];
+    const u = est.entidades.find(e => e.tipo === "homunculo-solto");
+    h.x = porta.x - 60; h.y = larva.y - h.h; h.inv = 999;
+    rodar(est, {}, 3);
+    let saltos = 0, voltas = 0, lado = u.olhar, menor = 1e9, maior = -1e9;
+    for (let i = 0; i < 12 * 120; i++) { const f = u.fase; rodar(est, {}, 1 / 120); if (f !== "ar" && u.fase === "ar") saltos++; if (u.olhar !== lado) { voltas++; lado = u.olhar; } menor = Math.min(menor, u.x); maior = Math.max(maior, u.x); }
+    ok(!u.morta && saltos === 0 && voltas >= 3 && menor > porta.x && maior - menor > 30, `homúnculo: diante da porta fechada, faz ronda sem pular (${saltos} saltos, ${voltas} viradas, trecho de ${Math.round(maior - menor)} px)`);
+  }
+}
+
 // placar: inimigo vencido, item, garrafa apanhada, chefe e conquista
 {
   const est = novo("A5"), p = est.placar;

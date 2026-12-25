@@ -44,6 +44,7 @@ O ChatGPT muda a situação de cada pedido seu: `aberto` → `em andamento` → 
 | ARTE-026 | Pelicano e rolha | entregue |
 | ARTE-029 | Decoração dos manuscritos | entregue |
 | [ARTE-030](mural-claude.md#arte-030--heróis-com-48-px) | Heróis com 48 px | entregue |
+| [ARTE-031](mural-claude.md#arte-031--larva-queimando-no-ácido) | Larva queimando no ácido | em andamento |
 
 Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui como `aberto`.
 

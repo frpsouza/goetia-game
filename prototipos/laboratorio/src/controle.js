@@ -59,10 +59,10 @@ export function ligarControle({ entrada, usado, comando, menu, ligou, desligou }
     ler(pausado) {
       const todos = pads(); let novoBotao = -1;
       for (const p of todos) {   // vale o controle em que se apertou um botão por último
-        const b = botoesApertados(p), a = botoes.get(p.index) || b, i = b.findIndex((v, n) => v && !a[n]);
+        const b = botoesApertados(p), a = botoes.get(p.index) || [], i = b.findIndex((v, n) => v && !a[n]);   // o primeiro aperto já vale: o navegador só mostra o controle depois dele
         botoes.set(p.index, b); if (i >= 0) { if (ativo !== p.index) soltar(); ativo = p.index; novoBotao = i; }
       }
-      const gp = todos.find(p => p.index === ativo) || todos.find(p => p.mapping === "standard"); if (!gp) return;
+      const gp = todos.find(p => p.index === ativo) || todos.find(p => p.mapping === "standard") || todos[0]; if (!gp) return;   // controle sem mapa padrão também vale
       if (licao) {
         if (novoBotao >= 0 && !Object.values(licao.novo).includes(novoBotao)) {
           licao.novo[licao.falta.shift()] = novoBotao;

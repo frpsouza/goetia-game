@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Teste do controle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{background:#111;color:#ddd;font:15px/1.4 system-ui,sans-serif;margin:20px}h1{font-size:20px}
+.pad{border:1px solid #444;padding:12px;margin:12px 0;border-radius:6px}.b{display:inline-block;min-width:34px;padding:4px;margin:2px;border:1px solid #555;text-align:center;border-radius:4px}
+.on{background:#2a7;color:#fff;border-color:#2a7}code{color:#fc6}.ax{font-family:monospace}</style></head>
+<body>
+<h1>Teste do controle</h1>
+<p>Ligue o controle e <b>aperte um botão</b> com esta página aberta: o navegador só mostra o controle depois disso. Depois, aperte cada botão e mexa o direcional e os analógicos. Mande uma foto desta tela se o jogo não responder.</p>
+<div id="saida"><p>Nenhum controle visto ainda.</p></div>
+<p><a href="jogar.html" style="color:#8cf">Voltar ao jogo</a></p>
+<script>
+const saida = document.getElementById("saida");
+addEventListener("gamepadconnected", e => console.log("ligado", e.gamepad.id));
+function quadro() {
+  let pads = []; try { pads = [...(navigator.getGamepads?.() || [])].filter(p => p); } catch (e) { saida.textContent = "O navegador bloqueou o acesso ao controle: " + e.message; }
+  if (!navigator.getGamepads) saida.textContent = "Este navegador não tem a Gamepad API. Use Chrome, Edge ou Firefox.";
+  else if (pads.length) saida.innerHTML = pads.map(p => `<div class="pad"><div>Controle ${p.index}: <code>${p.id.replace(/</g, "&lt;")}</code></div>
+    <div>Mapa: <code>${p.mapping || "(nenhum: controle fora do padrão)"}</code> · ligado: ${p.connected}</div>
+    <div>Botões (${p.buttons.length}): ${[...p.buttons].map((b, i) => `<span class="b ${b.pressed || b.value > 0.5 ? "on" : ""}">${i}${b.value && !b.pressed ? " " + b.value.toFixed(1) : ""}</span>`).join("")}</div>
+    <div class="ax">Eixos (${p.axes.length}): ${[...p.axes].map((v, i) => `${i}: ${v.toFixed(2)}`).join(" · ")}</div></div>`).join("");
+  requestAnimationFrame(quadro);
+}
+quadro();
+</script></body></html>

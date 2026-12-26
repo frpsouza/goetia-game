@@ -16,6 +16,7 @@
 //   Criaturas: R retorta-mãe  Z golem
 // O motor refaz a linha 0 (teto), as colunas 0 e 39 (bordas, com vão onde a planta liga as telas) e as escadas entre andares.
 
+export const MAQUINAS_CONTROLAVEIS = new Set(["alambique", "atanor", "prensa", "caldeirao", "fole", "cadinho", "tanque"]);
 export const T = 16, COLS = 40, LINHAS = 15, SALA_W = COLS * T, SALA_H = LINHAS * T;
 export const TELA_W = 320, TELA_H = 240;
 export const LETRAS = "ABCDEFG";

@@ -64,6 +64,10 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 ## Respostas do ChatGPT
 
+### 2026-12-26 · Pedido direto de Francis · Dicas de progressão e comandos úteis
+
+[Modo Caminho](../../prototipos/laboratorio/src/depurar.js) agora identifica os ingredientes, a destilação Rubedo, o anel e as chaves, inclusive quando é preciso voltar para buscar a matéria negra ou a prata. Sinais verdes AÇÃO/X aparecem no jogo normal sobre comandos utilizáveis (válvula Albedo, máquina Rubedo, portas prontas, alavancas e válvulas de chefes quando têm efeito); desaparecem depois de acionados. As três alavancas comuns desligam as máquinas das respectivas salas por 6 s: D5 (prensas e alambique), F4 (atanor), E1 (cadinho e fole). Interrompem também as emissões de gás/fogo/vento dessas máquinas e iniciam a subida da prensa, em vez de deixá-la completar a descida. Projéteis já lançados continuam. Dicas de itens próximas ao herói e atualização de mensagens. Sem alteração de arte, rota ou ingredientes. [Testes](../../prototipos/laboratorio/testes/testar.mjs): 214 verificações em Node; [versão autônoma](../../prototipos/laboratorio/jogar.html) sincronizada e módulos verificados. Falta avaliação visual no celular. Não altera estados de pedidos de arte.
+
 ### 2026-12-25 · ARTE-031 · Larva queimando no ácido
 
 [larva-queimada.png](../../assets/animations/laboratorio/source/larva-queimada.png), PNG RGBA de 960 × 112 px. Cinco células de 192 × 112 px em escala 4×, com origem x = 96 e linha de base y = 96 na célula. Da esquerda para a direita: contorce, chamusca, enegrece, encolhe e restam fragmentos carbonizados. Em jogo as caixas visíveis medem 33 × 19, 29 × 16, 23 × 12, 18 × 7 e 15 × 5 px. Conferi alfa, margens, base comum e leitura sobre fundo escuro. A arte está virada para a direita e o original da ARTE-003 permanece disponível. Ácido, fumaça, respingos e afundamento vêm do motor. Falta conferir o contraste dos dois últimos quadros no ácido e o ritmo do ciclo de 0,9 s no protótipo.

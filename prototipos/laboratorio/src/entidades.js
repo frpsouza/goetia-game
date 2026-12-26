@@ -3,7 +3,7 @@
 // proposta docs/propostas/maquinas-laboratorio.md. Sem DOM. Posição: x = centro, y = base (pés ou fundo).
 // Escala: herói de 48 px; máquinas e criaturas na metade da escala das artes de 64 px.
 
-import { T, B, SALA_W, SALA_H, ARENAS, origem, superficie, solidoB, salaEm } from "./mundo.js";
+import { MAQUINAS_CONTROLAVEIS, T, B, SALA_W, SALA_H, ARENAS, origem, superficie, solidoB, salaEm } from "./mundo.js";
 import { emitir } from "./particulas.js";
 import { invulneravel } from "./depurar.js";
 
@@ -553,7 +553,13 @@ export const COMPORTAMENTOS = {
       const dur = est.aj.maquinas.desligada_s;
       e.ligada = true; e.t = dur;
       let n = 0;
-      for (const o of est.entidades) if (o.sala === e.sala && MAQUINAS.has(o.tipo)) { o.desligada = dur; n++; }
+      for (const o of est.entidades) if (o.sala === e.sala && MAQUINAS.has(o.tipo) && !o.morta && o.fase !== "quebrado") {
+        o.desligada = dur; n++;
+        // Interrompe também o ataque em curso, sem apagar perigos de outras origens.
+        for (const p of est.perigos) if (p.fonte === o.id) p.morto = true;
+        if (o.tipo === "prensa" && o.fase !== "alto") { o.fase = "sobe"; o.vy = 0; }
+      }
+      est.perigos = est.perigos.filter(p => !p.morto);
       texto(est, n ? "alavanca.desliga" : "alavanca.nada");
       return true;
     },
@@ -583,7 +589,7 @@ export const COMPORTAMENTOS = {
       if (e.fase === "repouso" && e.t <= 0) Object.assign(e, { fase: "aviso", t: a.aviso_s });
       else if (e.fase === "aviso" && e.t <= 0) {
         Object.assign(e, { fase: "efeito", t: a.gas_s });
-        perigo(est, { tipo: "gas", x: e.x, y: e.y, w: 50, h: 34, dur: a.gas_s });
+        perigo(est, { tipo: "gas", fonte: e.id, x: e.x, y: e.y, w: 50, h: 34, dur: a.gas_s });
         som(est, "vapor");
       } else if (e.fase === "efeito" && e.t <= 0) Object.assign(e, { fase: "repouso", t: a.alambique_pausa_s });
     },
@@ -597,7 +603,7 @@ export const COMPORTAMENTOS = {
       if (e.fase === "repouso" && e.t <= 0) Object.assign(e, { fase: "aviso", t: a.aviso_s });
       else if (e.fase === "aviso" && e.t <= 0) {
         Object.assign(e, { fase: "efeito", t: a.fogo_s });
-        perigo(est, { tipo: "fogo", x: e.x + e.olhar * (e.w / 2 + 26), y: e.y - 6, w: 52, h: 14, dur: a.fogo_s, dano: 1, olhar: e.olhar });
+        perigo(est, { tipo: "fogo", fonte: e.id, x: e.x + e.olhar * (e.w / 2 + 26), y: e.y - 6, w: 52, h: 14, dur: a.fogo_s, dano: 1, olhar: e.olhar });
         som(est, "fogo");
       } else if (e.fase === "efeito" && e.t <= 0) Object.assign(e, { fase: "repouso", t: a.atanor_pausa_s });
     },
@@ -606,7 +612,14 @@ export const COMPORTAMENTOS = {
   prensa: {
     atualizar(e, est, dt) {
       const a = est.aj.maquinas;
-      if (e.desligada > 0 && e.fase === "alto") { e.desligada -= dt; return; }
+      if (e.desligada > 0) {
+        e.desligada = Math.max(0, e.desligada - dt);
+        const topo = e.teto + 16;
+        e.y = Math.max(topo, e.y - a.prensa_subida * dt);
+        e.fase = e.y === topo ? "alto" : "sobe";
+        e.t = a.prensa_pausa_s;
+        return;
+      }
       e.t -= dt;
       const fundo = e.chao, topo = e.teto + 16;
       if (e.fase === "alto" && e.t <= 0) Object.assign(e, { fase: "aviso", t: 0.5 });
@@ -648,7 +661,7 @@ export const COMPORTAMENTOS = {
       if (e.fase === "repouso" && e.t <= 0) Object.assign(e, { fase: "aviso", t: a.aviso_s });
       else if (e.fase === "aviso" && e.t <= 0) {
         Object.assign(e, { fase: "efeito", t: a.sopro_s });
-        perigo(est, { tipo: "vento", x: e.x + e.olhar * (e.w / 2 + 64), y: e.y, w: 128, h: 48, dur: a.sopro_s, empurrao: e.olhar * a.fole_empurrao, olhar: e.olhar, bico: 6 });   // bico: altura da saída do ar acima do piso, no desenho
+        perigo(est, { tipo: "vento", fonte: e.id, x: e.x + e.olhar * (e.w / 2 + 64), y: e.y, w: 128, h: 48, dur: a.sopro_s, empurrao: e.olhar * a.fole_empurrao, olhar: e.olhar, bico: 6 });   // bico: altura da saída do ar acima do piso, no desenho
         som(est, "vento");
       } else if (e.fase === "efeito" && e.t <= 0) Object.assign(e, { fase: "repouso", t: a.fole_pausa_s });
     },
@@ -933,7 +946,7 @@ export const COMPORTAMENTOS = {
   },
 };
 
-export const MAQUINAS = new Set(["alambique", "atanor", "prensa", "caldeirao", "fole", "cadinho", "tanque"]);
+export const MAQUINAS = MAQUINAS_CONTROLAVEIS;
 
 function desligada(e, dt) {
   if (!(e.desligada > 0)) return false;

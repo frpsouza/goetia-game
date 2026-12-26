@@ -2,7 +2,7 @@
 // 1 caminho: seta indicando para onde seguir; 2 invulnerável; 3 trocar de sala: setas nas saídas, clique pula de sala.
 // Lógica sem DOM: principal.js lê teclado e mouse, desenho.js desenha com o mesmo leiaute daqui.
 
-import { T, TELA_W, TELA_H, VAO, ARENAS, LETRAS, B, chave, origem, vizinha, motivoFechado } from "./mundo.js";
+import { MAQUINAS_CONTROLAVEIS, T, TELA_W, TELA_H, VAO, ARENAS, LETRAS, B, chave, origem, vizinha, motivoFechado } from "./mundo.js";
 import { decoracoes } from "./decoracao.js";
 
 export const OPCOES = [
@@ -56,19 +56,84 @@ export function alvoDoCaminho(est) {
     return volta ? passagem(est, est.sala, volta.destino) : null;
   }
   if (est.debug) est.debug.ultimaRota = est.sala;
+  // Não deixe o jogador sair da arena sem o ingrediente; se saiu, mostre a volta.
+  const f = est.flags;
+  for (const [flag, chefe, item, sala] of [["materia", "sapo", "materia-negra", "G5"], ["prata", "bael", "prata", "G3"]]) {
+    if (!f[chefe] || f[flag]) continue;
+    const e = est.entidades.find(e => e.item === item && !e.morta && !e.escondido);
+    const destino = e?.sala || sala;
+    if (est.sala === destino && e) return alvoItem(e);
+    const volta = passoPara(est, destino);
+    if (volta) return { ...passagem(est, est.sala, volta), dica: "Volte a " + destino + ": recolha " + (item === "prata" ? "a prata." : "a matéria negra.") };
+  }
   const prox = rota[i + 1];
-  if (!prox) {   // última sala: a saída do mundo
+  if (!prox) {
     const g = m.portoes.find(p => p.k === "saida");
-    return motivoFechado("saida", est) ? objetivo(est) || ponto(g) : ponto(g);
+    return objetivo(est) || { ...ponto(g), dica: "Saia do Laboratório pela direita." };
   }
   const k = chave(est.sala, prox);
-  // na arena o portão de entrada fecha; o que conta é vencer o chefe
-  const arena = Object.entries(ARENAS).find(([c, a]) => a.telas.includes(est.sala) && !est.flags[c]);
+  const arena = Object.entries(ARENAS).find(([c, a]) => a.telas.includes(est.sala) && !f[c]);
   if (motivoFechado(k, est) || arena) { const o = objetivo(est); if (o) return o; }
-  // porta trancada na sala e a chave ainda no chão: primeiro a chave
-  const chaveAqui = est.entidades.find(e => e.item === "chave" && !e.morta && e.sala === est.sala);
-  if (chaveAqui && est.entidades.some(e => e.tipo === "porta" && e.trancada && e.fase === "fechada" && e.sala === est.sala)) return { x: chaveAqui.x, y: chaveAqui.y - 5 };
+  const porta = est.entidades.find(e => e.tipo === "porta" && e.fase === "fechada" && e.sala === est.sala);
+  if (porta) {
+    const ch = est.entidades.find(e => e.item === "chave" && !e.morta && e.sala === est.sala);
+    if (porta.trancada && ch && !est.chaves?.has(est.sala)) return alvoItem(ch);
+    return { x: porta.x, y: porta.y - 20, dica: "Aproxime-se da porta e pressione Ação (X)." };
+  }
   return passagem(est, est.sala, prox);
+}
+
+// Busca pelas salas ligadas e abertas, sem teleportar.
+function passoPara(est, destino) {
+  const fila = [[est.sala, null]], vistos = new Set([est.sala]);
+  while (fila.length) {
+    const [s, primeiro] = fila.shift();
+    if (s === destino) return primeiro;
+    for (const lado of ["L", "R", "U", "D"]) {
+      const v = vizinha(s, lado);
+      if (!v || vistos.has(v) || !est.mundo.ligada(s, v) || motivoFechado(chave(s, v), est)) continue;
+      vistos.add(v); fila.push([v, primeiro || v]);
+    }
+  }
+  return null;
+}
+
+const DICAS_ITEM = {
+  "materia-negra": "Recolha a matéria negra. Leve à válvula em D4.",
+  prata: "Recolha a prata. Leve à máquina Rubedo em D2.",
+  anel: "Recolha o anel de prata para liberar a subida.",
+  pedra: "Recolha a pedra filosofal e siga à saída.",
+  chave: "Pegue a chave; depois use Ação na porta.",
+  "elixir-solar": "Elixir solar: recupera 2 pontos de vida.",
+  jupiter: "Júpiter: recupera 1 ponto de vida.",
+  mercurio: "Mercúrio: aumenta a velocidade por 8 s.",
+  marte: "Marte: dobra o dano por 8 s.",
+  lunar: "Essência lunar: protege por 6 s.",
+  antidoto: "Antídoto: cura o envenenamento.",
+  enxofre: "Enxofre: tiros em arco que explodem.",
+  quintessencia: "Quintessência: arcos atravessam inimigos.",
+};
+const alvoItem = e => ({ x: e.x, y: e.y - 5, dica: DICAS_ITEM[e.item] });
+
+// Dica secundária quando perto de um item ou comando útil.
+export function dicaProxima(est) {
+  const h = est.heroi;
+  const e = est.entidades.filter(e => !e.morta && !e.escondido && e.sala === est.sala &&
+    (e.tipo === "alavanca" || e.tipo === "valvula" || e.tipo === "frasco-veneno" || e.tipo === "garrafa" || e.tipo === "item") &&
+    Math.abs(e.x - h.x - h.w / 2) < 85 && Math.abs(e.y - h.y - h.h / 2) < 85)
+    .sort((a,b) => Math.hypot(a.x-h.x,a.y-h.y) - Math.hypot(b.x-h.x,b.y-h.y))[0];
+  if (e?.tipo === "alavanca") {
+    const nomes = [...new Set(est.entidades.filter(m => m.sala === e.sala && MAQUINAS_CONTROLAVEIS.has(m.tipo) && !m.morta && m.fase !== "quebrado").map(m => ({ caldeirao:"caldeirão", atanor:"atanor", prensa:"prensas" }[m.tipo] || m.tipo)))].join(", ");
+    return e.ligada ? "Máquinas paradas: " + Math.ceil(e.t) + " s." : nomes ? "Ação (X): desliga " + nomes + " por " + est.aj.maquinas.desligada_s + " s." : null;
+  }
+  if (e?.tipo === "valvula") {
+    if (e.id === "TV1") return est.flags.albedo ? "Albedo ativo: plataformas de vapor liberadas." : "Ação (X): liga Albedo com a matéria negra.";
+    if (["TV3","TV4"].includes(e.id)) return "Ação (X): o vapor revela Bael invisível.";
+    if (["TV6","TV7"].includes(e.id)) return "Ação (X): dissipa o hálito de Astarot.";
+  }
+  if (e?.tipo === "frasco-veneno") return "Ação (X): recolhe veneno como arma temporária.";
+  if (e?.tipo === "garrafa") return "Ação (X): apanhe a garrafa; use Ação de novo.";
+  return e?.tipo === "item" ? DICAS_ITEM[e.item] : null;
 }
 
 const ponto = r => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
@@ -77,24 +142,39 @@ function passagem(est, a, b) {
   const m = est.mundo, k = chave(a, b);
   if (a[0] === b[0]) {   // escada entre andares
     const e = m.escadas[k];
-    return { x: e.col * T + T / 2, y: e.topo + (+b.slice(1) > +a.slice(1) ? T : -T) };
+    return { x: e.col * T + T / 2, y: e.topo + (+b.slice(1) > +a.slice(1) ? T : -T), dica: (+b.slice(1) > +a.slice(1) ? "Desça" : "Suba") + " pela escada até " + b + "." };
   }
   const xa = Math.max(origem(a).x, origem(b).x);
-  return { x: xa, y: origem(a).y + (VAO[0] + VAO[1] + 1) / 2 * T };
+  return { x: xa, y: origem(a).y + (VAO[0] + VAO[1] + 1) / 2 * T, dica: "Siga para " + b + " pela " + (b[0] > a[0] ? "direita." : "esquerda.") };
 }
 
 function objetivo(est) {
   const vivo = e => !e.morta && e.sala === est.sala;
   const arena = est.mundo.salas[est.sala]?.arena;   // o chefe da arena pode estar na outra tela dela
   const chefe = est.entidades.find(e => e.chefe && !e.morta && (e.sala === est.sala || (arena && e.chefe === arena && !est.flags[arena])));
-  if (chefe) return { x: chefe.x, y: chefe.y - (chefe.h || 20) / 2 };
+  if (chefe) return { x: chefe.x, y: chefe.y - (chefe.h || 20) / 2, dica: ({ sapo: "Sapo: atire na garganta inchada; garrafas atordoam.", bael: "Bael: use a válvula quando ficar invisível.", astarot: "Astarot: use válvulas para dissipar o hálito." })[chefe.chefe] };
   const IMPORTANTES = ["materia-negra", "prata", "anel", "pedra", "chave"];
-  const item = est.entidades.find(e => e.tipo === "item" && !e.escondido && IMPORTANTES.includes(e.item) && vivo(e));
-  if (item) return { x: item.x, y: item.y - 5 };
+  const item = est.entidades.find(e => e.tipo === "item" && !e.escondido && IMPORTANTES.includes(e.item) && vivo(e) && !(e.item === "anel" && est.flags.anel) && !(e.item === "pedra" && est.flags.pedra));
+  if (item) return alvoItem(item);
   const f = est.flags;
   const maq = est.entidades.find(e => vivo(e) && ((e.id === "TV1" && !f.albedo) || (e.id === "M2" && !f.rubedo)));
-  if (maq) return { x: maq.x, y: maq.y - 8 };
+  if (maq) return { x: maq.x, y: maq.y - 8, dica: maq.id === "M2" ? "Rubedo: use Ação (X) na máquina com prata e matéria negra." : "Albedo: use Ação (X) na válvula com matéria negra." };
   return null;
+}
+
+// Comandos que já podem produzir um efeito real. Também funciona fora do debug.
+export function comandosProntos(est) {
+  const f = est.flags;
+  return est.entidades.filter(e => {
+    if (e.morta || e.sala !== est.sala) return false;
+    if (e.id === "TV1") return f.materia && !f.albedo;
+    if (e.id === "M2") return f.materia && f.prata && !f.rubedo;
+    if (e.tipo === "porta") return e.fase === "fechada" && (!e.trancada || est.chaves?.has(e.sala));
+    if (e.tipo === "alavanca") return !e.ligada && est.entidades.some(m => m.sala === e.sala && MAQUINAS_CONTROLAVEIS.has(m.tipo) && !m.morta && m.fase !== "quebrado");
+    if (["TV3","TV4"].includes(e.id)) return est.entidades.some(c => c.chefe === "bael" && !c.morta && c.invisivel > 0);
+    if (["TV6","TV7"].includes(e.id)) return est.perigos.some(p => p.tipo === "halito" && !p.morto);
+    return false;
+  });
 }
 
 // ---------- nomes (opção 4) ----------

@@ -11,7 +11,7 @@ import { ABA, sorteio, pintarEstante, pintarPilha, pintarSobrePrateleira } from 
 import { chefeAtivo } from "./jogo.js";
 import { CONQUISTAS } from "./placar.js";
 import { ATRAS, usarArte, pintarGrande, pintarSopro, pintarBarro, pintarDecoracao, pintarSelos } from "./pintura.js";
-import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, mapaDe, retSalaMapa, rotulos } from "./depurar.js";
+import { OPCOES, PAINEL, linhaOpcao, retSeta, saidas, alvoDoCaminho, dicaProxima, comandosProntos, mapaDe, retSalaMapa, rotulos } from "./depurar.js";
 
 // Na versão de um arquivo só (jogar.html) as artes vêm embutidas em LAB_ARQUIVOS, com caminhos relativos a esta pasta.
 const EMB = globalThis.LAB_ARQUIVOS;
@@ -1240,6 +1240,22 @@ export function criarDesenho(cx, rec) {
       cx.fillStyle = "#ffd75a"; alto("sala " + est.sala, mx, 52);
       cx.font = "8px ui-monospace,Consolas,monospace"; cx.fillStyle = "#efe6d6"; alto(titulo, mx, 62);
     }
+    if (d.caminho) {
+      const objetivo = alvoDoCaminho(est)?.dica, contexto = dicaProxima(est);
+      cx.font = "8px ui-monospace,Consolas,monospace"; cx.textAlign = "center";
+      const linhas = [];
+      for (const frase of [...new Set([objetivo, contexto].filter(Boolean))]) {
+        let linha = "";
+        for (const palavra of frase.split(" ")) {
+          if (linha && cx.measureText(linha + " " + palavra).width > VW - 16) { linhas.push(linha); linha = palavra; }
+          else linha += (linha ? " " : "") + palavra;
+        }
+        if (linha) linhas.push(linha);
+      }
+      const base = VH - Math.max(64, (d.folga || 0) + 52);
+      cx.fillStyle = "#baffca";
+      linhas.forEach((linha, i) => alto(linha, VW / 2, base - (linhas.length - i - 1) * 10, { fundo: "rgba(0,0,0,.85)" }));
+    }
     if (d.toque) return;   // no celular, as opções são os botões de baixo
     const p = PAINEL;
     caixa("rgba(10,10,20,.78)", p.x, p.y, p.w, 12 + OPCOES.length * p.linha + 2);
@@ -1314,6 +1330,14 @@ export function criarDesenho(cx, rec) {
     }
     cx.restore();
     hud(est);
+    // Sinal verde junto ao comando: só aparece quando ele pode ser usado com efeito.
+    cx.font = "bold 8px ui-monospace,Consolas,monospace"; cx.textAlign = "center";
+    for (const e of comandosProntos(est)) {
+      const x = Math.round(e.x - c.x), y = Math.round(e.y - Math.min(e.h || 14, 42) - c.y - 9 + Math.sin(est.t * 5) * 2);
+      if (x < 18 || x > VW - 18 || y < 20 || y > VH - 10) continue;
+      triangulo(x, y, Math.PI / 2, 5, "#7dffb0");
+      cx.fillStyle = "#baffca"; alto(est.toque ? "AÇÃO" : "X · AÇÃO", x, y - 8, { fundo: "rgba(0,0,0,.85)" });
+    }
     depuracao(est);
   };
   desenhar.textosDebug = textosDebug;   // lidos por principal.js depois de cada quadro

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { quadroCaldeirao } from "../src/desenho.js";
 import { criarJogo, passo, prepararAte } from "../src/jogo.js";
 import { COLS, LINHAS, origem, escadaB, finoB, solidoB, T as TB } from "../src/mundo.js";
-import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao, retSalaMapa, rotulos } from "../src/depurar.js";
+import { novoDebug, saidas, alvoDoCaminho, dicaProxima, comandosProntos, cliqueDebug, retSeta, linhaOpcao, retSalaMapa, rotulos } from "../src/depurar.js";
 import { direcoes, leiaute, criarTeclas } from "../src/toque.js";
 import { ferir, envenenar, soltarHomunculo } from "../src/entidades.js";
 import { COMPORTAMENTOS, retEnt, atingir, mudarSapo, retGarganta, retCorpo, retPonta, retDorso, SAPO_PADROES } from "../src/entidades.js";
@@ -283,6 +283,45 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   const e3 = novo("F5"); e3.debug = { ...novoDebug(), ativo: true, caminho: true };
   const s3 = e3.entidades.find(e => e.chefe === "sapo"), a3 = alvoDoCaminho(e3);
   ok(s3 && a3 && Math.abs(a3.x - s3.x) < 1, "debug: na arena a seta aponta para o chefe");
+}
+
+// Dicas e sinais de interação (inclusive sem debug).
+{
+  const d = novo("D2"), m = d.entidades.find(e => e.id === "M2");
+  d.flags.prata = false;
+  ok(!comandosProntos(d).includes(m) && !d.debug, "Rubedo: sem prata, sem sinal");
+  d.flags.prata = true;
+  ok(comandosProntos(d).includes(m) && alvoDoCaminho(d).dica.includes("Rubedo"), "Rubedo: sinal fora do debug e dica com os ingredientes");
+  COMPORTAMENTOS.maquina.mao(m, d);
+  rodar(d, {}, 0.1);
+  ok(!comandosProntos(d).includes(m) && alvoDoCaminho(d).dica.includes("anel"), "Rubedo: depois da destilação aponta ao anel");
+  const a = novo("A5"), porta = a.entidades.find(e => e.tipo === "porta" && e.sala === a.sala);
+  ok(!comandosProntos(a).includes(porta), "porta trancada: sem chave não sinaliza");
+  (a.chaves ||= new Set()).add(a.sala);
+  ok(comandosProntos(a).includes(porta), "porta trancada: com chave sinaliza");
+  COMPORTAMENTOS.porta.mao(porta, a);
+  ok(!comandosProntos(a).includes(porta), "porta aberta: sinal desaparece");
+  const b = novo("D4"), v = b.entidades.find(e => e.id === "TV1");
+  b.flags.materia = false;
+  ok(!comandosProntos(b).includes(v), "Albedo: sem matéria não sinaliza");
+  b.flags.materia = true;
+  ok(comandosProntos(b).includes(v), "Albedo: matéria obtida sinaliza válvula");
+  const g = novo("G4"); g.flags.materia = false;
+  ok(alvoDoCaminho(g).dica.includes("G5"), "caminho: se esqueceu matéria, indica voltar à G5");
+  const z = novo("G2"); z.flags.prata = false;
+  ok(alvoDoCaminho(z).dica.includes("G3"), "caminho: se esqueceu prata, indica voltar à G3");
+}
+{
+  const est = novo("D5"), l = est.entidades.find(e => e.tipo === "alavanca" && e.sala === "D5");
+  const p = est.entidades.find(e => e.tipo === "prensa" && e.sala === "D5");
+  const a = est.entidades.find(e => e.tipo === "alambique" && e.sala === "D5");
+  est.perigos.push({tipo:"gas", fonte:a.id}, {tipo:"gas", fonte:"outra"});
+  p.fase = "desce"; p.y = p.teto + 45;
+  por(est,l.x,l.y);
+  ok(comandosProntos(est).includes(l) && dicaProxima(est)?.includes("desliga"), "alavanca: mostra função antes de acionar");
+  COMPORTAMENTOS.alavanca.mao(l,est);
+  ok(p.fase === "sobe" && !est.perigos.some(p=>p.fonte===a.id) && est.perigos.some(p=>p.fonte==="outra"), "alavanca: interrompe prensa e gás da máquina, não outros perigos");
+  ok(!comandosProntos(est).includes(l) && dicaProxima(est)?.includes("paradas"), "alavanca: sinal some e dica mostra duração");
 }
 
 // 14. escada que termina numa plataforma fina: descendo, o herói pousa nela e não atravessa

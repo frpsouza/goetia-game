@@ -540,6 +540,8 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-26 · Claude · controle USB ou Bluetooth (pedido do autor):** `src/controle.js` lê o controle e aperta as mesmas teclas do teclado e do toque; a simulação não muda. A pausa ganhou menu também no computador quando se joga pelo controle, com "Configurar o controle". Textos podem ter a variante `.controle`, ao lado de `.toque`. Testado com controle simulado; falta testar com um de verdade.
+
 - **2026-12-26 · Claude · herói preso no piso ao retomar (o autor avisou):** o estado salvo guardava o alto da cabeça; com 48 px, os pés entravam 16 px no piso. Agora guarda os pés (`pes`, versão 2). Os salvos da versão 1 são corrigidos ao abrir, sem perder o progresso; se o ponto cair dentro da pedra, o herói volta ao começo da tela.
 
 - **2026-12-26 · Claude · ARTE-030 e ARTE-031 montadas (pedido do autor):**

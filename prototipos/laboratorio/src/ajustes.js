@@ -56,6 +56,10 @@ export const TEXTOS_PADRAO = {
   "dica.atacar.toque": "Ação: bola de energia, ou a mão quando há algo perto.",
   "dica.subir": "↑ e ↓ sobem e descem escadas. ← ou → + Salto pula para o lado.",
   "dica.subir.toque": "Escada: joystick sobe e desce. De lado + Salto pula dela.",
+  "dica.mover.controle": "Direcional ou analógico: ande para os lados; para baixo, abaixa.",
+  "dica.saltar.controle": "A (ou ✕) salta. O salto não muda no ar.",
+  "dica.atacar.controle": "X (ou □): bola de energia, ou a mão quando há algo perto.",
+  "dica.subir.controle": "Escada: direcional sobe e desce. De lado + salto pula dela.",
   "porta.D4-C4": "A máquina está fria. Falta a matéria negra.",
   "porta.G5-G4": "A escada só se solta com o Sapo vencido.",
   "porta.G3-G2": "A escada só se solta com Bael vencido.",
@@ -132,7 +136,7 @@ export function criarFilaMensagens() {
     adicionar(texto, chave = "") {
       if (!texto) return;
       const coleta = chave.startsWith("item.") || chave.startsWith("garrafa.") || chave === "veneno.apanhado";
-      const m = { texto, coleta };
+      const m = { texto, coleta, chave };
       if (coleta) {
         if (atual?.coleta && atual.texto === texto && !itens.length) { restante = duracao(m); return; }
         if (!atual?.coleta) { exibir(m); return; }

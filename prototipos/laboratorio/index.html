@@ -58,6 +58,11 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 #menu button:first-of-type{background:#e9b75c;color:#2a2018}
 #menu [hidden]{display:none}
 @media (max-height:300px){#menu button{min-height:40px}#menu div{gap:6px}#menu h2{font-size:16px}}
+/* ---------- controle físico: some o joystick da tela; a pausa vira menu também no computador ---------- */
+.controle #base,.controle .bt{display:none}
+.controle .mini{opacity:.45}
+.pausado.controle #menu{display:grid;place-items:center;position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.72)}
+.controle #menu button:focus{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -82,9 +87,10 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 <h2 id="menu-titulo">Pausa</h2>
 <button type="button" id="m-continuar">Continuar</button>
 <button type="button" id="m-recomecar">Recomeçar a fase</button>
+<button type="button" id="m-controle" hidden>Configurar o controle</button>
 <button type="button" id="m-cheia">Tela cheia</button>
 </div></div>
-<p id="ajuda"><kbd>←</kbd><kbd>→</kbd> andar · <kbd>↑</kbd><kbd>↓</kbd> escadas · <kbd>Z</kbd> saltar · <kbd>X</kbd> ação (bola de energia ou mão) · <kbd>F</kbd> ou <kbd>Alt</kbd>+<kbd>Enter</kbd> tela cheia · <kbd>P</kbd> pausa · <kbd>R</kbd> recomeça · <kbd>0</kbd> debug (<kbd>1</kbd> caminho, <kbd>2</kbd> invulnerável, <kbd>3</kbd> trocar de sala, <kbd>4</kbd> nomes; clique nas opções e setas)</p>
+<p id="ajuda">Controle USB ou Bluetooth: é só ligar e apertar um botão · <kbd>←</kbd><kbd>→</kbd> andar · <kbd>↑</kbd><kbd>↓</kbd> escadas · <kbd>Z</kbd> saltar · <kbd>X</kbd> ação (bola de energia ou mão) · <kbd>F</kbd> ou <kbd>Alt</kbd>+<kbd>Enter</kbd> tela cheia · <kbd>P</kbd> pausa · <kbd>R</kbd> recomeça · <kbd>0</kbd> debug (<kbd>1</kbd> caminho, <kbd>2</kbd> invulnerável, <kbd>3</kbd> trocar de sala, <kbd>4</kbd> nomes; clique nas opções e setas)</p>
 <script type="module" src="src/principal.js"></script>
 </body>
 </html>

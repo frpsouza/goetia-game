@@ -698,5 +698,18 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   por(est, chave.x, chave.y); passo(est, {});
   ok(est.chaves.has("A5") && est.eventos.some(e=>e.chave==="item.chave"), "aviso de coleta: chave real emite mensagem sem debug");
 }
+// controle físico: mapa padrão, analógico, direcional de eixo único e botões aprendidos
+{
+  const { lerControle } = await import("../src/controle.js");
+  const pad = (bs = [], axes = [0, 0, 0, 0], mapping = "standard", n = 17) => ({ mapping, axes, buttons: Array.from({ length: n }, (_, i) => ({ pressed: bs.includes(i), value: bs.includes(i) ? 1 : 0 })) });
+  const so = (r, ...ks) => Object.keys(r).filter(k => r[k]).sort().join() === ks.sort().join();
+  ok(so(lerControle(pad())) && so(lerControle(pad([0])), "pulo") && [1, 2, 5, 7].every(b => so(lerControle(pad([b])), "ataque")) && so(lerControle(pad([9])), "pausa"), "controle: salto, ação e pausa no mapa padrão");
+  ok(so(lerControle(pad([14])), "esq") && so(lerControle(pad([15, 13])), "dir", "baixo") && so(lerControle(pad([12])), "cima"), "controle: direcional");
+  ok(so(lerControle(pad([], [0.2, 0.15]))) && so(lerControle(pad([], [0.9, 0.25])), "dir") && so(lerControle(pad([], [-0.1, -1])), "cima") && so(lerControle(pad([], [-0.6, 0.8])), "esq", "baixo"), "controle: analógico, com zona morta");
+  const eixo = v => lerControle(pad([], [0, 0, 0, 0, 0, 0, 0, 0, 0, v], "", 12));
+  ok(so(eixo(-1), "cima") && so(eixo(-0.428), "dir") && so(eixo(0.143), "baixo") && so(eixo(0.714), "esq") && so(eixo(1), "cima", "esq") && so(eixo(1.286)) && so(eixo(3.286)), "controle sem mapa: direcional num eixo só");
+  const a = { pulo: 3, ataque: 0, pausa: 7 }; ok(so(lerControle(pad([3], [0, 0], "", 12), a), "pulo") && so(lerControle(pad([0], [0, 0], "", 12), a), "ataque") && so(lerControle(pad([7], [0, 0], "", 12), a), "pausa"), "controle: botões configurados pelo jogador");
+}
+
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

@@ -5,6 +5,7 @@ import { TELA_W, TELA_H } from "./mundo.js";
 import { juntarTextos, criarFilaMensagens } from "./ajustes.js";
 import { carregarRecursos, criarDesenho, HEROIS, HEROI_PADRAO } from "./desenho.js";
 import { criarTeclas, ligarToque } from "./toque.js";
+import { ligarControle } from "./controle.js";
 import { novoDebug, alternar, cliqueDebug, OPCOES } from "./depurar.js";
 import { fotografar, restaurar } from "./salvar.js";
 
@@ -60,7 +61,7 @@ async function iniciar() {
     const nums = (pedidoDebug.match(/[1-9]/g) || ["1", "3"]).map(Number);
     OPCOES.forEach((o, i) => { debug[o.k] = nums.includes(i + 1); });
   }
-  const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; e.heroiNome = HEROIS[heroiPedido]; e.toque = document.body.classList.contains("toque"); e.vistaW = vistaW; e.vistaH = vistaH; if (id && id !== "A3") prepararAte(e, id);
+  const novo = id => { const e = criarJogo(planta, ajustes, telas); e.debug = debug; e.heroiNome = HEROIS[heroiPedido]; e.toque = document.body.classList.contains("toque"); e.controle = document.body.classList.contains("controle"); e.vistaW = vistaW; e.vistaH = vistaH; if (id && id !== "A3") prepararAte(e, id);
     const arma = new URLSearchParams(location.search).get("arma"); if (["enxofre", "quintessencia", "veneno"].includes(arma)) { e.heroi.arma = arma; e.heroi.armaT = 600; }   // ?arma=enxofre, quintessencia ou veneno, para teste
     return e; };
   const salaPedida = new URLSearchParams(location.search).get("sala");
@@ -70,7 +71,7 @@ async function iniciar() {
   // ---------- celular ou teclado: o toque liga os controles, uma tecla do jogo os esconde (a não ser em celular) ----------
   const soToque = matchMedia("(pointer:coarse)").matches || new URLSearchParams(location.search).has("toque");   // ?toque testa no computador
   document.body.classList.toggle("toque", soToque);
-  const noToque = () => document.body.classList.contains("toque");
+  const noToque = () => document.body.classList.contains("toque"), noControle = () => document.body.classList.contains("controle");
   let est = novo(planta.route.includes(salaPedida) ? salaPedida : null);
   const cv = ui("tela"), cx = cv.getContext("2d", { willReadFrequently: true }), desenhar = criarDesenho(cx, rec);
   ui("mensagem").textContent = "";
@@ -109,12 +110,15 @@ async function iniciar() {
   const primeiroGesto = () => { if (!somLigado) { somLigado = true; som.ambiente(null); } som.ligar(); };
   const recomecar = () => { est = novo(null); salaSalva = est.sala; };   // não mexe no estado salvo: a próxima tela nova grava por cima
   function pausar(v = !pausado) {
-    pausado = v; controles.largar();
+    pausado = v; controles.largar(); controle.largar(); controle.aprender(null);
     document.body.classList.toggle("pausado", pausado);
     ui("menu-titulo").textContent = est.fimDeJogo ? "Fim do protótipo" : "Pausa";
     ui("m-continuar").hidden = est.fimDeJogo;
     ui("m-recomecar").textContent = "Recomeçar a fase"; ui("m-recomecar").dataset.certeza = "";
     ui("m-cheia").hidden = !document.documentElement.requestFullscreen;   // o iPhone não oferece tela cheia a páginas
+    ui("m-controle").hidden = !controle.ha(); ui("m-controle").textContent = "Configurar o controle";
+    (document.fullscreenElement === moldura ? moldura : document.body).appendChild(ui("menu"));   // em tela cheia, só o que está na moldura aparece
+    if (pausado && noControle()) ui(est.fimDeJogo ? "m-recomecar" : "m-continuar").focus();
   }
   // clique ou toque no painel e nas setas do modo debug, convertido para a tela de 320 × 240
   const clicarNaTela = (px, py) => {
@@ -129,21 +133,41 @@ async function iniciar() {
   };
   const alternarDebug = () => { debug.ativo = !debug.ativo; mostrarDebug(); };   // tecla 0 ou o botão do celular
   mostrarDebug();
-  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug, opcao: i => { alternar(est, i); mostrarDebug(); }, reiniciar: () => { controles.largar(); recomecar(); },
+  const controles = ligarToque({ entrada, gesto: primeiroGesto, clicar: clicarNaTela, pausar: () => pausar(true), debug: alternarDebug, opcao: i => { alternar(est, i); mostrarDebug(); }, reiniciar: () => { controles.largar(); controle.largar(); recomecar(); },
     zoom: () => { zoom = !zoom; try { localStorage.setItem("lab.zoom", zoom ? "1" : ""); } catch {} ajustarEscala(); } });
   ui("m-continuar").addEventListener("click", () => pausar(false));
   ui("m-recomecar").addEventListener("click", e => {   // pede um segundo toque, para não perder a fase sem querer
     const b = e.currentTarget;
-    if (!est.fimDeJogo && !b.dataset.certeza) { b.dataset.certeza = "1"; b.textContent = "Toque de novo para recomeçar"; return; }
+    if (!est.fimDeJogo && !b.dataset.certeza) { b.dataset.certeza = "1"; b.textContent = `${noControle() ? "Aperte" : "Toque"} de novo para recomeçar`; return; }
     recomecar(); pausar(false);
   });
   ui("m-cheia").addEventListener("click", () => { telaCheia(); pausar(false); });
+  // ---------- controle físico (USB ou Bluetooth) ----------
+  let acordada = null;   // jogando pelo controle ninguém toca na tela: pede ao celular que não a apague
+  const manterAcesa = async v => { try { if (v && !acordada && !document.hidden) { acordada = await navigator.wakeLock?.request("screen") ?? null; acordada?.addEventListener("release", () => { acordada = null; }); } else if (!v) await acordada?.release(); } catch {} };
+  const modoControle = v => { manterAcesa(v); if (v === noControle()) return; document.body.classList.toggle("controle", v); est.controle = v; };
+  function noMenu(k) {   // direcional escolhe, o botão de salto confirma, o de ação volta ao jogo
+    const bs = [...ui("menu").querySelectorAll("button")].filter(b => !b.hidden && b.id !== "m-cheia"), i = bs.indexOf(document.activeElement);   // tela cheia o navegador só aceita por toque ou tecla
+    if (k === "pulo") (bs[i] || bs[0]).click();
+    else if (k === "ataque") { if (!est.fimDeJogo) pausar(false); }
+    else bs[(i + (k === "baixo" ? 1 : bs.length - (i < 0 ? 0 : 1))) % bs.length].focus();
+  }
+  const controle = ligarControle({ entrada, menu: noMenu,
+    usado: () => { primeiroGesto(); modoControle(true); },
+    comando: k => { if (k === "pausa") { if (!est.fimDeJogo) pausar(); } else if (k === "debug") alternarDebug(); else if (noToque()) ui("b-zoom").click(); },
+    ligou: () => { fila.adicionar("Controle ligado."); },
+    desligou: () => { modoControle(false); if (!est.fimDeJogo) pausar(true); } });
+  ui("m-controle").addEventListener("click", e => {
+    const b = e.currentTarget; if (controle.aprendendo()) { controle.aprender(null); b.textContent = "Configurar o controle"; return; }
+    const pede = { pulo: "Aperte o botão de SALTO", ataque: "Agora, o botão de AÇÃO", pausa: "Agora, o botão de PAUSA" };
+    controle.aprender(k => { b.textContent = k ? pede[k] : "Pronto: controle configurado"; });
+  });
   const modoToque = v => { if (v === noToque()) return; document.body.classList.toggle("toque", v); est.toque = v; entrada.limpar(); ajustarEscala(); };
-  addEventListener("pointerdown", e => { if (e.pointerType === "touch") modoToque(true); }, true);   // notebook com tela de toque
+  addEventListener("pointerdown", e => { if (e.pointerType === "touch") { modoToque(true); if (!pausado) modoControle(false); } }, true);   // notebook com tela de toque
   addEventListener("resize", ajustarEscala); document.addEventListener("fullscreenchange", ajustarEscala); ajustarEscala();
   // saiu da página ou perdeu o foco: nada fica preso; no celular, pausa
-  addEventListener("blur", () => controles.largar());
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { controles.largar(); if (noToque() && !est.fimDeJogo) pausar(true); } });
+  addEventListener("blur", () => { controles.largar(); controle.largar(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (noControle()) manterAcesa(true); } else { controles.largar(); controle.largar(); if (noToque() && !est.fimDeJogo) pausar(true); } });
   addEventListener("keydown", e => {
     if (e.target.tagName === "SELECT") return;
     if (e.code === "Enter" && e.altKey) { e.preventDefault(); telaCheia(); return; }
@@ -156,24 +180,24 @@ async function iniciar() {
     const op = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
     if (debug.ativo && op !== undefined) { alternar(est, op); mostrarDebug(); return; }
     const k = mapa[e.code]; if (!k) return;
-    e.preventDefault(); if (!soToque) modoToque(false); primeiroGesto(); entrada.apertar(k);
+    e.preventDefault(); if (!soToque) modoToque(false); modoControle(false); primeiroGesto(); entrada.apertar(k);
   });
   addEventListener("keyup", e => { const k = mapa[e.code]; if (k) entrada.soltar(k); });
   cv.addEventListener("pointerdown", e => { if (clicarNaTela(e.clientX, e.clientY)) e.preventDefault(); });
 
+  const textoDe = k => (noControle() && textos[k + ".controle"]) || (noToque() && textos[k + ".toque"]) || textos[k];
   const fila = criarFilaMensagens(); let jogoDasMensagens = est;
   function mensagens(dt) {
     if (jogoDasMensagens !== est) { fila.limpar(); jogoDasMensagens = est; }
     for (const ev of est.eventos) {
-      if (ev.tipo === "som") { const n = SOM[ev.nome]; if (n) som.tocar(n); }
+      if (ev.tipo === "som") { const n = SOM[ev.nome]; if (n) som.tocar(n); if (ev.nome === "dano" && noControle()) controle.vibrar(); }
       else if (ev.tipo === "texto" && textos[ev.chave]) {
-        const m = (noToque() && textos[ev.chave + ".toque"]) || textos[ev.chave];
-        fila.adicionar(m, ev.chave);
+        fila.adicionar(textoDe(ev.chave), ev.chave);
       }
     }
     est.eventos.length = 0;
     const m = fila.avancar(pausado ? 0 : dt), el = ui("mensagem");
-    const texto = m?.texto || "";
+    const texto = m && textoDe(m.chave) || m?.texto || "";   // a dica muda na hora em que o jogador troca de controle, teclado ou toque
     if (el.textContent !== texto) el.textContent = texto;
     el.classList.toggle("coleta", !!m?.coleta);
   }
@@ -206,11 +230,12 @@ async function iniciar() {
   let antes = performance.now(), sobra = 0;
   function quadro(t) {
     const dt = Math.min(0.05, (t - antes) / 1000); antes = t;
+    controle.ler(pausado);
     if (!pausado) { sobra += dt; while (sobra >= PASSO) { passo(est, teclas); entrada.lidas(); sobra -= PASSO; } }
-    if (est.fimDeJogo && noToque() && !pausado) pausar(true);   // sem teclado, o menu oferece recomeçar
+    if (est.fimDeJogo && (noToque() || noControle()) && !pausado) pausar(true);   // sem teclado, o menu oferece recomeçar
     mensagens(dt);
     desenhar(est);
-    if (pausado && !noToque()) { cx.fillStyle = "rgba(0,0,0,.5)"; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = "#fff"; cx.font = "bold 12px Georgia"; cx.textAlign = "center"; cx.fillText("Pausa (P)", cv.width / 2, TELA_H / 2); }
+    if (pausado && !noToque() && !noControle()) { cx.fillStyle = "rgba(0,0,0,.5)"; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = "#fff"; cx.font = "bold 12px Georgia"; cx.textAlign = "center"; cx.fillText("Pausa (P)", cv.width / 2, TELA_H / 2); }
     if (usarPaleta) aplicarPaleta(cx, paleta);
     textosAltos();
     requestAnimationFrame(quadro);

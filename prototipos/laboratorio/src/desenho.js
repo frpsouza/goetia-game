@@ -1155,7 +1155,7 @@ export function criarDesenho(cx, rec) {
       caixa("rgba(0,0,0,.7)", 0, 0, VW, VH);
       cx.textAlign = "center"; cx.fillStyle = "#ffe7a0"; cx.font = "bold 12px Georgia,serif";
       cx.fillText("Fim do protótipo do Laboratório", VW / 2, VH / 2 - 4);
-      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; if (!est.toque) cx.fillText("Aperte R para recomeçar.", VW / 2, VH / 2 + 12);
+      cx.font = "9px Georgia,serif"; cx.fillStyle = "#efe6d6"; if (!est.toque && !est.controle) cx.fillText("Aperte R para recomeçar.", VW / 2, VH / 2 + 12);
       if (pl) cx.fillText(`${pl.pontos} pontos · ${pl.conquistas.length} de ${CONQUISTAS.length} conquistas`, VW / 2, VH / 2 + 26);
     }
   }
@@ -1336,7 +1336,7 @@ export function criarDesenho(cx, rec) {
       const x = Math.round(e.x - c.x), y = Math.round(e.y - Math.min(e.h || 14, 42) - c.y - 9 + Math.sin(est.t * 5) * 2);
       if (x < 18 || x > VW - 18 || y < 20 || y > VH - 10) continue;
       triangulo(x, y, Math.PI / 2, 5, "#7dffb0");
-      cx.fillStyle = "#baffca"; alto(est.toque ? "AÇÃO" : "X · AÇÃO", x, y - 8, { fundo: "rgba(0,0,0,.85)" });
+      cx.fillStyle = "#baffca"; alto(est.toque || est.controle ? "AÇÃO" : "X · AÇÃO", x, y - 8, { fundo: "rgba(0,0,0,.85)" });
     }
     depuracao(est);
   };

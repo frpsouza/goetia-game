@@ -62,20 +62,20 @@ export const TEXTOS_PADRAO = {
   "porta.D2-D1": "O elevador pede o anel de prata.",
   "porta.arena": "A grade desceu atrás de você.",
   "porta.saida": "A saída está selada enquanto Astarot reinar.",
-  "item.elixir-solar": "Elixir solar: vida recuperada.",
-  "item.mercurio": "Mercúrio: mais velocidade por um tempo.",
-  "item.enxofre": "Fogo de enxofre: o tiro voa em arco e explode onde cai.",
-  "item.quintessencia": "Quintessência: arcos de energia que crescem e atravessam os inimigos.",
+  "item.elixir-solar": "Elixir solar — recupera 2 pontos de vida automaticamente.",
+  "item.mercurio": "Mercúrio — corra mais rápido durante 8 segundos.",
+  "item.enxofre": "Fogo de enxofre — use Ação para disparar projéteis explosivos por 30 segundos.",
+  "item.quintessencia": "Quintessência — use Ação para lançar arcos que atravessam inimigos por 15 segundos.",
   "arma.fim": "O poder do frasco acabou.",
-  "item.marte": "Essência de Marte: selos mais fortes por um tempo.",
-  "item.lunar": "Essência lunar: proteção por um tempo.",
-  "item.jupiter": "Essência de Júpiter: um pouco de vida.",
-  "item.antidoto": "Antídoto: o veneno passou.",
+  "item.marte": "Essência de Marte — use Ação para atacar com dano dobrado por 8 segundos.",
+  "item.lunar": "Essência lunar — proteção temporária por 6 segundos.",
+  "item.jupiter": "Essência de Júpiter — recupera 1 ponto de vida automaticamente.",
+  "item.antidoto": "Antídoto — neutraliza o veneno automaticamente.",
   "item.corrompido": "Elixir corrompido! Envenenado.",
-  "item.materia-negra": "Matéria negra. A máquina pode acordar.",
-  "item.prata": "Prata. Falta destilar.",
-  "item.anel": "Anel de prata: protege da nuvem por instantes.",
-  "item.pedra": "Pedra filosofal.",
+  "item.materia-negra": "Matéria negra — leve à válvula Albedo em D4 e pressione Ação.",
+  "item.prata": "Prata — leve à máquina Rubedo em D2 com a matéria negra. Pressione Ação.",
+  "item.anel": "Anel de prata — suba de D2 para D1. Protege do hálito de Astarot enquanto há carga.",
+  "item.pedra": "Pedra filosofal — siga para a saída à direita em G1.",
   "maquina.albedo": "O forno acende: albedo.",
   "maquina.rubedo": "A prata e a matéria negra destilam um anel.",
   "maquina.final": "A máquina chega ao último estágio.",
@@ -93,13 +93,14 @@ export const TEXTOS_PADRAO = {
   "encolhido": "O pulso do homúnculo encolheu você!",
   "fim": "Fim do protótipo do Laboratório.",
   "dica.mao": "Perto de alavanca, válvula ou porta, o mesmo botão usa a mão.",
-  "garrafa.apanhada": "Garrafa na mão! O botão de ação a lança.",
-  "veneno.apanhado": "Veneno como arma! Por um tempo, o botão de ação arremessa potes.",
-  "garrafa.elixir": "Elixir na mão! O botão de ação o bebe.",
+  "garrafa.apanhada": "Homúnculo na garrafa — pressione Ação para arremessá-lo.",
+  "veneno.apanhado": "Veneno — pressione Ação para arremessar potes tóxicos por 14 segundos.",
+  "garrafa.marte": "Essência de Marte na mão — pressione Ação para beber e dobrar o dano por 8 segundos.",
+  "garrafa.elixir": "Elixir solar na mão — pressione Ação para beber e recuperar 2 pontos de vida.",
   "porta.aberta": "A porta se abre.",
   "porta.trancada": "Trancada. A chave deve estar por perto.",
   "porta.destrancada": "A chave gira na fechadura.",
-  "item.chave": "Uma chave de ferro.",
+  "item.chave": "Chave de ferro — aproxime-se da porta trancada desta sala e pressione Ação.",
   "alavanca.desliga": "As máquinas param por alguns instantes.",
   "alavanca.nada": "A alavanca range, mas nada para.",
   "maquina.fria": "A máquina está fria.",
@@ -119,4 +120,30 @@ export function juntarTextos(externos) {
   if (externos && typeof externos === "object")
     for (const [k, v] of Object.entries(externos)) if (typeof v === "string" && v.trim()) r[k] = v.trim();
   return r;
+}
+
+// Mensagens de coleta têm prioridade sobre avisos comuns, sem perder coletas seguidas.
+export function criarFilaMensagens() {
+  const comuns = [], itens = [];
+  let atual = null, restante = 0;
+  const duracao = m => m.coleta ? Math.max(4, Math.min(6, m.texto.length / 18)) : 2.6;
+  const exibir = m => { atual = m || null; restante = m ? duracao(m) : 0; };
+  return {
+    adicionar(texto, chave = "") {
+      if (!texto) return;
+      const coleta = chave.startsWith("item.") || chave.startsWith("garrafa.") || chave === "veneno.apanhado";
+      const m = { texto, coleta };
+      if (coleta) {
+        if (atual?.coleta && atual.texto === texto && !itens.length) { restante = duracao(m); return; }
+        if (!atual?.coleta) { exibir(m); return; }
+        itens.push(m);
+      } else if (atual?.texto !== texto && !comuns.some(q => q.texto === texto) && comuns.length < 4) comuns.push(m);
+    },
+    avancar(dt) {
+      restante -= Math.max(0, dt);
+      if (restante <= 0) exibir(itens.shift() || comuns.shift());
+      return atual;
+    },
+    limpar() { comuns.length = itens.length = 0; exibir(null); }
+  };
 }

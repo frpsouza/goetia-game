@@ -355,7 +355,7 @@ export const COMPORTAMENTOS = {
         if (!e.demonstracao && tocaHeroi(est, e)) {
           if (h.tMao > 0 && !h.carrega) {
             e.morta = true; est.resolvidos.add(e.id); h.carrega = { tipo: "garrafa", id: e.id, conteudo: e.conteudo }; som(est, "mao");
-            texto(est, e.conteudo === "homunculo" ? "garrafa.apanhada" : "garrafa.elixir"); return;
+            texto(est, e.conteudo === "homunculo" ? "garrafa.apanhada" : e.conteudo === "marte" ? "garrafa.marte" : "garrafa.elixir"); return;
           }
           ferir(est, a.dano_contato, e.x); quebrarGarrafa(est, e); return;
         }

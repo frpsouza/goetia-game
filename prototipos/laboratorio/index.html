@@ -15,7 +15,9 @@ body{display:flex;flex-direction:column}
 #moldura{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;background:#000}
 #moldura:fullscreen{width:100vw;height:100vh}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none;display:block}
-#mensagem{position:fixed;top:8px;left:0;right:0;text-align:center;font-weight:700;font-size:16px;color:#ffe7a0;pointer-events:none;text-shadow:0 1px 2px #000}
+#mensagem{position:fixed;top:8px;left:0;right:0;text-align:center;font-weight:700;font-size:16px;color:#ffe7a0;pointer-events:none;text-shadow:0 1px 2px #000;z-index:2;overflow-wrap:break-word;padding:0 6px}
+#mensagem.coleta{max-width:600px;margin-inline:auto;background:rgba(21,16,10,.92);border:1px solid #c08a2a;border-radius:5px;padding:7px 10px;color:#fff0c4;line-height:1.25;box-shadow:0 2px 6px #0008}
+.toque #mensagem.coleta{max-width:none;margin:0;padding:4px 8px}
 #ajuda{margin:0;padding:4px 10px 6px;text-align:center}
 kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0 3px;color:#d8ccb8}
 /* ---------- celular: joystick à esquerda, Ação e Salto à direita (src/toque.js calcula as posições) ---------- */
@@ -59,8 +61,8 @@ kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid #4a3e30;padding:0
 </style>
 </head>
 <body>
-<div id="moldura"><canvas id="tela" width="320" height="240" aria-label="Protótipo jogável do Laboratório"></canvas></div>
-<div id="mensagem" aria-live="polite">Carregando…</div>
+<div id="moldura"><canvas id="tela" width="320" height="240" aria-label="Protótipo jogável do Laboratório"></canvas>
+<div id="mensagem" role="status" aria-live="polite">Carregando…</div></div>
 <div id="controles" aria-hidden="true">
 <div id="base"><div id="bola"></div></div>
 <div id="opcoes" role="group" aria-label="Opções do modo debug">

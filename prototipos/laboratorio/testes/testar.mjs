@@ -1,6 +1,7 @@
 // Testes sem tela do mundo contínuo: node prototipos/laboratorio/testes/testar.mjs
 // O percurso da rota inteira fica no robô de alcance (testes/alcance.mjs).
 import { readFileSync } from "node:fs";
+import { criarFilaMensagens, juntarTextos } from "../src/ajustes.js";
 import { quadroCaldeirao } from "../src/desenho.js";
 import { criarJogo, passo, prepararAte } from "../src/jogo.js";
 import { COLS, LINHAS, origem, escadaB, finoB, solidoB, T as TB } from "../src/mundo.js";
@@ -680,5 +681,22 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   ok(!restaurar(criarJogo(planta, ajustes, telas), { versao: 99, sala: "D4" }), "estado salvo: recusa arquivo de outra versão");
 }
 
+// Coletas têm aviso imediato, legível e independente do debug.
+{
+  const f = criarFilaMensagens(), textos = juntarTextos(ler("../dados/textos.json"));
+  for (const k of ["dica.mover", "dica.saltar", "dica.atacar", "dica.subir"]) f.adicionar(textos[k], k);
+  f.avancar(0);
+  f.adicionar(textos["item.prata"], "item.prata");
+  ok(f.avancar(0)?.texto.includes("D2") && f.avancar(3)?.coleta, "aviso de coleta: prata interrompe instruções comuns e fica mais de 3 s");
+  f.adicionar(textos["item.chave"], "item.chave");
+  f.adicionar(textos["garrafa.marte"], "garrafa.marte");
+  ok(f.avancar(6)?.texto.includes("porta trancada"), "aviso de coleta: chave não se perde com fila comum cheia");
+  ok(f.avancar(6)?.texto.includes("dobrar o dano"), "aviso de coleta: essência de Marte identifica como beber e efeito");
+  f.limpar();
+  ok(!f.avancar(0), "aviso de coleta: reiniciar limpa as mensagens");
+  const est = novo("A5"), chave = est.entidades.find(e => e.item === "chave" && e.sala === "A5");
+  por(est, chave.x, chave.y); passo(est, {});
+  ok(est.chaves.has("A5") && est.eventos.some(e=>e.chave==="item.chave"), "aviso de coleta: chave real emite mensagem sem debug");
+}
 console.log(falhas ? `${falhas} falha(s)` : "tudo certo");
 process.exit(falhas ? 1 : 0);

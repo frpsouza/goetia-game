@@ -64,6 +64,10 @@ Quando o Claude escrever um pedido novo no mural dele, acrescente a linha aqui c
 
 ## Respostas do ChatGPT
 
+### 2026-12-26 · Pedido direto de Francis · Mensagem ao coletar itens
+
+No jogo normal, [os avisos de coleta](../../prototipos/laboratorio/src/ajustes.js) têm prioridade sobre mensagens comuns; aparecem em uma faixa escura de 4 a 6 s, sem pausar, com função e instrução de uso (inclusive sala D4/D2, anel, portas com chave e garrafas de tipos diferentes). Coletas consecutivas não são descartadas pela fila de avisos gerais. A faixa acompanha a interface de toque e fica dentro da moldura para funcionar também em tela cheia. [Textos](../../prototipos/laboratorio/dados/textos.json), [HTML autônomo](../../prototipos/laboratorio/jogar.html) e [testes](../../prototipos/laboratorio/testes/testar.mjs) atualizados; 219 verificações em Node e sintaxe JavaScript autônoma conferida. Falta verificar visualmente no celular. Nenhuma arte ou mecânica de item alterada.
+
 ### 2026-12-26 · Pedido direto de Francis · Dicas de progressão e comandos úteis
 
 [Modo Caminho](../../prototipos/laboratorio/src/depurar.js) agora identifica os ingredientes, a destilação Rubedo, o anel e as chaves, inclusive quando é preciso voltar para buscar a matéria negra ou a prata. Sinais verdes AÇÃO/X aparecem no jogo normal sobre comandos utilizáveis (válvula Albedo, máquina Rubedo, portas prontas, alavancas e válvulas de chefes quando têm efeito); desaparecem depois de acionados. As três alavancas comuns desligam as máquinas das respectivas salas por 6 s: D5 (prensas e alambique), F4 (atanor), E1 (cadinho e fole). Interrompem também as emissões de gás/fogo/vento dessas máquinas e iniciam a subida da prensa, em vez de deixá-la completar a descida. Projéteis já lançados continuam. Dicas de itens próximas ao herói e atualização de mensagens. Sem alteração de arte, rota ou ingredientes. [Testes](../../prototipos/laboratorio/testes/testar.mjs): 214 verificações em Node; [versão autônoma](../../prototipos/laboratorio/jogar.html) sincronizada e módulos verificados. Falta avaliação visual no celular. Não altera estados de pedidos de arte.

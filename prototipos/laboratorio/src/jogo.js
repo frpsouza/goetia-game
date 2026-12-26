@@ -252,7 +252,7 @@ function usarMao(est) {
   const g = est.entidades.find(e => e.tipo === "garrafa" && (e.fase === "caindo" || e.fase === "aviso") && !e.demonstracao && toca(acima, retEnt(e)));
   if (g) {
     g.morta = true; est.resolvidos.add(g.id); h.carrega = { tipo: "garrafa", id: g.id, conteudo: g.conteudo }; som(est, "mao");
-    texto(est, g.conteudo === "homunculo" ? "garrafa.apanhada" : "garrafa.elixir"); return true;
+    texto(est, g.conteudo === "homunculo" ? "garrafa.apanhada" : g.conteudo === "marte" ? "garrafa.marte" : "garrafa.elixir"); return true;
   }
   // frasco de veneno: da prateleira, enquanto treme ou no ar
   const v = est.entidades.find(e => e.tipo === "frasco-veneno" && !e.morta && toca(e.fase === "caindo" ? acima : { x: h.x - 12, y: h.y - 6, w: h.w + 24, h: h.h + 10 }, retEnt(e)));

@@ -2,7 +2,7 @@
 
 import { criarJogo, passo, prepararAte, PASSO, centrarCamera } from "./jogo.js";
 import { TELA_W, TELA_H } from "./mundo.js";
-import { juntarTextos } from "./ajustes.js";
+import { juntarTextos, criarFilaMensagens } from "./ajustes.js";
 import { carregarRecursos, criarDesenho, HEROIS, HEROI_PADRAO } from "./desenho.js";
 import { criarTeclas, ligarToque } from "./toque.js";
 import { novoDebug, alternar, cliqueDebug, OPCOES } from "./depurar.js";
@@ -161,18 +161,21 @@ async function iniciar() {
   addEventListener("keyup", e => { const k = mapa[e.code]; if (k) entrada.soltar(k); });
   cv.addEventListener("pointerdown", e => { if (clicarNaTela(e.clientX, e.clientY)) e.preventDefault(); });
 
-  const fila = []; let tMsg = 0;
+  const fila = criarFilaMensagens(); let jogoDasMensagens = est;
   function mensagens(dt) {
+    if (jogoDasMensagens !== est) { fila.limpar(); jogoDasMensagens = est; }
     for (const ev of est.eventos) {
       if (ev.tipo === "som") { const n = SOM[ev.nome]; if (n) som.tocar(n); }
       else if (ev.tipo === "texto" && textos[ev.chave]) {
         const m = (noToque() && textos[ev.chave + ".toque"]) || textos[ev.chave];
-        if (!fila.includes(m) && fila.length < 4) fila.push(m);
+        fila.adicionar(m, ev.chave);
       }
     }
     est.eventos.length = 0;
-    tMsg -= dt;
-    if (tMsg <= 0) { const m = fila.shift(); ui("mensagem").textContent = m || ""; tMsg = m ? 2.6 : 0; }
+    const m = fila.avancar(pausado ? 0 : dt), el = ui("mensagem");
+    const texto = m?.texto || "";
+    if (el.textContent !== texto) el.textContent = texto;
+    el.classList.toggle("coleta", !!m?.coleta);
   }
 
   // Camada dos textos do debug, na resolução do aparelho, por cima do jogo (que continua em 320 × 240). Não recebe cliques.
@@ -227,7 +230,7 @@ async function iniciar() {
   if (!pedidos.has("sala") && !pedidos.has("novo")) {
     let f = null; try { f = JSON.parse(localStorage.getItem(CHAVE_ESTADO)); } catch {}
     const e = f && novo(null);
-    if (e && restaurar(e, f)) { est = e; salaSalva = est.sala; fila.push(`De volta à tela ${est.sala}.`); }
+    if (e && restaurar(e, f)) { est = e; salaSalva = est.sala; jogoDasMensagens = est; fila.adicionar(`De volta à tela ${est.sala}.`); }
   }
 }
 

@@ -540,6 +540,8 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
 
+- **2026-12-26 · Claude · herói preso no piso ao retomar (o autor avisou):** o estado salvo guardava o alto da cabeça; com 48 px, os pés entravam 16 px no piso. Agora guarda os pés (`pes`, versão 2). Os salvos da versão 1 são corrigidos ao abrir, sem perder o progresso; se o ponto cair dentro da pedra, o herói volta ao começo da tela.
+
 - **2026-12-26 · Claude · ARTE-030 e ARTE-031 montadas (pedido do autor):**
   - `montar_herois_48.py` converte cada bloco de 4 × 4 da prancha em um pixel do jogo, sem filtro: nove atlas `<id>-48.png` e `larva-queimada.png`, com `gameScale: 1` no manifest. `mao` e `morte` entraram no jogo com esses nomes. Os atlas de 32 px ficam no repositório, fora do `jogar.html`.
   - **Herói:** caixa de 12 × 48 px, 30 agachado, 27 encolhido; salto de 66 px (era 60). A bola sai a 29 px do chão; agachado, a 11, para acertar larvas.

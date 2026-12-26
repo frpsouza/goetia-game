@@ -625,6 +625,19 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
      && b.chaves.has("C4") && b.resolvidos.has("X-teste") && (resolvido === "nada" || b.resolvidos.has(resolvido)) && b.placar.pontos === 1234 && b.placar.chefes.has("golem") && b.golemVencido,
      "estado salvo: sala, herói, flags, chaves, resolvidos e placar voltam iguais");
   rodar(b, {}, 1); ok(!b.heroi.morto && b.entidades.length > 0, "estado salvo: o jogo continua rodando depois de carregar");
+  {   // jogos salvos antes da ARTE-030 (herói de 32 px, só o alto da cabeça) não podem deixar o herói preso no piso
+    const ruins = []; let n = 0;
+    for (const id of planta.route) for (const alt of [32, 48]) {
+      const c = novo(id); rodar(c, {}, 0.5); if (!c.heroi.chao) continue; const pes = c.heroi.y + c.heroi.h, g = fotografar(c); n++;
+      g.versao = 1; delete g.heroi.pes; g.heroi.y = pes - alt;
+      const d = criarJogo(planta, ajustes, telas); d.heroi.lunar = 1e9; const x0 = g.heroi.x, foi = restaurar(d, g), y1 = d.heroi.y + d.heroi.h; d.entidades = d.entidades.filter(e => e.solido); d.heroi.lunar = 1e9;
+      let andou = 0; for (const t of [{ dir: true }, { esq: true }]) { const a = d.heroi.x; rodar(d, t, 0.3); andou = Math.max(andou, Math.abs(d.heroi.x - a)); }
+      if (!foi || y1 !== pes || andou < 10) ruins.push(`${id}/${alt}: pés ${pes} → ${y1}, andou ${andou.toFixed(0)}`);
+    }
+    ok(n > 40 && !ruins.length, `estado salvo antigo: em ${n} casos, o herói volta de pé no piso e anda ${ruins.join("; ")}`);
+    const c = novo("C4"), g = fotografar(c); g.heroi.pes += 30; const d = criarJogo(planta, ajustes, telas); restaurar(d, g); rodar(d, {}, 0.5); const x = d.heroi.x; rodar(d, { dir: true }, 0.3);
+    ok(d.heroi.chao && d.heroi.x > x + 10, "estado salvo: posição dentro da pedra volta ao começo da tela");
+  }
   ok(!restaurar(criarJogo(planta, ajustes, telas), { versao: 99, sala: "D4" }), "estado salvo: recusa arquivo de outra versão");
 }
 

@@ -1,5 +1,5 @@
 // Núcleo do protótipo: estado, herói, câmera e progresso no mundo contínuo. Sem DOM.
-// Decisões do autor (24/12/2026): rolagem contínua em 320 × 240, herói de 32 px, salto de arco fixo
+// Decisões do autor (24/12/2026): rolagem contínua em 320 × 240, herói de 48 px, salto de arco fixo
 // (altura e direção decididas na decolagem), ação de mão para alavancas, válvulas, máquinas e portas.
 
 import { T, TELA_W, TELA_H, SALA_W, SALA_H, B, ARENAS, solidoB, finoB, escadaB, criarMundo, origem, salaEm, motivoFechado, inicioDaSala, superficie } from "./mundo.js";
@@ -10,7 +10,7 @@ import { emitir, atualizarParticulas } from "./particulas.js";
 import { novoPlacar, marcar, pontuar, ACOES } from "./placar.js";
 
 export const PASSO = 1 / 120;
-const HEROI_W = 12, HEROI_H = 32, H_AGACHADO = 20, H_ENCOLHIDO = 18, SUBIDA_ESCADA = 70;
+const HEROI_W = 12, HEROI_H = 48, H_AGACHADO = 30, H_ENCOLHIDO = 27, SUBIDA_ESCADA = 70;
 
 export function criarJogo(dadosPlanta, ajustesExternos, dadosTelas) {
   const mundo = criarMundo(dadosPlanta, dadosTelas);
@@ -213,13 +213,13 @@ function atacar(est, ent) {
   if (h.carrega) return lancarGarrafa(est);
   h.recarga = a.recarga_ataque_s; h.tAtaque = 0.2;
   const dano = a.dano_ataque * (h.marte > 0 ? 2 : 1) * (h.encolhido > 0 ? 0.5 : 1);
-  const y = h.y + (h.agachado ? h.h * 0.5 : h.h * 0.35);
+  const pes = h.y + h.h, y = h.encolhido > 0 ? pes - 13 : pes - (h.agachado ? 11 : 29);   // altura da mão; agachado, rente para acertar larvas
   if (h.arma) {   // frasco de poder: outro tiro, com recarga e dano próprios; Marte dobra, o homúnculo reduz
     const w = est.aj[h.arma], poder = dano / a.dano_ataque, x = h.x + h.w / 2 + h.olhar * 8;
     h.recarga = w.recarga_s;
     if (h.arma === "veneno") est.tiros.push({ tipo: "frasco", sub: h.armaSub, doHeroi: true, x, y: y - 6, vx: h.olhar * 235, vy: -215, gravidade: 600, r: 6, dano: poder, percorrido: 0, vida: 3, t: 0, quebra: true, conteudo: "veneno" });
     else if (h.arma === "enxofre") est.tiros.push({ tipo: "enxofre", doHeroi: true, x, y: y - 4, vx: h.olhar * w.vx, vy: -w.vy, gravidade: 600, r: 4, dano: w.dano * poder, poder, percorrido: 0, vida: 4, t: 0, quebra: true });
-    else est.tiros.push({ tipo: "arco", doHeroi: true, x, y: h.y + h.h * 0.5, vx: h.olhar * w.velocidade, vy: 0, r: 4, dano: w.dano * poder, percorrido: 0, vida: 3, t: 0, alto: w.altura_min, acertou: new Set() });
+    else est.tiros.push({ tipo: "arco", doHeroi: true, x, y: pes - 16, vx: h.olhar * w.velocidade, vy: 0, r: 4, dano: w.dano * poder, percorrido: 0, vida: 3, t: 0, alto: w.altura_min, acertou: new Set() });
     som(est, "tiro"); return;
   }
   est.tiros.push({ tipo: "bola", doHeroi: true, x: h.x + h.w / 2 + h.olhar * 8, y, vx: h.olhar * a.velocidade_tiro, vy: 0,
@@ -248,7 +248,8 @@ function usarMao(est) {
     return true;
   }
   const acima = { x: h.x - 6, y: h.y - 26, w: h.w + 12, h: 34 };
-  const g = est.entidades.find(e => e.tipo === "garrafa" && e.fase === "caindo" && !e.demonstracao && toca(acima, retEnt(e)));
+  // garrafa no ar, ou ainda tremendo numa prateleira ao alcance do braço
+  const g = est.entidades.find(e => e.tipo === "garrafa" && (e.fase === "caindo" || e.fase === "aviso") && !e.demonstracao && toca(acima, retEnt(e)));
   if (g) {
     g.morta = true; est.resolvidos.add(g.id); h.carrega = { tipo: "garrafa", id: g.id, conteudo: g.conteudo }; som(est, "mao");
     texto(est, g.conteudo === "homunculo" ? "garrafa.apanhada" : "garrafa.elixir"); return true;

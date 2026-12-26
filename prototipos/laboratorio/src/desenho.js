@@ -42,7 +42,7 @@ const ATLAS = {
   garrafa: [ATLAS_LAB, "garrafa"], bael: [ATLAS_LAB, "bael"], "bael-rastro": [ATLAS_LAB, "bael-rastro"],
   astarot: [ATLAS_LAB, "astarot-montado"], maquina: [ATLAS_LAB, "maquina"], corvo: [ATLAS_LAB, "corvo"], larva: [ATLAS_LAB, "larva"],
   chave: [ATLAS_LAB, "chave"], porta: [ATLAS_LAB, "porta"],   // ARTE-020
-  heroi: [ATLAS_LAB, "abramelin"], "heroi-acoes": [ATLAS_LAB, "abramelin-acoes"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], jarro: [ATLAS_LAB, "jarro"],
+  heroi: [ATLAS_LAB, "anselmo-48"], "larva-queimada": [ATLAS_LAB, "larva-queimada"], candil: [ATLAS_LAB, "candil"], "djinn-fogo": [ATLAS_LAB, "djinn-fogo"], jarro: [ATLAS_LAB, "jarro"],
   "djinn-vento": [ATLAS_LAB, "djinn-vento"], incensario: [ATLAS_LAB, "incensario"], "djinn-fumaca": [ATLAS_LAB, "djinn-fumaca"],
   tigela: [ATLAS_LAB, "tigela"], "espirito-tigela": [ATLAS_LAB, "espirito-tigela"], sapo: [ATLAS_NOVAS, "sapo-do-nigredo"], homunculo: [ATLAS_NOVAS, "homunculo"],
   alambique: [ATLAS_LAB, "alambique"], atanor: [ATLAS_LAB, "atanor"], prensa: [ATLAS_LAB, "prensa"], caldeirao: [ATLAS_LAB, "caldeirao-v2"],
@@ -96,16 +96,16 @@ export async function carregarRecursos(heroi = HEROI_PADRAO) {
   const tarefas = [];
   for (const [k, [url, alt]] of Object.entries(REDUZIR))
     tarefas.push(carregar(url).then(i => { if (i) r.img[k] = reduzir(i, 0, 0, i.width, i.height, Math.max(1, Math.round(i.width * alt / i.height)), alt); }));
-  // ARTE-018: ?heroi= troca o herói desenhado (mesmos nomes de quadros do Abramelin)
+  // ARTE-030: heróis de 48 px; ?heroi= troca o desenho (mesmos nomes de quadros)
   const id0 = HEROIS[heroi] ? heroi : HEROI_PADRAO;
-  const atlas = { ...ATLAS, heroi: [ATLAS_LAB, id0], "heroi-acoes": [ATLAS_LAB, id0 + "-acoes"] };
+  const atlas = { ...ATLAS, heroi: [ATLAS_LAB, id0 + "-48"] };
   for (const [k, [base, id]] of Object.entries(atlas)) {
     const m = info[base][id]; if (!m) continue;
     tarefas.push(carregar(base + m.atlas).then(i => {
       if (!i) return;
-      const w = Math.round(m.frameWidth * ESC), h = Math.round(m.frameHeight * ESC);
+      const E = m.gameScale || ESC, w = Math.round(m.frameWidth * E), h = Math.round(m.frameHeight * E);   // gameScale 1: já no tamanho do jogo
       const quadros = m.frames.map((_, n) => reduzir(i, n * m.frameWidth, 0, m.frameWidth, m.frameHeight, w, h));
-      r.atlas[k] = { quadros, ox: Math.round(m.origin.x * ESC), oy: Math.round(m.origin.y * ESC), frames: m.frames, w, h };
+      r.atlas[k] = { quadros, ox: Math.round(m.origin.x * E), oy: Math.round(m.origin.y * E), frames: m.frames, w, h };
     }));
   }
   const cen = info[ATLAS_LAB].cenario, fundo = info[ATLAS_LAB]["fundo-laboratorio"];
@@ -245,9 +245,11 @@ export function criarDesenho(cx, rec) {
     cx.restore(); return true;
   }
   usarArte(efeito, n => !!rec.efeitos?.[n]);   // pranchas ARTE-022 a 029, desenhadas por pintura.js
-  // Larva caindo no ácido: desenho provisório (pedido ARTE-031 ao ChatGPT). Contorce, chamusca, enegrece e encolhe afundando.
+  // Larva caindo no ácido (ARTE-031): contorce, chamusca, enegrece, encolhe e vira cinza, afundando. Sem o atlas, desenho em código.
   function larvaQueimando(e, est) {
-    const u = Math.min(1, 1 - e.t / LARVA_QUEIMA_S), fase = Math.min(3, Math.floor(u * 4));
+    const u = Math.min(1, 1 - e.t / LARVA_QUEIMA_S), treme = Math.round(Math.sin(est.t * 40) * (1 - u));
+    if (quadro("larva-queimada", Math.min(4, Math.floor(u * 5)), e.x + treme, e.y + 1 + Math.round(u * u * 5), -e.olhar)) return;
+    const fase = Math.min(3, Math.floor(u * 4));
     const cor = ["#d8c47a", "#e0782c", "#7a3214", "#24160e"][fase], borda = ["#8a7a4a", "#8a3a14", "#3a160a", "#0c0806"][fase];
     const w = Math.round(12 * (1 - u * 0.45)), h = Math.max(2, Math.round(7 * (1 - u * 0.55))), x0 = Math.round(e.x - w / 2);
     for (let i = 0; i < 4; i++) {
@@ -1088,18 +1090,18 @@ export function criarDesenho(cx, rec) {
     else if (h.inv > 0 && Math.floor(est.t * 20) % 2) alpha = 0.35;
     const x = h.x + h.w / 2, y = h.y + h.h;
     const corre = ["run-a", "run-b", "run-c", "run-b"][Math.floor(est.t * 10) % 4];
-    const pose = h.inv > est.aj.heroi.invencivel_s - 0.35 ? "hurt" : h.tAtaque > 0 ? "attack"
+    const pose = h.morto ? (h.tMorte > 1.25 ? "hurt" : "morte") : h.inv > est.aj.heroi.invencivel_s - 0.35 ? "hurt" : h.poseMao > 0 && h.chao ? "mao" : h.tAtaque > 0 ? "attack"
       : h.escada ? (Math.floor(h.y / 6) % 2 ? "jump" : "fall") : !h.chao ? (h.vy < 0 ? "jump" : "fall") : Math.abs(h.vx) > 10 ? corre : "idle";
-    const acoes = rec.atlas["heroi-acoes"];
+    const acoes = rec.atlas.heroi;
     // ARTE-016: escada de costas (o quadro anda com a posição: parado fica parado, descendo inverte), saída pelo topo, agachado
     let acao = null;
-    if (acoes && pose !== "hurt") {
+    if (acoes && !h.morto && pose !== "hurt") {
       if (h.tSaida > 0) acao = h.tSaida > 0.09 ? "saida-a" : "saida-b";
-      else if (h.escada) acao = ["escada-a", "escada-b", "escada-c", "escada-d"][Math.floor(h.y / 5) % 4];
+      else if (h.escada) acao = ["escada-a", "escada-b", "escada-c", "escada-d"][Math.floor(h.y / 7) % 4];
       else if (h.agachado && h.chao) acao = h.tAtaque > 0 ? "agachado-ataque" : "agachado";
     }
     const escY = h.encolhido > 0 ? 0.56 : h.agachado && !acao ? 0.66 : 1;
-    if (acao) quadro("heroi-acoes", acao, x, y, h.escada ? -1 : h.olhar, alpha, h.encolhido > 0 ? 0.56 : 1);
+    if (acao) quadro("heroi", acao, x, y, h.escada ? -1 : h.olhar, alpha, h.encolhido > 0 ? 0.56 : 1);
     else if (!quadro("heroi", pose, x, y, h.olhar, alpha, escY)) caixa("#f3e6c8", h.x, h.y, h.w, h.h);
     if (h.carrega) {   // garrafa erguida acima da cabeça
       (h.carrega.conteudo === "homunculo" && garrafaHomunculo("idle", x, h.y + 2)) || quadro("garrafa", "idle", x, h.y + 2) || caixa("#3a8a4a", x - 3, h.y - 12, 6, 12);
@@ -1108,7 +1110,7 @@ export function criarDesenho(cx, rec) {
     if (h.frio > 0) { cx.globalAlpha = 0.28; caixa("#a8dcff", h.x - 3, h.y, h.w + 6, h.h); cx.globalAlpha = alpha; }
     if (h.envenenado > 0) { cx.globalAlpha = 0.25 + 0.15 * Math.sin(est.t * 10); caixa("#58d040", h.x - 3, h.y, h.w + 6, h.h); }
     if (h.lunar > 0) { cx.globalAlpha = 0.3; cx.strokeStyle = "#e0f0ff"; cx.beginPath(); cx.ellipse(x, h.y + h.h / 2, 12, h.h / 2 + 3, 0, 0, 7); cx.stroke(); }
-    if (h.protegidoAnel > 0) { cx.globalAlpha = 0.5; cx.strokeStyle = "#f0f0f0"; cx.beginPath(); cx.arc(x, h.y + h.h / 2, 15, 0, 7); cx.stroke(); }
+    if (h.protegidoAnel > 0) { cx.globalAlpha = 0.5; cx.strokeStyle = "#f0f0f0"; cx.beginPath(); cx.arc(x, h.y + h.h / 2, 22, 0, 7); cx.stroke(); }
     cx.globalAlpha = 1;
   }
 

@@ -5411,6 +5411,1577 @@
       "note": "ARTE-029. Prancha 4x reduzida à metade; caixa visível comum às células de cada peça (tools/atlas-laboratorio/montar_grandes.py). 'game' é o tamanho visível no jogo.",
       "atlas": "atlas/decoracao-manuscritos.png",
       "sourceSheet": "source/decoracao-manuscritos.png"
+    },
+    {
+      "id": "anselmo-48",
+      "name": "Anselmo de Pádua, herói de 48 px",
+      "gameScale": 1,
+      "heroPx": 48,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "origin": {
+        "x": 32,
+        "y": 60
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt",
+        "mao",
+        "morte",
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "mao": {
+          "frames": [
+            8,
+            0
+          ],
+          "durationsMs": [
+            250,
+            250
+          ],
+          "loop": false
+        },
+        "morte": {
+          "frames": [
+            7,
+            9
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "escada": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            14,
+            15
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            16
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            17,
+            16
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-030. Um pixel do atlas é um pixel do jogo; pés na linha da origem.",
+      "atlas": "atlas/anselmo-48.png",
+      "sourceSheet": "source/anselmo-48.png"
+    },
+    {
+      "id": "abramelin-48",
+      "name": "Abramelin, herói de 48 px",
+      "gameScale": 1,
+      "heroPx": 48,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "origin": {
+        "x": 32,
+        "y": 60
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt",
+        "mao",
+        "morte",
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "mao": {
+          "frames": [
+            8,
+            0
+          ],
+          "durationsMs": [
+            250,
+            250
+          ],
+          "loop": false
+        },
+        "morte": {
+          "frames": [
+            7,
+            9
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "escada": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            14,
+            15
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            16
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            17,
+            16
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-030. Um pixel do atlas é um pixel do jogo; pés na linha da origem.",
+      "atlas": "atlas/abramelin-48.png",
+      "sourceSheet": "source/abramelin-48.png"
+    },
+    {
+      "id": "maria-48",
+      "name": "Maria a Judia, herói de 48 px",
+      "gameScale": 1,
+      "heroPx": 48,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "origin": {
+        "x": 32,
+        "y": 60
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt",
+        "mao",
+        "morte",
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "mao": {
+          "frames": [
+            8,
+            0
+          ],
+          "durationsMs": [
+            250,
+            250
+          ],
+          "loop": false
+        },
+        "morte": {
+          "frames": [
+            7,
+            9
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "escada": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            14,
+            15
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            16
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            17,
+            16
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-030. Um pixel do atlas é um pixel do jogo; pés na linha da origem.",
+      "atlas": "atlas/maria-48.png",
+      "sourceSheet": "source/maria-48.png"
+    },
+    {
+      "id": "al-razi-48",
+      "name": "Al-Razi, herói de 48 px",
+      "gameScale": 1,
+      "heroPx": 48,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "origin": {
+        "x": 32,
+        "y": 60
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt",
+        "mao",
+        "morte",
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "mao": {
+          "frames": [
+            8,
+            0
+          ],
+          "durationsMs": [
+            250,
+            250
+          ],
+          "loop": false
+        },
+        "morte": {
+          "frames": [
+            7,
+            9
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "escada": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            14,
+            15
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            16
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            17,
+            16
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-030. Um pixel do atlas é um pixel do jogo; pés na linha da origem.",
+      "atlas": "atlas/al-razi-48.png",
+      "sourceSheet": "source/al-razi-48.png"
+    },
+    {
+      "id": "dee-48",
+      "name": "John Dee, herói de 48 px",
+      "gameScale": 1,
+      "heroPx": 48,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "origin": {
+        "x": 32,
+        "y": 60
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt",
+        "mao",
+        "morte",
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "mao": {
+          "frames": [
+            8,
+            0
+          ],
+          "durationsMs": [
+            250,
+            250
+          ],
+          "loop": false
+        },
+        "morte": {
+          "frames": [
+            7,
+            9
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "escada": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            14,
+            15
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            16
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            17,
+            16
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-030. Um pixel do atlas é um pixel do jogo; pés na linha da origem.",
+      "atlas": "atlas/dee-48.png",
+      "sourceSheet": "source/dee-48.png"
+    },
+    {
+      "id": "paracelso-48",
+      "name": "Paracelso, herói de 48 px",
+      "gameScale": 1,
+      "heroPx": 48,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "origin": {
+        "x": 32,
+        "y": 60
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt",
+        "mao",
+        "morte",
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "mao": {
+          "frames": [
+            8,
+            0
+          ],
+          "durationsMs": [
+            250,
+            250
+          ],
+          "loop": false
+        },
+        "morte": {
+          "frames": [
+            7,
+            9
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "escada": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            14,
+            15
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            16
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            17,
+            16
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-030. Um pixel do atlas é um pixel do jogo; pés na linha da origem.",
+      "atlas": "atlas/paracelso-48.png",
+      "sourceSheet": "source/paracelso-48.png"
+    },
+    {
+      "id": "agripa-48",
+      "name": "Agripa, herói de 48 px",
+      "gameScale": 1,
+      "heroPx": 48,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "origin": {
+        "x": 32,
+        "y": 60
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt",
+        "mao",
+        "morte",
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "mao": {
+          "frames": [
+            8,
+            0
+          ],
+          "durationsMs": [
+            250,
+            250
+          ],
+          "loop": false
+        },
+        "morte": {
+          "frames": [
+            7,
+            9
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "escada": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            14,
+            15
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            16
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            17,
+            16
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-030. Um pixel do atlas é um pixel do jogo; pés na linha da origem.",
+      "atlas": "atlas/agripa-48.png",
+      "sourceSheet": "source/agripa-48.png"
+    },
+    {
+      "id": "flamel-48",
+      "name": "Nicolas Flamel, herói de 48 px",
+      "gameScale": 1,
+      "heroPx": 48,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "origin": {
+        "x": 32,
+        "y": 60
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt",
+        "mao",
+        "morte",
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "mao": {
+          "frames": [
+            8,
+            0
+          ],
+          "durationsMs": [
+            250,
+            250
+          ],
+          "loop": false
+        },
+        "morte": {
+          "frames": [
+            7,
+            9
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "escada": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            14,
+            15
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            16
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            17,
+            16
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-030. Um pixel do atlas é um pixel do jogo; pés na linha da origem.",
+      "atlas": "atlas/flamel-48.png",
+      "sourceSheet": "source/flamel-48.png"
+    },
+    {
+      "id": "llull-48",
+      "name": "Ramon Llull, herói de 48 px",
+      "gameScale": 1,
+      "heroPx": 48,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "origin": {
+        "x": 32,
+        "y": 60
+      },
+      "facing": "left",
+      "frames": [
+        "idle",
+        "run-a",
+        "run-b",
+        "run-c",
+        "jump",
+        "fall",
+        "attack",
+        "hurt",
+        "mao",
+        "morte",
+        "escada-a",
+        "escada-b",
+        "escada-c",
+        "escada-d",
+        "saida-a",
+        "saida-b",
+        "agachado",
+        "agachado-ataque"
+      ],
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "durationsMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "loop": true
+        },
+        "jump": {
+          "frames": [
+            4
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "fall": {
+          "frames": [
+            5
+          ],
+          "durationsMs": [
+            200
+          ],
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            6,
+            0
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            7,
+            0
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "mao": {
+          "frames": [
+            8,
+            0
+          ],
+          "durationsMs": [
+            250,
+            250
+          ],
+          "loop": false
+        },
+        "morte": {
+          "frames": [
+            7,
+            9
+          ],
+          "durationsMs": [
+            300,
+            300
+          ],
+          "loop": false
+        },
+        "escada": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "durationsMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "loop": true
+        },
+        "saida": {
+          "frames": [
+            14,
+            15
+          ],
+          "durationsMs": [
+            120,
+            120
+          ],
+          "loop": false
+        },
+        "agachado": {
+          "frames": [
+            16
+          ],
+          "durationsMs": [
+            400
+          ],
+          "loop": true
+        },
+        "agachado-ataque": {
+          "frames": [
+            17,
+            16
+          ],
+          "durationsMs": [
+            200,
+            200
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-030. Um pixel do atlas é um pixel do jogo; pés na linha da origem.",
+      "atlas": "atlas/llull-48.png",
+      "sourceSheet": "source/llull-48.png"
+    },
+    {
+      "id": "larva-queimada",
+      "name": "Larva queimando no ácido",
+      "gameScale": 1,
+      "frameWidth": 48,
+      "frameHeight": 28,
+      "origin": {
+        "x": 24,
+        "y": 24
+      },
+      "facing": "right",
+      "frames": [
+        "contorce",
+        "chamusca",
+        "enegrece",
+        "encolhe",
+        "restos"
+      ],
+      "animations": {
+        "queima": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durationsMs": [
+            180,
+            180,
+            180,
+            180,
+            180
+          ],
+          "loop": false
+        }
+      },
+      "note": "ARTE-031. Um pixel do atlas é um pixel do jogo.",
+      "atlas": "atlas/larva-queimada.png",
+      "sourceSheet": "source/larva-queimada.png"
     }
   ]
 }

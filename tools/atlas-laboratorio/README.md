@@ -32,6 +32,7 @@ python tools/atlas-laboratorio/montar_acido.py
 
 Regras seguidas, as da seção Montagem do [mural](../../docs/mural.md): herói de 64 px; uma escala para todas as poses, calculada pelo repouso; células iguais; pés na linha da origem; ordem `idle`, `motion-a`, `motion-b`, `anticipation`, `attack`. Pixels com alfa abaixo de 48 são franja da prancha e saem; acima de 200 ficam opacos.
 
+- `montar_herois_48.py` (ARTE-030 e 031): os nove heróis de 48 px e a larva queimando, sem filtro (4 × 4 → 1 pixel). São os que o jogo usa.
 - `montar_herois.py` (ARTE-018): os oito demais heróis. Lê as faixas `source/<id>.png` e `source/<id>-acoes.png` (oito células iguais cada uma) e grava `atlas/<id>.png`, `atlas/<id>-acoes.png` e os itens no manifest, na escala do Abramelin.
 - `montar_chave_porta.py` (ARTE-020): chave parada e com reflexo (`atlas/chave.png`) e porta trancada, girando e aberta (`atlas/porta.png`), com origem na base.
 - `montar_bolha.py` (ARTE-021): bolha de ácido solta com caveira, em três faixas de efeito (flutuação, aviso e estouro) em `atlas/bolha-acido.png`.

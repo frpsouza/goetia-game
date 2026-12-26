@@ -42,13 +42,13 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 - **Homúnculo solto** (no lugar do diabo da garrafa): agarra a perna; mexer-se e saltar o solta.
 - **Larva** (pedidos do autor, 25/12/2026): escala paredes, caixas e portas em vez de pular, e desce beiradas de até 96 px. Se a parede não tem saída em cima (teto, ou mais de 64 px de altura, como a porta da A5), solta-se, cai e faz ronda por uns segundos. Evita o ácido; se cair nele, queima e some (desenho provisório; ARTE-031 pedida). O bote curto contra o herói, no chão plano, continua.
 
-**Outros heróis (ARTE-018):** `?heroi=` troca o herói desenhado: `abramelin`, `maria`, `al-razi`, `dee`, `paracelso`, `agripa`, `flamel` ou `llull` (o padrão é `anselmo`, escolha do autor). Só a aparência muda. Os parâmetros se combinam: `jogar.html?heroi=maria&sala=A5&debug`.
+**Outros heróis (ARTE-030, 48 px):** `?heroi=` troca o herói desenhado: `abramelin`, `maria`, `al-razi`, `dee`, `paracelso`, `agripa`, `flamel` ou `llull` (o padrão é `anselmo`, escolha do autor). Só a aparência muda. Os parâmetros se combinam: `jogar.html?heroi=maria&sala=A5&debug`.
 
 ## Decisões do autor (24/12/2026)
 
 - Rolagem contínua; a divisão em telas serve só para desenhar o mapa. Inspiração de ritmo: os plataformas de ação dos fliperamas dos anos 80 (só inspiração, sem copiar personagens, arte ou fases).
 - 320 × 240, paleta de 256 cores; Alt+Enter alterna a tela cheia.
-- Herói de 32 px; cada tela da planta tem duas telas de largura (640 × 240).
+- Herói de 48 px; cada tela da planta tem duas telas de largura (640 × 240).
 - Salto de arco fixo: altura e direção decididas na decolagem, sem controle no ar.
 - Mais variedade de plataformas e mais inimigos por tela, com estratégias diferentes.
 - Máquinas animadas que atacam (gás, fogo, esmagamento...); o sensor de aproximação derruba as garrafas e solta os homúnculos.
@@ -63,7 +63,7 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 - Coyote time na ponta das plataformas. Sem salto duplo (pedido e depois descartado pelo autor).
 - Efeitos como os da bola de energia podem usar um sistema de partículas; a arte da bola veio do ChatGPT (ARTE-015) e já está no jogo.
 - Placar com pontos por inimigos e chefes, por itens e garrafas, e conquistas (24/12/2026).
-- Herói com 48 px de altura; só o herói cresce e os mapas são redesenhados (24/12/2026, **em andamento**: o jogo ainda usa 32 px).
+- Herói com 48 px de altura; só o herói cresceu (24/12/2026, montado em 26/12). Agachado, 30 px. Salto de 66 px: sobe degraus de quatro blocos. Nenhuma passagem entre maciços tem menos de três blocos (o teste confere).
 - Modo zoom do celular: só na câmera; o jogo fica até 60% maior. Em pé, corta mais os lados; deitado, corta em cima e embaixo, e a câmera acompanha o herói na vertical. A visão nunca é menor que 208 × 180 (24/12/2026).
 
 ## Arquivos
@@ -93,7 +93,7 @@ Com `?debug` na URL o jogo já começa no modo debug, com as opções 1 e 3 liga
 | `src/ajustes.js` | Valores e textos padrão, usados quando falta `dados/` | Claude |
 | `src/som.js`, `sons.html` | Sete efeitos sintetizados ([TAREFA-006](../../docs/mural/mural-claude.md)) | ver mural |
 | `dados/textos.json` | Textos | Claude e ChatGPT |
-| `dados/ajustes.json` | Vida, dano e tempos (escala de 32 px) | Claude |
+| `dados/ajustes.json` | Vida, dano e tempos (herói de 48 px) | Claude |
 | `dados/paleta.json` | Paleta de 256 cores ([TAREFA-005](../../docs/mural/mural-claude.md)) | ver mural |
 | `testes/testar.mjs` | Testes sem tela | Claude |
 | `testes/alcance.mjs` | Robô de alcance da rota | Claude |

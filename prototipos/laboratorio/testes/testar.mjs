@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { quadroCaldeirao } from "../src/desenho.js";
 import { criarJogo, passo, prepararAte } from "../src/jogo.js";
-import { COLS, LINHAS, origem, escadaB, finoB, T as TB } from "../src/mundo.js";
+import { COLS, LINHAS, origem, escadaB, finoB, solidoB, T as TB } from "../src/mundo.js";
 import { novoDebug, saidas, alvoDoCaminho, cliqueDebug, retSeta, linhaOpcao, retSalaMapa, rotulos } from "../src/depurar.js";
 import { direcoes, leiaute, criarTeclas } from "../src/toque.js";
 import { ferir, envenenar, soltarHomunculo } from "../src/entidades.js";
@@ -452,7 +452,7 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   for (let i = 0; i < 30 * 120 && !v; i++) { passo(est, {}); avisou ||= poco.fase === "aviso" && poco.golpe === "vapor"; v = est.perigos.find(p => p.tipo === "vapor-acido"); }
   ok(v && avisou, "vapor do ácido: ferve antes e jorra"); rodar(est, {}, 0.6);
   ok(v.h === a.vapor_altura && !est.heroi.envenenado, "vapor do ácido: sobe até a altura do salto e poupa quem está na margem");
-  const h = est.heroi; Object.assign(h, { x: v.x - h.w / 2, y: v.y - 40, vx: 0, vy: 0, inv: 0, chao: false }); passo(est, {});
+  const h = est.heroi; Object.assign(h, { x: v.x - h.w / 2, y: v.y - h.h - 8, vx: 0, vy: 0, inv: 0, chao: false }); passo(est, {});
   ok(h.envenenado > 0, "vapor do ácido: envenena quem o atravessa");
   por(est, poco.x0 - 40, poco.y); rodar(est, {}, a.vapor_s); ok(!est.perigos.includes(v), "vapor do ácido: some");
 }
@@ -529,6 +529,20 @@ for (const [sala, chefe] of [["G5", "sapo"], ["G3", "bael"], ["G1", "astarot"]])
   por(est, origem("C3").x + 200, y0 + 208); rodar(est, {}, 2); const baixo = est.cam.y - y0;
   let fora = 0; por(est, origem("C3").x + 520, y0 + 80); for (let i = 0; i < 240; i++) { passo(est, {}); if (i > 60 && (h.y < est.cam.y || h.y + h.h > est.cam.y + 180)) fora++; }
   ok(baixo > 55 && baixo <= 60.01 && est.cam.y - y0 < 30 && est.cam.y >= y0 && !fora, `zoom deitado: a câmera desce até o piso e sobe com o herói (${baixo.toFixed(0)} e ${(est.cam.y - y0).toFixed(0)} px)`);
+}
+
+{   // herói de 48 px (ARTE-030)
+  const est = novo("A3"), h = est.heroi, m = est.mundo; ok(h.h === 48, "herói: 48 px de altura");
+  const baixos = []; for (const id of Object.keys(m.salas)) { const o = origem(id), b = (c, l) => solidoB(m.bloco(o.x / 16 + c, o.y / 16 + l));
+    for (let c = 0; c < 40; c++) for (let l = 1; l < 14; l++) if (b(c, l + 1) && !b(c, l)) { let n = 1; while (l - n > 0 && !b(c, l - n)) n++; if (n < 3) baixos.push(`${id} ${c},${l}`); } }
+  ok(!baixos.length, `herói: nenhuma passagem com menos de três blocos entre maciços ${baixos.join(" ")}`);
+  const est2 = novo("E1"), g = est2.heroi, o = origem("E1"); est2.entidades = []; por(est2, o.x + 200, o.y + 208); rodar(est2, {}, 0.1); g.olhar = 1; g.lunar = 1e9;
+  const l = { id: "t", tipo: "larva", x: g.x + 60, y: o.y + 208, w: 12, h: 8, fase: "rasteja", t: 9, vida: 1, piscar: 0, olhar: 1, vx: 0, vy: 0, sala: "E1", area: { x0: o.x, x1: o.x + 640, y0: o.y, y1: o.y + 240 } }; est2.entidades.push(l);
+  rodar(est2, { baixo: true }, 0.1); passo(est2, { baixo: true, ataque: true }); rodar(est2, { baixo: true }, 0.5); ok(l.morta, "herói: agachado, a bola acerta a larva");
+}
+{   // garrafa tremendo numa prateleira baixa: a mão a alcança antes de cair
+  const est = novo("C4"), h = est.heroi, g = est.entidades.find(e => e.tipo === "garrafa" && e.conteudo === "elixir-solar" && e.sala === "C4"); h.lunar = 0; est.entidades = [g]; por(est, g.x, g.alvoY);
+  for (let i = 0; i < 60 && g.fase !== "aviso"; i++) passo(est, {}); passo(est, { ataque: true }); ok(g.morta && h.carrega?.conteudo === "elixir-solar", "garrafa: ao alcance do braço, a mão a apanha enquanto treme");
 }
 
 // máquinas grandes, homúnculos e golem (conceitos aprovados em 24/12/2026)

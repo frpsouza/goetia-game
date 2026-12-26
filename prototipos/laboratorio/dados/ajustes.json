@@ -7,7 +7,7 @@
     "homunculo": "pulso que encolhe por alguns segundos (bestiary.md): 3 s.",
     "veneno": "perda gradual, sem morte instantânea; poças e nuvens se dissipam (laboratorio-alquimico.md, Frascos venenosos). O protótipo nunca deixa o veneno baixar a vida de meio coração.",
     "chefes": "vida sem número nos documentos; proposta crescente Sapo < Bael < Astarot, para lutas de cerca de 30 s, 45 s e 70 s com selos a cada 0,35 s.",
-    "heroi": "salto 60 px (pouco menos de 4 blocos: sobe degraus de 3 blocos) e corrida 96 px/s; o salto vence vãos de até 4 blocos.",
+    "heroi": "salto 66 px (pouco mais de 4 blocos: sobe degraus de 4 blocos) e corrida 96 px/s; o salto vence vãos de até 4 blocos.",
     "_escala": "24/12/2026: o autor passou o jogo para 320 × 240 com herói de 32 px e salto de arco fixo; o Claude refez distâncias e velocidades para essa escala (cerca de 0,6 dos valores antigos). Máquinas: proposta em docs/propostas/maquinas-laboratorio.md."
   },
   "heroi": {
@@ -17,8 +17,8 @@
     "velocidade_tiro": 220,
     "alcance_tiro": 180,
     "invencivel_s": 1,
-    "salto": 60,
-    "t_apice": 0.38,
+    "salto": 66,
+    "t_apice": 0.4,
     "corrida": 96,
     "coiote_s": 0.1,
     "buffer_salto_s": 0.1,

@@ -1,7 +1,7 @@
 // Inimigos, máquinas, receptáculos, frascos, itens e chefes do Laboratório, no mundo contínuo.
 // Comportamentos de docs/levels/laboratorio-alquimico.md e djinns-receptaculos.md; máquinas da
 // proposta docs/propostas/maquinas-laboratorio.md. Sem DOM. Posição: x = centro, y = base (pés ou fundo).
-// Escala: herói de 32 px (metade da escala das artes de 64 px).
+// Escala: herói de 48 px; máquinas e criaturas na metade da escala das artes de 64 px.
 
 import { T, B, SALA_W, SALA_H, ARENAS, origem, superficie, solidoB, salaEm } from "./mundo.js";
 import { emitir } from "./particulas.js";

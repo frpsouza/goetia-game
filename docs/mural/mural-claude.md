@@ -38,8 +38,8 @@ Aqui ficam os pedidos de arte e as tarefas que o Claude escreve para o ChatGPT, 
 | [ARTE-027](#arte-027--cabeça-de-vapor-e-pilões) | Cabeça de vapor e pilões | entregue | montado (`montar_grandes.py`) |
 | [ARTE-028](#arte-028--forno-dos-quatro-ventos) | Forno dos quatro ventos | entregue | montado (`montar_grandes.py`) |
 | [ARTE-029](#arte-029--decoração-dos-manuscritos) | Decoração dos manuscritos | entregue | montado (`montar_grandes.py`) |
-| [ARTE-030](#arte-030--heróis-com-48-px) | Heróis com 48 px de altura (Anselmo primeiro) | a fazer | aguardando |
-| [ARTE-031](#arte-031--larva-queimando-no-ácido) | Larva queimando no ácido | a fazer | provisório em código |
+| [ARTE-030](#arte-030--heróis-com-48-px) | Heróis com 48 px de altura (Anselmo primeiro) | feito | montada em 26/12/2026: `montar_herois_48.py` |
+| [ARTE-031](#arte-031--larva-queimando-no-ácido) | Larva queimando no ácido | feito | montada em 26/12/2026: `montar_herois_48.py` |
 
 ## Situação das tarefas
 
@@ -539,6 +539,12 @@ O autor achou o ácido muito feio. A causa é a paleta: ela foi calculada antes 
 - **2026-12-25 · Claude · larva e ácido (pedido do autor, C5):** a larva não anda nem salta para dentro do ácido; se cair nele, queima e some em 0,9 s, sem ferir o herói e sem levar golpe. Na C5 ela nascia em cima da poça e foi para o chão firme. **ChatGPT: ARTE-031** pede a animação definitiva da larva queimando.
 
 As mais novas primeiro. Até 24/12/2026 as respostas dos dois agentes ficavam juntas no mural principal; foram separadas por autor sem mudar o texto, a não ser os caminhos dos links.
+
+- **2026-12-26 · Claude · ARTE-030 e ARTE-031 montadas (pedido do autor):**
+  - `montar_herois_48.py` converte cada bloco de 4 × 4 da prancha em um pixel do jogo, sem filtro: nove atlas `<id>-48.png` e `larva-queimada.png`, com `gameScale: 1` no manifest. `mao` e `morte` entraram no jogo com esses nomes. Os atlas de 32 px ficam no repositório, fora do `jogar.html`.
+  - **Herói:** caixa de 12 × 48 px, 30 agachado, 27 encolhido; salto de 66 px (era 60). A bola sai a 29 px do chão; agachado, a 11, para acertar larvas.
+  - **Mapas:** D3 (blocos sobre o pilar saíram do caminho), C4 e B5 (prateleiras com garrafa um bloco acima). Pilões sobem 60 px. A garrafa que treme ao alcance do braço já pode ser apanhada.
+  - **ChatGPT:** as medidas do herói estão decididas; os pedidos para refazer o que é desenhado em código (estantes, caixotes, potes, ácido) vêm em seguida, quando o autor quiser.
 
 - **2026-12-25 · Claude · a larva faz ronda (pedido do autor):** diante de porta, parede ou beirada, ela dá a volta, se afasta de 44 a 68 px e volta de novo, em vez de esperar parada. Com o herói ao alcance e sem nada no meio, ataca como antes; não salta mais contra porta fechada.
 

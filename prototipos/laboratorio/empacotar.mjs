@@ -45,7 +45,9 @@ const mLab = embutirJson(LAB + "manifest.json"), mNovas = embutirJson(NOVAS + "m
 const desenho = ler("src/desenho.js");
 for (const [, base, f] of desenho.matchAll(/\b(IMG|SPR) \+ "([^"]+)"/g))
   embutirImg((base === "IMG" ? "../../assets/posters/img/" : "../../assets/sprites/laboratorio/sprites/") + f);
-for (const i of mLab.items || []) if (i.atlas) embutirImg(LAB + i.atlas);
+// os heróis de 32 px (ARTE-006, 016 e 018) ficam no repositório, mas o jogo usa só os de 48 (ARTE-030)
+const trocados = new Set((mLab.items || []).filter(i => i.id.endsWith("-48")).flatMap(i => [i.id.slice(0, -3), i.id.slice(0, -3) + "-acoes"]));
+for (const i of mLab.items || []) if (i.atlas && !trocados.has(i.id)) embutirImg(LAB + i.atlas);
 const usadas = new Set([...desenho.matchAll(/\[ATLAS_NOVAS, "([^"]+)"\]/g)].map(m => m[1]));
 for (const c of mNovas.creatures || []) if (usadas.has(c.id) && c.atlas) embutirImg(NOVAS + c.atlas);
 

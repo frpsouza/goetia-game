@@ -12,7 +12,7 @@ import { emitir } from "./particulas.js";
 const PI = Math.PI;
 export const RODA = { raio: 56, n: 8, w: 34 };
 export const PELICANO = { baixo: 62, alto: 140, w: 44 };              // altura do topo da rolha acima do piso
-export const PILAO = { w: 22, h: 36, curso: 46 };
+export const PILAO = { w: 22, h: 36, curso: 60 };
 export const PARAFUSO = { dx: 286, dy: 118, passo: 34, w: 28, acima: 14 };
 export const VENTOS = [{ sopro: "calor", lado: 1, alto: 84 }, { sopro: "frio", lado: -1, alto: 36 }, { sopro: "vapor", lado: -1, alto: 84 }, { sopro: "vento", lado: 1, alto: 36 }];
 const SALTO_HOMUNCULO = 40;   // o salto (vy −245, gravidade 600) sobe cerca de 50 px; acima disso não tenta
